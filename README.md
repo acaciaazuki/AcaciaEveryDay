@@ -116,19 +116,30 @@ npm run build      # 正式建置，輸出到 dist/
 
 ## 🔑 環境變數
 
-全部選填，沒設定時使用程式內建的預設值。範本在 [`.env.example`](.env.example)，複製成 `.env.local` 再填寫（`.env*` 已列入 `.gitignore`，只有範本會進版控）：
+複製 [`.env.example`](.env.example) 建立 `.env.local`，需要時填入自己的設定（`.env*` 已列入 `.gitignore`，只有範本會進版控）：
 
-```sh
+```bash
 cp .env.example .env.local
 ```
+
+```env
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id.apps.googleusercontent.com
+VITE_PLACES_PROXY_URL=https://your-places-proxy.example.workers.dev
+VITE_SUPPORT_EMAIL=you@example.com
+```
+
+全部選填。**不填寫也能直接執行**：沒設定的變數會使用程式內建的預設值，Google 登入同步與地點搜尋照常可用；想純本機離線使用，只要不登入 Google 即可。
 
 | 變數 | 用途 | 沒設定時 |
 | --- | --- | --- |
 | `VITE_GOOGLE_CLIENT_ID` | Google 登入（Drive 同步）的 OAuth 用戶端 ID | 使用程式內建的 ID |
-| `VITE_PLACES_PROXY_URL` | 地點搜尋 Proxy（Cloudflare Worker）網址 | 使用程式內建的網址 |
+| `VITE_PLACES_PROXY_URL` | 地點搜尋 Proxy（Cloudflare Worker）網址，由它向 Google Places API 查詢 | 使用程式內建的網址 |
 | `VITE_SUPPORT_EMAIL` | 隱私權政策的支援信箱 | 使用 acacia.qiqi@gmail.com |
 
-`VITE_*` 會被打包進前端程式碼，任何人都看得到，**只能放公開設定，不可以放任何密鑰**。部署到 Cloudflare Pages 時另外要設 `NODE_VERSION` = `22`（見下方「部署」）。
+- **前端不需要 API 金鑰：**Drive 同步只用 OAuth 用戶端 ID 登入；導航直接開 Google 地圖連結，沒有內嵌地圖。所以不需要 `VITE_GOOGLE_API_KEY`、`VITE_GOOGLE_APP_ID`、`VITE_GOOGLE_MAPS_API_KEY` 這類變數，程式也不會讀取。
+- **Google Places API 金鑰只放在 Cloudflare Worker 端：**請在 Worker 的設定裡用 Secret 保存（例如 `wrangler secret put`），由 Worker 代為查詢。**切勿放進任何 `VITE_*` 變數**，否則金鑰會被打包進前端，任何人都能取得並盜用你的額度。
+- `VITE_*` 會被打包進前端程式碼，任何人都看得到，**只能放公開設定，不可以放任何密鑰**。
+- 部署到 Cloudflare Pages 時另外要設 `NODE_VERSION` = `22`（見下方「部署」）。
 
 ## 🗂 稍後辦的資料欄位
 
