@@ -2,10 +2,10 @@
 
 > **「你有幾件重要的事，還有足夠的空檔好好呼吸。」**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-acaciaeveryday.pages.dev-4a987b?style=flat-square)](https://acaciaeveryday.pages.dev)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-acaciaeveryday.pages.dev-527b67?style=flat-square)](https://acaciaeveryday.pages.dev)
 [![Tasks](https://img.shields.io/badge/Quick_Entry-%2Ftasks-dff2e9?style=flat-square&labelColor=263633)](https://acaciaeveryday.pages.dev/tasks)
 [![Frontend](https://img.shields.io/badge/Stack-React_19_%2B_Vite-61dafb?style=flat-square&labelColor=263633)](https://react.dev/)
-[![Privacy](https://img.shields.io/badge/Data-Local--First_%2B_Google_Drive_AppData-4a987b?style=flat-square)](https://acaciaeveryday.pages.dev/privacy)
+[![Privacy](https://img.shields.io/badge/Data-Local--First_%2B_Google_Drive_AppData-527b67?style=flat-square)](https://acaciaeveryday.pages.dev/privacy)
 
 **ACACIA Everyday** 是一款主打「溫柔、留白、無壓力」的個人生活中樞 Web App。
 不同於強調把時間填滿、容易引發焦慮的效率工具，ACACIA 把**每日時間軸、行事曆、稍後辦、購物記帳、最愛地點、庫存與訂閱**整合在柔和的鼠尾草綠介面裡，幫你在忙碌與空白之間找回自己的生活節奏。
@@ -66,9 +66,8 @@
 
 | 元素 | 設定 | 說明 |
 | :--- | :--- | :--- |
-| **主色調（Primary）** | `#4a987b` | 鼠尾草綠（`--color-brand`）：網址列顏色、PWA、分享預覽圖、進度條與完成的勾選點 |
-| **按鈕與連結** | `#3a7a62`／深色 `#2f6652` | 同色系加深（`--color-sage`；滑過與強調文字用 `--color-sage-dark`）。`#4a987b` 疊白字只有 3.5:1，文字一律用這組，白字對比 5.1:1，符合 WCAG AA |
-| **輔助底色（Surface）** | `#dff2e9`／`#f7faf8` | 薄荷晨霧（`--color-mint`、`--color-sage-light`）與燕麥白（`--color-oat`，頁面底色），卡片用白色 |
+| **主色調（Primary）** | `#527b67`／深色 `#3f6a56` | 鼠尾草綠（莫蘭迪綠，`--color-sage`、`--color-sage-dark`）：按鈕、連結、進度條與分享預覽圖。白字對比 4.8:1，符合 WCAG AA |
+| **輔助底色（Surface）** | `#dff2e9`／`#f7faf8` | 薄荷晨霧（`--color-mint`、`--color-sage-light`）與燕麥白（`--color-oat`，頁面底色，也是 `theme-color`，手機狀態列與畫面無縫融合），卡片用白色 |
 | **主要文字（Ink）** | `#263633` | 深墨綠取代純黑，溫和又清楚（`--color-ink`） |
 | **字體** | `DM Sans` + `Noto Sans TC` | 英數幾何現代感與繁體中文易讀性；所有字級跟著設定頁的字體大小縮放 |
 | **圓角** | 卡片 `14px`／控制項 `10px` | `--radius-card`、`--radius-control` |

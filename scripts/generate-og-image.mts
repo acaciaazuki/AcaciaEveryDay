@@ -29,10 +29,10 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
     background: radial-gradient(circle at 85% 15%, #dff2e9 0, #dff2e9 22%, transparent 55%), #f7faf8; position: relative; overflow: hidden; }
   .card { position: absolute; inset: 48px; border-radius: 28px; background: #ffffffcc; border: 1px solid #e3ece7; box-shadow: 0 20px 60px #3b3a300f; }
   .text { position: absolute; left: 112px; top: 118px; width: 600px; }
-  .eyebrow { font-size: 26px; font-weight: 700; letter-spacing: 0.18em; color: #4a987b; }
+  .eyebrow { font-size: 26px; font-weight: 700; letter-spacing: 0.18em; color: #527b67; }
   h1 { margin-top: 16px; font-size: 70px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; }
   p { margin-top: 26px; font-size: 26px; line-height: 1.6; color: #4c5c56; font-weight: 500; }
-  .url { position: absolute; left: 112px; bottom: 96px; font-size: 24px; font-weight: 700; color: #4a987b; }
+  .url { position: absolute; left: 112px; bottom: 96px; font-size: 24px; font-weight: 700; color: #527b67; }
   .art { position: absolute; right: 78px; top: 190px; width: 430px; }
   .dot { position: absolute; border-radius: 50%; background: #dff2e9; }
 </style></head><body>

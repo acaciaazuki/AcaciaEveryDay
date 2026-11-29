@@ -43,6 +43,19 @@ describe('待辦的 store 動作', () => {
     expect(st().tasks).toBe(before)
   })
 
+  it('重複任務反覆勾選／取消勾選：下一期只會建立一筆', () => {
+    useAppStore.setState({ tasks: [task({ id: 'r', title: '倒垃圾', date: '2026-11-29', recurrence: 'daily' })] })
+    const first = st().toggleTask('r', '2026-11-29')
+    expect(first?.date).toBe('2026-11-30')
+    for (let i = 0; i < 3; i++) {
+      expect(st().toggleTask('r', '2026-11-29')).toBeUndefined() // 取消勾選
+      expect(st().toggleTask('r', '2026-11-29')).toBeUndefined() // 再次勾選：下一期已存在，不重複建立
+    }
+    expect(st().tasks.filter((t) => t.title === '倒垃圾' && t.date === '2026-11-30')).toHaveLength(1)
+    expect(st().tasks).toHaveLength(2)
+    expect(st().tasks.find((t) => t.id === 'r')).toMatchObject({ done: true, nextId: first!.id })
+  })
+
   it('勾選細項只改那一個細項', () => {
     useAppStore.setState({ tasks: [task({ id: 'a', subtasks: [{ id: 's1', title: 'x', done: false }, { id: 's2', title: 'y', done: false }] })] })
     st().toggleSubtask('a', 's2')

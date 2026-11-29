@@ -213,7 +213,7 @@ function TaskList({
               type="button"
               aria-label={task.done ? t('tasks.markUndone') : t('tasks.markDone')}
               onClick={() => onToggle(task)}
-              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-white ${task.done ? 'border-brand bg-brand' : 'border-[#cfd8d3] bg-paper/60'}`}
+              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-white ${task.done ? 'border-sage bg-sage' : 'border-[#cfd8d3] bg-paper/60'}`}
             >
               {task.done && <Icon name="check" className="size-[1.3em]" />}
             </button>
@@ -301,7 +301,7 @@ function EmptyArt() {
       <path d="M38 46c-9 0-15-6-15-13s6-13 14-13c2-9 10-15 20-15 9 0 17 6 19 14 1 0 2-1 4-1 8 0 14 6 14 14s-6 14-14 14H38z" fill="#dff2e9" />
       <path d="M50 30c3-2 7-2 10 0M74 26c2-1 5-1 7 1" fill="none" stroke="#b9d9c8" strokeWidth="2" strokeLinecap="round" />
       <path d="M92 82C90 70 86 60 78 52" fill="none" stroke="#7d9a86" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M86 66c-9-1-14-7-15-14 8 0 14 5 15 14z" fill="#4a987b" opacity=".85" />
+      <path d="M86 66c-9-1-14-7-15-14 8 0 14 5 15 14z" fill="#527b67" opacity=".85" />
       <path d="M89 74c2-9 9-13 16-13-1 8-7 13-16 13z" fill="#7fb69c" />
       <path d="M82 57c-5-6-4-13 0-18 4 5 5 12 0 18z" fill="#93c2ab" />
       <circle cx="104" cy="22" r="3" fill="#f2d58a" />

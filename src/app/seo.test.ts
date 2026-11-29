@@ -9,10 +9,11 @@ const pngs = import.meta.glob('../../public/og-image.png', { query: '?inline', i
 const meta = (key: string) => html.match(new RegExp(`<meta (?:name|property)="${key.replace(/[.:]/g, '\\$&')}" content="([^"]*)"`))?.[1]
 
 describe('分享預覽與 SEO（index.html）', () => {
-  it('有標題、描述與品牌主色', () => {
+  it('有標題、描述，theme-color 跟頁面底色一致', () => {
     expect(html).toMatch(/<title>ACACIA Everyday[^<]*<\/title>/)
     expect(meta('description')!.length).toBeGreaterThan(30)
-    expect(meta('theme-color')).toBe('#4a987b')
+    // 用頁面底色，讓手機狀態列跟畫面融合
+    expect(meta('theme-color')).toBe('#f7faf8')
     expect(html).toContain(`<link rel="canonical" href="${SITE}/" />`)
   })
 
@@ -49,7 +50,7 @@ describe('PWA manifest', () => {
 
   it('獨立視窗、品牌色與底色', () => {
     expect(m.display).toBe('standalone')
-    expect(m.theme_color).toBe('#4a987b')
+    expect(m.theme_color).toBe('#f7faf8')
     expect(m.background_color).toBe('#f7faf8')
     expect(m.start_url).toBe('/')
   })

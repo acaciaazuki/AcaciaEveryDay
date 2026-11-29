@@ -6,7 +6,7 @@ describe('WCAG 對比度', () => {
   it('黑白是 21:1、同色是 1:1，順序不影響結果', () => {
     expect(getContrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5)
     expect(getContrastRatio('#ffffff', '#000')).toBeCloseTo(21, 5)
-    expect(getContrastRatio('#4a987b', '#4a987b')).toBeCloseTo(1, 5)
+    expect(getContrastRatio('#527b67', '#527b67')).toBeCloseTo(1, 5)
   })
 
   it('跟 WCAG 已知的參考值一致', () => {
@@ -28,7 +28,7 @@ describe('WCAG 對比度', () => {
     const cases: [string, string][] = [
       ['#a8c8b8', '#ffffff'],
       ['#dff2e9', '#f7faf8'],
-      ['#4a987b', '#dff2e9'],
+      ['#7fb69c', '#dff2e9'],
       ['#2f4f43', '#263633'],
       ['#ffd27a', '#fff8e8'],
     ]

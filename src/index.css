@@ -1,19 +1,17 @@
 @import 'tailwindcss';
 
 /*
-  ACACIA 色票：燕麥白底、鼠尾草綠為主色，整體低飽和、安靜。
-  - brand #4a987b 是品牌主色（跟 theme-color、manifest、分享預覽圖一致）。它疊白字的對比只有 3.5:1，
-    所以只用在不放文字的地方（進度條、完成的勾選點）。
-  - sage 是同色系加深的版本，用在按鈕底色與連結文字：白字對比 5.1:1，符合 WCAG AA（4.5:1）。
+  ACACIA 色票：燕麥白底、鼠尾草綠（莫蘭迪綠）為主色，整體低飽和、安靜。
+  主色 #527b67 疊白字對比 4.8:1、當文字疊燕麥白底 4.55:1，都符合 WCAG AA（4.5:1）。
+  品牌主色也是 #527b67（分享預覽圖用同一色）；theme-color 用底色 #f7faf8，讓手機狀態列跟頁面無縫融合。
 */
 @theme {
   --font-sans: 'DM Sans', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
   --color-ink: #263633;
   --color-muted: #858e89;
-  --color-brand: #4a987b;
-  --color-sage: #3a7a62;
+  --color-sage: #527b67;
   --color-sage-light: #dff2e9;
-  --color-sage-dark: #2f6652;
+  --color-sage-dark: #3f6a56;
   --color-mint: #dff2e9;
   --color-line: #e3ebe6;
   --color-paper: #ffffff;

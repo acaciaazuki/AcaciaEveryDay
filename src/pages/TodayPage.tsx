@@ -266,7 +266,7 @@ export function TodayPage() {
             aria-valuenow={rhythm.busyMinutes}
             className="mb-4 h-2.5 overflow-hidden rounded-full bg-[#ebe8e0]"
           >
-            <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(rhythm.busyMinutes / rhythm.totalMinutes) * 100}%` }} />
+            <div className="h-full rounded-full bg-sage transition-[width] duration-500" style={{ width: `${(rhythm.busyMinutes / rhythm.totalMinutes) * 100}%` }} />
           </div>
           {/* 圖例：深綠＝已安排、淺色＝空檔 */}
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-[length:calc(12.5px*var(--fs))] text-[#66726c]">
