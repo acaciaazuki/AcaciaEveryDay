@@ -35,6 +35,23 @@ export const eventSchema = z.object({
   deletedAt: z.number().int().nonnegative().optional().catch(undefined),
 })
 
+/** 待辦的重複週期：none 等同沒設定 */
+export const TASK_RECURRENCES = ['none', 'daily', 'weekly', 'monthly'] as const
+export type TaskRecurrence = (typeof TASK_RECURRENCES)[number]
+/** 預估時長的上限（分鐘）：一整天 */
+export const TASK_DURATION_MAX = 24 * 60
+
+/** 待辦的細項（子任務清單） */
+export const subtaskSchema = z.object({
+  id,
+  title: z.string(),
+  done: z.boolean().default(false),
+})
+
+/**
+ * 待辦（稍後辦）。新增的欄位全部是選填：舊資料沒有這些欄位不用遷移，
+ * 格式壞掉時當作沒有（.catch），不讓整份資料讀取失敗。
+ */
 export const taskSchema = z.object({
   id,
   title: z.string(),
@@ -44,6 +61,19 @@ export const taskSchema = z.object({
   done: z.boolean().default(false),
   titleColor: color,
   bgColor: color,
+  /** 預估時長（分鐘）。有日期與時間、但沒有時長的待辦，今天頁以 30 分鐘計算（見 core/tasks.ts） */
+  durationMinutes: z.number().int().min(1).max(TASK_DURATION_MAX).optional().catch(undefined),
+  /** 細項清單；卡片上顯示「✓ 2/4」 */
+  subtasks: z.array(subtaskSchema).optional().catch(undefined),
+  /** 重複週期：完成時自動建立下一期 */
+  recurrence: z.enum(TASK_RECURRENCES).optional().catch(undefined),
+  /** 完成後自動建立的下一期待辦 id：取消再勾選時不會重複建立 */
+  nextId: z.string().optional().catch(undefined),
+  /**
+   * 移到回收桶的時間（毫秒，跟行程的 deletedAt 相同格式）；沒有表示正常的待辦。
+   * 30 天後自動永久刪除（見 core/tasks.ts 的 purgeExpiredDeletedTasks）
+   */
+  deletedAt: z.number().int().nonnegative().optional().catch(undefined),
 })
 
 export const expenseSchema = z.object({
@@ -333,6 +363,7 @@ export const appDataSchema = z.object({
 
 export type CalendarEvent = z.infer<typeof eventSchema>
 export type Task = z.infer<typeof taskSchema>
+export type Subtask = z.infer<typeof subtaskSchema>
 export type Expense = z.infer<typeof expenseSchema>
 export type Settings = z.infer<typeof settingsSchema>
 export type Reminder = z.infer<typeof reminderSchema>

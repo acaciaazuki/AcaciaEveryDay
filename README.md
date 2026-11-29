@@ -1,31 +1,129 @@
-# ACACIA Everyday（新版）
+# ACACIA Everyday
 
 「你有幾件重要的事，還有足夠的空檔好好呼吸。」
 
-ACACIA Everyday 的 React 19 + Vite 改版：行事曆、今天、稍後辦、購物記帳、最愛地點等個人日常工具。舊版（單一 HTML 檔）仍在 GitHub Pages 上運作，新版使用新網址：**https://acaciaeveryday.pages.dev**
+**🌿 Live Demo：<https://acaciaeveryday.pages.dev>**
+
+ACACIA Everyday 是一個純個人的日常工具：行事曆、今天、稍後辦、購物記帳、最愛地點、庫存與訂閱。沒有廣告、沒有追蹤、沒有自己的伺服器——資料只存在你的裝置，開啟同步時再加上你自己 Google Drive 的應用程式專用資料夾。
+
+## 專案理念
+
+- **溫柔，不催促：**逾期的待辦不用紅字警告，而是問你「想怎麼安排？」；今天頁先告訴你還剩多少空檔，而不是還有多少事沒做。
+- **隱私優先：**沒有後端、沒有帳號系統、沒有分析 SDK。雲端同步只寫進使用者自己的 Google Drive（`appDataFolder`），開發者看不到任何資料。
+- **個人工具：**不做共享空間、成員或跨使用者同步，專心把一個人的日常整理好。
+- **資料是你的：**隨時可以匯出完整 JSON 與 `.ics`，也可以一鍵刪除所有資料。
+
+## 核心功能
+
+| 功能 | 說明 |
+| --- | --- |
+| **今天** | 依起床、就寢時間（可自訂）計算「已安排」與「☁️ 留給自己的空檔」；跨日、跨午夜的行程只算當天那一段，重疊的時段只算一次。**排了時間的今日待辦**也會出現在時間軸（標示「待辦」），並從自由時間扣除（沒填時長以 30 分鐘計算） |
+| **行事曆** | 月曆、跨日與跨午夜行程、批次建立、國定假日匯入（含補假與補班）、購物記帳連動顯示、匯出 `.ics`、「最近刪除」30 天可還原。純個人行事曆，忙碌時段與行程內容不會分享給任何人 |
+| **稍後辦** | 逾期待辦的**溫柔重排提示**（一鍵移到今天，或退回不限期）、**細項清單**（卡片顯示 `✓ 2/4`）、**重複週期**（每天／每週／每月，完成後自動建立下一期）、預估時長、已完成摺疊區、**30 天回收桶**；庫存不足時自動提醒補貨 |
+| **卡片配色** | 8 組鼠尾草系柔和色票一鍵套用，也能自由選色；文字與背景對比低於 WCAG AA（4.5:1）時溫和提示，並可「✨ 自動調整文字深淺」 |
+| **購物記帳** | 數量與單價、多幣別、預算進度、週期固定支出（含分期）批次帶入；依結算週期（每月 10 日到次月 9 日）歸檔成年度記帳本 |
+| **最愛地點** | 插畫風分類圖示、地點搜尋、營業時間、依距離或「今日營業」排序 |
+| **其他** | 防遺漏提醒（到達／離開地點時提醒帶東西）、訂閱與續費、庫存與到期提醒 |
+| **全局搜尋** | `⌘K`／`Ctrl+K` 一次搜尋行程、待辦、記帳（含歸檔）、地點、訂閱、庫存與固定支出 |
+| **多語系** | 介面 6 種語言（繁體中文、日本語、English、한국어、Français、Deutsch） |
+| **PWA** | 可加到主畫面，以獨立視窗開啟；長按圖示有「稍後辦」「行事曆」捷徑 |
+
+## 架構：本機優先，無後端
+
+```
+┌──────────── 你的瀏覽器／iPhone ────────────┐
+│  React 畫面 ─▶ Zustand store ─▶ adapters/kv │      ┌──── 你的 Google Drive ────┐
+│                   │          IndexedDB 或    │ OAuth │  appDataFolder（App 專用）│
+│                   │          iOS 檔案儲存    │◀────▶│   acacia_data_v2.json      │
+│                   └─ syncMeta（逐筆修改紀錄） │      │   acacia_backup_v2.json    │
+└──────────────────────────────────────────────┘      └────────────────────────────┘
+```
+
+- **本機為主：**所有資料先寫進本機（網頁版 IndexedDB、iOS App 檔案），離線也能完整使用。
+- **選擇性同步：**用 Google 登入後，才把單一檔案 `acacia_data_v2.json` 同步到 Drive 的 `appDataFolder`；這個資料夾只有 ACACIA 讀得到，使用者在 Drive 介面也看不到，開發者更沒有任何存取管道。
+- **逐筆合併：**每筆紀錄各自記修改時間（`syncMeta`），兩台裝置各自離線修改後合併，不會整份互相覆蓋（見下方「同步與衝突處理」）。
+- **向後相容：**新欄位一律選填。舊資料（含 Drive 上的同步檔與匯出的 JSON）讀進來時不需要遷移，格式壞掉的選用欄位會當作沒有，不會讓整份資料讀取失敗（`src/core/schema.ts`、`src/core/sanitize.ts`）。
 
 ## 技術棧
 
-- React 19 + TypeScript + Vite，啟用 React Compiler
-- React Router（SPA）
-- Tailwind CSS v4，色票沿用舊版鼠尾草綠
-- Radix UI（對話框）
-- Zustand + persist：狀態管理透過 `src/adapters/storage.ts` 轉接，實際讀寫一律走 `src/adapters/kv/`——網頁版存 IndexedDB，iOS App（Capacitor）存 `Library/acacia/` 的 JSON 檔（見下方「iOS App」）
-- Zod 驗證資料結構，`src/core/migrate.ts` 負責把舊版 `acacia_data` 轉成新版
-- Google Drive 同步：只同步一個檔案 `acacia_data_v2.json`，逐筆合併（見下方「同步與衝突處理」）
-- 匯出：完整資料 JSON（可再匯入）與標準行事曆 `.ics`（`src/core/ics.ts`）
-- react-i18next：介面支援 6 種語言（繁體中文、日本語、English、한국어、Français、Deutsch）；隱私權政策為繁中／日／英三語，韓、法、德顯示英文版
-- Vitest + Testing Library
+| 類別 | 使用 |
+| --- | --- |
+| 框架 | React 19 + TypeScript 7 + Vite 8，啟用 React Compiler |
+| 路由 | React Router 8（SPA） |
+| 樣式 | Tailwind CSS v4，鼠尾草綠色票（`src/index.css`），字體 DM Sans + Noto Sans TC |
+| 狀態與儲存 | Zustand 5 + persist，透過 `src/adapters/kv/` 讀寫 IndexedDB（`idb-keyval`）或 iOS 檔案（Capacitor Filesystem） |
+| 資料驗證 | Zod 4（`src/core/schema.ts`），`src/core/migrate.ts` 負責舊版資料轉換 |
+| 介面元件 | Radix UI Dialog、cmdk（⌘K 搜尋） |
+| 日期與假日 | date-fns；國定假日資料由 `npm run holidays` 預先產生（官方公告資料，加上 `date-holidays` 依法定規則推算）後打包進 App |
+| 多語系 | i18next + react-i18next（6 種語言） |
+| 同步 | Google Identity Services + Drive REST API（`drive.appdata` 權限） |
+| iOS App | Capacitor 8 |
+| 測試與品質 | Vitest + Testing Library + jsdom、oxlint、TypeScript 型別檢查 |
+| 部署 | Cloudflare Pages（`public/_headers`、`public/_redirects`） |
 
-## 開發
+## 本機開發
+
+需要 Node.js 22。
 
 ```sh
 npm install
-npm run dev      # 本機開發
-npm test         # 單元測試
-npm run lint     # oxlint
-npm run build    # 正式建置，輸出到 dist/
+npm run dev        # 本機開發（http://localhost:5173）
 ```
+
+推送前必須全部通過：
+
+```sh
+npx tsc -b         # 型別檢查
+npm run lint       # oxlint
+npm test           # 單元測試（Vitest）
+npm run build      # 正式建置，輸出到 dist/
+```
+
+其他指令：
+
+| 指令 | 用途 |
+| --- | --- |
+| `npm run preview` | 預覽 `dist/` 的正式建置 |
+| `npm run licenses` | 增減或升級套件後重新產生第三方授權清單 |
+| `npm run icons` | 修改 `src/brand/` 的網站圖示後重新產生圖檔 |
+| `npm run og-image` | 重新產生社群分享預覽圖 `public/og-image.png`（1200×630） |
+| `npm run holidays` | 更新打包進 App 的國定假日資料 |
+| `npm run ios:sync`／`ios:open` | 建置並同步到 iOS 專案／用 Xcode 開啟 |
+
+## 環境變數
+
+全部選填，沒設定時使用程式內建的預設值。範本在 [`.env.example`](.env.example)，複製成 `.env.local` 再填寫（`.env*` 已列入 `.gitignore`，只有範本會進版控）：
+
+```sh
+cp .env.example .env.local
+```
+
+| 變數 | 用途 | 沒設定時 |
+| --- | --- | --- |
+| `VITE_GOOGLE_CLIENT_ID` | Google 登入（Drive 同步）的 OAuth 用戶端 ID | 使用程式內建的 ID |
+| `VITE_PLACES_PROXY_URL` | 地點搜尋 Proxy（Cloudflare Worker）網址 | 使用程式內建的網址 |
+| `VITE_SUPPORT_EMAIL` | 隱私權政策的支援信箱 | 使用 acacia.qiqi@gmail.com |
+
+`VITE_*` 會被打包進前端程式碼，任何人都看得到，**只能放公開設定，不可以放任何密鑰**。部署到 Cloudflare Pages 時另外要設 `NODE_VERSION` = `22`（見下方「部署」）。
+
+## 稍後辦的資料欄位
+
+待辦（`taskSchema`）在原本的標題、地點、日期、時間、完成、顏色之外，新增的欄位全部選填，舊資料不用遷移：
+
+| 欄位 | 說明 |
+| --- | --- |
+| `durationMinutes?` | 預估時長（1–1440 分鐘）。有時間但沒時長時，今天頁以 30 分鐘計算 |
+| `subtasks?` | 細項清單 `{ id, title, done }[]` |
+| `recurrence?` | `none`／`daily`／`weekly`／`monthly`。完成時依原本的預定日期推算下一期（每月遇到沒有的日期用月底；逾期很久才完成時推到今天或之後，不會一次補出好幾期），複製標題、地點、顏色、時長與細項（細項重置為未完成） |
+| `nextId?` | 自動建立的下一期 id，取消再勾選時不會重複建立 |
+| `deletedAt?` | 移到回收桶的時間（毫秒，跟行程的「最近刪除」同格式）。滿 30 天由 `purgeExpiredDeletedTasks` 自動清除 |
+
+純函式集中在 `src/core/tasks.ts`（逾期重排、重複週期、回收桶、今天頁時段計算），對比度工具在 `src/core/contrast.ts`（`getContrastRatio`、`suggestTextColor`）。
+
+## 隱私權政策
+
+- 線上版：<https://acaciaeveryday.pages.dev/privacy>（繁中／日文／英文；韓、法、德介面顯示英文版）
+- 全文：`src/pages/privacy/policy.ts`。改到儲存、同步或對外連線時要一起檢查，內容有變更時依 `src/core/consent.ts` 的說明更新 `PRIVACY_VERSION`
 
 ## 授權
 
@@ -72,7 +170,7 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
   - 第三方授權清單：套件升級不會自動要求重新同意；需要時把 `src/core/consent.ts` 的 `LICENSES_VERSION` 改成當天日期。
 - 自動備份：開啟網站與資料變動後，距上次超過 12 小時就在背景建立快照，存在 IndexedDB 的 `acacia-backups`（最多 7 份）；已登入時另外上傳到 Drive 的 `acacia_backup_v2.json`，不動同步檔。邏輯在 `src/core/backup.ts` 與 `src/store/useBackupStore.ts`。
 - 匯出：設定頁「資料備份與搬家」可以「匯出 JSON」（完整資料，可再匯入）與「匯出行事曆（.ics）」（我的行事曆的行程，不含最近刪除，可匯入 Apple 行事曆、Google 日曆、Outlook）。
-- 最近刪除（30 天垃圾桶）：刪除的行程先放進行事曆頁的「最近刪除」，30 天內可以還原，之後自動永久刪除（App 啟動、同步合併後、打開「最近刪除」時清理；`src/core/trash.ts`）。
+- 最近刪除與回收桶（30 天）：刪除的行程先放進行事曆頁的「最近刪除」、刪除的待辦先放進稍後辦頁底部的「回收桶」，30 天內可以還原，之後自動永久刪除（App 啟動、同步合併後、打開「最近刪除」或稍後辦頁面時清理；`src/core/trash.ts`、`src/core/tasks.ts` 的 `purgeExpiredDeletedTasks`）。
 - 設定頁「刪除所有資料」：刪除 Drive 上的 ACACIA 檔案（已登入時）、登出，並清空本機資料與快照（`src/store/deleteAllData.ts`）。
 
 ## 同步與衝突處理
@@ -142,7 +240,7 @@ src/
 
 - **安全：**`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options: DENY`（不能被其他網站嵌入）、`Permissions-Policy`（定位只給本站，用不到的權限關閉）
 - **Google 登入：**`Cross-Origin-Opener-Policy` 必須是 `same-origin-allow-popups`，改成 `same-origin` 會讓登入彈出視窗無法回傳結果
-- **快取：**只有檔名含雜湊的 `/assets/*` 長期快取；HTML 沿用 Cloudflare 預設，每次確認最新版，部署後使用者重新整理就會拿到新版
+- **快取：**只有檔名含雜湊的 `/assets/*` 長期快取；HTML 沿用 Cloudflare 預設，每次確認最新版，部署後使用者重新整理就會拿到新版。`manifest.webmanifest` 每次向伺服器確認新版（`must-revalidate`），分享預覽圖 `og-image.png` 快取一天
 - **CSP（內容安全政策）：**目前沒有設定。Google 登入、Google 字型、Drive API 與地點搜尋 Proxy 都會連外，要列出所有來源並在預覽站測過登入後再加
 
 ### 上線檢查清單
@@ -219,25 +317,34 @@ App 內的處理（`isNativeApp()` 判斷）：
 - [ ] **沒有追蹤、廣告、分析或當機回報 SDK：**`package.json` 的 dependencies 只有畫面、狀態、翻譯與 Capacitor 套件；新增任何會連外的套件前要先檢查
 - [ ] **地點搜尋 Proxy 不記錄使用者資料：**`VITE_PLACES_PROXY_URL` 指向的 Cloudflare Worker 只即時轉送查詢，不記錄或保存搜尋字詞、IP 與任何可識別使用者的資料（關閉 Workers Logs／Logpush）。若這個 Worker 不是自己經營的，搜尋字詞就屬於傳給第三方，要重新評估標示，或改成自己的 Worker
 - [ ] **沒有自己的伺服器接收使用者資料：**同步只寫使用者自己的 Google Drive 應用程式專用資料夾
-- [ ] **資料保留期間與政策一致：**最近刪除 30 天（`src/core/trash.ts` 的 `TRASH_RETENTION_MS`）、同步用的刪除標記 180 天（`src/core/appMerge.ts` 的 `TOMBSTONE_TTL`，政策第 5 節）；改這兩個數字時要一起改政策並更新 `PRIVACY_VERSION`
+- [ ] **資料保留期間與政策一致：**最近刪除與待辦回收桶 30 天（`src/core/trash.ts` 的 `TRASH_RETENTION_MS`，兩者共用）、同步用的刪除標記 180 天（`src/core/appMerge.ts` 的 `TOMBSTONE_TTL`，政策第 5 節）；改這兩個數字時要一起改政策並更新 `PRIVACY_VERSION`
 
 ## 從舊版搬資料
 
-在新版「設定」頁匯入舊版匯出的 JSON。舊版分類（例如「食」「咖啡」）會自動轉成代碼，自訂的記帳類別會保留原文字。
+在新版「設定」頁匯入舊版匯出的 JSON。舊版分類（例如「食」「咖啡」）會自動轉成代碼，自訂的記帳類別會保留原文字。舊版（單一 HTML 檔）仍在 GitHub Pages 上運作。
 
-## 遷移進度
+## Roadmap
 
-- [x] 專案骨架、色票、Layout、多語系
+- [x] 專案骨架、色票、Layout、多語系（6 種語言）
 - [x] 資料結構與舊資料遷移
+- [x] 今天（作息、已安排時數、自由時間）
+- [x] 行事曆（批次建立、跨日與跨午夜行程、國定假日、匯出 `.ics`）
+- [x] 最近刪除（行程 30 天垃圾桶）
 - [x] 稍後辦
-- [x] 設定（語言、匯入 / 匯出）
-- [x] 購物清單與記帳
-- [x] 今天
-- [x] 行事曆（含批次建立）
-- [x] 最愛地點（含地點搜尋）
-- [x] ⌘K 搜尋
-- [x] Google Drive 同步（逐筆合併）
-- [x] 匯出行事曆（.ics）
-- [x] 最近刪除（30 天垃圾桶）
-- [x] 跨日與跨午夜行程
+  - [x] 逾期待辦的溫柔重排提示（移到今天／退回不限期）
+  - [x] 細項清單與重複週期（每天／每週／每月）
+  - [x] 已完成摺疊區與 30 天回收桶
+  - [x] 排了時間的待辦納入今天頁時間軸與自由時間
+  - [x] 柔和色票組與 WCAG 對比度防呆
+- [x] 購物清單與記帳（結算週期歸檔、固定支出與分期）
+- [x] 最愛地點（地點搜尋、依距離與營業時間排序）
+- [x] 防遺漏提醒、訂閱與續費、庫存與到期提醒
+- [x] ⌘K 全局搜尋
+- [x] Google Drive 同步（逐筆合併）與自動備份快照
+- [x] 隱私權政策、使用前同意、刪除所有資料
+- [x] SEO 分享預覽卡片（Open Graph／Twitter Card）與 PWA 捷徑
 - [x] iOS App 儲存層（Capacitor）
+- [ ] 記帳結算週期可自訂開始日（目前固定為每月 10 日）
+- [ ] iOS App 原生 Google 登入（目前 App 內只有本機資料與 iCloud 備份）
+- [ ] 內容安全政策（CSP）標頭
+- [ ] 離線快取（Service Worker）

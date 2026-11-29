@@ -76,7 +76,8 @@
     "todayBadge": "Aujourd’hui",
     "lowStock": "{{count}} article(s) bientôt épuisé(s), pensez à réapprovisionner",
     "dateNav": "Changer de date",
-    "summary": "Résumé du jour"
+    "summary": "Résumé du jour",
+    "taskSource": "Tâche"
   },
   "calendar": {
     "title": "Calendrier",
@@ -221,7 +222,7 @@
   "tasks": {
     "title": "Plus tard",
     "add": "+ Nouvelle tâche",
-    "empty": "Rien à faire",
+    "empty": "La journée est encore bien dégagée. Notez les choses dès qu’elles vous viennent.",
     "pending": "À faire",
     "completed": "Terminé",
     "form": {
@@ -235,7 +236,17 @@
       "color": "Couleur de la carte",
       "titleRequired": "Veuillez saisir une tâche",
       "textColor": "Couleur du texte",
-      "preview": "Aperçu"
+      "preview": "Aperçu",
+      "duration": "Durée estimée",
+      "durationNone": "Non définie",
+      "minutes": "{{count}} min",
+      "durationHint": "Avec seulement une heure, la page Aujourd’hui compte 30 minutes.",
+      "recurrence": "Répétition",
+      "palette": "Palettes douces",
+      "customBg": "Fond personnalisé",
+      "customText": "Couleur du texte personnalisée",
+      "lowContrast": "Le texte et le fond sont proches et peuvent être difficiles à lire (contraste {{ratio}}:1, visez au moins {{min}}:1)",
+      "autoContrast": "✨ Ajuster la teinte du texte"
     },
     "markDone": "Marquer comme terminé",
     "markUndone": "Marquer comme non terminé",
@@ -246,6 +257,52 @@
       "inList": "Dans la liste d’achats ({{count}} {{unit}})",
       "goShopping": "Aller à la liste d’achats",
       "openItem": "Voir le stock de {{name}}"
+    },
+    "quickAdd": "Ajout rapide d’une tâche",
+    "completedCount": "Terminées ({{count}})",
+    "clearCompleted": "Mettre les terminées à la corbeille",
+    "storage": {
+      "local": "Enregistré hors ligne sur cet appareil",
+      "cloud": "Synchronisation cloud connectée",
+      "paused": "Synchronisation en pause · enregistré sur cet appareil",
+      "native": "Enregistré sur cet appareil uniquement",
+      "hint": "Emplacement actuel de vos données. Touchez pour gérer la synchronisation et les sauvegardes JSON dans les réglages"
+    },
+    "overdue": {
+      "title": "☁️ {{count}} choses des derniers jours ne sont pas encore faites. Comment les organiser ?",
+      "hint": "Pas de pression. Déplacez-les toutes à aujourd’hui, ou remettez-les sans échéance.",
+      "moveToday": "Déplacer à aujourd’hui",
+      "unschedule": "Remettre sans échéance",
+      "moveOneToday": "Faire aujourd’hui",
+      "badge": "Des jours précédents",
+      "movedToday": "{{count}} déplacée(s) à aujourd’hui",
+      "unscheduled": "{{count}} remise(s) sans échéance"
+    },
+    "recurrence": {
+      "none": "Ne se répète pas",
+      "daily": "Chaque jour",
+      "weekly": "Chaque semaine",
+      "monthly": "Chaque mois",
+      "created": "Prochaine occurrence créée ({{date}})"
+    },
+    "subtasks": {
+      "title": "Liste de contrôle",
+      "toggle": "Terminer l’élément : {{title}}",
+      "item": "Élément {{n}}",
+      "remove": "Supprimer l’élément : {{title}}",
+      "new": "Nouvel élément",
+      "placeholder": "Découper en petites étapes…",
+      "add": "Ajouter",
+      "progress": "Liste : {{done}}/{{total}} terminés"
+    },
+    "trash": {
+      "title": "Corbeille (conservée 30 jours) · {{count}}",
+      "intro": "Les tâches supprimées restent ici 30 jours, puis sont définitivement supprimées automatiquement.",
+      "restore": "Restaurer",
+      "restored": "« {{title}} » restaurée",
+      "moved": "Mise à la corbeille. Vous pouvez la restaurer pendant 30 jours",
+      "movedMany": "{{count}} tâche(s) terminée(s) mise(s) à la corbeille",
+      "moveTo": "Mettre à la corbeille"
     }
   },
   "shopping": {
@@ -457,6 +514,16 @@
       "olive": "Brun olive",
       "teal": "Bleu canard",
       "caramel": "Caramel"
+    },
+    "palette": {
+      "sageMist": "Brume de sauge",
+      "oatWarm": "Avoine douce",
+      "mintBreeze": "Brise de menthe",
+      "apricot": "Soleil d’abricot",
+      "rosemaryBlue": "Romarin brumeux",
+      "lavenderGray": "Gris lavande",
+      "roseHojicha": "Rose hojicha",
+      "pineDeep": "Pin profond"
     }
   },
   "reminders": {

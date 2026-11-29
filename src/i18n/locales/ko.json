@@ -76,7 +76,8 @@
     "todayBadge": "오늘",
     "lowStock": "재고가 부족한 물품이 {{count}}개 있어요. 구매 계획을 세워 주세요",
     "dateNav": "날짜 변경",
-    "summary": "오늘 요약"
+    "summary": "오늘 요약",
+    "taskSource": "할 일"
   },
   "calendar": {
     "title": "캘린더",
@@ -221,7 +222,7 @@
   "tasks": {
     "title": "나중에 할 일",
     "add": "＋ 할 일 추가",
-    "empty": "현재 할 일이 없어요",
+    "empty": "오늘은 아직 여유로워요. 생각날 때마다 편하게 적어 두세요.",
     "pending": "진행 중",
     "completed": "완료",
     "form": {
@@ -235,7 +236,17 @@
       "color": "카드 배경색",
       "titleRequired": "할 일을 입력해 주세요",
       "textColor": "글자 색",
-      "preview": "미리 보기"
+      "preview": "미리 보기",
+      "duration": "예상 소요 시간",
+      "durationNone": "설정 안 함",
+      "minutes": "{{count}}분",
+      "durationHint": "시간만 입력하면 오늘 페이지에서 30분으로 계산해요.",
+      "recurrence": "반복",
+      "palette": "부드러운 색 조합",
+      "customBg": "배경색 직접 선택",
+      "customText": "글자색 직접 선택",
+      "lowContrast": "글자와 배경 색이 비슷해서 읽기 어려울 수 있어요 (대비 {{ratio}}:1, 최소 {{min}}:1 권장)",
+      "autoContrast": "✨ 글자 명도 자동 조정"
     },
     "markDone": "완료로 표시",
     "markUndone": "미완료로 표시",
@@ -246,6 +257,52 @@
       "inList": "쇼핑 목록에 있음 ({{count}} {{unit}})",
       "goShopping": "쇼핑 목록으로 이동",
       "openItem": "{{name}} 재고 보기"
+    },
+    "quickAdd": "할 일 빠르게 추가",
+    "completedCount": "완료 ({{count}})",
+    "clearCompleted": "완료한 일 휴지통으로",
+    "storage": {
+      "local": "이 기기에 오프라인 저장",
+      "cloud": "클라우드 동기화 연결됨",
+      "paused": "클라우드 동기화 일시 중지 · 이 기기에 저장",
+      "native": "이 기기에만 저장",
+      "hint": "현재 데이터 저장 위치예요. 누르면 설정에서 클라우드 동기화와 JSON 백업을 관리할 수 있어요"
+    },
+    "overdue": {
+      "title": "☁️ 며칠 전 일 {{count}}건이 아직 남아 있어요. 어떻게 할까요?",
+      "hint": "괜찮아요, 천천히 해요. 한꺼번에 오늘로 옮기거나 기한 없는 목록으로 돌려놓을 수 있어요.",
+      "moveToday": "오늘로 옮기기",
+      "unschedule": "기한 없음으로 돌리기",
+      "moveOneToday": "오늘 하기",
+      "badge": "며칠 전 일",
+      "movedToday": "{{count}}건을 오늘로 옮겼어요",
+      "unscheduled": "{{count}}건을 기한 없음으로 돌렸어요"
+    },
+    "recurrence": {
+      "none": "반복 안 함",
+      "daily": "매일",
+      "weekly": "매주",
+      "monthly": "매월",
+      "created": "다음 회차를 만들었어요 ({{date}})"
+    },
+    "subtasks": {
+      "title": "체크리스트",
+      "toggle": "항목 완료: {{title}}",
+      "item": "항목 {{n}}",
+      "remove": "항목 삭제: {{title}}",
+      "new": "항목 추가",
+      "placeholder": "작은 단계로 나눠 보기…",
+      "add": "추가",
+      "progress": "체크리스트 {{done}}/{{total}} 완료"
+    },
+    "trash": {
+      "title": "휴지통 (30일 보관) · {{count}}",
+      "intro": "삭제한 할 일은 여기에 30일 동안 보관된 뒤 자동으로 영구 삭제돼요.",
+      "restore": "복원",
+      "restored": "“{{title}}”을(를) 복원했어요",
+      "moved": "휴지통으로 옮겼어요. 30일 안에 복원할 수 있어요",
+      "movedMany": "완료한 할 일 {{count}}건을 휴지통으로 옮겼어요",
+      "moveTo": "휴지통으로"
     }
   },
   "shopping": {
@@ -457,6 +514,16 @@
       "olive": "올리브 브라운",
       "teal": "청록",
       "caramel": "캐러멜 브라운"
+    },
+    "palette": {
+      "sageMist": "세이지 아침 안개",
+      "oatWarm": "따뜻한 오트",
+      "mintBreeze": "민트 산들바람",
+      "apricot": "살구빛 햇살",
+      "rosemaryBlue": "로즈메리 안개 파랑",
+      "lavenderGray": "라벤더 그레이",
+      "roseHojicha": "로즈 호지차",
+      "pineDeep": "깊은 솔잎 초록"
     }
   },
   "reminders": {

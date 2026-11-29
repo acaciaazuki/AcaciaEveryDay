@@ -99,3 +99,18 @@ export const TEXT_COLORS = [
 ] as const
 
 export const DEFAULT_TEXT_COLOR = TEXT_COLORS[0].color
+
+/**
+ * 待辦卡片的柔和色票組（背景＋文字一鍵套用）：鼠尾草系低彩度配色，文字與背景的對比都在 4.5 以上（測試會檢查）。
+ * key 用來翻譯名稱（colors.palette.<key>），不存進使用者資料；套用後存的是 bgColor 與 titleColor。
+ */
+export const TASK_PALETTES = [
+  { key: 'sageMist', bg: '#e6efe9', txt: '#2f5d4a' },
+  { key: 'oatWarm', bg: '#f6f1e7', txt: '#5b4a32' },
+  { key: 'mintBreeze', bg: '#dff2e9', txt: '#24584a' },
+  { key: 'apricot', bg: '#fde9d9', txt: '#8a4b25' },
+  { key: 'rosemaryBlue', bg: '#e3ebf1', txt: '#34536b' },
+  { key: 'lavenderGray', bg: '#ece8f1', txt: '#574a6e' },
+  { key: 'roseHojicha', bg: '#f3e3df', txt: '#7a3f35' },
+  { key: 'pineDeep', bg: '#2f4f43', txt: '#f1f7f2' },
+] as const

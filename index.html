@@ -63,14 +63,37 @@
       點輸入框自動放大的問題改由 CSS 讓輸入框在手機上至少 16px 解決（見 src/index.css）。
     -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7faf8" />
+    <!-- 瀏覽器網址列與 PWA 標題列的顏色：品牌主色鼠尾草綠（跟 manifest 的 theme_color 一致） -->
+    <meta name="theme-color" content="#4a987b" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <title>ACACIA Everyday</title>
+    <title>ACACIA Everyday｜你的日常，慢慢來就好</title>
+    <!--
+      搜尋引擎與社群分享預覽（LINE、Threads、Discord、Facebook、X）。
+      og:image 要用絕對網址的 PNG（多數平台不支援 SVG），圖檔由 npm run og-image 產生；正式網域變更時這裡的網址要一起改。
+    -->
+    <meta name="description" content="ACACIA Everyday 是無廣告、隱私優先的個人日常工具：行事曆、今天的空檔、稍後辦、購物記帳與最愛地點。資料只存在你的裝置與自己的 Google Drive，慢慢來就好。" />
+    <link rel="canonical" href="https://acaciaeveryday.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ACACIA Everyday" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:title" content="ACACIA Everyday｜你的日常，慢慢來就好" />
+    <meta property="og:description" content="行事曆、今天的空檔、稍後辦、購物記帳與最愛地點。無廣告、無追蹤，資料只存在你的裝置與自己的 Google Drive。" />
+    <meta property="og:url" content="https://acaciaeveryday.pages.dev/" />
+    <meta property="og:image" content="https://acaciaeveryday.pages.dev/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ACACIA Everyday：淺薄荷綠底色上的台灣相思樹枝條，標語「你的日常，慢慢來就好。」" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ACACIA Everyday｜你的日常，慢慢來就好" />
+    <meta name="twitter:description" content="行事曆、今天的空檔、稍後辦、購物記帳與最愛地點。無廣告、無追蹤，資料只存在你的裝置與自己的 Google Drive。" />
+    <meta name="twitter:image" content="https://acaciaeveryday.pages.dev/og-image.png" />
+    <meta name="twitter:image:alt" content="ACACIA Everyday：台灣相思樹枝條與標語「你的日常，慢慢來就好。」" />
   </head>
   <body>
     <script>

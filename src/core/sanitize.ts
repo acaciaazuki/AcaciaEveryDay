@@ -28,3 +28,49 @@ export function sanitizeEvents<T>(events: T): T {
   })
   return (changed ? out : events) as T
 }
+
+const TASK_RECURRENCE_SET: ReadonlySet<unknown> = new Set(['none', 'daily', 'weekly', 'monthly'])
+const validDuration = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 24 * 60
+const validSubtask = (v: unknown) => isObj(v) && typeof v.id === 'string' && v.id !== '' && typeof v.title === 'string'
+
+/**
+ * 待辦的保守清理（跟 sanitizeEvents 一樣只在本機讀回時使用）。只處理新版加的選用欄位，格式不對時當作沒有：
+ * - deletedAt 不是有效的毫秒時間：當作沒有刪除（不讓待辦從清單與回收桶同時消失）
+ * - durationMinutes 不是 1–1440 的整數：當作沒填（今天頁改用預設 30 分鐘）
+ * - recurrence 不認得：當作不重複
+ * - subtasks 不是陣列：當作沒有；陣列裡格式不對的細項略過，done 不是布林值時當作未完成
+ * - nextId 不是字串：當作沒有
+ * 舊資料沒有這些欄位時原樣保留；沒有要清理的時候回傳原本的陣列。
+ */
+export function sanitizeTasks<T>(tasks: T): T {
+  if (!Array.isArray(tasks)) return tasks
+  let changed = false
+  const out = tasks.map((t: unknown) => {
+    if (!isObj(t)) return t
+    const copy: Record<string, unknown> = { ...t }
+    let dirty = false
+    const drop = (k: string) => {
+      delete copy[k]
+      dirty = true
+    }
+    if (copy.deletedAt !== undefined && !validDeletedAt(copy.deletedAt)) drop('deletedAt')
+    if (copy.durationMinutes !== undefined && !validDuration(copy.durationMinutes)) drop('durationMinutes')
+    if (copy.recurrence !== undefined && !TASK_RECURRENCE_SET.has(copy.recurrence)) drop('recurrence')
+    if (copy.nextId !== undefined && typeof copy.nextId !== 'string') drop('nextId')
+    if (copy.subtasks !== undefined) {
+      if (!Array.isArray(copy.subtasks)) drop('subtasks')
+      else {
+        const list = copy.subtasks as unknown[]
+        const fixed = list.filter(validSubtask).map((s) => (typeof (s as Record<string, unknown>).done === 'boolean' ? s : { ...(s as object), done: false }))
+        if (fixed.length !== list.length || fixed.some((s, i) => s !== list[i])) {
+          copy.subtasks = fixed
+          dirty = true
+        }
+      }
+    }
+    if (!dirty) return t
+    changed = true
+    return copy
+  })
+  return (changed ? out : tasks) as T
+}

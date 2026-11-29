@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { openTasks as openTaskList } from '../core/tasks'
 import { useFontScale } from '../hooks/useFontScale'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
@@ -59,7 +60,8 @@ export function Layout() {
 
 function AppShell() {
   const { t } = useTranslation()
-  const openTasks = useAppStore((s) => s.tasks.filter((x) => !x.done).length)
+  // 回收桶裡的待辦不算
+  const openTasks = useAppStore((s) => openTaskList(s.tasks).length)
   const todayISO = toLocalISO(useNow())
   // 側邊欄提示：要汰換／即期或待補貨的用品數
   const invAlerts = useAppStore((s) => s.inventory.filter((x) => isLow(x) || isDue(x, todayISO)).length)

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import headersFile from '../../public/_headers?raw'
+import redirectsFile from '../../public/_redirects?raw'
 
 /** 解析 Cloudflare Pages 的 _headers：路徑一行、底下縮排的「名稱: 值」，# 開頭是註解 */
 function parse(text: string) {
@@ -40,5 +41,17 @@ describe('Cloudflare Pages 回應標頭（public/_headers）', () => {
   it('只有檔名含雜湊的 /assets/* 長期快取；HTML 不快取（沿用 Cloudflare 預設，每次確認最新版）', () => {
     expect(rules.get('/assets/*')!.get('cache-control')).toBe('public, max-age=31536000, immutable')
     expect([...rules.values()].filter((r) => r.get('cache-control')?.includes('immutable'))).toHaveLength(1)
+  })
+
+  it('PWA 設定檔每次確認新版、型別正確；分享預覽圖短期快取（不是 immutable）', () => {
+    const manifest = rules.get('/manifest.webmanifest')!
+    expect(manifest.get('content-type')).toContain('application/manifest+json')
+    expect(manifest.get('cache-control')).toContain('must-revalidate')
+    expect(rules.get('/og-image.png')!.get('cache-control')).toMatch(/max-age=\d+/)
+  })
+
+  it('SPA 路由：直接開 /tasks、/calendar 等網址或重新整理都回 index.html（不會 404）', () => {
+    const lines = redirectsFile.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+    expect(lines.map((l) => l.split(/\s+/))).toContainEqual(['/*', '/index.html', '200'])
   })
 })

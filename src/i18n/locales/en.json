@@ -76,7 +76,8 @@
     "todayBadge": "Today",
     "lowStock": "{{count}} items running low, plan a restock",
     "dateNav": "Change date",
-    "summary": "Today at a glance"
+    "summary": "Today at a glance",
+    "taskSource": "Task"
   },
   "calendar": {
     "title": "Calendar",
@@ -221,7 +222,7 @@
   "tasks": {
     "title": "Later",
     "add": "+ New task",
-    "empty": "Nothing to do",
+    "empty": "Today still feels roomy. Jot things down whenever they come to mind.",
     "pending": "To do",
     "completed": "Done",
     "form": {
@@ -235,7 +236,17 @@
       "color": "Card color",
       "titleRequired": "Please enter a task",
       "textColor": "Text color",
-      "preview": "Preview"
+      "preview": "Preview",
+      "duration": "Estimated time",
+      "durationNone": "Not set",
+      "minutes": "{{count}} min",
+      "durationHint": "With only a time set, the Today page counts it as 30 minutes.",
+      "recurrence": "Repeat",
+      "palette": "Soft palettes",
+      "customBg": "Custom background",
+      "customText": "Custom text color",
+      "lowContrast": "The text and background are quite close and may be hard to read (contrast {{ratio}}:1, aim for at least {{min}}:1)",
+      "autoContrast": "✨ Adjust text shade automatically"
     },
     "markDone": "Mark as done",
     "markUndone": "Mark as not done",
@@ -246,6 +257,52 @@
       "inList": "On shopping list ({{count}} {{unit}})",
       "goShopping": "Go to shopping list",
       "openItem": "View stock for {{name}}"
+    },
+    "quickAdd": "Quick add a task",
+    "completedCount": "Done ({{count}})",
+    "clearCompleted": "Move completed to trash",
+    "storage": {
+      "local": "Saved offline on this device",
+      "cloud": "Cloud sync connected",
+      "paused": "Cloud sync paused · saved on this device",
+      "native": "Saved on this device only",
+      "hint": "Where your data is saved right now. Tap to manage cloud sync and JSON backups in Settings"
+    },
+    "overdue": {
+      "title": "☁️ {{count}} things from the past few days are still open. How would you like to handle them?",
+      "hint": "No rush. Move them all to today, or send them back to your no-deadline list.",
+      "moveToday": "Move to today",
+      "unschedule": "Back to no deadline",
+      "moveOneToday": "Do it today",
+      "badge": "From a few days ago",
+      "movedToday": "Moved {{count}} to today",
+      "unscheduled": "Moved {{count}} back to no deadline"
+    },
+    "recurrence": {
+      "none": "Does not repeat",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "created": "Next one created ({{date}})"
+    },
+    "subtasks": {
+      "title": "Checklist",
+      "toggle": "Complete item: {{title}}",
+      "item": "Item {{n}}",
+      "remove": "Remove item: {{title}}",
+      "new": "New item",
+      "placeholder": "Break it into small steps…",
+      "add": "Add",
+      "progress": "Checklist {{done}}/{{total}} done"
+    },
+    "trash": {
+      "title": "Trash (kept for 30 days) · {{count}}",
+      "intro": "Deleted tasks stay here for 30 days, then are permanently deleted automatically.",
+      "restore": "Restore",
+      "restored": "Restored “{{title}}”",
+      "moved": "Moved to trash. You can restore it within 30 days",
+      "movedMany": "Moved {{count}} completed tasks to trash",
+      "moveTo": "Move to trash"
     }
   },
   "shopping": {
@@ -457,6 +514,16 @@
       "olive": "Olive brown",
       "teal": "Teal",
       "caramel": "Caramel"
+    },
+    "palette": {
+      "sageMist": "Sage Mist",
+      "oatWarm": "Warm Oat",
+      "mintBreeze": "Mint Breeze",
+      "apricot": "Apricot Sun",
+      "rosemaryBlue": "Rosemary Haze",
+      "lavenderGray": "Lavender Gray",
+      "roseHojicha": "Rose Hojicha",
+      "pineDeep": "Deep Pine"
     }
   },
   "reminders": {

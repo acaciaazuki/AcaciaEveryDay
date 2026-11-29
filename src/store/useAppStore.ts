@@ -7,8 +7,10 @@ import { clearCountry, importSets, type HolidayFile, type ImportResult } from '.
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
 import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from '../core/inventory'
 import { migrate } from '../core/migrate'
-import { sanitizeEvents } from '../core/sanitize'
+import { sanitizeEvents, sanitizeTasks } from '../core/sanitize'
 import { purgeExpiredEvents } from '../core/trash'
+import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
+import { toLocalISO } from '../core/date'
 import type { PlaceSort } from '../core/placeSort'
 import { buildImports, importedKeys, rollbackInstallment, type ImportPick } from '../core/recurring'
 import { DEFAULT_CURRENCY, emptyAppData, newId, type AppData, type FontSize, type CalendarEvent, type Expense, type InventoryItem, type Place, type Recurring, type Reminder, type Subscription, type Task } from '../core/schema'
@@ -38,7 +40,7 @@ interface Actions {
   restoreEvents: (events: readonly CalendarEvent[]) => void
   /** 直接從清單移除、不進「最近刪除」：永久刪除，或取消剛建立的行程（批次建立的復原、移到其他行事曆） */
   discardEvents: (ids: readonly string[]) => void
-  /** 清掉在「最近刪除」滿 30 天的行程；回傳清掉的筆數 */
+  /** 清掉在「最近刪除」滿 30 天的行程與回收桶滿 30 天的待辦；回傳清掉的筆數 */
   purgeTrash: (now?: number) => number
   addPlace: (input: PlaceInput) => void
   updatePlace: (id: string, patch: Partial<PlaceInput>) => void
@@ -52,8 +54,26 @@ interface Actions {
   removeReminder: (id: string) => void
   addTask: (input: TaskInput) => void
   updateTask: (id: string, patch: Partial<TaskInput>) => void
-  toggleTask: (id: string) => void
+  /**
+   * 勾選／取消勾選。設有重複週期的待辦完成時自動建立下一期（依原本的預定日期往後推），回傳下一期；
+   * todayISO 預設是今天（測試可以指定）
+   */
+  toggleTask: (id: string, todayISO?: string) => Task | undefined
+  /** 勾選／取消勾選一個細項 */
+  toggleSubtask: (taskId: string, subtaskId: string) => void
+  /** 刪除：移到回收桶（記下刪除時間），30 天內可以復原 */
   removeTask: (id: string) => void
+  /** 一次移到回收桶（例如「清理已完成」）；回傳移入的筆數 */
+  removeTasks: (ids: readonly string[]) => number
+  /** 從回收桶復原 */
+  restoreTask: (id: string) => void
+  /** 永久刪除（不經過回收桶，或從回收桶刪掉） */
+  discardTask: (id: string) => void
+  /**
+   * 逾期未完成的待辦批次重排：'today' 改到今天、'unscheduled' 清掉日期與時間（退回不限期）。
+   * ids 指定只處理哪幾筆（null 表示全部逾期的）；回傳處理的筆數
+   */
+  rescheduleOverdue: (mode: 'today' | 'unscheduled', todayISO: string, ids?: readonly string[] | null) => number
   addExpense: (input: ExpenseInput) => void
   updateExpense: (id: string, patch: Partial<ExpenseInput>) => void
   /** 打勾／取消打勾；對得到庫存用品時會自動補進（或扣回）庫存，回傳庫存變動 */
@@ -174,11 +194,12 @@ export const useAppStore = create<AppState>()(
         setState((s) => ({ events: s.events.filter((x) => !drop.has(x.id)), ...touch() }))
       },
       purgeTrash: (now = Date.now()) => {
-        const before = getState().events
-        const after = purgeExpiredEvents(before, now)
-        if (after === before) return 0
-        setState({ events: [...after], ...touch() })
-        return before.length - after.length
+        const { events, tasks } = getState()
+        const nextEvents = purgeExpiredEvents(events, now)
+        const nextTasks = purgeExpiredDeletedTasks(tasks, now)
+        if (nextEvents === events && nextTasks === tasks) return 0
+        setState({ events: [...nextEvents], tasks: [...nextTasks], ...touch() })
+        return events.length - nextEvents.length + tasks.length - nextTasks.length
       },
       addPlace: (input) => setState((s) => ({ places: [{ id: newId(), ...input }, ...s.places], ...touch() })),
       updatePlace: (id, patch) =>
@@ -213,9 +234,35 @@ export const useAppStore = create<AppState>()(
         setState((s) => ({ tasks: [{ id: newId(), done: false, ...input }, ...s.tasks], ...touch() })),
       updateTask: (id, patch) =>
         setState((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)), ...touch() })),
-      toggleTask: (id) =>
-        setState((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)), ...touch() })),
-      removeTask: (id) => setState((s) => ({ tasks: s.tasks.filter((t) => t.id !== id), ...touch() })),
+      toggleTask: (id, todayISO = toLocalISO()) => {
+        const r = toggleTaskDone(getState().tasks, id, todayISO, newId)
+        setState({ tasks: r.tasks, ...touch() })
+        return r.created
+      },
+      toggleSubtask: (taskId, subtaskId) =>
+        setState((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId && t.subtasks ? { ...t, subtasks: t.subtasks.map((x) => (x.id === subtaskId ? { ...x, done: !x.done } : x)) } : t,
+          ),
+          ...touch(),
+        })),
+      removeTask: (id) => void getState().removeTasks([id]),
+      removeTasks: (ids) => {
+        const before = getState().tasks
+        const after = softDeleteTasks(before, ids, Date.now())
+        const n = after.filter((t, i) => t !== before[i]).length
+        if (n > 0) setState({ tasks: after, ...touch() })
+        return n
+      },
+      restoreTask: (id) => setState((s) => ({ tasks: restoreTaskList(s.tasks, [id]), ...touch() })),
+      discardTask: (id) => setState((s) => ({ tasks: s.tasks.filter((t) => t.id !== id), ...touch() })),
+      rescheduleOverdue: (mode, todayISO, ids = null) => {
+        const before = getState().tasks
+        const after = (mode === 'today' ? moveOverdueToToday : unscheduleOverdue)(before, ids, todayISO)
+        if (after === before) return 0
+        setState({ tasks: [...after], ...touch() })
+        return after.filter((t, i) => t !== before[i]).length
+      },
 
       addExpense: (input) =>
         setState((s) => ({ shopping: [{ id: newId(), done: false, ...input }, ...s.shopping], ...touch() })),
@@ -379,10 +426,17 @@ export const useAppStore = create<AppState>()(
       storage: createJSONStorage(() => webStorage),
       partialize: (s) => s.exportData(),
       // 舊版存的 settings 沒有新欄位（例如 currency），合併時補上預設值，不讓整個 settings 被蓋掉
-      // 行程的刪除時間、結束日期格式壞掉時當作沒有（見 core/sanitize.ts），其他欄位原樣保留
+      // 行程的刪除時間、結束日期，以及待辦新版加的選用欄位（時長、細項、重複、刪除時間）格式壞掉時當作沒有
+      // （見 core/sanitize.ts），其他欄位原樣保留
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>
-        return { ...current, ...p, ...(p.events && { events: sanitizeEvents(p.events) }), settings: { ...current.settings, ...p.settings } }
+        return {
+          ...current,
+          ...p,
+          ...(p.events && { events: sanitizeEvents(p.events) }),
+          ...(p.tasks && { tasks: sanitizeTasks(p.tasks) }),
+          settings: { ...current.settings, ...p.settings },
+        }
       },
       version: 2,
     },

@@ -16,3 +16,12 @@
 # 打包後的檔案名稱含內容雜湊，內容一改檔名就變，可以長期快取
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# PWA 設定檔：檔名固定，每次都向伺服器確認有沒有新版（內容沒變時只回 304，很快）
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
+# 社群分享預覽圖：檔名固定、不常改，快取一天（社群平台本身另有自己的快取）
+/og-image.png
+  Cache-Control: public, max-age=86400
