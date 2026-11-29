@@ -2,7 +2,10 @@
 
 「你有幾件重要的事，還有足夠的空檔好好呼吸。」
 
-ACACIA Everyday 的 React 19 + Vite 改版：行事曆、今天、稍後辦、購物記帳、最愛地點等個人日常工具。舊版（單一 HTML 檔）仍在 GitHub Pages 上運作，新版使用新網址：**https://acaciaeveryday.pages.dev**
+> 📢 **最新版本請前往正式站體驗：[https://acaciaeveryday.pages.dev](https://acaciaeveryday.pages.dev)**  
+> 本儲存庫保留早期 Vanilla JS 概念驗證原型；現行正式版已全面升級為 **React 19 + Vite + Google Drive 雲端同步架構**（請見 `AcaciaEveryDay` 專案）。
+
+---
 
 ## 技術棧
 
