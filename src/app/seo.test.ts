@@ -10,7 +10,7 @@ const meta = (key: string) => html.match(new RegExp(`<meta (?:name|property)="${
 
 describe('分享預覽與 SEO（index.html）', () => {
   it('有標題、描述，theme-color 跟頁面底色一致', () => {
-    expect(html).toMatch(/<title>ACACIA Everyday[^<]*<\/title>/)
+    expect(html).toContain('<title>ACACIA Everyday — 讓今天留一點空白</title>')
     expect(meta('description')!.length).toBeGreaterThan(30)
     // 用頁面底色，讓手機狀態列跟畫面融合
     expect(meta('theme-color')).toBe('#f7faf8')
@@ -25,6 +25,8 @@ describe('分享預覽與 SEO（index.html）', () => {
     expect(meta('og:image')).toBe(`${SITE}/og-image.png`)
     expect(meta('twitter:image')).toBe(meta('og:image'))
     expect(meta('twitter:card')).toBe('summary_large_image')
+    expect(meta('og:title')).toBe('✿ ACACIA Everyday — 讓今天留一點空白')
+    expect(meta('twitter:title')).toBe(meta('og:title'))
   })
 
   it('預覽圖存在而且是 1200×630 的 PNG', () => {
