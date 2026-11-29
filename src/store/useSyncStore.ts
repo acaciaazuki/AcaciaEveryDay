@@ -5,6 +5,7 @@ import { clearStoredToken, fetchProfile, MissingDriveScopeError, restoreToken, s
 import { migrate } from '../core/migrate'
 import { mergeAppDataWithDiff, trackChanges } from '../core/appMerge'
 import { purgeExpiredEvents } from '../core/trash'
+import { purgeExpiredDeletedTasks } from '../core/tasks'
 import type { AppData } from '../core/schema'
 import { useAppStore } from './useAppStore'
 
@@ -60,11 +61,12 @@ async function syncWithDrive(token: string, knownFileId: string | null): Promise
     : local.updatedAt === 0 && !local.syncMeta
       ? { data: cloud, sameAsLocal: false, sameAsRemote: true }
       : mergeAppDataWithDiff(local, cloud, Date.now())
-  // 合併完順便清掉「最近刪除」滿 30 天的行程（另一台裝置刪的也一樣），清理結果跟著寫回雲端
+  // 合併完順便清掉「最近刪除」滿 30 天的行程與回收桶滿 30 天的待辦（另一台裝置刪的也一樣），清理結果跟著寫回雲端
   const now = Date.now()
   const events = purgeExpiredEvents(merged.events, now)
-  if (events !== merged.events) {
-    const purged = { ...merged, events: [...events] }
+  const tasks = purgeExpiredDeletedTasks(merged.tasks, now)
+  if (events !== merged.events || tasks !== merged.tasks) {
+    const purged = { ...merged, events: [...events], tasks: [...tasks] }
     merged = { ...purged, syncMeta: trackChanges(merged, purged, now) }
     sameAsLocal = false
     sameAsRemote = false

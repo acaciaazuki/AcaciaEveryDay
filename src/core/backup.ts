@@ -43,7 +43,8 @@ export const emptyBackupIndex = (): BackupIndex => ({ enabled: true, lastAt: nul
 
 export const countsOf = (d: AppData): SnapshotCounts => ({
   events: d.events.length,
-  tasks: d.tasks.length,
+  // 回收桶裡的待辦不算
+  tasks: d.tasks.filter((t) => t.deletedAt === undefined).length,
   // 記帳本包含已歸檔的週期，一起算
   shopping: d.shopping.length + d.archives.reduce((n, a) => n + a.expenses.length, 0),
   inventory: d.inventory.length,

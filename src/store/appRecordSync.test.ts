@@ -44,7 +44,7 @@ describe('主資料逐筆同步（模擬兩台裝置）', () => {
     st().addTask({ title: '寫報告', loc: '', date: '', time: '' })
     const id = st().tasks[0]!.id
     expect(st().syncMeta!.t[`tasks:${id}`]).toBeGreaterThan(0)
-    st().removeTask(id)
+    st().discardTask(id)
     expect(st().syncMeta!.del[`tasks:${id}`]).toBeGreaterThan(0)
     expect(st().syncMeta!.t).not.toHaveProperty(`tasks:${id}`)
   })
@@ -70,7 +70,7 @@ describe('主資料逐筆同步（模擬兩台裝置）', () => {
     st().addTask({ title: '手機新增', loc: '', date: '', time: '' })
     const phone1 = save()
     use(laptop0)
-    st().removeTask(st().tasks.find((x) => x.title === '繳電費')!.id)
+    st().discardTask(st().tasks.find((x) => x.title === '繳電費')!.id)
     st().addTask({ title: '筆電新增', loc: '', date: '', time: '' })
     const laptop1 = save()
 

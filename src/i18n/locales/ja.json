@@ -76,7 +76,8 @@
     "todayBadge": "今日",
     "lowStock": "{{count}} 件のアイテムが在庫不足です。買い物の予定を立てましょう",
     "dateNav": "日付の切り替え",
-    "summary": "今日のまとめ"
+    "summary": "今日のまとめ",
+    "taskSource": "タスク"
   },
   "calendar": {
     "title": "カレンダー",
@@ -221,7 +222,7 @@
   "tasks": {
     "title": "あとでやる",
     "add": "＋ タスクを追加",
-    "empty": "タスクはありません",
+    "empty": "今日はまだゆったり。思いついたら、いつでも書き留めればだいじょうぶ。",
     "pending": "未完了",
     "completed": "完了",
     "form": {
@@ -235,7 +236,17 @@
       "color": "カード背景色",
       "titleRequired": "タスク名を入力してください",
       "textColor": "文字色",
-      "preview": "プレビュー"
+      "preview": "プレビュー",
+      "duration": "所要時間の目安",
+      "durationNone": "設定しない",
+      "minutes": "{{count}} 分",
+      "durationHint": "時刻だけのときは、「今日」ページで 30 分として予定時間を計算します。",
+      "recurrence": "繰り返し",
+      "palette": "やさしい配色セット",
+      "customBg": "背景色をカスタム",
+      "customText": "文字色をカスタム",
+      "lowContrast": "文字と背景の色が近く、読みにくいかもしれません（コントラスト {{ratio}}:1、推奨 {{min}}:1 以上）",
+      "autoContrast": "✨ 文字の濃さを自動調整"
     },
     "markDone": "完了にする",
     "markUndone": "未完了に戻す",
@@ -246,6 +257,52 @@
       "inList": "買い物リストに追加済み（{{count}} {{unit}}）",
       "goShopping": "買い物リストへ",
       "openItem": "{{name}} の在庫を見る"
+    },
+    "quickAdd": "タスクをすばやく追加",
+    "completedCount": "完了 ({{count}})",
+    "clearCompleted": "完了をまとめてごみ箱へ",
+    "storage": {
+      "local": "この端末にオフライン保存",
+      "cloud": "クラウド同期に接続中",
+      "paused": "クラウド同期を一時停止・データは端末に保存",
+      "native": "この端末だけに保存",
+      "hint": "現在のデータの保存先です。タップすると設定ページでクラウド同期と JSON バックアップを管理できます"
+    },
+    "overdue": {
+      "title": "☁️ 数日前のことが {{count}} 件まだ残っています。どうしましょう？",
+      "hint": "大丈夫、ゆっくりで。まとめて今日に移すか、期限なしの「あとでやる」に戻せます。",
+      "moveToday": "今日に移す",
+      "unschedule": "期限なしに戻す",
+      "moveOneToday": "今日にする",
+      "badge": "数日前のこと",
+      "movedToday": "{{count}} 件を今日に移しました",
+      "unscheduled": "{{count}} 件を期限なしに戻しました"
+    },
+    "recurrence": {
+      "none": "繰り返さない",
+      "daily": "毎日",
+      "weekly": "毎週",
+      "monthly": "毎月",
+      "created": "次回分を作成しました（{{date}}）"
+    },
+    "subtasks": {
+      "title": "チェックリスト",
+      "toggle": "項目を完了：{{title}}",
+      "item": "項目 {{n}}",
+      "remove": "項目を削除：{{title}}",
+      "new": "項目を追加",
+      "placeholder": "小さなステップに分ける…",
+      "add": "追加",
+      "progress": "項目の完了 {{done}}/{{total}}"
+    },
+    "trash": {
+      "title": "ごみ箱（30 日間保存）・{{count}}",
+      "intro": "削除したタスクはここに 30 日間保存され、その後自動的に完全に削除されます。",
+      "restore": "元に戻す",
+      "restored": "「{{title}}」を元に戻しました",
+      "moved": "ごみ箱に移しました。30 日以内なら元に戻せます",
+      "movedMany": "完了したタスク {{count}} 件をごみ箱に移しました",
+      "moveTo": "ごみ箱へ"
     }
   },
   "shopping": {
@@ -457,6 +514,16 @@
       "olive": "オリーブ",
       "teal": "ティール",
       "caramel": "キャラメル"
+    },
+    "palette": {
+      "sageMist": "セージの朝霧",
+      "oatWarm": "オーツの温もり",
+      "mintBreeze": "ミントのそよ風",
+      "apricot": "アプリコットの陽だまり",
+      "rosemaryBlue": "ローズマリーの霧青",
+      "lavenderGray": "ラベンダーグレー",
+      "roseHojicha": "ローズほうじ茶",
+      "pineDeep": "松葉の深緑"
     }
   },
   "reminders": {

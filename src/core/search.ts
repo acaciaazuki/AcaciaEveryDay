@@ -103,6 +103,8 @@ export function searchAll(data: SearchData, query: string, scope: SearchScope, f
 
   if (want('tasks'))
     for (const x of data.tasks) {
+      // 回收桶裡的待辦不出現在搜尋結果
+      if (x.deletedAt !== undefined) continue
       const m = matches(
         {
           fields: [

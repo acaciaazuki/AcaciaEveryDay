@@ -76,7 +76,8 @@
     "todayBadge": "今天",
     "lowStock": "{{count}} 項用品庫存不足，記得安排採購",
     "dateNav": "切換日期",
-    "summary": "今天的摘要"
+    "summary": "今天的摘要",
+    "taskSource": "待辦"
   },
   "calendar": {
     "title": "行事曆",
@@ -221,7 +222,7 @@
   "tasks": {
     "title": "稍後辦",
     "add": "＋ 新增待辦",
-    "empty": "目前沒有待辦事項",
+    "empty": "今天還很寬敞，想到什麼再隨時記下來就好。",
     "pending": "待完成",
     "completed": "已完成",
     "form": {
@@ -235,7 +236,17 @@
       "color": "卡片背景色",
       "titleRequired": "請輸入待辦事項",
       "textColor": "文字顏色",
-      "preview": "預覽"
+      "preview": "預覽",
+      "duration": "預估時長",
+      "durationNone": "不設定",
+      "minutes": "{{count}} 分鐘",
+      "durationHint": "只填時間時，今天頁先以 30 分鐘計算已安排的時數。",
+      "recurrence": "重複",
+      "palette": "柔和色票組",
+      "customBg": "自訂背景色",
+      "customText": "自訂文字色",
+      "lowContrast": "目前文字與背景較接近，閱讀可能吃力（對比 {{ratio}}:1，建議至少 {{min}}:1）",
+      "autoContrast": "✨ 自動調整文字深淺"
     },
     "markDone": "標記為完成",
     "markUndone": "標記為未完成",
@@ -246,6 +257,52 @@
       "inList": "已在購物清單（{{count}} {{unit}}）",
       "goShopping": "前往購物清單",
       "openItem": "查看 {{name}} 的庫存"
+    },
+    "quickAdd": "快速新增待辦",
+    "completedCount": "已完成 ({{count}})",
+    "clearCompleted": "清理已完成（移到回收桶）",
+    "storage": {
+      "local": "本機離線儲存",
+      "cloud": "已連結雲端同步",
+      "paused": "雲端同步暫停・資料在本機",
+      "native": "只存在這台裝置",
+      "hint": "目前的資料儲存狀態；點一下前往設定頁管理雲端同步與 JSON 備份"
+    },
+    "overdue": {
+      "title": "☁️ 有 {{count}} 件前幾天的事還沒完成，想怎麼安排？",
+      "hint": "沒關係，慢慢來。可以一起移到今天，或先放回不限期的稍後辦。",
+      "moveToday": "移到今天",
+      "unschedule": "退回不限期稍後辦",
+      "moveOneToday": "改到今天",
+      "badge": "前幾天的事",
+      "movedToday": "已把 {{count}} 件移到今天",
+      "unscheduled": "已把 {{count}} 件放回不限期的稍後辦"
+    },
+    "recurrence": {
+      "none": "不重複",
+      "daily": "每天",
+      "weekly": "每週",
+      "monthly": "每月",
+      "created": "已建立下一期（{{date}}）"
+    },
+    "subtasks": {
+      "title": "細項清單",
+      "toggle": "完成細項：{{title}}",
+      "item": "細項 {{n}}",
+      "remove": "刪除細項：{{title}}",
+      "new": "新增細項",
+      "placeholder": "再分成小步驟…",
+      "add": "加入",
+      "progress": "細項完成 {{done}}/{{total}}"
+    },
+    "trash": {
+      "title": "回收桶（保留 30 天）・{{count}}",
+      "intro": "刪除的待辦會在這裡保留 30 天，之後自動永久刪除。",
+      "restore": "復原",
+      "restored": "已復原「{{title}}」",
+      "moved": "已移到回收桶，30 天內可以復原",
+      "movedMany": "已把 {{count}} 件已完成的待辦移到回收桶",
+      "moveTo": "移到回收桶"
     }
   },
   "shopping": {
@@ -457,6 +514,16 @@
       "olive": "橄欖棕",
       "teal": "青碧",
       "caramel": "焦糖棕"
+    },
+    "palette": {
+      "sageMist": "鼠尾草晨霧",
+      "oatWarm": "燕麥暖白",
+      "mintBreeze": "薄荷微風",
+      "apricot": "杏桃暖陽",
+      "rosemaryBlue": "迷迭香霧藍",
+      "lavenderGray": "薰衣草灰",
+      "roseHojicha": "玫瑰焙茶",
+      "pineDeep": "松針深綠"
     }
   },
   "reminders": {

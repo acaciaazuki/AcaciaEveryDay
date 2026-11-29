@@ -18,6 +18,7 @@
     "test": "vitest run",
     "licenses": "node scripts/generate-licenses.mjs",
     "icons": "node --experimental-strip-types --no-warnings scripts/generate-icons.mts",
+    "og-image": "node --experimental-strip-types --no-warnings scripts/generate-og-image.mts",
     "holidays": "node scripts/generate-holidays.mjs",
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios"

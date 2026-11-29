@@ -226,7 +226,7 @@ export function CalendarPage() {
                       <span
                         key={it.id}
                         className="size-1.5 rounded-full"
-                        style={{ background: it.kind === 'shopping' ? SHOP_STYLE.dot : it.event.titleColor || '#4a987b' }}
+                        style={{ background: it.kind === 'shopping' ? SHOP_STYLE.dot : it.event.titleColor || '#527b67' }}
                       />
                     ))}
                   </div>

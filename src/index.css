@@ -1,19 +1,23 @@
 @import 'tailwindcss';
 
-/* ACACIA 色票：暖米白底、莫蘭迪綠為主色（白字對比度 4.7 以上），整體低飽和、安靜 */
+/*
+  ACACIA 色票：燕麥白底、鼠尾草綠（莫蘭迪綠）為主色，整體低飽和、安靜。
+  主色 #527b67 疊白字對比 4.8:1、當文字疊燕麥白底 4.55:1，都符合 WCAG AA（4.5:1）。
+  品牌主色也是 #527b67（分享預覽圖用同一色）；theme-color 用底色 #f7faf8，讓手機狀態列跟頁面無縫融合。
+*/
 @theme {
   --font-sans: 'DM Sans', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
-  --color-ink: #2e3a35;
+  --color-ink: #263633;
   --color-muted: #858e89;
   --color-sage: #527b67;
-  --color-sage-light: #e7efe9;
+  --color-sage-light: #dff2e9;
   --color-sage-dark: #3f6a56;
-  --color-mint: #dfe8e1;
-  --color-line: #ebe8e1;
+  --color-mint: #dff2e9;
+  --color-line: #e3ebe6;
   --color-paper: #ffffff;
   --color-weekend: #fcf5d7;
   --color-weekend-hover: #f8eec3;
-  --color-oat: #f6f4ef;
+  --color-oat: #f7faf8;
   /* 今天頁問候橫幅的莫蘭迪灰綠，略深於頁面底色 */
   --color-moss: #dfe7df;
   --color-moss-deep: #d3ded5;

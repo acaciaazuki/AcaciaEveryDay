@@ -25,8 +25,11 @@ import { useHolidaysByDate } from '../hooks/useHolidays'
 import type { HolidayEntry } from '../core/holidays'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
+import { liveTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
 
 type View = 'day' | 'week' | 'two'
+/** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往稍後辦） */
+type TimelineItem = AgendaItem | { kind: 'task'; id: string; start: string; entry: ScheduledTask }
 const VIEW_DAYS: Record<View, number> = { day: 1, week: 7, two: 14 }
 const VIEWS: View[] = ['day', 'week', 'two']
 // 相對今天的天數 → 翻譯 key（昨天、明天、後天、大後天）
@@ -53,7 +56,8 @@ export function TodayPage() {
   const range = useRangeText()
   // 「最近刪除」裡的行程不顯示
   const allEvents = useAppStore((s) => liveEvents(s.events))
-  const tasks = useAppStore((s) => s.tasks)
+  // 回收桶裡的待辦不算
+  const tasks = useAppStore((s) => liveTasks(s.tasks))
   const settings = useAppStore((s) => s.settings)
   const { wake, sleep } = rhythmTimes(settings)
   const [editingRhythm, setEditingRhythm] = useState(false)
@@ -72,11 +76,25 @@ export function TodayPage() {
   const viewDate = new Date(`${viewISO}T00:00`)
   const span = VIEW_DAYS[view]
   const days = dateRange(viewISO, span)
-  // 節奏與空檔：依當天的個人行程計算
-  // 跨日（含跨午夜）的行程只算這一天那一段
-  const busyOn = (d: string) => busyTimesOnDay(allEvents, d)
+  // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）計算
+  // 跨日（含跨午夜）的行程只算這一天那一段；待辦跟行程重疊的時段只算一次（dayRhythm 會合併重疊），不會重複扣除
+  const tasksOn = (d: string) => scheduledTasksOn(tasks, d)
+  const busyOn = (d: string) => [...busyTimesOnDay(allEvents, d), ...tasksOn(d).map(({ start, end }) => ({ start, end }))]
   const agenda = (d: string) => agendaOn(allEvents, shopByDate, d)
-  const items = agenda(viewISO)
+  /** 時間軸：行程與購物記帳，加上排了時間的待辦，依開始時間排序（同一時間時行程在前） */
+  const timeline = (d: string): TimelineItem[] => {
+    const list: TimelineItem[] = agenda(d)
+    const extra = tasksOn(d).map((x): TimelineItem => ({ kind: 'task', id: `task-${x.task.id}`, start: x.start, entry: x }))
+    if (extra.length === 0) return list
+    // 跨日行程維持排在最前面（跟行事曆一樣），其餘依開始時間穩定排序
+    const isMulti = (i: TimelineItem) => i.kind === 'event' && i.span.pos !== 'single'
+    const multi = list.filter(isMulti)
+    const rest = [...list.filter((i) => !isMulti(i)), ...extra]
+    const order = new Map(rest.map((i, n) => [i, n]))
+    rest.sort((a, b) => a.start.localeCompare(b.start) || order.get(a)! - order.get(b)!)
+    return [...multi, ...rest]
+  }
+  const items = timeline(viewISO)
   // 行程數包含購物；節奏與自由時間只看一般行程（購物記帳只有時間點，沒有結束時間）
   const rangeCount = days.reduce((n, d) => n + agenda(d).length, 0)
   const openTasks = tasks.filter((x) => !x.done)
@@ -154,7 +172,7 @@ export function TodayPage() {
             </ul>
           )}
           {view !== 'day' ? (
-            <RangeList days={days} agenda={agenda} holidays={(d) => holidaysByDate.get(d) ?? []} lng={lng} todayISO={todayISO} onEdit={setEditing} onShop={setViewingShop} />
+            <RangeList days={days} agenda={timeline} holidays={(d) => holidaysByDate.get(d) ?? []} lng={lng} todayISO={todayISO} onEdit={setEditing} onShop={setViewingShop} />
           ) : items.length === 0 ? (
             <button type="button" onClick={() => setEditing('new')} className="w-full rounded-xl border border-dashed border-line py-8 text-center text-muted hover:bg-oat">
               {offset === 0 ? t('today.timelineEmpty') : t('today.timelineEmptyOther')}
@@ -163,6 +181,17 @@ export function TodayPage() {
             <ol className="grid gap-4">
               {items.map((it, i) => {
                 const next = items.at(i + 1)
+                if (it.kind === 'task')
+                  return (
+                    <li key={it.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
+                      <TimelineTime hhmm={it.start} />
+                      <span aria-hidden className="relative z-10 grid size-[calc(36px*var(--fs))] place-items-center rounded-full bg-[#eef6f0] text-sage-dark ring-4 ring-paper">
+                        <Icon name="tasks" className="size-[1.4em]" />
+                      </span>
+                      {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[#e1eae5]" />}
+                      <TimelineTaskCard entry={it.entry} />
+                    </li>
+                  )
                 if (it.kind === 'shopping')
                   return (
                     <li key={it.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
@@ -293,7 +322,7 @@ function RangeList({
   onShop,
 }: {
   days: string[]
-  agenda: (iso: string) => AgendaItem[]
+  agenda: (iso: string) => TimelineItem[]
   holidays: (iso: string) => HolidayEntry[]
   lng: string | undefined
   todayISO: string
@@ -326,6 +355,12 @@ function RangeList({
                   </li>
                 ))}
                 {evs.map((it) => {
+                  if (it.kind === 'task')
+                    return (
+                      <li key={it.id}>
+                        <TimelineTaskCard compact entry={it.entry} />
+                      </li>
+                    )
                   if (it.kind === 'shopping')
                     return (
                       <li key={it.id}>
@@ -360,6 +395,36 @@ function RangeList({
   )
 }
 
+/**
+ * 時間軸上排了時間的待辦：標示來源「待辦」與預估時段，點了前往稍後辦編輯。
+ * 不能在這裡改時間（待辦的資料只在稍後辦維護），跟購物記帳一樣是連動顯示。
+ */
+function TimelineTaskCard({ entry, compact = false }: { entry: ScheduledTask; compact?: boolean }) {
+  const { t } = useTranslation()
+  const { task, start, end } = entry
+  const bg = task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0'
+  return (
+    <Link
+      to={`/tasks?open=${encodeURIComponent(task.id)}`}
+      data-timeline-task={task.id}
+      className={`block rounded-xl border border-dashed border-[#cfdcd4] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-5 py-4'}`}
+      style={{ background: bg }}
+    >
+      <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-paper/70 px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark">
+        <Icon name="tasks" className="size-[1.3em]" />
+        {t('today.taskSource')}
+      </span>
+      <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: task.titleColor || 'var(--color-ink)' }}>
+        {task.title}
+      </strong>
+      <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
+        {formatTime(start)}–{formatTime(end)}
+        {task.loc && ` · ${task.loc}`}
+      </small>
+    </Link>
+  )
+}
+
 function diffMin(a: string, b: string) {
   const m = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5))
   return m(b) - m(a)
@@ -367,7 +432,7 @@ function diffMin(a: string, b: string) {
 
 function QuickTasks({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
-  const tasks = useAppStore((s) => s.tasks)
+  const tasks = useAppStore((s) => liveTasks(s.tasks))
   const toggleTask = useAppStore((s) => s.toggleTask)
   const addTask = useAppStore((s) => s.addTask)
   const [open, setOpen] = useState(false)

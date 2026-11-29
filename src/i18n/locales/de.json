@@ -76,7 +76,8 @@
     "todayBadge": "Heute",
     "lowStock": "Artikel mit geringem Bestand: {{count}}. Plane Nachschub ein",
     "dateNav": "Datum wechseln",
-    "summary": "Heute im Überblick"
+    "summary": "Heute im Überblick",
+    "taskSource": "Aufgabe"
   },
   "calendar": {
     "title": "Kalender",
@@ -221,7 +222,7 @@
   "tasks": {
     "title": "Später",
     "add": "+ Neue Aufgabe",
-    "empty": "Nichts zu tun",
+    "empty": "Heute ist noch viel Luft. Schreib einfach auf, was dir in den Sinn kommt.",
     "pending": "Offen",
     "completed": "Erledigt",
     "form": {
@@ -235,7 +236,17 @@
       "color": "Kartenfarbe",
       "titleRequired": "Bitte gib eine Aufgabe ein",
       "textColor": "Textfarbe",
-      "preview": "Vorschau"
+      "preview": "Vorschau",
+      "duration": "Geschätzte Dauer",
+      "durationNone": "Nicht festgelegt",
+      "minutes": "{{count}} Min.",
+      "durationHint": "Nur mit Uhrzeit rechnet die Heute-Seite mit 30 Minuten.",
+      "recurrence": "Wiederholen",
+      "palette": "Sanfte Farbpaletten",
+      "customBg": "Eigener Hintergrund",
+      "customText": "Eigene Textfarbe",
+      "lowContrast": "Text und Hintergrund sind sich sehr ähnlich und schwer lesbar (Kontrast {{ratio}}:1, empfohlen mindestens {{min}}:1)",
+      "autoContrast": "✨ Textton automatisch anpassen"
     },
     "markDone": "Als erledigt markieren",
     "markUndone": "Als offen markieren",
@@ -246,6 +257,52 @@
       "inList": "Auf der Einkaufsliste ({{count}} {{unit}})",
       "goShopping": "Zur Einkaufsliste",
       "openItem": "Bestand von {{name}} ansehen"
+    },
+    "quickAdd": "Aufgabe schnell hinzufügen",
+    "completedCount": "Erledigt ({{count}})",
+    "clearCompleted": "Erledigte in den Papierkorb",
+    "storage": {
+      "local": "Offline auf diesem Gerät gespeichert",
+      "cloud": "Cloud-Synchronisierung verbunden",
+      "paused": "Synchronisierung pausiert · auf diesem Gerät gespeichert",
+      "native": "Nur auf diesem Gerät gespeichert",
+      "hint": "Wo deine Daten gerade gespeichert sind. Tippen, um Cloud-Synchronisierung und JSON-Sicherungen in den Einstellungen zu verwalten"
+    },
+    "overdue": {
+      "title": "☁️ {{count}} Dinge der letzten Tage sind noch offen. Wie möchtest du sie einplanen?",
+      "hint": "Ganz in Ruhe. Verschiebe alle auf heute oder lege sie ohne Termin zurück.",
+      "moveToday": "Auf heute verschieben",
+      "unschedule": "Ohne Termin zurücklegen",
+      "moveOneToday": "Heute erledigen",
+      "badge": "Von den letzten Tagen",
+      "movedToday": "{{count}} auf heute verschoben",
+      "unscheduled": "{{count}} ohne Termin zurückgelegt"
+    },
+    "recurrence": {
+      "none": "Keine Wiederholung",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich",
+      "created": "Nächster Termin angelegt ({{date}})"
+    },
+    "subtasks": {
+      "title": "Checkliste",
+      "toggle": "Punkt erledigen: {{title}}",
+      "item": "Punkt {{n}}",
+      "remove": "Punkt löschen: {{title}}",
+      "new": "Neuer Punkt",
+      "placeholder": "In kleine Schritte aufteilen…",
+      "add": "Hinzufügen",
+      "progress": "Checkliste {{done}}/{{total}} erledigt"
+    },
+    "trash": {
+      "title": "Papierkorb (30 Tage aufbewahrt) · {{count}}",
+      "intro": "Gelöschte Aufgaben bleiben hier 30 Tage und werden danach automatisch endgültig gelöscht.",
+      "restore": "Wiederherstellen",
+      "restored": "„{{title}}“ wiederhergestellt",
+      "moved": "In den Papierkorb verschoben. Innerhalb von 30 Tagen wiederherstellbar",
+      "movedMany": "{{count}} erledigte Aufgaben in den Papierkorb verschoben",
+      "moveTo": "In den Papierkorb"
     }
   },
   "shopping": {
@@ -457,6 +514,16 @@
       "olive": "Olivbraun",
       "teal": "Petrol",
       "caramel": "Karamell"
+    },
+    "palette": {
+      "sageMist": "Salbei-Morgennebel",
+      "oatWarm": "Warmer Hafer",
+      "mintBreeze": "Minzbrise",
+      "apricot": "Aprikosensonne",
+      "rosemaryBlue": "Rosmarin-Nebelblau",
+      "lavenderGray": "Lavendelgrau",
+      "roseHojicha": "Rosen-Hojicha",
+      "pineDeep": "Tiefes Kiefergrün"
     }
   },
   "reminders": {

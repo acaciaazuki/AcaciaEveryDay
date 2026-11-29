@@ -1,18 +1,38 @@
 {
+  "id": "/",
   "name": "ACACIA Everyday",
   "short_name": "ACACIA",
-  "description": "ACACIA Everyday 個人行程與生活整理",
+  "description": "無廣告、隱私優先的個人日常工具：行事曆、今天的空檔、稍後辦、購物記帳與最愛地點",
   "lang": "zh-TW",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#f7faf8",
   "theme_color": "#f7faf8",
+  "categories": ["productivity", "lifestyle", "utilities"],
   "icons": [
     { "src": "/icon-192.png?v=865bb7f7", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png?v=865bb7f7", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icon-maskable-192.png?v=865bb7f7", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "/icon-maskable-512.png?v=865bb7f7", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/favicon.svg?v=865bb7f7", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "稍後辦",
+      "short_name": "稍後辦",
+      "description": "打開稍後辦，記下想做的事",
+      "url": "/tasks",
+      "icons": [{ "src": "/icon-192.png?v=865bb7f7", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "行事曆",
+      "short_name": "行事曆",
+      "description": "打開行事曆，查看與安排行程",
+      "url": "/calendar",
+      "icons": [{ "src": "/icon-192.png?v=865bb7f7", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

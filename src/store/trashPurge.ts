@@ -1,7 +1,7 @@
 import { useAppStore } from './useAppStore'
 
 /**
- * 「最近刪除」滿 30 天的自動清理（不需要伺服器排程）：
+ * 「最近刪除」（行程）與待辦回收桶滿 30 天的自動清理（不需要伺服器排程）：
  * - App 啟動、主資料讀取完成時（startTrashPurge）
  * - 雲端同步合併之後（useSyncStore 處理，清理結果會跟著寫回雲端）
  * - 打開「最近刪除」時（TrashDialog）
