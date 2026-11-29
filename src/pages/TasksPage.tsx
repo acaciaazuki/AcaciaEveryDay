@@ -213,7 +213,7 @@ function TaskList({
               type="button"
               aria-label={task.done ? t('tasks.markUndone') : t('tasks.markDone')}
               onClick={() => onToggle(task)}
-              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-white ${task.done ? 'border-sage bg-sage' : 'border-[#cfd8d3] bg-paper/60'}`}
+              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-white ${task.done ? 'border-brand bg-brand' : 'border-[#cfd8d3] bg-paper/60'}`}
             >
               {task.done && <Icon name="check" className="size-[1.3em]" />}
             </button>
