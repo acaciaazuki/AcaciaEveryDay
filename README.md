@@ -1,67 +1,92 @@
-# ACACIA Everyday
+# ✿ ACACIA Everyday
 
-「你有幾件重要的事，還有足夠的空檔好好呼吸。」
+> **「你有幾件重要的事，還有足夠的空檔好好呼吸。」**
 
-**🌿 Live Demo：<https://acaciaeveryday.pages.dev>**
+[![Live Demo](https://img.shields.io/badge/Live_Demo-acaciaeveryday.pages.dev-4a987b?style=flat-square)](https://acaciaeveryday.pages.dev)
+[![Tasks](https://img.shields.io/badge/Quick_Entry-%2Ftasks-dff2e9?style=flat-square&labelColor=263633)](https://acaciaeveryday.pages.dev/tasks)
+[![Frontend](https://img.shields.io/badge/Stack-React_19_%2B_Vite-61dafb?style=flat-square&labelColor=263633)](https://react.dev/)
+[![Privacy](https://img.shields.io/badge/Data-Local--First_%2B_Google_Drive_AppData-4a987b?style=flat-square)](https://acaciaeveryday.pages.dev/privacy)
 
-ACACIA Everyday 是一個純個人的日常工具：行事曆、今天、稍後辦、購物記帳、最愛地點、庫存與訂閱。沒有廣告、沒有追蹤、沒有自己的伺服器——資料只存在你的裝置，開啟同步時再加上你自己 Google Drive 的應用程式專用資料夾。
+**ACACIA Everyday** 是一款主打「溫柔、留白、無壓力」的個人生活中樞 Web App。
+不同於強調把時間填滿、容易引發焦慮的效率工具，ACACIA 把**每日時間軸、行事曆、稍後辦、購物記帳、最愛地點、庫存與訂閱**整合在柔和的鼠尾草綠介面裡，幫你在忙碌與空白之間找回自己的生活節奏。
 
-## 專案理念
+🔗 **線上體驗**：<https://acaciaeveryday.pages.dev>
 
-- **溫柔，不催促：**逾期的待辦不用紅字警告，而是問你「想怎麼安排？」；今天頁先告訴你還剩多少空檔，而不是還有多少事沒做。
-- **隱私優先：**沒有後端、沒有帳號系統、沒有分析 SDK。雲端同步只寫進使用者自己的 Google Drive（`appDataFolder`），開發者看不到任何資料。
-- **個人工具：**不做共享空間、成員或跨使用者同步，專心把一個人的日常整理好。
-- **資料是你的：**隨時可以匯出完整 JSON 與 `.ics`，也可以一鍵刪除所有資料。
+---
 
-## 核心功能
+## 🎯 核心理念
 
-| 功能 | 說明 |
-| --- | --- |
-| **今天** | 依起床、就寢時間（可自訂）計算「已安排」與「☁️ 留給自己的空檔」；跨日、跨午夜的行程只算當天那一段，重疊的時段只算一次。**排了時間的今日待辦**也會出現在時間軸（標示「待辦」），並從自由時間扣除（沒填時長以 30 分鐘計算） |
-| **行事曆** | 月曆、跨日與跨午夜行程、批次建立、國定假日匯入（含補假與補班）、購物記帳連動顯示、匯出 `.ics`、「最近刪除」30 天可還原。純個人行事曆，忙碌時段與行程內容不會分享給任何人 |
-| **稍後辦** | 逾期待辦的**溫柔重排提示**（一鍵移到今天，或退回不限期）、**細項清單**（卡片顯示 `✓ 2/4`）、**重複週期**（每天／每週／每月，完成後自動建立下一期）、預估時長、已完成摺疊區、**30 天回收桶**；庫存不足時自動提醒補貨 |
-| **卡片配色** | 8 組鼠尾草系柔和色票一鍵套用，也能自由選色；文字與背景對比低於 WCAG AA（4.5:1）時溫和提示，並可「✨ 自動調整文字深淺」 |
-| **購物記帳** | 數量與單價、多幣別、預算進度、週期固定支出（含分期）批次帶入；依結算週期（每月 10 日到次月 9 日）歸檔成年度記帳本 |
-| **最愛地點** | 插畫風分類圖示、地點搜尋、營業時間、依距離或「今日營業」排序 |
-| **其他** | 防遺漏提醒（到達／離開地點時提醒帶東西）、訂閱與續費、庫存與到期提醒 |
-| **全局搜尋** | `⌘K`／`Ctrl+K` 一次搜尋行程、待辦、記帳（含歸檔）、地點、訂閱、庫存與固定支出 |
-| **多語系** | 介面 6 種語言（繁體中文、日本語、English、한국어、Français、Deutsch） |
-| **PWA** | 可加到主畫面，以獨立視窗開啟；長按圖示有「稍後辦」「行事曆」捷徑 |
+- **☁️ 溫柔的生產力**：不以塞滿行程為目標，而是動態計算今天「**還有多少自由時間**」，鼓勵適度留白。
+- **🌿 All-in-One 生活中樞**：行程、待辦、購物記帳、地點收藏、庫存與訂閱一站整合，不必在好幾個 App 之間切換。
+- **🔒 隱私優先、無自建後端（Local-First & Serverless Sync）**：預設只存在本機，離線也能完整使用；用 Google 帳號登入後，資料只透過 HTTPS 同步到你個人 Google Drive 的應用程式專用隱藏資料夾（`appDataFolder`）。我們沒有自己的伺服器或資料庫，看不到任何行程與帳務。
+- **👤 純個人工具**：不做共享空間、成員或跨使用者同步，專心把一個人的日常整理好。
 
-## 架構：本機優先，無後端
+---
 
-```
-┌──────────── 你的瀏覽器／iPhone ────────────┐
-│  React 畫面 ─▶ Zustand store ─▶ adapters/kv │      ┌──── 你的 Google Drive ────┐
-│                   │          IndexedDB 或    │ OAuth │  appDataFolder（App 專用）│
-│                   │          iOS 檔案儲存    │◀────▶│   acacia_data_v2.json      │
-│                   └─ syncMeta（逐筆修改紀錄） │      │   acacia_backup_v2.json    │
-└──────────────────────────────────────────────┘      └────────────────────────────┘
-```
+## ✨ 功能亮點
 
-- **本機為主：**所有資料先寫進本機（網頁版 IndexedDB、iOS App 檔案），離線也能完整使用。
-- **選擇性同步：**用 Google 登入後，才把單一檔案 `acacia_data_v2.json` 同步到 Drive 的 `appDataFolder`；這個資料夾只有 ACACIA 讀得到，使用者在 Drive 介面也看不到，開發者更沒有任何存取管道。
-- **逐筆合併：**每筆紀錄各自記修改時間（`syncMeta`），兩台裝置各自離線修改後合併，不會整份互相覆蓋（見下方「同步與衝突處理」）。
-- **向後相容：**新欄位一律選填。舊資料（含 Drive 上的同步檔與匯出的 JSON）讀進來時不需要遷移，格式壞掉的選用欄位會當作沒有，不會讓整份資料讀取失敗（`src/core/schema.ts`、`src/core/sanitize.ts`）。
+### 1. ◷ 今天（Today）
+- **每日迎賓面板**：依時段給予溫柔問候，即時統計「行程數」、「待辦數」與「自由時間」。
+- **留白時間軸**：依你設定的作息（預設 `07:00–23:00`）計算已安排時數，並在行程之間標示「☁️ 留給自己的空檔」。排了時間的今日待辦也會出現在時間軸（標示「待辦」）並從自由時間扣除，跟行程重疊的時段只算一次。
+- **順手完成（Quick Tasks）**：隨時記下腦中閃過的小事，零阻力快速登錄。
 
-## 技術棧
+### 2. ▦ 行事曆（Calendar）
+- **柔和月曆**：跨日與跨午夜行程、批次建立日常行程、國定假日匯入（含補假與補班），購物記帳依日期連動顯示。
+- **純個人、保護隱私**：只有你自己的行事曆，行程與忙碌時段不會分享給任何人。（早期版本的共享空間與忙碌時段同步已整個移除，見下方「已移除的共享行事曆」。）
+- **視覺客製化與資料出口**：自訂文字色與卡片背景色、「最近刪除」30 天可還原，以及標準 `.ics` 行事曆匯出。
 
-| 類別 | 使用 |
-| --- | --- |
-| 框架 | React 19 + TypeScript 7 + Vite 8，啟用 React Compiler |
-| 路由 | React Router 8（SPA） |
-| 樣式 | Tailwind CSS v4，鼠尾草綠色票（`src/index.css`），字體 DM Sans + Noto Sans TC |
-| 狀態與儲存 | Zustand 5 + persist，透過 `src/adapters/kv/` 讀寫 IndexedDB（`idb-keyval`）或 iOS 檔案（Capacitor Filesystem） |
-| 資料驗證 | Zod 4（`src/core/schema.ts`），`src/core/migrate.ts` 負責舊版資料轉換 |
-| 介面元件 | Radix UI Dialog、cmdk（⌘K 搜尋） |
-| 日期與假日 | date-fns；國定假日資料由 `npm run holidays` 預先產生（官方公告資料，加上 `date-holidays` 依法定規則推算）後打包進 App |
-| 多語系 | i18next + react-i18next（6 種語言） |
-| 同步 | Google Identity Services + Drive REST API（`drive.appdata` 權限） |
-| iOS App | Capacitor 8 |
-| 測試與品質 | Vitest + Testing Library + jsdom、oxlint、TypeScript 型別檢查 |
-| 部署 | Cloudflare Pages（`public/_headers`、`public/_redirects`） |
+### 3. ☑ 稍後辦（Tasks）
+- **無壓力任務整理**：記錄名稱、地點、預定日期時間、預估時長、細項清單（Checklist）與重複週期（每天／每週／每月，完成後自動建立下一期）。
+- **溫柔逾期重排**：前幾天沒做完的事不顯示刺眼紅字，可以一鍵「移到今天」或「退回不限期稍後辦」。
+- **柔和色票與對比防呆**：8 組鼠尾草系柔和色票一鍵套用，也能自由選色；文字與背景對比低於 4.5:1 時提示並可自動調整。另有已完成摺疊區與 30 天回收桶。
+- **庫存不足提醒**：低於安全庫存的用品自動出現在這裡，一鍵加入購物清單。
 
-## 本機開發
+### 4. 💰 購物記帳 & 🛒 購物清單（Ledger & Shopping）
+- **結算週期**：以每月 10 日到次月 9 日為一期，統計當期分類小計、總支出與預算進度；已結束的週期可以歸檔成年度記帳本。（目前週期固定，可自訂開始日列在 Roadmap。）
+- **插畫分類圖示**：飲食、服飾、居住、交通、教育、休閒、股票、貸款、保險等，「其他」可以自訂類別名稱。
+- **購物清單**：待購／已購打勾、商店與金額、數量與單價、多幣別；買到的用品自動補進庫存。
+- **週期固定支出**：手機月費、分期付款等範本，每期一鍵批次帶入。
+
+### 5. ⌖ 最愛地點（Saved Places）
+- **多類別生活書籤**：餐廳、咖啡廳、甜點店、飲料店、診所、超商、書店、服飾店、公園、景點、學校、市集等。
+- **插畫風分類圖示**：不用冰冷的大頭針，依類別呈現插畫圖示；可記錄地址、營業時間與筆記。
+- **搜尋與導航**：新增時可搜尋地點帶入名稱、地址與營業時間；一鍵開啟 Google 地圖；可依距離或「今日營業」排序。
+
+### 6. ⌘K 全局搜尋（Command Palette）
+- 按 `⌘K`／`Ctrl+K` 開啟全局搜尋，一次檢索行程、待辦、記帳（含歸檔）、地點筆記、訂閱、庫存與固定支出。
+
+### 7. 其他
+- **防遺漏提醒**：到達或離開某個地點時，提醒要帶的隨身物品。
+- **訂閱與續費**、**庫存與到期提醒**。
+- **PWA**：可加到主畫面以獨立視窗開啟，長按圖示有「稍後辦」「行事曆」捷徑；介面支援 6 種語言。
+
+---
+
+## 🎨 視覺與設計規範
+
+| 元素 | 設定 | 說明 |
+| :--- | :--- | :--- |
+| **品牌色** | `#4a987b` | 鼠尾草綠：網址列顏色（`theme-color`）、PWA 與分享預覽圖 |
+| **介面主色** | `#527b67`／深色 `#3f6a56`／淺色 `#e7efe9` | 按鈕與重點文字用的莫蘭迪綠，白字對比 4.7 以上（`src/index.css` 的 `--color-sage*`） |
+| **底色** | `#f6f4ef`（燕麥）／`#ffffff`（卡片） | 暖米白底、白色紙卡，長時間看也不累 |
+| **主要文字** | `#2e3a35` | 深墨綠取代純黑，溫和又清楚 |
+| **字體** | `DM Sans` + `Noto Sans TC` | 英數幾何現代感與繁體中文易讀性；所有字級跟著設定頁的字體大小縮放 |
+| **圓角** | 卡片 `14px`／控制項 `10px` | `--radius-card`、`--radius-control` |
+| **響應式（RWD）** | 桌面側邊欄／手機底部導覽列 | 681px 以上用左側固定導覽，手機切換成底部單手導覽列 |
+
+---
+
+## 🛠 技術架構
+
+- **前端框架**：React 19 + TypeScript + Vite，啟用 React Compiler；同一份程式以 Capacitor 包成 iOS App
+- **狀態與離線儲存**：Zustand + persist，網頁版存 IndexedDB、iOS App 存檔案；每筆紀錄的修改時間（`syncMeta`）用於逐筆合併；完整 JSON 匯出／匯入備份與自動快照
+- **身分驗證與雲端同步**：Google Identity Services（OAuth 2.0）+ Google Drive API（`appDataFolder`），無後端跨裝置同步
+- **地點搜尋**：經 Cloudflare Worker Proxy 查詢 Google Places API；導航直接開啟 Google 地圖連結（沒有內嵌地圖）
+- **部署與邊緣設定**：Cloudflare Pages，`_headers` 設定 `nosniff`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、COOP（`same-origin-allow-popups`，Google 登入彈窗需要）與快取規則；CSP 尚未設定（列在 Roadmap）
+
+---
+
+## 🚀 本機開發
 
 需要 Node.js 22。
 
@@ -90,7 +115,7 @@ npm run build      # 正式建置，輸出到 dist/
 | `npm run holidays` | 更新打包進 App 的國定假日資料 |
 | `npm run ios:sync`／`ios:open` | 建置並同步到 iOS 專案／用 Xcode 開啟 |
 
-## 環境變數
+## 🔑 環境變數
 
 全部選填，沒設定時使用程式內建的預設值。範本在 [`.env.example`](.env.example)，複製成 `.env.local` 再填寫（`.env*` 已列入 `.gitignore`，只有範本會進版控）：
 
@@ -106,7 +131,7 @@ cp .env.example .env.local
 
 `VITE_*` 會被打包進前端程式碼，任何人都看得到，**只能放公開設定，不可以放任何密鑰**。部署到 Cloudflare Pages 時另外要設 `NODE_VERSION` = `22`（見下方「部署」）。
 
-## 稍後辦的資料欄位
+## 🗂 稍後辦的資料欄位
 
 待辦（`taskSchema`）在原本的標題、地點、日期、時間、完成、顏色之外，新增的欄位全部選填，舊資料不用遷移：
 
@@ -120,7 +145,7 @@ cp .env.example .env.local
 
 純函式集中在 `src/core/tasks.ts`（逾期重排、重複週期、回收桶、今天頁時段計算），對比度工具在 `src/core/contrast.ts`（`getContrastRatio`、`suggestTextColor`）。
 
-## 隱私權政策
+## 🔒 隱私權政策
 
 - 線上版：<https://acaciaeveryday.pages.dev/privacy>（繁中／日文／英文；韓、法、德介面顯示英文版）
 - 全文：`src/pages/privacy/policy.ts`。改到儲存、同步或對外連線時要一起檢查，內容有變更時依 `src/core/consent.ts` 的說明更新 `PRIVACY_VERSION`
@@ -323,7 +348,7 @@ App 內的處理（`isNativeApp()` 判斷）：
 
 在新版「設定」頁匯入舊版匯出的 JSON。舊版分類（例如「食」「咖啡」）會自動轉成代碼，自訂的記帳類別會保留原文字。舊版（單一 HTML 檔）仍在 GitHub Pages 上運作。
 
-## Roadmap
+## 🗺 Roadmap
 
 - [x] 專案骨架、色票、Layout、多語系（6 種語言）
 - [x] 資料結構與舊資料遷移
