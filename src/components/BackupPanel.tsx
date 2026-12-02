@@ -12,7 +12,7 @@ import { Button } from './Button'
 export function BackupPanel() {
   const { t, i18n } = useTranslation()
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
-  const { ready, enabled, lastAt, snapshots, cloudStatus, cloudAt, load, setEnabled, backupNow, restore } = useBackupStore()
+  const { ready, enabled, lastAt, snapshots, cloudStatus, cloudAt, load, setEnabled, backupNow, restore, restoreCloud } = useBackupStore()
   const signedIn = useSyncStore((s) => s.token !== null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -40,6 +40,14 @@ export function BackupPanel() {
     void run(async () => {
       await restore(id)
       return t('backup.restored', { time: formatStamp(createdAt, lng) })
+    })
+  }
+
+  const onRestoreCloud = () => {
+    if (!window.confirm(t('backup.cloud.restoreConfirm'))) return
+    void run(async () => {
+      const r = await restoreCloud()
+      return r ? t('backup.cloud.restored', { time: formatStamp(r.createdAt, lng) }) : t('backup.cloud.empty')
     })
   }
 
@@ -93,6 +101,11 @@ export function BackupPanel() {
         <Button variant="ghost" disabled={busy || !ready} onClick={() => void onBackup()}>
           {t('backup.now')}
         </Button>
+        {signedIn && !isNativeApp() && (
+          <Button variant="ghost" disabled={busy || !ready} onClick={onRestoreCloud}>
+            {t('backup.cloud.restore')}
+          </Button>
+        )}
         {!enabled && <span className="text-xs text-muted">{t('backup.offNote')}</span>}
       </div>
 

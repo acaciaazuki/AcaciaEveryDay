@@ -230,8 +230,45 @@ export function collect(root = ROOT) {
   const packages = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
   // 只保留還有被引用到的全文，並依 id 排序，讓輸出結果穩定、diff 好讀
   const used = new Set(packages.map((p) => p.textId).filter(Boolean))
-  const sortedTexts = Object.fromEntries(Object.keys(texts).filter((k) => used.has(k)).sort().map((k) => [k, texts[k]]))
-  return { packages, texts: sortedTexts, skippedPlatform }
+  const rawTexts = Object.fromEntries(Object.keys(texts).filter((k) => used.has(k)).sort().map((k) => [k, texts[k]]))
+  const compressedTexts = compressTexts(rawTexts)
+  return { packages, texts: compressedTexts, rawTexts, skippedPlatform }
+}
+
+/**
+ * 將多份授權全文裡重複出現的標準條文段落（長度 >= 100 字元、出現 >= 2 次，例如 MIT / ISC / Apache-2.0 內文）
+ * 抽成共用範本 `__templates__`，展開後與原文逐字完全一致，大幅縮減打包體積。
+ */
+export function compressTexts(rawTexts) {
+  const freq = new Map()
+  for (const text of Object.values(rawTexts)) {
+    if (String(text).includes('<<LIC_TPL_')) return rawTexts
+    const seenInDoc = new Set(String(text).split('\n\n'))
+    for (const para of seenInDoc) {
+      if (para.length >= 100) freq.set(para, (freq.get(para) ?? 0) + 1)
+    }
+  }
+  const reusable = [...freq.entries()]
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[0].length * (b[1] - 1) - a[0].length * (a[1] - 1) || a[0].localeCompare(b[0]))
+  if (reusable.length === 0) return rawTexts
+
+  const templates = {}
+  const tokenByPara = new Map()
+  reusable.forEach(([para], idx) => {
+    const id = String(idx)
+    templates[id] = para
+    tokenByPara.set(para, `<<LIC_TPL_${id}>>`)
+  })
+
+  const out = { __templates__: templates }
+  for (const [id, text] of Object.entries(rawTexts)) {
+    out[id] = String(text)
+      .split('\n\n')
+      .map((p) => tokenByPara.get(p) ?? p)
+      .join('\n\n')
+  }
+  return out
 }
 
 function main() {

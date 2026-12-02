@@ -51,11 +51,27 @@ async function call(token: string, url: string, init: RequestInit = {}) {
   return res
 }
 
+/** Drive 查詢字串跳脫：反斜線與單引號必須跳脫，避免檔名含特殊字元時破壞查詢語法 */
+export const escapeDriveQuery = (s: string) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+
+/** findFile 發現雲端有多份同名檔時暫存多餘的舊檔 id，讓同步層合併內容後順便清理 */
+const duplicateFiles = new Map<string, string[]>()
+
+/** 取出並清掉某個主檔案對應的多餘同名檔案 id */
+export function takeDuplicateIds(primaryId: string): string[] {
+  const extras = duplicateFiles.get(primaryId)
+  if (!extras) return []
+  duplicateFiles.delete(primaryId)
+  return extras
+}
+
 export async function findFile(token: string, name: string): Promise<string | null> {
-  const q = encodeURIComponent(`name = '${name}' and trashed = false`)
-  const res = await call(token, `${api}/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id)&pageSize=1`)
+  const q = encodeURIComponent(`name = '${escapeDriveQuery(name)}' and trashed = false`)
+  const res = await call(token, `${api}/drive/v3/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime%20desc&fields=files(id)&pageSize=10`)
   const data = (await res.json()) as { files?: { id: string }[] }
-  return data.files?.[0]?.id ?? null
+  const ids = (data.files ?? []).map((f) => f.id)
+  if (ids.length > 1) duplicateFiles.set(ids[0]!, ids.slice(1))
+  return ids[0] ?? null
 }
 
 /**

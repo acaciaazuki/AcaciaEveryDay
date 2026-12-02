@@ -426,16 +426,6 @@
   "textId": "ee883f6fc4"
  },
  {
-  "name": "@isaacs/fs-minipass",
-  "version": "4.0.1",
-  "license": "ISC",
-  "category": "permissive",
-  "scope": "dev",
-  "copyright": "Copyright (c) Isaac Z. Schlueter and Contributors",
-  "repository": "https://github.com/npm/fs-minipass",
-  "textId": "8a920652f2"
- },
- {
   "name": "@isaacs/nonrecursive-glob-match",
   "version": "1.1.0",
   "license": "BlueOak-1.0.0",
@@ -1242,16 +1232,6 @@
   "textId": "0a43881b1b"
  },
  {
-  "name": "chownr",
-  "version": "3.0.0",
-  "license": "BlueOak-1.0.0",
-  "category": "permissive",
-  "scope": "dev",
-  "copyright": "copyright in it.",
-  "repository": "https://github.com/isaacs/chownr",
-  "textId": "3ff423675d"
- },
- {
   "name": "cmdk",
   "version": "1.1.1",
   "license": "MIT",
@@ -1313,7 +1293,7 @@
  },
  {
   "name": "cross-spawn",
-  "version": "7.0.6",
+  "version": "7.1.2",
   "license": "MIT",
   "category": "permissive",
   "scope": "dev",
@@ -2109,16 +2089,6 @@
   "textId": "f578f231f0"
  },
  {
-  "name": "minizlib",
-  "version": "3.1.0",
-  "license": "MIT",
-  "category": "permissive",
-  "scope": "dev",
-  "copyright": "Copyright (c) 2017-2023 Isaac Z. Schlueter and Contributors\nCopyright (c) 2017-2023 Node.js contributors. All rights reserved.\nCopyright (c) 2017-2023 Joyent, Inc. and other Node contributors. All rights reserved.",
-  "repository": "https://github.com/isaacs/minizlib",
-  "textId": "a37399bdcd"
- },
- {
   "name": "moment",
   "version": "2.31.0",
   "license": "MIT",
@@ -2679,7 +2649,7 @@
  },
  {
   "name": "tar",
-  "version": "7.5.23",
+  "version": "8.0.5",
   "license": "BlueOak-1.0.0",
   "category": "permissive",
   "scope": "dev",
@@ -3046,16 +3016,6 @@
   "copyright": "Copyright Louis-Dominique Dubeau and contributors to xmlchars",
   "repository": "https://github.com/lddubeau/xmlchars",
   "textId": "32fa736e84"
- },
- {
-  "name": "yallist",
-  "version": "5.0.0",
-  "license": "BlueOak-1.0.0",
-  "category": "permissive",
-  "scope": "dev",
-  "copyright": "copyright in it.",
-  "repository": "https://github.com/isaacs/yallist",
-  "textId": "3ff423675d"
  },
  {
   "name": "yauzl",

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toLocalISO } from '../core/date'
 import { EVENT_ICON_KEYS, eventIconOf, ICON_BG } from '../core/eventIcons'
-import type { CalendarEvent } from '../core/schema'
+import { EVENT_RECURRENCES, type CalendarEvent } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
 import { checkEnd, shiftEndDate } from '../core/span'
@@ -47,7 +47,8 @@ export function EventDialog({ event, date, onClose }: { event: CalendarEvent | n
     // 結束日期＋時間要晚於開始；同一天結束時間較早（例如 22:30～02:00）視為跨過午夜，結束日自動是隔天
     const ended = checkEnd({ dateISO: draft.dateISO, endDateISO: draft.endDateISO ?? '', start, end })
     if (!ended.ok) return setError(t('event.endBeforeStart'))
-    const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, note: draft.note.trim() }
+    const recurrence = draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined
+    const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, note: draft.note.trim() }
     if (event) updateEvent(event.id, data)
     else addEvent(data)
     onClose()
@@ -92,6 +93,26 @@ export function EventDialog({ event, date, onClose }: { event: CalendarEvent | n
               {t('event.overnightHint', { date: overnight })}
             </p>
           )}
+        </div>
+        <div className="grid gap-1.5 text-xs font-semibold text-muted">
+          {t('event.recurrence.label')}
+          <div role="radiogroup" aria-label={t('event.recurrence.label')} className="flex flex-wrap gap-1.5">
+            {EVENT_RECURRENCES.map((r) => {
+              const on = (draft.recurrence ?? 'none') === r
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => set({ recurrence: r === 'none' ? undefined : r })}
+                  className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
+                >
+                  {t(`event.recurrence.${r}`)}
+                </button>
+              )
+            })}
+          </div>
         </div>
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid gap-1.5 text-xs font-semibold text-muted">

@@ -1,7 +1,8 @@
 import { ImportGuardError, MAX_IMPORT_BYTES, MAX_LIST_ITEMS, readImportFile } from '../core/importGuard'
 import { useEffect, useRef, useState } from 'react'
 import { backupFileName, downloadJson, downloadText } from '../adapters/downloadJson'
-import { buildIcs, icsFileName, personalIcsEvents } from '../core/ics'
+import { csvFileName, expensesToCsv } from '../core/csv'
+import { buildIcs, icsFileName, parseIcs, personalIcsEvents } from '../core/ics'
 import { Icon } from '../components/AcaciaIcons'
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +31,7 @@ export function SettingsPage() {
   const { t, i18n } = useTranslation()
   const importData = useAppStore((s) => s.importData)
   const exportData = useAppStore((s) => s.exportData)
+  const addEvents = useAppStore((s) => s.addEvents)
   const fontSize = useAppStore((s) => s.settings.fontSize)
   const setFontSize = useAppStore((s) => s.setFontSize)
   const currency = useCurrency()
@@ -38,6 +40,7 @@ export function SettingsPage() {
   const cycleDay = useCycleStartDay()
   const setCycleStartDay = useAppStore((s) => s.setCycleStartDay)
   const fileRef = useRef<HTMLInputElement>(null)
+  const icsFileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const { hash } = useLocation()
   const navOrderRef = useRef<HTMLElement>(null)
@@ -50,6 +53,40 @@ export function SettingsPage() {
   const download = () => downloadJson(exportData(), backupFileName())
   // 資料可攜：標準 .ics，其他行事曆 App 可以匯入（不含「最近刪除」）
   const downloadIcs = () => downloadText(buildIcs(personalIcsEvents(useAppStore.getState().events), { calendarName: t('app.name') }), icsFileName(), 'text/calendar;charset=utf-8')
+  // 記帳報表匯出 CSV（含目前清單與所有已歸檔週期，UTF-8 BOM 可直接用 Excel／Numbers 開啟）
+  const downloadCsv = () => {
+    const { shopping, archives, settings } = useAppStore.getState()
+    const csv = expensesToCsv(shopping, archives, settings.currency, {
+      period: t('settings.csv.period'),
+      date: t('settings.csv.date'),
+      time: t('settings.csv.time'),
+      title: t('settings.csv.title'),
+      category: t('settings.csv.category'),
+      store: t('settings.csv.store'),
+      quantity: t('settings.csv.quantity'),
+      unitPrice: t('settings.csv.unitPrice'),
+      amount: t('settings.csv.amount'),
+      currency: t('settings.csv.currency'),
+      done: t('settings.csv.done'),
+      note: t('settings.csv.note'),
+      categoryLabel: (e) => (e.cat === 'other' && e.customCat ? e.customCat : t(`expenseCat.${e.cat}`)),
+      currentPeriodLabel: t('settings.csv.current'),
+    })
+    downloadText(csv, csvFileName(), 'text/csv;charset=utf-8')
+  }
+
+  const uploadIcs = async (file: File) => {
+    if (file.size > MAX_IMPORT_BYTES) return setMsg(t('settings.importGuard.tooLarge', { max: MAX_IMPORT_MB }))
+    try {
+      const parsed = parseIcs(await file.text())
+      if (parsed.length === 0) return setMsg(t('settings.importIcsEmpty'))
+      addEvents(parsed)
+      setMsg(t('settings.importIcsOk', { count: parsed.length }))
+    } catch (e) {
+      if (e instanceof ImportGuardError) return setMsg(t(`settings.importGuard.${e.code}`, { max: MAX_IMPORT_MB, items: MAX_LIST_ITEMS.toLocaleString() }))
+      setMsg(t('settings.importFail', { msg: e instanceof Error ? e.message : String(e) }))
+    }
+  }
 
   const upload = async (file: File) => {
     // 太大的檔案不讀內容、也不詢問，直接溫和提示（避免整個視窗卡住）
@@ -160,8 +197,14 @@ export function SettingsPage() {
             <Button variant="ghost" onClick={downloadIcs}>
               {t('settings.exportIcs')}
             </Button>
+            <Button variant="ghost" onClick={downloadCsv}>
+              {t('settings.exportCsv')}
+            </Button>
             <Button variant="ghost" onClick={() => fileRef.current?.click()}>
               {t('settings.import')}
+            </Button>
+            <Button variant="ghost" onClick={() => icsFileRef.current?.click()}>
+              {t('settings.importIcs')}
             </Button>
             <input
               ref={fileRef}
@@ -171,6 +214,17 @@ export function SettingsPage() {
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 if (f) void upload(f)
+                e.target.value = ''
+              }}
+            />
+            <input
+              ref={icsFileRef}
+              type="file"
+              accept="text/calendar,.ics"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) void uploadIcs(f)
                 e.target.value = ''
               }}
             />

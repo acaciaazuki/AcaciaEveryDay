@@ -53,13 +53,19 @@ function cacheable(path, res) {
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
-    // 一個檔案失敗不影響其他檔案；沒快取到的，之後用到時再補
-    await Promise.all(PRECACHE.map(async (path) => {
-      try {
-        const res = await fetch(path, { cache: 'reload' })
-        if (cacheable(path, res)) await cache.put(path, res)
-      } catch (e) {}
-    }))
+    // 限制同時下載數（最多 6 個併發），避免改版時瞬間塞滿行動網路頻寬；單一檔案失敗不影響其他檔案
+    const queue = PRECACHE.slice()
+    const workers = Array.from({ length: Math.min(6, queue.length) }, async () => {
+      while (queue.length > 0) {
+        const path = queue.shift()
+        if (!path) break
+        try {
+          const res = await fetch(path, { cache: 'reload' })
+          if (cacheable(path, res)) await cache.put(path, res)
+        } catch (e) {}
+      }
+    })
+    await Promise.all(workers)
     await self.skipWaiting()
   })())
 })

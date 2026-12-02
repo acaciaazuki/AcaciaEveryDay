@@ -2,7 +2,8 @@ import type { StateStorage } from 'zustand/middleware'
 import { isNativeApp } from '../adapters/kv'
 import { webStorage } from '../adapters/storage'
 import { mergeAppDataWithDiff } from '../core/appMerge'
-import { sanitizeEvents, sanitizeTasks } from '../core/sanitize'
+import { isDangerousKey } from '../core/importGuard'
+import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeSubscriptions, sanitizeTasks } from '../core/sanitize'
 import { emptyAppData, type AppData } from '../core/schema'
 
 /**
@@ -75,14 +76,24 @@ export function withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
 let channel: BroadcastChannel | null = null
 const listeners = new Set<(m: PeerMessage) => void>()
 
+const PEER_TYPES: ReadonlySet<string> = new Set(['state', 'signed-out', 'signed-in', 'clearing', 'cleared'])
+
+function isValidEnvelope(v: unknown): v is Envelope {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
+  const o = v as Record<string, unknown>
+  if (typeof o.from !== 'string' || !o.from || typeof o.type !== 'string' || !PEER_TYPES.has(o.type)) return false
+  if (o.type === 'signed-in' && o.account !== undefined && typeof o.account !== 'string') return false
+  return true
+}
+
 function getChannel(): BroadcastChannel | null {
   if (channel || !enabled || typeof BroadcastChannel === 'undefined' || isNativeApp()) return channel
   channel = new BroadcastChannel(CHANNEL)
   // Node（測試環境）的 BroadcastChannel 會讓程式一直等，不要讓它擋住結束
   ;(channel as BroadcastChannel & { unref?: () => void }).unref?.()
-  channel.onmessage = (e: MessageEvent<Envelope>) => {
+  channel.onmessage = (e: MessageEvent<unknown>) => {
     const msg = e.data
-    if (!msg || msg.from === windowId) return
+    if (!isValidEnvelope(msg) || msg.from === windowId) return
     void handle(msg)
   }
   return channel
@@ -156,17 +167,22 @@ function normalize(state: unknown): AppData {
   const s = isObj(state) ? state : {}
   const out = { ...base, ...s } as AppData & Record<string, unknown>
   for (const name of COLLECTIONS) if (!Array.isArray(out[name])) (out as Record<string, unknown>)[name] = []
-  out.settings = { ...base.settings, ...(isObj(s.settings) ? s.settings : {}) } as AppData['settings']
+  out.settings = sanitizeSettings({ ...base.settings, ...(isObj(s.settings) ? s.settings : {}) }) as AppData['settings']
   out.events = sanitizeEvents(out.events)
   out.tasks = sanitizeTasks(out.tasks)
-  if (typeof out.updatedAt !== 'number') out.updatedAt = 0
+  out.shopping = sanitizeShopping(out.shopping)
+  out.inventory = sanitizeInventory(out.inventory)
+  out.subscriptions = sanitizeSubscriptions(out.subscriptions)
+  out.places = sanitizePlaces(out.places)
+  out.reminders = sanitizeReminders(out.reminders)
+  if (typeof out.updatedAt !== 'number' || !Number.isFinite(out.updatedAt)) out.updatedAt = 0
   return out
 }
 
 /** persist 存的 JSON：{ state, version } */
 function parseStored(raw: string | null): { state: AppData; rest: Record<string, unknown> } | null {
   if (!raw) return null
-  const parsed: unknown = JSON.parse(raw)
+  const parsed: unknown = JSON.parse(raw, (key, value: unknown) => (isDangerousKey(key) ? undefined : value))
   if (!isObj(parsed)) return null
   return { state: normalize(parsed.state), rest: parsed }
 }

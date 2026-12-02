@@ -1,13 +1,15 @@
 import { create } from 'zustand'
 import { isNativeApp } from '../adapters/kv'
-import { download, DRIVE_FILE, findFile, isInsufficientPermission, LEGACY_DRIVE_FILE, upload } from '../adapters/drive'
+import * as driveApi from '../adapters/drive'
+import { deleteFile, download, DRIVE_FILE, findFile, isInsufficientPermission, LEGACY_DRIVE_FILE, upload } from '../adapters/drive'
 import { clearStoredToken, fetchProfile, MissingDriveScopeError, restoreToken, signIn, signOut, type GoogleProfile } from '../adapters/googleAuth'
 import { migrate } from '../core/migrate'
-import { mergeAppDataWithDiff, trackChanges } from '../core/appMerge'
+import { mergeAppData, mergeAppDataWithDiff, trackChanges } from '../core/appMerge'
 import { purgeExpiredEvents } from '../core/trash'
 import { purgeExpiredDeletedTasks } from '../core/tasks'
 import type { AppData } from '../core/schema'
 import { useAppStore } from './useAppStore'
+import { clearAccountData } from './clearLocalData'
 import { broadcast, onPeerMessage, pullIntoMemory, withLock } from './crossWindow'
 
 /**
@@ -93,14 +95,36 @@ let pendingLogin: { token: string; profile: GoogleProfile } | null = null
  * 下載完到套用之間不會等待，期間的本機修改一定會被合併進去。
  */
 async function syncWithDrive(token: string, knownFileId: string | null): Promise<string> {
-  let fileId = knownFileId ?? (await findFile(token, DRIVE_FILE))
-  let cloudRaw: unknown = null
-  if (fileId) cloudRaw = await download(token, fileId)
-  else {
-    const legacyId = await findFile(token, LEGACY_DRIVE_FILE)
-    if (legacyId) cloudRaw = await download(token, legacyId)
+  let fileId = knownFileId
+  let duplicateIds: string[] = []
+  if (!fileId) {
+    fileId = await findFile(token, DRIVE_FILE)
+    if (fileId) {
+      try {
+        if ('takeDuplicateIds' in driveApi && typeof driveApi.takeDuplicateIds === 'function') {
+          duplicateIds = driveApi.takeDuplicateIds(fileId)
+        }
+      } catch {
+        duplicateIds = []
+      }
+    }
   }
-  const cloud: AppData | null = cloudRaw ? migrate(cloudRaw) : null
+  let cloud: AppData | null = null
+  if (fileId) {
+    cloud = migrate(await download(token, fileId))
+    // 若因兩台裝置首次同時登入產生多份同名同步檔，逐份下載合併，避免漏掉另一份裡的資料
+    for (const dupId of duplicateIds) {
+      try {
+        const dup = migrate(await download(token, dupId))
+        cloud = mergeAppData(cloud, dup, Date.now())
+      } catch {
+        /* 損毀的多餘同名檔略過 */
+      }
+    }
+  } else {
+    const legacyId = await findFile(token, LEGACY_DRIVE_FILE)
+    if (legacyId) cloud = migrate(await download(token, legacyId))
+  }
 
   const local = useAppStore.getState().exportData()
   // 本機從沒有改過資料（全新安裝、updatedAt 為 0）：直接用雲端，不把空資料合併進去
@@ -128,7 +152,10 @@ async function syncWithDrive(token: string, knownFileId: string | null): Promise
     useAppStore.setState(merged)
     applyingRemote = false
   }
-  if (!fileId || !sameAsRemote) fileId = await upload(token, fileId, DRIVE_FILE, merged)
+  if (!fileId || !sameAsRemote || duplicateIds.length > 0) fileId = await upload(token, fileId, DRIVE_FILE, merged)
+  for (const dupId of duplicateIds) {
+    await deleteFile(token, dupId).catch(() => {})
+  }
   return fileId
 }
 
@@ -250,7 +277,6 @@ export const useSyncStore = create<SyncState>()((set, get) => {
       try {
         if (choice === 'useCloud') {
           // 先清掉這台裝置上舊帳號的資料與快照（不碰任何雲端），再改用新帳號的雲端資料
-          const { clearAccountData } = await import('./deleteAllData')
           await clearAccountData()
         }
         await finishLogin(login.token, login.profile)

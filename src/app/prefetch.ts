@@ -21,7 +21,7 @@ export function prefetchPages() {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
   if (conn?.saveData || /2g/.test(conn?.effectiveType ?? '')) return
   const idle = (fn: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 1500))
-  const queue = Object.values(pages)
+  const queue: (() => Promise<unknown>)[] = [...Object.values(pages), () => import('../components/CommandPalette')]
   const next = () => {
     const load = queue.shift()
     if (!load) return

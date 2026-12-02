@@ -24,6 +24,18 @@ export function cspSources(headers: string, directive: string): string[] {
   return part ? part.slice(1) : []
 }
 
+/**
+ * 不在 Service Worker install 階段預先全部下載、改由實際開啟時按需載入並寫入快取的次要資源：
+ * - 第三方授權清單與授權全文（一般日常使用不會點開）
+ * - 非預設語言翻譯檔（使用中的語言在啟動時已載入並快取）
+ * - 各國國定假日資料檔（匯入該國假日時才載入）
+ */
+const ON_DEMAND_ASSET_RE = /^assets\/(?:texts|LicensesDialog|LICENSE_raw|en|ja|ko|fr|de|AU|CA|CN|GB|HK|JP|KR|SG|TW|US)-[A-Za-z0-9_-]+\.js$/
+
+export function shouldPrecacheAsset(fileName: string): boolean {
+  return fileName.startsWith('assets/') && !fileName.endsWith('.map') && !ON_DEMAND_ASSET_RE.test(fileName)
+}
+
 export function acaciaPwa(): Plugin {
   let proxy = DEFAULT_PLACES_PROXY
   let root = process.cwd()
@@ -42,13 +54,16 @@ export function acaciaPwa(): Plugin {
       }
     },
     generateBundle(_options, bundle) {
-      const assets = Object.keys(bundle)
+      const allAssets = Object.keys(bundle)
         .filter((f) => f.startsWith('assets/') && !f.endsWith('.map'))
         .sort()
         .map((f) => `/${f}`)
-      // 版本號也要包含 public/ 固定檔案（開機腳本、manifest、圖示）的內容：只改 boot.js 時也會換新版 Service Worker，
-      // 安裝時重新下載，不會讓使用者多用一次舊檔
-      const hash = createHash('sha256').update(assets.join('\n'))
+      const precacheAssets = Object.keys(bundle)
+        .filter(shouldPrecacheAsset)
+        .sort()
+        .map((f) => `/${f}`)
+      // 版本號包含所有打包檔與 public/ 固定檔案（開機腳本、manifest、圖示）的內容：任何檔案變動都會換新版 Service Worker
+      const hash = createHash('sha256').update(allAssets.join('\n'))
       for (const file of SHELL_STATIC) {
         try {
           hash.update(readFileSync(`${root}/public${file}`))
@@ -57,7 +72,7 @@ export function acaciaPwa(): Plugin {
         }
       }
       const version = hash.digest('hex').slice(0, 12)
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: buildServiceWorker({ version, assets }) })
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: buildServiceWorker({ version, assets: precacheAssets }) })
     },
   }
 }

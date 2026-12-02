@@ -416,6 +416,25 @@
       "light": "Clair",
       "dark": "Sombre",
       "systemNow": "Le système est actuellement en mode {{mode}}"
+    },
+    "exportCsv": "Exporter les dépenses (.csv)",
+    "importIcs": "Importer un calendrier (.ics)",
+    "importIcsOk": "{{count}} événements importés",
+    "importIcsEmpty": "Aucun événement importable trouvé dans ce fichier .ics",
+    "csv": {
+      "period": "Période",
+      "current": "Liste actuelle",
+      "date": "Date",
+      "time": "Heure",
+      "title": "Article",
+      "category": "Catégorie",
+      "store": "Magasin",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "amount": "Montant",
+      "currency": "Devise",
+      "done": "Acheté",
+      "note": "Note"
     }
   },
   "expenseCat": {
@@ -464,7 +483,15 @@
     "icon": "Icône",
     "iconAuto": "Auto",
     "allDay": "Toute la journée",
-    "overnightHint": "Passe minuit : se termine le {{date}}"
+    "overnightHint": "Passe minuit : se termine le {{date}}",
+    "recurrence": {
+      "label": "Répétition",
+      "none": "Jamais",
+      "daily": "Chaque jour",
+      "weekly": "Chaque semaine",
+      "monthly": "Chaque mois",
+      "yearly": "Chaque année"
+    }
   },
   "search": {
     "title": "Recherche",
@@ -1046,7 +1073,11 @@
       "uploading": "Envoi en cours…",
       "ok": "Envoyé ({{time}})",
       "error": "Échec de l’envoi — les instantanés de cet appareil sont intacts",
-      "native": "Indisponible dans l’app iOS ; les instantanés restent sur cet iPhone et sont inclus dans la sauvegarde iCloud"
+      "native": "Indisponible dans l’app iOS ; les instantanés restent sur cet iPhone et sont inclus dans la sauvegarde iCloud",
+      "restore": "Restaurer la sauvegarde cloud",
+      "restoreConfirm": "Restaurer la dernière sauvegarde depuis votre emplacement Google Drive ?\nVos données actuelles seront d’abord enregistrées dans un instantané « Avant restauration ».",
+      "empty": "Aucune sauvegarde trouvée dans l’emplacement Google Drive pour le moment",
+      "restored": "Restauré depuis la sauvegarde cloud ({{time}})"
     },
     "now": "Sauvegarder maintenant",
     "offNote": "La sauvegarde automatique est désactivée. Vous pouvez toujours sauvegarder manuellement.",

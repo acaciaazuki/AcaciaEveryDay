@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { deleteSnapshotData, loadIndex, loadSnapshotData, saveIndex, saveSnapshotData } from '../adapters/backupStorage'
-import { BACKUP_DRIVE_FILE, findFile, upload } from '../adapters/drive'
+import { BACKUP_DRIVE_FILE, download, findFile, upload } from '../adapters/drive'
 import { addSnapshot, countsOf, emptyBackupIndex, isSameAsLatest, prepareRestore, shouldAutoBackup, type BackupIndex, type BackupReason, type SnapshotMeta } from '../core/backup'
 import { migrate } from '../core/migrate'
 import { newId } from '../core/schema'
@@ -23,6 +23,8 @@ interface BackupState extends BackupIndex {
   runAuto: (now?: number) => Promise<SnapshotMeta | null>
   /** 還原快照：先替目前的資料留一份快照，再換成快照內容 */
   restore: (id: string) => Promise<void>
+  /** 從 Google Drive 備份槽（acacia_backup_v2.json）讀取並還原；雲端尚無備份時回傳 null */
+  restoreCloud: () => Promise<{ createdAt: number } | null>
   /** 清空（刪除所有資料後用） */
   reset: () => void
 }
@@ -46,10 +48,14 @@ export const useBackupStore = create<BackupState>()((set, get) => {
     if (!token) return
     set({ cloudStatus: 'uploading' })
     try {
-      cloudFileId ??= await findFile(token, BACKUP_DRIVE_FILE)
-      cloudFileId = await upload(token, cloudFileId, BACKUP_DRIVE_FILE, { kind: 'acacia-backup', createdAt: meta.createdAt, reason: meta.reason, data })
+      const targetId = cloudFileId ?? (await findFile(token, BACKUP_DRIVE_FILE))
+      if (useSyncStore.getState().token !== token) return
+      const nextId = await upload(token, targetId, BACKUP_DRIVE_FILE, { kind: 'acacia-backup', createdAt: meta.createdAt, reason: meta.reason, data })
+      if (useSyncStore.getState().token !== token) return
+      cloudFileId = nextId
       set({ cloudStatus: 'ok', cloudAt: Date.now() })
     } catch (e) {
+      if (useSyncStore.getState().token !== token) return
       console.error('Drive 備份上傳失敗', e)
       cloudFileId = null
       set({ cloudStatus: 'error' })
@@ -109,6 +115,25 @@ export const useBackupStore = create<BackupState>()((set, get) => {
         const data = migrate(raw)
         await snapshot('beforeRestore')
         useAppStore.setState(prepareRestore(data, Date.now(), useAppStore.getState().exportData()))
+      }),
+
+    restoreCloud: () =>
+      serial(async () => {
+        await ensureLoaded()
+        const token = useSyncStore.getState().token
+        if (!token) throw new Error('not signed in')
+        const id = cloudFileId ?? (await findFile(token, BACKUP_DRIVE_FILE))
+        if (!id) return null
+        cloudFileId = id
+        const raw = await download(token, id)
+        const isWrapper = typeof raw === 'object' && raw !== null && 'data' in raw && (raw as { kind?: unknown }).kind === 'acacia-backup'
+        const payload = isWrapper ? (raw as { data: unknown }).data : raw
+        const createdAtRaw = isWrapper ? (raw as { createdAt?: unknown }).createdAt : undefined
+        const data = migrate(payload)
+        await snapshot('beforeRestore')
+        useAppStore.setState(prepareRestore(data, Date.now(), useAppStore.getState().exportData()))
+        const createdAt = typeof createdAtRaw === 'number' && Number.isFinite(createdAtRaw) ? createdAtRaw : data.updatedAt || Date.now()
+        return { createdAt }
       }),
 
     reset: () => {

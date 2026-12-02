@@ -19,6 +19,10 @@ const color = z.string().optional()
 /** 跟下面的 DEFAULT_CURRENCY 相同；範本 schema 定義在前面，先用這個常數 */
 const DEFAULT_CURRENCY_CODE = 'TWD'
 
+/** 行程的重複週期：none 等同沒設定（單次行程） */
+export const EVENT_RECURRENCES = ['none', 'daily', 'weekly', 'monthly', 'yearly'] as const
+export type EventRecurrence = (typeof EVENT_RECURRENCES)[number]
+
 export const eventSchema = z.object({
   id,
   title: z.string(),
@@ -35,6 +39,8 @@ export const eventSchema = z.object({
   bgColor: color,
   /** 手動選的生活小圖示；沒選就依標題關鍵字自動判斷 */
   icon: z.enum(EVENT_ICON_KEYS).optional(),
+  /** 重複週期（每天／每週／每月／每年）；舊資料沒有時當作單次行程 */
+  recurrence: z.enum(EVENT_RECURRENCES).optional().catch(undefined),
   /**
    * 移到「最近刪除」的時間（毫秒）；沒有這個欄位表示正常的行程（舊資料不用遷移）。
    * 30 天後自動永久刪除（見 core/trash.ts）。格式壞掉時當作沒有刪除，不讓整份資料讀取失敗。

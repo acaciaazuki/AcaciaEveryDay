@@ -16,16 +16,16 @@ describe('隱私權政策', () => {
     await i18n.changeLanguage('zh-TW')
   })
 
-  it('三種語言的章節與段落結構一致', () => {
-    expect(shape('ja')).toEqual(shape('zh-TW'))
-    expect(shape('en')).toEqual(shape('zh-TW'))
-    expect(POLICIES.ja.summary).toHaveLength(POLICIES['zh-TW'].summary.length)
-    expect(POLICIES.en.summary).toHaveLength(POLICIES['zh-TW'].summary.length)
+  it('六種語言的章節與段落結構一致', () => {
+    for (const lng of ['ja', 'en', 'ko', 'fr', 'de'] as const) {
+      expect(shape(lng), lng).toEqual(shape('zh-TW'))
+      expect(POLICIES[lng].summary, lng).toHaveLength(POLICIES['zh-TW'].summary.length)
+    }
   })
 
-  it('韓文、法文、德文介面顯示英文版政策，其他未知語言維持繁體中文', () => {
-    for (const lng of ['ko', 'fr', 'de']) expect(policyFor(lng)).toBe(POLICIES.en)
-    expect(policyFor('ja')).toBe(POLICIES.ja)
+  it('六種介面語言各自顯示對應語言的政策，未知語言維持繁體中文', () => {
+    for (const lng of ['ja', 'en', 'ko', 'fr', 'de'] as const) expect(policyFor(lng)).toBe(POLICIES[lng])
+    expect(policyFor('es')).toBe(POLICIES['zh-TW'])
     expect(policyFor(undefined)).toBe(POLICIES['zh-TW'])
   })
 
