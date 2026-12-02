@@ -1,3 +1,4 @@
+import { isValidEventIcon } from './eventIcons'
 import type { CalendarEvent } from './schema'
 
 /**
@@ -21,12 +22,14 @@ export function sanitizeEvents<T>(events: T): T {
     const badDeleted = 'deletedAt' in e && e.deletedAt !== undefined && !validDeletedAt(e.deletedAt)
     const badEnd = 'endDateISO' in e && e.endDateISO !== undefined && !validEndDate(e.endDateISO)
     const badRec = 'recurrence' in e && e.recurrence !== undefined && !EVENT_RECURRENCE_SET.has(e.recurrence)
-    if (!badDeleted && !badEnd && !badRec) return e
+    const badIcon = 'icon' in e && e.icon !== undefined && !isValidEventIcon(e.icon)
+    if (!badDeleted && !badEnd && !badRec && !badIcon) return e
     changed = true
     const copy = { ...e }
     if (badDeleted) delete copy.deletedAt
     if (badEnd) delete copy.endDateISO
     if (badRec) delete copy.recurrence
+    if (badIcon) delete copy.icon
     return copy as unknown as CalendarEvent
   })
   return (changed ? out : events) as T

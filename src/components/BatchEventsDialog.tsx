@@ -7,6 +7,7 @@ import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
 import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
 import { Dialog } from './Dialog'
+import { EventIconPicker, EventPreviewIcon } from './EventIcon'
 import { Field } from './Field'
 import { TimeField } from './TimeField'
 import { MonthNav } from './MonthNav'
@@ -40,6 +41,7 @@ export function BatchEventsDialog({
   const [bgColor, setBgColor] = useState('#eaf6ef')
   // 文字顏色和卡片背景分開選，十種莫蘭迪色；預設森林綠
   const [titleColor, setTitleColor] = useState<string>(TEXT_COLORS[1].color)
+  const [icon, setIcon] = useState<string | undefined>(undefined)
   const [dates, setDates] = useState<Set<string>>(() => new Set())
   const [error, setError] = useState('')
   const dateFmt = new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: 'numeric', day: 'numeric', weekday: 'short' })
@@ -59,7 +61,8 @@ export function BatchEventsDialog({
     if (!allDay && end <= start) return setError(t('event.endBeforeStart'))
     const times = allDay ? { start: '', end: '' } : { start, end }
     const days = [...dates].sort()
-    const ids = addEvents(days.map((dateISO) => ({ title: title.trim(), dateISO, ...times, note: t('calendar.batchForm.note'), titleColor, bgColor })))
+    const cleanIcon = icon?.trim() || undefined
+    const ids = addEvents(days.map((dateISO) => ({ title: title.trim(), dateISO, ...times, note: t('calendar.batchForm.note'), titleColor, bgColor, ...(cleanIcon && { icon: cleanIcon }) })))
     onCreated?.({ ids, title: title.trim() })
     onClose()
   }
@@ -67,8 +70,9 @@ export function BatchEventsDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('calendar.batchForm.title')}>
       <form onSubmit={submit} className="grid gap-4">
-        <div className="rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.fg(titleColor) }))(tc.card(bgColor, titleColor))}>
-          {title.trim() || t('event.preview')}
+        <div className="flex items-center gap-2.5 rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.fg(titleColor) }))(tc.card(bgColor, titleColor))}>
+          <EventPreviewIcon title={title} icon={icon} />
+          <span className="min-w-0 truncate">{title.trim() || t('event.preview')}</span>
         </div>
         <Field label={t('calendar.batchForm.name')} placeholder={t('calendar.batchForm.namePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
         <div className="grid gap-2">
@@ -88,6 +92,7 @@ export function BatchEventsDialog({
           {t('event.textColor')}
           <TextColorSwatches label={t('event.textColor')} value={titleColor} onChange={setTitleColor} />
         </div>
+        <EventIconPicker value={icon} onChange={setIcon} />
         <fieldset className="grid gap-2 rounded-xl border border-line p-3">
           <legend className="px-1 text-xs font-semibold text-muted">{t('calendar.batchForm.pickDates')}</legend>
           <MonthNav year={ym.year} month={ym.month} onShift={(d) => setYm(shiftMonth(ym.year, ym.month, d))} />

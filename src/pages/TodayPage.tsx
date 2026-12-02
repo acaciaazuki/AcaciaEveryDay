@@ -12,7 +12,6 @@ import { WeatherArt } from '../components/WeatherArt'
 import { RhythmDialog } from '../components/RhythmDialog'
 import { ShoppingBadge, ShoppingCard, ShoppingDetailDialog } from '../components/ShoppingAgenda'
 import { addDays, dateRange, toLocalISO } from '../core/date'
-import { eventIconOf } from '../core/eventIcons'
 import type { CalendarEvent } from '../core/schema'
 import { agendaOn, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { busyTimesOnDay, dayRhythm, greetingKey, hours, rhythmTimes } from '../core/today'
@@ -210,7 +209,7 @@ export function TodayPage() {
                 return (
                   <li key={e.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
                     <TimelineTime hhmm={it.span.start} />
-                    <EventIconBadge icon={eventIconOf(e)} className="relative z-10 ring-4 ring-paper" />
+                    <EventIconBadge event={e} className="relative z-10 ring-4 ring-paper" />
                     {/* 垂直時間軸線：從這顆徽章連到下一顆 */}
                     {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
                     <button

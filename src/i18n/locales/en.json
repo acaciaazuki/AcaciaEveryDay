@@ -25,7 +25,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "add": "Add",
-    "withCurrency": "{{label}} ({{sym}})"
+    "withCurrency": "{{label}} ({{sym}})",
+    "clear": "Clear"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "Select all on {{date}}",
       "selectAllDay": "Select the whole day",
       "undone": "Undone",
-      "deleted": "Moved {{count}} events to Recently deleted"
+      "deleted": "Moved {{count}} events to Recently deleted",
+      "changeIcon": "Change icon",
+      "iconDialogTitle": "Change icon ({{count}} selected)",
+      "applyIcon": "Apply icon",
+      "iconUpdated": "Updated icon on {{count}} events"
     }
   },
   "places": {
@@ -491,7 +496,10 @@
       "weekly": "Weekly",
       "monthly": "Monthly",
       "yearly": "Yearly"
-    }
+    },
+    "iconNone": "None",
+    "iconCustomLabel": "Custom emoji or icon name",
+    "iconCustomPlaceholder": "Or type an emoji (e.g. ⏰ ☕ 📚 💼 🤝)"
   },
   "search": {
     "title": "Search",
@@ -705,7 +713,8 @@
     "flight": "Flight",
     "book": "Reading",
     "celebrate": "Celebration",
-    "default": "General"
+    "default": "General",
+    "volunteer": "Volunteer & Event"
   },
   "subs": {
     "title": "Subscriptions & renewals",

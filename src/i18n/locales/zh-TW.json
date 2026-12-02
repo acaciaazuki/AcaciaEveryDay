@@ -25,7 +25,8 @@
     "cancel": "取消",
     "delete": "刪除",
     "add": "新增",
-    "withCurrency": "{{label}}（{{sym}}）"
+    "withCurrency": "{{label}}（{{sym}}）",
+    "clear": "清除"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "全選 {{date}}",
       "selectAllDay": "全選當天",
       "undone": "已復原",
-      "deleted": "已將 {{count}} 項行程移到最近刪除"
+      "deleted": "已將 {{count}} 項行程移到最近刪除",
+      "changeIcon": "修改圖示",
+      "iconDialogTitle": "批次修改圖示（已選 {{count}} 項）",
+      "applyIcon": "套用圖示",
+      "iconUpdated": "已更新 {{count}} 項行程的圖示"
     }
   },
   "places": {
@@ -491,7 +496,10 @@
       "weekly": "每週",
       "monthly": "每月",
       "yearly": "每年"
-    }
+    },
+    "iconNone": "無圖示",
+    "iconCustomLabel": "自訂 Emoji 或圖示名稱",
+    "iconCustomPlaceholder": "或直接輸入 Emoji（例如 ⏰ ☕ 📚 💼 🤝）"
   },
   "search": {
     "title": "搜尋",
@@ -705,7 +713,8 @@
     "flight": "飛機",
     "book": "課本閱讀",
     "celebrate": "慶祝",
-    "default": "一般"
+    "default": "一般",
+    "volunteer": "志工活動"
   },
   "subs": {
     "title": "訂閱與續費",

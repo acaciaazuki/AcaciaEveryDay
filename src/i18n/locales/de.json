@@ -25,7 +25,8 @@
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "add": "Hinzufügen",
-    "withCurrency": "{{label}} ({{sym}})"
+    "withCurrency": "{{label}} ({{sym}})",
+    "clear": "Löschen"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "Alle am {{date}} auswählen",
       "selectAllDay": "Ganzen Tag auswählen",
       "undone": "Rückgängig gemacht",
-      "deleted": "{{count}} Termine nach „Zuletzt gelöscht“ verschoben"
+      "deleted": "{{count}} Termine nach „Zuletzt gelöscht“ verschoben",
+      "changeIcon": "Symbol ändern",
+      "iconDialogTitle": "Symbol ändern ({{count}} ausgewählt)",
+      "applyIcon": "Übernehmen",
+      "iconUpdated": "Symbol für {{count}} Termine aktualisiert"
     }
   },
   "places": {
@@ -491,7 +496,10 @@
       "weekly": "Wöchentlich",
       "monthly": "Monatlich",
       "yearly": "Jährlich"
-    }
+    },
+    "iconNone": "Kein Symbol",
+    "iconCustomLabel": "Eigenes Emoji oder Symbolname",
+    "iconCustomPlaceholder": "Oder Emoji eingeben (z. B. ⏰ ☕ 📚 💼 🤝)"
   },
   "search": {
     "title": "Suche",
@@ -705,7 +713,8 @@
     "flight": "Flug",
     "book": "Lesen",
     "celebrate": "Feier",
-    "default": "Allgemein"
+    "default": "Allgemein",
+    "volunteer": "Ehrenamt & Aktion"
   },
   "subs": {
     "title": "Abos & Verlängerungen",

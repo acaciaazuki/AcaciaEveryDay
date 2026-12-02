@@ -7,11 +7,13 @@ import { Button } from './Button'
  */
 export function CalendarBatchBar({
   count,
+  onChangeIcon,
   onDelete,
   onClear,
   onDone,
 }: {
   count: number
+  onChangeIcon?: () => void
   onDelete: () => void
   onClear: () => void
   onDone: () => void
@@ -29,6 +31,11 @@ export function CalendarBatchBar({
         <strong role="status" className="text-[length:calc(13px*var(--fs))] whitespace-nowrap text-sage-dark">
           {t('calendar.manage.selected', { count })}
         </strong>
+        {onChangeIcon && (
+          <Button variant="ghost" disabled={none} onClick={onChangeIcon}>
+            {t('calendar.manage.changeIcon')}
+          </Button>
+        )}
         <Button variant="danger" disabled={none} onClick={onDelete}>
           {t('calendar.manage.delete')}
         </Button>

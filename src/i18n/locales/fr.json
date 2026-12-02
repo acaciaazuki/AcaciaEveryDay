@@ -25,7 +25,8 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "add": "Ajouter",
-    "withCurrency": "{{label}} ({{sym}})"
+    "withCurrency": "{{label}} ({{sym}})",
+    "clear": "Effacer"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "Tout sélectionner le {{date}}",
       "selectAllDay": "Toute la journée",
       "undone": "Annulé",
-      "deleted": "{{count}} événements déplacés dans Supprimés récemment"
+      "deleted": "{{count}} événements déplacés dans Supprimés récemment",
+      "changeIcon": "Changer l’icône",
+      "iconDialogTitle": "Modifier l’icône ({{count}} sélectionnés)",
+      "applyIcon": "Appliquer",
+      "iconUpdated": "Icône mise à jour pour {{count}} événements"
     }
   },
   "places": {
@@ -491,7 +496,10 @@
       "weekly": "Chaque semaine",
       "monthly": "Chaque mois",
       "yearly": "Chaque année"
-    }
+    },
+    "iconNone": "Aucune",
+    "iconCustomLabel": "Émoji ou nom d’icône personnalisé",
+    "iconCustomPlaceholder": "Ou saisir un émoji (ex. ⏰ ☕ 📚 💼 🤝)"
   },
   "search": {
     "title": "Recherche",
@@ -705,7 +713,8 @@
     "flight": "Vol",
     "book": "Lecture",
     "celebrate": "Fête",
-    "default": "Général"
+    "default": "Général",
+    "volunteer": "Bénévolat & activité"
   },
   "subs": {
     "title": "Abonnements et renouvellements",

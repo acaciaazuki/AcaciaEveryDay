@@ -25,7 +25,8 @@
     "cancel": "취소",
     "delete": "삭제",
     "add": "추가",
-    "withCurrency": "{{label}} ({{sym}})"
+    "withCurrency": "{{label}} ({{sym}})",
+    "clear": "지우기"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "{{date}} 전체 선택",
       "selectAllDay": "이날 전체 선택",
       "undone": "실행 취소됨",
-      "deleted": "일정 {{count}}개를 최근 삭제로 이동했습니다"
+      "deleted": "일정 {{count}}개를 최근 삭제로 이동했습니다",
+      "changeIcon": "아이콘 변경",
+      "iconDialogTitle": "아이콘 일괄 변경 ({{count}}개 선택됨)",
+      "applyIcon": "아이콘 적용",
+      "iconUpdated": "일정 {{count}}개의 아이콘을 변경했습니다"
     }
   },
   "places": {
@@ -491,7 +496,10 @@
       "weekly": "매주",
       "monthly": "매월",
       "yearly": "매년"
-    }
+    },
+    "iconNone": "아이콘 없음",
+    "iconCustomLabel": "사용자 지정 이모지 또는 아이콘 이름",
+    "iconCustomPlaceholder": "또는 이모지 직접 입력 (예: ⏰ ☕ 📚 💼 🤝)"
   },
   "search": {
     "title": "검색",
@@ -705,7 +713,8 @@
     "flight": "비행기",
     "book": "교재·독서",
     "celebrate": "축하",
-    "default": "일반"
+    "default": "일반",
+    "volunteer": "봉사·행사"
   },
   "subs": {
     "title": "구독 및 갱신",

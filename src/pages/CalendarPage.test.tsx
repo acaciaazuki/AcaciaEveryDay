@@ -150,4 +150,28 @@ describe('CalendarPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '還有 2 個' }))
     expect(within(screen.getByRole('dialog')).getByText('事項8')).toBeInTheDocument()
   })
+
+  it('月曆格子膠囊標籤自動顯示關鍵字小圖示、支援自訂 Emoji 與無圖示，且長標題保持 truncate 不破版', () => {
+    const d = toLocalISO()
+    useAppStore.setState({
+      events: [
+        { id: 'auto1', title: '上學啊！！！！！！！！！！', dateISO: d, start: '08:00', end: '12:00', note: '' },
+        { id: 'emoji1', title: '交換禮物', dateISO: d, start: '19:00', end: '21:00', note: '', icon: '🎄' },
+        { id: 'none1', title: '純文字備忘', dateISO: d, start: '', end: '', note: '', icon: 'none' },
+      ],
+    })
+    render(<MemoryRouter><CalendarPage /></MemoryRouter>)
+    const cell = screen.getAllByRole('gridcell').find((c) => c.getAttribute('aria-selected') === 'true')!
+
+    const autoChip = within(cell).getByRole('button', { name: '08:00 上學啊！！！！！！！！！！' })
+    expect(autoChip.querySelector('svg')).not.toBeNull()
+    expect(within(autoChip).getByText('上學啊！！！！！！！！！！')).toHaveClass('truncate')
+
+    const emojiChip = within(cell).getByRole('button', { name: '19:00 交換禮物' })
+    expect(emojiChip.querySelector('[data-emoji-icon]')).toHaveTextContent('🎄')
+
+    const noneChip = within(cell).getByRole('button', { name: '純文字備忘' })
+    expect(noneChip.querySelector('svg')).toBeNull()
+    expect(noneChip.querySelector('[data-emoji-icon]')).toBeNull()
+  })
 })
