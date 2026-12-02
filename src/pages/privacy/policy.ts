@@ -6,9 +6,10 @@
  */
 
 import { PRIVACY_VERSION } from '../../core/consent'
+import { de, fr, ko } from './policyExtra'
 
 /** 支援信箱（也可以用環境變數 VITE_SUPPORT_EMAIL 覆寫） */
-export const CONTACT_EMAIL: string = import.meta.env.VITE_SUPPORT_EMAIL ?? 'acacia.qiqi@gmail.com'
+export const CONTACT_EMAIL: string = import.meta.env.VITE_SUPPORT_EMAIL?.trim() || 'acacia.qiqi@gmail.com'
 export const EFFECTIVE_DATE = '2026-11-22'
 /** 最後更新日期＝同意紀錄用的政策版本（src/core/consent.ts 的 PRIVACY_VERSION），只要改那裡一處 */
 export const UPDATED_DATE = PRIVACY_VERSION
@@ -29,7 +30,7 @@ export interface PolicyDoc {
   sections: PolicySection[]
 }
 
-export type PolicyLang = 'zh-TW' | 'ja' | 'en'
+export type PolicyLang = 'zh-TW' | 'ja' | 'en' | 'ko' | 'fr' | 'de'
 
 const zhTW: PolicyDoc = {
   title: '隱私權政策',
@@ -101,7 +102,7 @@ const zhTW: PolicyDoc = {
         { sub: '3.1 優先儲存在你的裝置' },
         {
           list: [
-            '主要資料存在你瀏覽器的 IndexedDB（資料庫名稱 acacia-next）。',
+            '主要資料存在你瀏覽器的 IndexedDB（預設資料庫 keyval-store 中的 acacia-next 項目）。',
             '自動備份快照存在另一個 IndexedDB 資料庫（acacia-backups），最多保留最近 7 份，較舊的自動刪除。',
             '小型偏好設定存在 localStorage；Google 存取權杖存在 sessionStorage（見 2.1）。localStorage 也會記下這台裝置最近一次同步的 Google 帳號識別碼（不含姓名或 Email），用來在換另一個帳號登入時先提醒你，避免把不同人的資料混在一起；「刪除所有資料」或「登出並清除本機資料」時一併刪除。',
             '離線快取：網頁版會用瀏覽器的 Cache Storage 保存本站的程式檔案（網頁、程式碼、樣式與圖示），讓沒有網路時也能開啟。快取裡沒有你的任何資料，也不會快取與 Google 或地點搜尋服務之間的連線內容。',
@@ -283,7 +284,7 @@ const ja: PolicyDoc = {
         { sub: '3.1 まずあなたの端末に保存' },
         {
           list: [
-            '主なデータはブラウザの IndexedDB（データベース名 acacia-next）に保存します。',
+            '主なデータはブラウザの IndexedDB（既定データベース keyval-store 内の acacia-next 項目）に保存します。',
             '自動バックアップのスナップショットは別の IndexedDB データベース（acacia-backups）に、最新 7 件まで保存し、古いものは自動的に削除します。',
             '小さな設定は localStorage に、Google のアクセストークンは sessionStorage に保存します（2.1 参照）。localStorage には、この端末が前回同期した Google アカウントの識別子（名前やメールアドレスは含みません）も記録し、別のアカウントでログインしたときに、異なる人のデータが混ざらないよう先に確認するために使います。「すべてのデータを削除」または「ログアウトしてローカルデータを消去」で一緒に削除されます。',
             'オフラインキャッシュ：ウェブ版はオフラインでも開けるよう、ブラウザの Cache Storage に本サービスのプログラムファイル（ページ、コード、スタイル、アイコン）を保存します。キャッシュにはあなたのデータは一切含まれず、Google や場所検索サービスとの通信内容もキャッシュしません。',
@@ -465,7 +466,7 @@ const en: PolicyDoc = {
         { sub: '3.1 Stored on your device first' },
         {
           list: [
-            'Your main data is stored in the browser’s IndexedDB (database name acacia-next).',
+            'Your main data is stored in the browser’s IndexedDB (entry acacia-next in the default keyval-store database).',
             'Automatic backup snapshots are stored in a separate IndexedDB database (acacia-backups). Up to the 7 most recent are kept; older ones are deleted automatically.',
             'Small preferences are stored in localStorage, and the Google access token in sessionStorage (see 2.1). localStorage also keeps the identifier of the Google account this device last synced with (not your name or email), so we can ask you first when a different account signs in and avoid mixing different people’s data. It is deleted by “Delete all data” or “Sign out and erase local data”.',
             'Offline cache: so the web version can open without a connection, the browser’s Cache Storage keeps the Service’s program files (pages, code, styles and icons). The cache contains none of your data, and nothing exchanged with Google or the place-search service is cached.',
@@ -577,14 +578,12 @@ const en: PolicyDoc = {
   ],
 }
 
-export const POLICIES: Record<PolicyLang, PolicyDoc> = { 'zh-TW': zhTW, ja, en }
+export const POLICIES: Record<PolicyLang, PolicyDoc> = { 'zh-TW': zhTW, ja, en, ko, fr, de }
 
 /**
- * 依介面語言取隱私權政策。政策正文只有繁中／日文／英文三個版本（PRIVACY_VERSION 綁定這三份內容）；
- * 韓文、法文、德文等其他介面語言顯示英文版，繁體中文仍是預設。只改顯示哪一份，不改內容，所以不會觸發重簽。
+ * 依介面語言取隱私權政策（完整支援繁中、日文、英文、韓文、法文、德文六種語言，預設為繁體中文）。
  */
 export const policyFor = (lng: string | undefined): PolicyDoc => {
-  if (lng === 'ja' || lng === 'en') return POLICIES[lng]
-  if (lng === 'ko' || lng === 'fr' || lng === 'de') return POLICIES.en
+  if (lng === 'ja' || lng === 'en' || lng === 'ko' || lng === 'fr' || lng === 'de') return POLICIES[lng]
   return POLICIES['zh-TW']
 }

@@ -1,7 +1,7 @@
 import { externalLinkProps, safeExternalUrl } from '../core/safeUrl'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { groupByLicense, filterPackages, summarize, type LicenseCategory, type LicensePackage, type ScopeFilter } from '../core/licenses'
+import { groupByLicense, filterPackages, resolveLicenseText, summarize, type LicenseCategory, type LicensePackage, type LicenseTextsBundle, type ScopeFilter } from '../core/licenses'
 import packagesData from '../licenses/packages.json'
 import { Icon } from './AcaciaIcons'
 import { AppLicense } from './AppLicense'
@@ -12,8 +12,8 @@ import { Dialog } from './Dialog'
 // 授權全文比較大，等第一次按「檢視授權全文」才另外載入。
 const PACKAGES = packagesData as LicensePackage[]
 
-let textsPromise: Promise<Record<string, string>> | undefined
-const loadTexts = () => (textsPromise ??= import('../licenses/texts.json').then((m) => m.default as Record<string, string>))
+let textsPromise: Promise<LicenseTextsBundle> | undefined
+const loadTexts = () => (textsPromise ??= import('../licenses/texts.json').then((m) => m.default as LicenseTextsBundle))
 
 const BADGE: Record<LicenseCategory, string> = {
   permissive: 'bg-sage-light text-sage-dark',
@@ -141,7 +141,7 @@ function PackageRow({ pkg }: { pkg: LicensePackage }) {
     if (!showText || text !== null || !pkg.textId) return
     let alive = true
     loadTexts().then(
-      (all) => alive && setText(all[pkg.textId!] ?? ''),
+      (all) => alive && setText(resolveLicenseText(all, pkg.textId!)),
       () => alive && setFailed(true),
     )
     return () => {

@@ -6,7 +6,6 @@ import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { Icon } from '../components/AcaciaIcons'
 import type { IconName } from '../core/icons'
 import { BootSplash, BrandLogo } from '../components/BrandMark'
-import { CommandPalette } from '../components/CommandPalette'
 import { ReminderBanner } from '../components/ReminderBanner'
 import { LicensesLink } from '../components/LicensesLink'
 import { PrivacyLink } from '../components/PrivacyLink'
@@ -26,6 +25,8 @@ import { prefetchPages } from './prefetch'
 
 // 同意面板含政策全文與授權清單，只有需要詢問時才下載
 const ConsentGate = lazy(() => import('../components/ConsentGate'))
+// 全域搜尋面板（含 cmdk 與跨模組搜尋）延遲載入，減少首屏打包體積
+const CommandPalette = lazy(() => import('../components/CommandPalette').then((m) => ({ default: m.CommandPalette })))
 
 const MAIN = [
   { to: '/', ico: 'today', key: 'today', end: true },
@@ -68,6 +69,23 @@ function AppShell() {
   const invAlerts = useAppStore((s) => s.inventory.filter((x) => isLow(x) || isDue(x, todayISO)).length)
   const collect = useNavOrder('collect')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [paletteMounted, setPaletteMounted] = useState(false)
+  const openSearch = (next: boolean) => {
+    if (next) setPaletteMounted(true)
+    setSearchOpen(next)
+  }
+  useEffect(() => {
+    if (paletteMounted) return
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteMounted(true)
+        setSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [paletteMounted])
   // 側邊欄「＋ 新增安排」：任何頁面都能直接新增今天的行程
   const [adding, setAdding] = useState(false)
   useFontScale()
@@ -91,7 +109,7 @@ function AppShell() {
         </Button>
         <button
           type="button"
-          onClick={() => setSearchOpen(true)}
+          onClick={() => openSearch(true)}
           className="mb-4 flex items-center gap-2 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-left text-xs text-muted hover:border-sage"
         >
           <Icon name="search" className="text-sage" />
@@ -158,14 +176,18 @@ function AppShell() {
         <button
           type="button"
           aria-label={t('search.button')}
-          onClick={() => setSearchOpen(true)}
+          onClick={() => openSearch(true)}
           className="float-right mt-1 grid size-9 place-items-center rounded-full border border-line bg-paper text-sage shadow-soft min-[681px]:hidden"
         >
           <Icon name="search" className="size-[1.7em]" />
         </button>
         <Outlet />
       </main>
-      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      {paletteMounted && (
+        <Suspense fallback={null}>
+          <CommandPalette open={searchOpen} onOpenChange={openSearch} />
+        </Suspense>
+      )}
       {adding && <EventDialog event={null} date={todayISO} onClose={() => setAdding(false)} />}
       <ReminderBanner />
       <GlobalToast />

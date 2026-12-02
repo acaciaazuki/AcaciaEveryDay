@@ -3,7 +3,7 @@
  * iOS（Capacitor）不允許在 WebView 內做 Google OAuth，之後會換成原生登入外掛，
  * 只要提供同樣的 signIn / signOut / restore 介面即可。
  */
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '204399136099-jruoq7f7671gb2q56kvhflpkq69ertve.apps.googleusercontent.com'
+const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || '204399136099-jruoq7f7671gb2q56kvhflpkq69ertve.apps.googleusercontent.com'
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata'
 const SCOPES = `${DRIVE_SCOPE} https://www.googleapis.com/auth/userinfo.profile`
 const TOKEN_KEY = 'acacia_next_g_token'
@@ -56,8 +56,20 @@ export function restoreToken(): StoredToken | null {
   try {
     const raw = sessionStorage.getItem(TOKEN_KEY)
     if (!raw) return null
-    const t = JSON.parse(raw) as StoredToken
-    return t.expiresAt > Date.now() + 60_000 ? t : null
+    const t: unknown = JSON.parse(raw)
+    if (
+      !t ||
+      typeof t !== 'object' ||
+      typeof (t as Record<string, unknown>).token !== 'string' ||
+      !(t as { token: string }).token.trim() ||
+      typeof (t as Record<string, unknown>).expiresAt !== 'number' ||
+      !Number.isFinite((t as { expiresAt: number }).expiresAt)
+    ) {
+      sessionStorage.removeItem(TOKEN_KEY)
+      return null
+    }
+    const valid = t as StoredToken
+    return valid.expiresAt > Date.now() + 60_000 ? valid : null
   } catch {
     return null
   }

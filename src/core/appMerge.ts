@@ -247,6 +247,29 @@ export function mergeAppDataWithDiff(local: AppData, remote: AppData, now: numbe
         if (!bHas || !sameContent(value, bById.get(id))) sameAsRemote = false
       }
     }
+    // 重複待辦去重：同一筆重複待辦在兩台裝置離線期間都被勾選完成時，雙方會各自建立不同 id 的下一期待辦；
+    // 保留勝出那一邊記錄的 nextId，將落敗那一邊多建出的雙胞胎下一期移除並記上刪除標記，確保雙端收斂一致。
+    if (name === 'tasks') {
+      for (const id of aById.keys()) {
+        if (!bById.has(id) || !result.has(id)) continue
+        const aTask = aById.get(id) as Task
+        const bTask = bById.get(id) as Task
+        const mergedParent = result.get(id) as Task
+        if (!aTask.nextId || !bTask.nextId || aTask.nextId === bTask.nextId) continue
+        const keepNextId = mergedParent.nextId
+        const dropNextId = keepNextId === aTask.nextId ? bTask.nextId : aTask.nextId
+        const winnerHadDrop = keepNextId === aTask.nextId ? aById.has(dropNextId) : bById.has(dropNextId)
+        if (!winnerHadDrop && result.has(dropNextId)) {
+          const dropKey = `tasks:${dropNextId}`
+          result.delete(dropNextId)
+          kept.delete(dropKey)
+          delete t[dropKey]
+          keepTombstone(dropKey, now)
+          if (aById.has(dropNextId)) sameAsLocal = false
+          if (bById.has(dropNextId)) sameAsRemote = false
+        }
+      }
+    }
     // 順序：較新的那一邊為準，另一邊才有的接在後面
     const orderKey = `${name}:$order`
     const aOrder = a.time(orderKey)

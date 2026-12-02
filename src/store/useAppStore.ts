@@ -7,7 +7,8 @@ import { clearCountry, importSets, type HolidayFile, type ImportResult } from '.
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
 import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from '../core/inventory'
 import { migrate } from '../core/migrate'
-import { sanitizeEvents, sanitizeSettings, sanitizeTasks } from '../core/sanitize'
+import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions } from '../core/sanitize'
+import { isDangerousKey } from '../core/importGuard'
 import { DEFAULT_CYCLE_START_DAY, normalizeCycleDay } from '../core/expenses'
 import { purgeExpiredEvents } from '../core/trash'
 import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
@@ -456,11 +457,12 @@ export const useAppStore = create<AppState>()(
     {
       name: 'acacia-next',
       // 寫入前先跟本機儲存裡的最新資料逐筆合併：同時開好幾個視窗時，不會互相把對方的修改蓋掉（見 store/crossWindow.ts）
-      storage: createJSONStorage(() => mergingStorage),
+      storage: createJSONStorage(() => mergingStorage, {
+        reviver: (key, value) => (isDangerousKey(key) ? undefined : value),
+      }),
       partialize: (s) => s.exportData(),
       // 舊版存的 settings 沒有新欄位（例如 currency），合併時補上預設值，不讓整個 settings 被蓋掉
-      // 行程的刪除時間、結束日期，以及待辦新版加的選用欄位（時長、細項、重複、刪除時間）格式壞掉時當作沒有
-      // （見 core/sanitize.ts），其他欄位原樣保留
+      // 各清單的數值與選用欄位格式壞掉時保守修復（見 core/sanitize.ts），其他欄位原樣保留
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>
         return {
@@ -468,6 +470,11 @@ export const useAppStore = create<AppState>()(
           ...p,
           ...(p.events && { events: sanitizeEvents(p.events) }),
           ...(p.tasks && { tasks: sanitizeTasks(p.tasks) }),
+          ...(p.shopping && { shopping: sanitizeShopping(p.shopping) }),
+          ...(p.inventory && { inventory: sanitizeInventory(p.inventory) }),
+          ...(p.subscriptions && { subscriptions: sanitizeSubscriptions(p.subscriptions) }),
+          ...(p.places && { places: sanitizePlaces(p.places) }),
+          ...(p.reminders && { reminders: sanitizeReminders(p.reminders) }),
           settings: sanitizeSettings({ ...current.settings, ...p.settings }),
         }
       },

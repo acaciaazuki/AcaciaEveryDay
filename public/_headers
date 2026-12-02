@@ -8,6 +8,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   # 不允許被其他網站用 iframe 嵌入（防點擊劫持）
   X-Frame-Options: DENY
+  # 強制瀏覽器只走 HTTPS 加密連線（一年）
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  # 站內靜態資源只允許同源載入，防止跨站嵌入探測
+  Cross-Origin-Resource-Policy: same-origin
   # 定位只給本站使用（最愛地點依距離排序）；用不到的裝置權限一律關閉
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()
   # Google 登入用彈出視窗，必須允許跟彈出視窗互通（Google 建議的設定）
