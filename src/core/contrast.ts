@@ -153,10 +153,12 @@ export function lightenText(text: string | undefined, bg: string, min = MIN_CONT
  *   文字提亮到對比 ≥ 4.5；本來就是深色的背景保留，只在對比不足時調整文字
  * 只影響畫面，存檔與同步的仍是日間的色碼。
  */
-export function resolveCardColorsForTheme(bgColor: string | undefined, textColor: string | undefined, theme: Theme): { bg: string; text: string } {
+export function resolveCardColorsForTheme(bgColor: string | undefined, textColor: string | undefined, theme: Theme | boolean): { bg: string; text: string } {
+  // 第三個參數可以傳主題名稱或 isDark（true 為深色）
+  const dark = theme === true || theme === 'dark'
   const bg = parseHex(bgColor) ? toHex(parseHex(bgColor)!) : '#ffffff'
   const text = parseHex(textColor) ? toHex(parseHex(textColor)!) : undefined
-  if (theme === 'light') return { bg, text: text ?? '#263633' }
+  if (!dark) return { bg, text: text ?? '#263633' }
   const preset = DARK_PALETTE[bg]
   if (preset) {
     // 文字也是那一組的配色（或沒設定）時用手工版本；使用者另外選了文字色時，提亮那個顏色

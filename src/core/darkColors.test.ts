@@ -55,6 +55,9 @@ describe('深色模式的卡片顏色轉換（只影響畫面，不改存檔）'
   it('淺色模式原樣使用；轉換是純函式，不會改到傳入的資料', () => {
     const task = Object.freeze({ bgColor: '#fde9d9', titleColor: '#8a4b25' })
     expect(resolveCardColorsForTheme(task.bgColor, task.titleColor, 'light')).toEqual({ bg: '#fde9d9', text: '#8a4b25' })
+    // 也可以傳 isDark 布林值
+    expect(resolveCardColorsForTheme(task.bgColor, task.titleColor, false)).toEqual({ bg: '#fde9d9', text: '#8a4b25' })
+    expect(resolveCardColorsForTheme(task.bgColor, task.titleColor, true)).toEqual(resolveCardColorsForTheme(task.bgColor, task.titleColor, 'dark'))
     resolveCardColorsForTheme(task.bgColor, task.titleColor, 'dark')
     expect(task).toEqual({ bgColor: '#fde9d9', titleColor: '#8a4b25' })
   })
