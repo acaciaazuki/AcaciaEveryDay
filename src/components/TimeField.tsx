@@ -147,13 +147,13 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
   }
 
   const cur = parseHHMM(value)
-  const digit = 'w-[2.2em] min-w-0 rounded-md bg-transparent px-0.5 py-0.5 text-center text-sm font-normal text-ink tabular-nums outline-none placeholder:text-[#b8c2bd] focus:bg-sage-light'
+  const digit = 'w-[2.2em] min-w-0 rounded-md bg-transparent px-0.5 py-0.5 text-center text-sm font-normal text-ink tabular-nums outline-none placeholder:text-[color:var(--hc-text-b8c2bd)] focus:bg-sage-light'
 
   return (
     <div ref={root} role="group" aria-labelledby={labelId} className="relative grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
       <span id={labelId}>{label}</span>
       <div
-        className={`flex min-w-0 items-center gap-1 rounded-(--radius-control) border bg-oat px-2 py-1.5 focus-within:border-sage ${invalid ? 'border-[#e0a493]' : 'border-line'}`}
+        className={`flex min-w-0 items-center gap-1 rounded-(--radius-control) border bg-oat px-2 py-1.5 focus-within:border-sage ${invalid ? 'border-[color:var(--hc-line-e0a493)]' : 'border-line'}`}
       >
         <input
           ref={hourRef}
@@ -210,7 +210,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
         </span>
       </div>
       {invalid && (
-        <p id={errorId} role="alert" className="text-[length:calc(11px*var(--fs))] font-normal text-[#c2583d]">
+        <p id={errorId} role="alert" className="text-[length:calc(11px*var(--fs))] font-normal text-[color:var(--hc-text-c2583d)]">
           {t(invalid === 'hour' ? 'time.hourInvalid' : 'time.minuteInvalid')}
         </p>
       )}
@@ -237,7 +237,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
                 type="button"
                 aria-pressed={cur?.h === h}
                 onClick={() => pickHour(h)}
-                className={`rounded-lg py-1.5 text-[length:calc(13px*var(--fs))] font-semibold tabular-nums ${cur?.h === h ? 'bg-sage text-white' : 'bg-oat text-ink hover:bg-sage-light'}`}
+                className={`rounded-lg py-1.5 text-[length:calc(13px*var(--fs))] font-semibold tabular-nums ${cur?.h === h ? 'bg-sage text-on-sage' : 'bg-oat text-ink hover:bg-sage-light'}`}
               >
                 {pad(h)}
               </button>
@@ -251,13 +251,13 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
                 type="button"
                 aria-pressed={cur?.m === m}
                 onClick={() => pickMinute(m)}
-                className={`rounded-lg py-1.5 text-[length:calc(13px*var(--fs))] font-semibold tabular-nums ${cur?.m === m ? 'bg-sage text-white' : 'bg-oat text-ink hover:bg-sage-light'}`}
+                className={`rounded-lg py-1.5 text-[length:calc(13px*var(--fs))] font-semibold tabular-nums ${cur?.m === m ? 'bg-sage text-on-sage' : 'bg-oat text-ink hover:bg-sage-light'}`}
               >
                 {pad(m)}
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setOpen(false)} className="justify-self-end rounded-full bg-sage px-4 py-1.5 text-[length:calc(13px*var(--fs))] font-bold text-white">
+          <button type="button" onClick={() => setOpen(false)} className="justify-self-end rounded-full bg-sage px-4 py-1.5 text-[length:calc(13px*var(--fs))] font-bold text-on-sage">
             {t('time.done')}
           </button>
         </div>

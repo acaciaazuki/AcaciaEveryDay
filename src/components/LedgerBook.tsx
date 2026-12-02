@@ -8,6 +8,7 @@ import { DEFAULT_CURRENCY, type Archive, type Expense } from '../core/schema'
 import { mergeTotals } from '../core/totals'
 import { TotalsText } from './TotalsText'
 import { Button } from './Button'
+import { useThemedColors } from '../theme/useThemedColors'
 
 /** 年度記帳本：依年份切換，底下列出每個已結算週期的總額、分類與明細 */
 export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, currentStart, onRestore, focusId }: { archives: Archive[]; lng: string; currency?: string; currentStart: string; onRestore: (start: string) => void; focusId?: string | null }) {
@@ -32,6 +33,7 @@ export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, current
   const keyLabel = (k: string) => (k.startsWith('custom:') ? k.slice(7) : t(`expenseCat.${k}`))
   // 每一筆用自己的幣別；舊資料沒有幣別時用預設貨幣（跟以前顯示的一樣）
   const money = (n: number, cur: string) => formatMoney(n, lng, cur)
+  const tc = useThemedColors()
   const yearTotals = active ? mergeTotals(active.periods.map((p) => summarize(p.expenses, p, currency).totals), currency) : []
 
   return (
@@ -88,7 +90,7 @@ export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, current
                     <div className="border-t border-line p-3">
                       <div className="mb-3 flex flex-wrap gap-2">
                         {byCategory.map(([k, v]) => (
-                          <span key={k} className="rounded-full border border-line bg-[#f9fbf9] px-3 py-1.5 text-[length:calc(11px*var(--fs))] font-semibold text-[#55645d]">
+                          <span key={k} className="rounded-full border border-line bg-[color:var(--hc-bg-f9fbf9)] px-3 py-1.5 text-[length:calc(11px*var(--fs))] font-semibold text-[color:var(--hc-text-55645d)]">
                             {keyLabel(k)}:{' '}
                             <span className="inline-flex flex-wrap gap-x-1">
                               <TotalsText totals={v} money={money} fallback={currency} />
@@ -100,7 +102,7 @@ export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, current
                         {[...p.expenses]
                           .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
                           .map((e) => (
-                            <li key={e.id} data-expense={e.id} className={`flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-[length:calc(13px*var(--fs))] ${e.id === focusId ? 'ring-2 ring-sage' : ''}`} style={{ background: e.bgColor && e.bgColor !== '#ffffff' ? e.bgColor : EXPENSE_STYLE[e.cat].bg, color: e.titleColor && e.titleColor !== '#263633' ? e.titleColor : EXPENSE_STYLE[e.cat].fg }}>
+                            <li key={e.id} data-expense={e.id} className={`flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-[length:calc(13px*var(--fs))] ${e.id === focusId ? 'ring-2 ring-sage' : ''}`} style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(e.bgColor && e.bgColor !== '#ffffff' ? e.bgColor : EXPENSE_STYLE[e.cat].bg, e.titleColor && e.titleColor !== '#263633' ? e.titleColor : EXPENSE_STYLE[e.cat].fg))}>
                               <span className="min-w-0">
                                 <strong>{e.title}</strong>
                                 <small className="block text-[length:calc(11px*var(--fs))] opacity-80">

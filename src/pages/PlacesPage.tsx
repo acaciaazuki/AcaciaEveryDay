@@ -17,23 +17,25 @@ import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore } from '../store/useAppStore'
 import { useConsentStore } from '../store/useConsentStore'
+import { useThemedColors } from '../theme/useThemedColors'
 
 /** 依距離排序用的目前位置：只放在記憶體，不儲存、不上傳 */
 type Loc = { kind: 'idle' } | { kind: 'locating' } | { kind: 'ok'; here: LatLng } | { kind: 'error'; reason: LocationError | 'unsupported' | 'consent' }
 
 const OPEN_BADGE: Record<OpenStatus['state'], string> = {
-  open: 'bg-sage text-white',
-  later: 'bg-[#fff3dc] text-[#9a6a17]',
-  ended: 'bg-[#eef1ef] text-[#66766e]',
-  closed: 'bg-[#fdecea] text-[#b4533c]',
-  unknown: 'bg-[#f3f4f3] text-[#8a958f]',
+  open: 'bg-sage text-on-sage',
+  later: 'bg-[color:var(--hc-bg-fff3dc)] text-[color:var(--hc-text-9a6a17)]',
+  ended: 'bg-[color:var(--hc-bg-eef1ef)] text-[color:var(--hc-text-66766e)]',
+  closed: 'bg-[color:var(--hc-bg-fdecea)] text-[color:var(--hc-text-b4533c)]',
+  unknown: 'bg-[color:var(--hc-bg-f3f4f3)] text-[color:var(--hc-text-8a958f)]',
 }
 
 const pill = (on: boolean) =>
-  `shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? 'border-sage bg-sage text-white' : 'border-line bg-paper text-[#55645d] hover:bg-sage-light'}`
+  `shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? 'border-sage bg-sage text-on-sage' : 'border-line bg-paper text-[color:var(--hc-text-55645d)] hover:bg-sage-light'}`
 
 export function PlacesPage() {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const places = useAppStore((s) => s.places)
   const sort: PlaceSort = useAppStore((s) => s.settings.placeSort) ?? 'custom'
   const setPlaceSort = useAppStore((s) => s.setPlaceSort)
@@ -208,7 +210,7 @@ export function PlacesPage() {
 
       <div aria-live="polite" className="mb-4 empty:hidden">
         {notice && (
-          <p className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-(--radius-control) border px-3 py-2 text-xs leading-relaxed ${notice.warn ? 'border-[#f0d4c8] bg-[#fff6f2] text-[#a24f37]' : 'border-line bg-sage-light/50 text-[#55645d]'}`}>
+          <p className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-(--radius-control) border px-3 py-2 text-xs leading-relaxed ${notice.warn ? 'border-[color:var(--hc-line-f0d4c8)] bg-[color:var(--hc-bg-fff6f2)] text-[color:var(--hc-text-a24f37)]' : 'border-line bg-sage-light/50 text-[color:var(--hc-text-55645d)]'}`}>
             <span className="min-w-0 flex-1">{notice.text}</span>
             {notice.action && (
               <button type="button" onClick={() => void locate()} className="shrink-0 font-bold text-sage-dark underline underline-offset-2">
@@ -226,9 +228,9 @@ export function PlacesPage() {
           {shown.map((p) => {
             const c = PLACE_CATEGORIES[p.cat as PlaceCategory] ?? PLACE_CATEGORIES.other
             return (
-              <li key={p.id} className="flex flex-col rounded-(--radius-card) p-5 shadow-card" style={{ background: p.bgColor && p.bgColor !== '#ffffff' ? p.bgColor : '#fff' }}>
+              <li key={p.id} className="flex flex-col rounded-(--radius-card) p-5 shadow-card" style={{ background: p.bgColor && p.bgColor !== '#ffffff' ? tc.card(p.bgColor, undefined).bg : 'var(--color-paper)' }}>
                 <div className="flex items-start gap-3.5">
-                  <div className="grid size-[calc(48px*var(--fs))] shrink-0 place-items-center rounded-(--radius-card) text-[#4f6b60] shadow-soft" style={{ background: c.bg }} aria-hidden>
+                  <div className="grid size-[calc(48px*var(--fs))] shrink-0 place-items-center rounded-(--radius-card) text-[color:var(--hc-text-4f6b60)] shadow-soft" style={{ background: tc.bg(c.bg) }} aria-hidden>
                     <Icon name={c.icon} className="size-[68%]" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -247,15 +249,15 @@ export function PlacesPage() {
                   </div>
                 </div>
                 {p.address && (
-                  <p className="mt-3 flex gap-1.5 text-xs text-[#55645d]">
-                    <Icon name="pin" className="mt-px text-[#8aa096]" />
+                  <p className="mt-3 flex gap-1.5 text-xs text-[color:var(--hc-text-55645d)]">
+                    <Icon name="pin" className="mt-px text-[color:var(--hc-text-8aa096)]" />
                     {p.address}
                   </p>
                 )}
-                {p.hours && <p className="mt-2 max-h-24 overflow-y-auto rounded-lg border border-line bg-[#f9fbf9] px-2.5 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed whitespace-pre-wrap text-[#55645d]">{p.hours}</p>}
-                {p.note && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[#66766e]">{p.note}</p>}
+                {p.hours && <p className="mt-2 max-h-24 overflow-y-auto rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-55645d)]">{p.hours}</p>}
+                {p.note && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-66766e)]">{p.note}</p>}
                 {/* 「編輯」移到上方後，Google Maps 滿版 */}
-                <a href={mapsUrl(p)} {...externalLinkProps} className="mt-4 block w-full rounded-(--radius-control) bg-sage px-3 py-2.5 text-center text-xs font-bold text-white hover:bg-sage-dark">
+                <a href={mapsUrl(p)} {...externalLinkProps} className="mt-4 block w-full rounded-(--radius-control) bg-sage px-3 py-2.5 text-center text-xs font-bold text-on-sage hover:bg-sage-dark">
                   {t('places.openMaps')}
                 </a>
               </li>

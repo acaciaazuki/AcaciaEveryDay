@@ -51,3 +51,27 @@
     if (scale) document.documentElement.style.setProperty('--fs', String(scale))
   } catch {}
 })();
+
+/*
+ * 3. 外觀主題（護眼深色模式）：在畫面出現前就設定好 data-theme、color-scheme 與 theme-color，
+ *    深色模式開啟時不會先閃一下白色畫面，桌面 App 標題列與手機狀態列也直接是深色。
+ *    規則與 src/core/theme.ts 相同：acacia_theme 是 'system' | 'light' | 'dark'，其他值當作跟隨系統。
+ */
+(function () {
+  var pref = 'system'
+  try {
+    var saved = localStorage.getItem('acacia_theme')
+    if (saved === 'light' || saved === 'dark' || saved === 'system') pref = saved
+  } catch {}
+  var systemDark = false
+  try {
+    systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  } catch {}
+  var theme = pref === 'system' ? (systemDark ? 'dark' : 'light') : pref
+  var root = document.documentElement
+  root.dataset.theme = theme
+  root.style.colorScheme = theme
+  var meta = document.querySelector('meta[name="theme-color"]')
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#131917' : '#f7faf8')
+})();
+

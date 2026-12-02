@@ -36,7 +36,7 @@ const MAIN = [
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex w-full items-center gap-3 rounded-(--radius-control) px-3 py-2.5 text-[length:calc(14px*var(--fs))] font-semibold transition-colors ${
-    isActive ? 'bg-sage-light text-sage-dark' : 'text-[#78837e] hover:bg-[#f4f3ee] hover:text-[#55655d]'
+    isActive ? 'bg-sage-light text-sage-dark' : 'text-[color:var(--hc-text-78837e)] hover:bg-[color:var(--hc-bg-f4f3ee)] hover:text-[color:var(--hc-text-55655d)]'
   }`
 
 /**
@@ -104,19 +104,19 @@ function AppShell() {
               <Icon name={n.ico} className="size-[1.9em]" />
               {t(`nav.${n.key}`)}
               {n.key === 'tasks' && (
-                <span className="ml-auto rounded-full bg-[#f1f4f2] px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-[#8c9993]">{openTasks}</span>
+                <span className="ml-auto rounded-full bg-[color:var(--hc-bg-f1f4f2)] px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-8c9993)]">{openTasks}</span>
               )}
             </NavLink>
           ))}
         </nav>
         <div className="group/collect flex items-center px-3 pt-4 pb-2">
-          <span className="flex-1 text-[length:calc(10px*var(--fs))] font-bold tracking-[1.5px] text-[#a4afaa] uppercase">{t('nav.sectionCollect')}</span>
+          <span className="flex-1 text-[length:calc(10px*var(--fs))] font-bold tracking-[1.5px] text-[color:var(--hc-text-a4afaa)] uppercase">{t('nav.sectionCollect')}</span>
           {/* 低調的排序入口：滑過或用 Tab 移到時才明顯 */}
           <Link
             to="/settings#nav-order"
             title={t('settings.navOrder.edit')}
             aria-label={t('settings.navOrder.edit')}
-            className="rounded-full px-1.5 text-[length:calc(10px*var(--fs))] font-semibold text-[#c2cbc6] transition-colors group-hover/collect:text-[#8c9993] hover:bg-sage-light hover:text-sage-dark focus-visible:text-sage-dark"
+            className="rounded-full px-1.5 text-[length:calc(10px*var(--fs))] font-semibold text-[color:var(--hc-text-c2cbc6)] transition-colors group-hover/collect:text-[color:var(--hc-text-8c9993)] hover:bg-sage-light hover:text-sage-dark focus-visible:text-sage-dark"
           >
             {t('settings.navOrder.editShort')}
           </Link>
@@ -127,7 +127,7 @@ function AppShell() {
               <Icon name={n.ico} className="size-[1.9em]" />
               {t(`nav.${n.key}`)}
               {n.key === 'inventory' && invAlerts > 0 && (
-                <span className="ml-auto rounded-full bg-[#ffe6d1] px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-[#b4532a]" title={t('inv.navBadge', { count: invAlerts })}>
+                <span className="ml-auto rounded-full bg-[color:var(--hc-bg-ffe6d1)] px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-b4532a)]" title={t('inv.navBadge', { count: invAlerts })}>
                   {invAlerts}
                 </span>
               )}
@@ -184,7 +184,7 @@ function AppShell() {
             key={n.to}
             to={n.to}
             end={n.end}
-            className={({ isActive }) => `grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-semibold ${isActive ? 'text-sage-dark' : 'text-[#9aa6a0]'}`}
+            className={({ isActive }) => `grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-semibold ${isActive ? 'text-sage-dark' : 'text-[color:var(--hc-text-9aa6a0)]'}`}
           >
             <Icon name={n.ico} className="size-[2.4em]" />
             {n.label}

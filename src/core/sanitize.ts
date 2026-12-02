@@ -83,3 +83,16 @@ export function sanitizeTasks<T>(tasks: T): T {
   })
   return (changed ? out : tasks) as T
 }
+
+/**
+ * 設定的保守清理（本機讀回時使用，跟 sanitizeEvents 一樣不經過 Zod）：
+ * 每月記帳結算起始日不是 1–31 的整數時拿掉（當作預設的 10 日），其他設定原樣保留。
+ */
+export function sanitizeSettings<T>(settings: T): T {
+  if (!isObj(settings) || settings.cycleStartDay === undefined) return settings
+  const v = settings.cycleStartDay
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 31) return settings
+  const copy = { ...settings }
+  delete copy.cycleStartDay
+  return copy as T
+}

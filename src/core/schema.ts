@@ -203,6 +203,12 @@ export const settingsSchema = z.object({
    */
   placeSort: z.enum(PLACE_SORTS).optional().catch(undefined),
   /**
+   * 每月記帳結算起始日（1–31）：週期是每月這一天到下個月這一天的前一天，月份沒有這一天時從月底開始。
+   * 沒有時用預設的 10 日（加這個設定之前的固定規則），讀取一律經過 core/expenses.ts 的 normalizeCycleDay。
+   * 格式壞掉（不是整數、小於 1 或大於 31）時當作沒設定，不讓整份資料讀取失敗；同步時跟其他設定一樣逐欄位取較新的
+   */
+  cycleStartDay: z.number().int().min(1).max(31).optional().catch(undefined),
+  /**
    * 今天頁「節奏」的起床與就寢時間（24 小時制 "HH:mm"）。沒有時用預設 07:00–23:00。
    * 就寢早於或等於起床代表睡到隔天（例如 01:00）。格式不對的值當作沒設定
    */

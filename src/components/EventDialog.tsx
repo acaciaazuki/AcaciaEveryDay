@@ -14,12 +14,14 @@ import { Dialog } from './Dialog'
 import { EventIconArt } from './EventIcon'
 import { Field } from './Field'
 import { TimeField } from './TimeField'
+import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<CalendarEvent, 'id'>
 
 /** 行程新增 / 編輯，今天頁與行事曆共用 */
 export function EventDialog({ event, date, onClose }: { event: CalendarEvent | null; date?: string; onClose: () => void }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const addEvent = useAppStore((s) => s.addEvent)
   const updateEvent = useAppStore((s) => s.updateEvent)
   const removeEvent = useAppStore((s) => s.removeEvent)
@@ -54,8 +56,8 @@ export function EventDialog({ event, date, onClose }: { event: CalendarEvent | n
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={event ? t('event.editTitle') : t('event.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
-        <div className="flex items-center gap-2.5 rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={{ background: draft.bgColor, color: draft.titleColor, borderLeftColor: draft.titleColor }}>
-          <span className="grid size-8 shrink-0 place-items-center rounded-full" style={{ background: ICON_BG[eventIconOf(draft)] }}>
+        <div className="flex items-center gap-2.5 rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.fg(draft.titleColor) }))(tc.card(draft.bgColor, draft.titleColor))}>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full" style={{ background: tc.bg(ICON_BG[eventIconOf(draft)]) }}>
             <EventIconArt icon={eventIconOf(draft)} size={20} />
           </span>
           {draft.title.trim() || t('event.preview')}
@@ -91,7 +93,7 @@ export function EventDialog({ event, date, onClose }: { event: CalendarEvent | n
             </p>
           )}
         </div>
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid gap-1.5 text-xs font-semibold text-muted">
           {t('event.color')}
           <ColorSwatches label={t('event.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
@@ -122,7 +124,7 @@ export function EventDialog({ event, date, onClose }: { event: CalendarEvent | n
                 title={t(`icons.${k}`)}
                 onClick={() => set({ icon: k })}
                 className={`grid size-9 place-items-center rounded-full border ${draft.icon === k ? 'border-sage ring-2 ring-sage/30' : 'border-line'}`}
-                style={{ background: ICON_BG[k] }}
+                style={{ background: tc.bg(ICON_BG[k]) }}
               >
                 <EventIconArt icon={k} size={22} />
               </button>

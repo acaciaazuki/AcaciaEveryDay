@@ -29,12 +29,14 @@ import { CalendarBatchBar } from '../components/CalendarBatchBar'
 import { TriCheckbox } from '../components/TriCheckbox'
 import { deleteSelection, personalKey, type BatchSelectable } from '../store/calendarBatch'
 import { liveEvents } from '../core/trash'
+import { useThemedColors } from '../theme/useThemedColors'
 
 // 每天最多顯示的行程標籤數，超過的折成「還有 X 個」；桌面滿版時改依格子實際高度計算
 const MAX_CHIPS = 6
 
 export function CalendarPage() {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const range = useRangeText()
   /** 月曆標籤的時間：同一天只顯示開始時間；跨日顯示這一天那一段（22:30 →、→ 02:00，中間的日子不顯示） */
   const chipTime = (span: DaySpan) => (span.pos === 'single' ? (span.start ? formatTime(span.start) : '') : spanTimeText(span))
@@ -209,7 +211,7 @@ export function CalendarPage() {
                 >
                   <div className="mb-1 flex items-center gap-1">
                     <div
-                      className={`grid size-6 place-items-center rounded-full text-xs font-bold ${isToday ? 'bg-sage text-white' : ''}`}
+                      className={`grid size-6 place-items-center rounded-full text-xs font-bold ${isToday ? 'bg-sage text-on-sage' : ''}`}
                       style={isHoliday && !isToday ? { color: HOLIDAY_STYLE.day } : undefined}
                     >
                       {Number(iso.slice(8))}
@@ -226,7 +228,7 @@ export function CalendarPage() {
                       <span
                         key={it.id}
                         className="size-1.5 rounded-full"
-                        style={{ background: it.kind === 'shopping' ? SHOP_STYLE.dot : it.event.titleColor || '#527b67' }}
+                        style={{ background: tc.fg(it.kind === 'shopping' ? SHOP_STYLE.dot : it.event.titleColor || '#527b67') }}
                       />
                     ))}
                   </div>
@@ -255,7 +257,7 @@ export function CalendarPage() {
                         }}
                         data-span={it.span.pos}
                         className={`truncate ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold`}
-                        style={{ background: e.bgColor || '#eaf6ef', color: e.titleColor || '#263633' }}
+                        style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(e.bgColor || '#eaf6ef', e.titleColor || '#263633'))}
                       >
                         {/* 行事曆版面一律 24 小時制；整天的行程不加時間，讓名稱多露一點。跨日行程顯示這一天那一段（22:30 →、→ 02:00） */}
                         {chipTime(it.span) && `${chipTime(it.span)} `}
@@ -321,9 +323,9 @@ export function CalendarPage() {
                     type="button"
                     onClick={() => fromDay(setEditing)(e)}
                     className="w-full rounded-xl border-l-4 px-3 py-2.5 text-left"
-                    style={{ background: e.bgColor || '#f2f8f4', borderLeftColor: e.titleColor || '#75b799' }}
+                    style={{ background: tc.card(e.bgColor || '#f2f8f4', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#75b799') }}
                   >
-                    <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: e.titleColor || 'var(--color-ink)' }}>
+                    <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f2f8f4', e.titleColor).text || 'var(--color-ink)' }}>
                       {e.title}
                     </strong>
                     <small className="text-[length:calc(11px*var(--fs))] text-muted">
@@ -404,6 +406,7 @@ export function CalendarPage() {
 /** 批次管理：行程標籤（月曆格子裡），前面有勾選框；點一下切換選取，不會打開編輯 */
 function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: boolean; onToggle: () => void }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const { title, start, bg, fg } = pickView(item)
   return (
     <button
@@ -417,9 +420,9 @@ function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: b
         onToggle()
       }}
       className={`flex items-center gap-1 truncate rounded px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${picked ? 'ring-1 ring-sage' : ''}`}
-      style={{ background: bg, color: fg }}
+      style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(bg, fg))}
     >
-      <span aria-hidden className={`grid size-3 shrink-0 place-items-center rounded-sm border ${picked ? 'border-sage bg-sage text-white' : 'border-[#b9c4be] bg-paper'}`}>
+      <span aria-hidden className={`grid size-3 shrink-0 place-items-center rounded-sm border ${picked ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-b9c4be)] bg-paper'}`}>
         {picked && <Icon name="check" className="size-full" />}
       </span>
       <span className="truncate">
@@ -455,6 +458,7 @@ function ManageDayList({
   onPickDay: (list: BatchSelectable[], on: boolean) => void
 }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   return (
     <div className="grid gap-2">
       {pickable.length > 0 && (
@@ -475,10 +479,10 @@ function ManageDayList({
           const v = pickView(x)
           return (
             <li key={it.id}>
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border-l-4 px-3 py-2.5" style={{ background: v.bg, borderLeftColor: v.fg }}>
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border-l-4 px-3 py-2.5" style={{ background: tc.card(v.bg, v.fg).bg, borderLeftColor: tc.fg(v.fg) }}>
                 <input type="checkbox" checked={picked.has(x.key)} onChange={() => onToggle(x)} aria-label={t('calendar.manage.select', { title: v.title })} className="size-4 accent-sage" />
                 <span className="min-w-0">
-                  <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: v.fg }}>
+                  <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(v.bg, v.fg).text }}>
                     {v.title}
                   </strong>
                   <small className="text-[length:calc(11px*var(--fs))] text-muted">

@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { TEXT_COLORS, THEME_COLORS } from '../core/categories'
+import { useThemedColors } from '../theme/useThemedColors'
 
 export function ColorSwatches({ value, onChange, label }: { value?: string; onChange: (c: { bg: string; txt: string }) => void; label: string }) {
+  // 深色模式顯示實際會看到的夜間配色（存的仍是日間色碼）
+  const tc = useThemedColors()
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {THEME_COLORS.map((c) => {
@@ -15,7 +18,7 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
             aria-label={c.bg}
             onClick={() => onChange(c)}
             className={`grid size-8 place-items-center rounded-full border text-xs font-bold ${on ? 'border-sage ring-2 ring-sage/30' : 'border-line'}`}
-            style={{ background: c.bg, color: c.txt }}
+            style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(c.bg, c.txt))}
           >
             A
           </button>
@@ -28,6 +31,7 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
 /** 文字顏色色票：和卡片背景色分開選 */
 export function TextColorSwatches({ value, onChange, label }: { value?: string; onChange: (color: string) => void; label: string }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {TEXT_COLORS.map((c) => {
@@ -43,7 +47,7 @@ export function TextColorSwatches({ value, onChange, label }: { value?: string; 
             onClick={() => onChange(c.color)}
             className={`grid size-8 place-items-center rounded-full border ${on ? 'border-sage ring-2 ring-sage/30' : 'border-line'}`}
           >
-            <span className="size-4.5 rounded-full" style={{ background: c.color }} />
+            <span className="size-4.5 rounded-full" style={{ background: tc.fg(c.color) }} />
           </button>
         )
       })}

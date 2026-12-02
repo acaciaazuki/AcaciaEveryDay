@@ -18,7 +18,7 @@ export function ReminderBanner() {
         return (
           <section key={a.id} role="alert" className="pointer-events-auto w-full max-w-sm rounded-(--radius-card) border border-line bg-paper p-4 shadow-card">
             <div className="mb-2 flex items-start gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-weekend text-[#5f7a70]" aria-hidden>
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-weekend text-[color:var(--hc-text-5f7a70)]" aria-hidden>
                 <Icon name="reminders" className="size-[68%]" />
               </span>
               <h2 className="flex-1 pt-1 text-sm font-bold">{t(`reminders.banner.${a.kind}`, { place: a.place })}</h2>

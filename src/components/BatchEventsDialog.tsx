@@ -10,6 +10,7 @@ import { Dialog } from './Dialog'
 import { Field } from './Field'
 import { TimeField } from './TimeField'
 import { MonthNav } from './MonthNav'
+import { useThemedColors } from '../theme/useThemedColors'
 
 /**
  * 選多個日期，一次建立相同的行程（舊版「任務批次輸入」）。
@@ -29,6 +30,7 @@ export function BatchEventsDialog({
   onCreated?: (created: { ids: string[]; title: string }) => void
 }) {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const addEvents = useAppStore((s) => s.addEvents)
   const [ym, setYm] = useState({ year: initialYear, month: initialMonth })
   const [title, setTitle] = useState('')
@@ -65,7 +67,7 @@ export function BatchEventsDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('calendar.batchForm.title')}>
       <form onSubmit={submit} className="grid gap-4">
-        <div className="rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={{ background: bgColor, color: titleColor, borderLeftColor: titleColor }}>
+        <div className="rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.fg(titleColor) }))(tc.card(bgColor, titleColor))}>
           {title.trim() || t('event.preview')}
         </div>
         <Field label={t('calendar.batchForm.name')} placeholder={t('calendar.batchForm.namePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
@@ -103,7 +105,7 @@ export function BatchEventsDialog({
                   aria-pressed={dates.has(iso)}
                   aria-label={iso}
                   onClick={() => toggle(iso)}
-                  className={`mx-auto grid size-9 place-items-center rounded-full text-xs font-semibold ${dates.has(iso) ? 'bg-sage text-white' : 'hover:bg-sage-light'}`}
+                  className={`mx-auto grid size-9 place-items-center rounded-full text-xs font-semibold ${dates.has(iso) ? 'bg-sage text-on-sage' : 'hover:bg-sage-light'}`}
                 >
                   {Number(iso.slice(8))}
                 </button>
@@ -130,7 +132,7 @@ export function BatchEventsDialog({
             </ul>
           )}
         </fieldset>
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="flex gap-2">
           <Button variant="ghost" className="ml-auto" onClick={onClose}>
             {t('common.cancel')}

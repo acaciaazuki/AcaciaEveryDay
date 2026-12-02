@@ -18,6 +18,10 @@
   --color-weekend: #fcf5d7;
   --color-weekend-hover: #f8eec3;
   --color-oat: #f7faf8;
+  /* 浮層（對話框、⌘K 搜尋）：淺色跟卡片一樣是白色，深色模式比卡片再亮一階 */
+  --color-elevated: #ffffff;
+  /* 品牌綠底上的文字：淺色白字；深色模式品牌綠提亮後改用深綠黑字，對比才夠 */
+  --color-on-sage: #ffffff;
   /* 今天頁問候橫幅的莫蘭迪灰綠，略深於頁面底色 */
   --color-moss: #dfe7df;
   --color-moss-deep: #d3ded5;
@@ -101,3 +105,249 @@
     font-size: max(16px, calc(0.875rem * var(--fs))) !important;
   }
 }
+
+/*
+  護眼深色模式「Forest Night 森林夜色」：html[data-theme='dark']（public/boot.js 首屏設定，src/theme/runtime.ts 之後維護）。
+  溫潤的深松針綠調，不用純黑與刺眼的純白；同一組語意色換值，元件不用個別處理。
+  品牌綠提亮成 #76ad93（深色卡片上 6.2:1），按鈕上的字改成深綠黑（on-sage，6.9:1）。
+*/
+:root {
+  color-scheme: light;
+  /* 語意色票名稱（對照用，元件請用 @theme 的 Tailwind 色名） */
+  --bg-canvas: var(--color-oat);
+  --bg-surface: var(--color-paper);
+  --bg-elevated: var(--color-elevated);
+  --bg-subtle: var(--color-mint);
+  --ink-primary: var(--color-ink);
+  --ink-secondary: var(--color-muted);
+  --brand-primary: var(--color-sage);
+  --border-subtle: var(--color-line);
+  /* 左上角 ACACIA 字樣（src/components/BrandMark.tsx） */
+  --brand-text: #2c4a3f;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #e4ece9;
+  --color-muted: #9ab0a8;
+  --color-sage: #76ad93;
+  --color-sage-light: #21352d;
+  --color-sage-dark: #a8d4bf;
+  --color-mint: #21352d;
+  --color-line: #2a3833;
+  --color-paper: #1b2421;
+  --color-elevated: #232f2b;
+  --color-oat: #131917;
+  --color-on-sage: #0f1a16;
+  --color-weekend: #24261c;
+  --color-weekend-hover: #2c2e20;
+  --color-moss: #1d2a26;
+  --color-moss-deep: #22332d;
+  --ink-faint: #6b8079;
+  --brand-text: #cfe5da;
+  --shadow-card: 0 1px 2px #00000040, 0 10px 30px #00000033;
+  --shadow-soft: 0 2px 8px #00000033;
+}
+
+/*
+  hardcoded-colors:start（由深色模式轉換產生）
+  元件裡原本寫死的色碼改成變數：淺色模式的值就是原本的色碼（畫面完全不變），
+  深色模式依用途計算——文字（text）保留色相並提亮到在深色卡片上有足夠對比、底色（bg）壓到深色區間、邊框（line）取中間明度。
+  新元件請優先使用 @theme 的語意色（ink、muted、paper、line…），不要再寫死色碼（src/app/theme.test.ts 會檢查）。
+*/
+:root {
+  --hc-bg-26363355: #26363355;
+  --hc-bg-888: #888;
+  --hc-bg-b9c9bd: #b9c9bd;
+  --hc-bg-c9c4b6: #c9c4b6;
+  --hc-bg-cfd8d3: #cfd8d3;
+  --hc-bg-d5ddd9: #d5ddd9;
+  --hc-bg-e08a7e: #e08a7e;
+  --hc-bg-e0f2fe: #e0f2fe;
+  --hc-bg-e1eae5: #e1eae5;
+  --hc-bg-e6ece8: #e6ece8;
+  --hc-bg-ebe8e0: #ebe8e0;
+  --hc-bg-eeece6: #eeece6;
+  --hc-bg-eef1ef: #eef1ef;
+  --hc-bg-eef6f0: #eef6f0;
+  --hc-bg-ef4444: #ef4444;
+  --hc-bg-efe6fb: #efe6fb;
+  --hc-bg-f0b766: #f0b766;
+  --hc-bg-f1e9d9: #f1e9d9;
+  --hc-bg-f1efe9: #f1efe9;
+  --hc-bg-f1f4f2: #f1f4f2;
+  --hc-bg-f3ecdf: #f3ecdf;
+  --hc-bg-f3f4f3: #f3f4f3;
+  --hc-bg-f3f8f4: #f3f8f4;
+  --hc-bg-f4f3ee: #f4f3ee;
+  --hc-bg-f6fbf8: #f6fbf8;
+  --hc-bg-f7f2e8: #f7f2e8;
+  --hc-bg-f9f8f4: #f9f8f4;
+  --hc-bg-f9fbf9: #f9fbf9;
+  --hc-bg-fcf5d7: #fcf5d7;
+  --hc-bg-fde2e1: #fde2e1;
+  --hc-bg-fde68a: #fde68a;
+  --hc-bg-fdecea: #fdecea;
+  --hc-bg-ffe6d1: #ffe6d1;
+  --hc-bg-fff3dc: #fff3dc;
+  --hc-bg-fff4d6: #fff4d6;
+  --hc-bg-fff4f1: #fff4f1;
+  --hc-bg-fff6f2: #fff6f2;
+  --hc-bg-fff8e4: #fff8e4;
+  --hc-line-888: #888;
+  --hc-line-b9c4be: #b9c4be;
+  --hc-line-c2583d: #c2583d;
+  --hc-line-c3d1c7: #c3d1c7;
+  --hc-line-cfd8d3: #cfd8d3;
+  --hc-line-cfdcd4: #cfdcd4;
+  --hc-line-cfe3d8: #cfe3d8;
+  --hc-line-d2ddd4: #d2ddd4;
+  --hc-line-d9d5ca: #d9d5ca;
+  --hc-line-e0a493: #e0a493;
+  --hc-line-e8dfcc: #e8dfcc;
+  --hc-line-f0d4c8: #f0d4c8;
+  --hc-line-f3e3b0: #f3e3b0;
+  --hc-text-1d6fa5: #1d6fa5;
+  --hc-text-2b3832: #2b3832;
+  --hc-text-36443e: #36443e;
+  --hc-text-4c5b54: #4c5b54;
+  --hc-text-4f6b60: #4f6b60;
+  --hc-text-55645d: #55645d;
+  --hc-text-55655d: #55655d;
+  --hc-text-5a6d63: #5a6d63;
+  --hc-text-5f6b65: #5f6b65;
+  --hc-text-5f6e67: #5f6e67;
+  --hc-text-5f7a70: #5f7a70;
+  --hc-text-66726c: #66726c;
+  --hc-text-66766e: #66766e;
+  --hc-text-6b3fa0: #6b3fa0;
+  --hc-text-6f624a: #6f624a;
+  --hc-text-6f7a74: #6f7a74;
+  --hc-text-6f7d77: #6f7d77;
+  --hc-text-78837e: #78837e;
+  --hc-text-78867f: #78867f;
+  --hc-text-7a5e12: #7a5e12;
+  --hc-text-7a6232: #7a6232;
+  --hc-text-7d6a48: #7d6a48;
+  --hc-text-7d7462: #7d7462;
+  --hc-text-7d8882: #7d8882;
+  --hc-text-8a6a14: #8a6a14;
+  --hc-text-8a6d1d: #8a6d1d;
+  --hc-text-8a958f: #8a958f;
+  --hc-text-8aa096: #8aa096;
+  --hc-text-8c9993: #8c9993;
+  --hc-text-939b96: #939b96;
+  --hc-text-9a6a17: #9a6a17;
+  --hc-text-9aa59f: #9aa59f;
+  --hc-text-9aa6a0: #9aa6a0;
+  --hc-text-a0594a: #a0594a;
+  --hc-text-a24f37: #a24f37;
+  --hc-text-a4afaa: #a4afaa;
+  --hc-text-a5b0aa: #a5b0aa;
+  --hc-text-a8b1ac: #a8b1ac;
+  --hc-text-b4532a: #b4532a;
+  --hc-text-b4533c: #b4533c;
+  --hc-text-b83a2e: #b83a2e;
+  --hc-text-b8c2bd: #b8c2bd;
+  --hc-text-c2583d: #c2583d;
+  --hc-text-c2cbc6: #c2cbc6;
+  --hc-text-ef4444: #ef4444;
+}
+html[data-theme='dark'] {
+  --hc-bg-26363355: #26363355;
+  --hc-bg-888: #888888;
+  --hc-bg-b9c9bd: #3c463e;
+  --hc-bg-c9c4b6: #47443c;
+  --hc-bg-cfd8d3: #333a36;
+  --hc-bg-d5ddd9: #303733;
+  --hc-bg-e08a7e: #5f3b36;
+  --hc-bg-e0f2fe: #1d2a32;
+  --hc-bg-e1eae5: #28312c;
+  --hc-bg-e6ece8: #272e2a;
+  --hc-bg-ebe8e0: #322f27;
+  --hc-bg-eeece6: #2f2d25;
+  --hc-bg-eef1ef: #252926;
+  --hc-bg-eef6f0: #1f2d22;
+  --hc-bg-ef4444: #ef4444;
+  --hc-bg-efe6fb: #251c31;
+  --hc-bg-f0b766: #615038;
+  --hc-bg-f1e9d9: #393121;
+  --hc-bg-f1efe9: #2e2b23;
+  --hc-bg-f1f4f2: #232825;
+  --hc-bg-f3ecdf: #362e1f;
+  --hc-bg-f3f4f3: #242624;
+  --hc-bg-f3f8f4: #1e2920;
+  --hc-bg-f4f3ee: #2b2a21;
+  --hc-bg-f6fbf8: #1a2a21;
+  --hc-bg-f7f2e8: #322b1d;
+  --hc-bg-f9f8f4: #29271d;
+  --hc-bg-f9fbf9: #1d251d;
+  --hc-bg-fcf5d7: #36321f;
+  --hc-bg-fde2e1: #321e1d;
+  --hc-bg-fde68a: #504a2e;
+  --hc-bg-fdecea: #2f1d1b;
+  --hc-bg-ffe6d1: #372a20;
+  --hc-bg-fff3dc: #332c1d;
+  --hc-bg-fff4d6: #352f1f;
+  --hc-bg-fff4f1: #2c1d19;
+  --hc-bg-fff6f2: #2b1f19;
+  --hc-bg-fff8e4: #302b1c;
+  --hc-line-888: #626262;
+  --hc-line-b9c4be: #4b534e;
+  --hc-line-c2583d: #c2583d;
+  --hc-line-c3d1c7: #455148;
+  --hc-line-cfd8d3: #434c47;
+  --hc-line-cfdcd4: #404d45;
+  --hc-line-cfe3d8: #3a5044;
+  --hc-line-d2ddd4: #404c42;
+  --hc-line-d9d5ca: #4f4b41;
+  --hc-line-e0a493: #64463d;
+  --hc-line-e8dfcc: #554b35;
+  --hc-line-f0d4c8: #553e34;
+  --hc-line-f3e3b0: #595137;
+  --hc-text-1d6fa5: #5c9eca;
+  --hc-text-2b3832: #b9c7c0;
+  --hc-text-36443e: #bac6c1;
+  --hc-text-4c5b54: #a4b1ab;
+  --hc-text-4f6b60: #88a399;
+  --hc-text-55645d: #99a6a0;
+  --hc-text-55655d: #97a59e;
+  --hc-text-5a6d63: #8c9d94;
+  --hc-text-5f6b65: #929c97;
+  --hc-text-5f6e67: #8c9a93;
+  --hc-text-5f7a70: #789288;
+  --hc-text-66726c: #8a948f;
+  --hc-text-66766e: #83928b;
+  --hc-text-6b3fa0: #bea9d7;
+  --hc-text-6f624a: #aa9e87;
+  --hc-text-6f7a74: #808a85;
+  --hc-text-6f7d77: #7c8883;
+  --hc-text-78837e: #78817d;
+  --hc-text-78867f: #747f7a;
+  --hc-text-7a5e12: #c09d3e;
+  --hc-text-7a6232: #b59a63;
+  --hc-text-7d6a48: #a59270;
+  --hc-text-7d7462: #938b7a;
+  --hc-text-7d8882: #747d78;
+  --hc-text-8a6a14: #ad8e38;
+  --hc-text-8a6d1d: #ad8e38;
+  --hc-text-8a958f: #6e7872;
+  --hc-text-8aa096: #697d74;
+  --hc-text-8c9993: #6d7973;
+  --hc-text-939b96: #6f7772;
+  --hc-text-9a6a17: #b2863a;
+  --hc-text-9aa59f: #6d7872;
+  --hc-text-9aa6a0: #6d7973;
+  --hc-text-a0594a: #bb897e;
+  --hc-text-a24f37: #c98d7c;
+  --hc-text-a4afaa: #6c7973;
+  --hc-text-a5b0aa: #6c7972;
+  --hc-text-a8b1ac: #6d7872;
+  --hc-text-b4532a: #cb7e5e;
+  --hc-text-b4533c: #c47e6d;
+  --hc-text-b83a2e: #d68780;
+  --hc-text-b8c2bd: #6b7a73;
+  --hc-text-c2583d: #c1735f;
+  --hc-text-c2cbc6: #6b7b72;
+  --hc-text-ef4444: #c95858;
+}
+/* hardcoded-colors:end */

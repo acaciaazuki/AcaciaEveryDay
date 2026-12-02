@@ -91,7 +91,7 @@ export default function ConsentGate() {
                   className={`flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-paper text-muted hover:bg-oat'}`}
                 >
                   {t(`consent.tab.${d}`)}
-                  {updated && pending.includes(d) && <span className="rounded-full bg-[#ffe6d1] px-1.5 text-[length:calc(10px*var(--fs))] font-bold text-[#b4532a]">{t('consent.updatedBadge')}</span>}
+                  {updated && pending.includes(d) && <span className="rounded-full bg-[color:var(--hc-bg-ffe6d1)] px-1.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-b4532a)]">{t('consent.updatedBadge')}</span>}
                 </button>
               )
             })}
@@ -108,7 +108,7 @@ export default function ConsentGate() {
         >
           {declined ? (
             <div role="alert" className="mx-auto grid max-w-md gap-3 py-6 text-sm leading-relaxed">
-              <h3 className="text-base font-bold text-[#b4532a]">{t('consent.declined.title')}</h3>
+              <h3 className="text-base font-bold text-[color:var(--hc-text-b4532a)]">{t('consent.declined.title')}</h3>
               <p>{t('consent.declined.body')}</p>
               <p className="text-muted">{t('consent.declined.leave')}</p>
               <div>

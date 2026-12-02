@@ -138,7 +138,7 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
           </div>
         )}
         <Field label={t('places.form.name')} placeholder={t('places.form.namePlaceholder')} value={draft.name} onChange={(e) => set({ name: e.target.value })} />
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <Field label={t('places.form.address')} value={draft.address} onChange={(e) => set({ address: e.target.value })} />
         <Field
           label={t('places.form.coords')}
@@ -151,7 +151,7 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
           }}
         />
         <p className="-mt-2.5 text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">{t('places.form.coordsHint')}</p>
-        {coordError && <p className="-mt-2 text-xs text-[#c2583d]">{coordError}</p>}
+        {coordError && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{coordError}</p>}
         <IconSelect
           label={t('places.form.cat')}
           value={draft.cat as PlaceCategory}

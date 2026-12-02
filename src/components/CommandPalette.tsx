@@ -37,7 +37,7 @@ function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
     <>
       {splitHighlight(text, tokens).map(([s, hit], i) =>
         hit ? (
-          <mark key={i} className="rounded-sm bg-[#fde68a] px-0.5 text-inherit">
+          <mark key={i} className="rounded-sm bg-[color:var(--hc-bg-fde68a)] px-0.5 text-inherit">
             {s}
           </mark>
         ) : (
@@ -66,10 +66,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <RD.Root open={open} onOpenChange={onOpenChange}>
       <RD.Portal>
-        <RD.Overlay className="fixed inset-0 z-40 bg-[#26363355] backdrop-blur-[2px]" />
+        <RD.Overlay className="fixed inset-0 z-40 bg-[color:var(--hc-bg-26363355)] backdrop-blur-[2px]" />
         <RD.Content
           aria-describedby={undefined}
-          className="fixed top-[12vh] left-1/2 z-50 w-[min(600px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-(--radius-card) bg-paper shadow-card"
+          className="fixed top-[12vh] left-1/2 z-50 w-[min(600px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-(--radius-card) bg-elevated shadow-card"
         >
           <RD.Title className="sr-only">{t('search.title')}</RD.Title>
           {/* 內容只在開啟時才存在，所以每次開啟都是乾淨的搜尋框 */}
@@ -171,7 +171,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
             role="tab"
             aria-selected={scope === s}
             onClick={() => setScope(s)}
-            className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${scope === s ? 'bg-sage text-white' : 'bg-oat text-muted hover:text-ink'}`}
+            className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${scope === s ? 'bg-sage text-on-sage' : 'bg-oat text-muted hover:text-ink'}`}
           >
             {t(`search.scopes.${s}`)}
             {tokens.length > 0 && <span className="ml-1 opacity-70">{counts[s]}</span>}
@@ -225,7 +225,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
                   </small>
                 )}
                 {h.snippet && (
-                  <small className="mt-0.5 block truncate text-[length:calc(11px*var(--fs))] text-[#55645d]">
+                  <small className="mt-0.5 block truncate text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
                     <b className="mr-1 font-semibold">{t(`search.field.${h.snippet.field}`)}</b>
                     <Highlight text={excerpt(h.snippet.text, tokens)} tokens={tokens} />
                   </small>

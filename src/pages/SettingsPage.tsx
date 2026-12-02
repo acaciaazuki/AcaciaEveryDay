@@ -7,6 +7,9 @@ import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { BackupPanel } from '../components/BackupPanel'
 import { InstallAppCard } from '../components/InstallAppCard'
+import { ThemePicker } from '../components/ThemePicker'
+import { CycleDayPicker } from '../components/CycleDayPicker'
+import { useCycleStartDay } from '../hooks/useCycleStartDay'
 import { Button } from '../components/Button'
 import { DeleteDataPanel } from '../components/DeleteDataPanel'
 import { NavOrderPanel } from '../components/NavOrderPanel'
@@ -32,6 +35,8 @@ export function SettingsPage() {
   const currency = useCurrency()
   const setCurrency = useAppStore((s) => s.setCurrency)
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
+  const cycleDay = useCycleStartDay()
+  const setCycleStartDay = useAppStore((s) => s.setCycleStartDay)
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const { hash } = useLocation()
@@ -74,6 +79,11 @@ export function SettingsPage() {
           </div>
         </section>
         <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <h2 className="mb-1 font-bold">{t('shopping.cycle.title')}</h2>
+          <p className="mb-3 text-xs leading-relaxed text-muted">{t('shopping.cycle.settingsHelp')}</p>
+          <CycleDayPicker value={cycleDay} onChange={setCycleStartDay} />
+        </section>
+        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
           <h2 className="mb-1 font-bold">{t('settings.currency.title')}</h2>
           <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.currency.help')}</p>
           <div role="radiogroup" aria-label={t('settings.currency.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
@@ -91,7 +101,7 @@ export function SettingsPage() {
                   className={`relative grid justify-items-center gap-0.5 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
                 >
                   {on && (
-                    <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-white">
+                    <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
                       <Icon name="check" className="size-[85%]" />
                     </span>
                   )}
@@ -169,6 +179,7 @@ export function SettingsPage() {
           <BackupPanel />
         </section>
         <InstallAppCard />
+        <ThemePicker />
         <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
           <h2 className="mb-1 font-bold">{t('settings.fontSize.title')}</h2>
           <p className="mb-3 text-xs text-muted">{t('settings.fontSize.help')}</p>
@@ -185,7 +196,7 @@ export function SettingsPage() {
                   className={`relative grid justify-items-center gap-1 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
                 >
                   {on && (
-                    <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-white">
+                    <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
                       <Icon name="check" className="size-[85%]" />
                     </span>
                   )}

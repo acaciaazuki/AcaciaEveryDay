@@ -137,13 +137,13 @@ export function SortableList({ items, onChange, label }: Props) {
                 onPointerUp={() => endDrag(true)}
                 onPointerCancel={() => endDrag(false)}
                 onKeyDown={(e) => onHandleKey(e, item.id)}
-                className={`grid size-10 shrink-0 touch-none place-items-center rounded-(--radius-control) text-[#9aa6a0] select-none hover:bg-paper hover:text-sage-dark ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                className={`grid size-10 shrink-0 touch-none place-items-center rounded-(--radius-control) text-[color:var(--hc-text-9aa6a0)] select-none hover:bg-paper hover:text-sage-dark ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
               >
                 <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="currentColor">
                   {[6, 10, 14].flatMap((y) => [7, 13].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />))}
                 </svg>
               </button>
-              <span aria-hidden className="w-5 text-center text-xs font-bold text-[#a4afaa]">{index + 1}</span>
+              <span aria-hidden className="w-5 text-center text-xs font-bold text-[color:var(--hc-text-a4afaa)]">{index + 1}</span>
               {item.icon && <Icon name={item.icon} className="size-[1.9em] shrink-0" />}
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{item.label}</span>
               <button

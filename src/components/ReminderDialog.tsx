@@ -135,7 +135,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
           ) : (
             <Field label={t('reminders.form.coords')} placeholder="25.0330, 121.5654" value={coordText} onChange={(e) => applyCoordText(e.target.value)} />
           )}
-          {coordMsg && <p className="text-xs text-[#c2583d]">{coordMsg}</p>}
+          {coordMsg && <p className="text-xs text-[color:var(--hc-text-c2583d)]">{coordMsg}</p>}
           {!hasCoords(draft) && !coordMsg && <p className="text-xs text-muted">{t('reminders.form.coordsMissing')}</p>}
         </div>
 
@@ -162,7 +162,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
                     type="button"
                     aria-pressed={on}
                     onClick={() => set({ customDays: on ? draft.customDays.filter((x) => x !== d) : [...draft.customDays, d].sort() })}
-                    className={`size-9 rounded-full border text-xs font-bold ${on ? 'border-sage bg-sage text-white' : 'border-line bg-oat text-muted'}`}
+                    className={`size-9 rounded-full border text-xs font-bold ${on ? 'border-sage bg-sage text-on-sage' : 'border-line bg-oat text-muted'}`}
                   >
                     {days[d]}
                   </button>
@@ -225,7 +225,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
           </p>
         </div>
 
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="mt-1 flex gap-2">
           <Button variant="ghost" className="ml-auto" onClick={onClose}>
             {t('common.cancel')}

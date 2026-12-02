@@ -7,13 +7,15 @@ import { useAppStore } from '../store/useAppStore'
 import { Icon } from './AcaciaIcons'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { useThemedColors } from '../theme/useThemedColors'
 
 /** 「國定假日」或「補班」標籤 */
 export function HolidayTag({ holiday }: { holiday: Pick<HolidayEntry, 'work'> }) {
   const { t } = useTranslation()
   const s = holidayStyle(holiday)
+  const tag = useThemedColors().card(s.tagBg, s.fg)
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[length:calc(10px*var(--fs))] font-bold" style={{ background: s.tagBg, color: s.fg }}>
+    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[length:calc(10px*var(--fs))] font-bold" style={{ background: tag.bg, color: tag.text }}>
       <Icon name={holiday.work ? 'work' : 'vacation'} className="size-[1.3em]" />
       {t(holiday.work ? 'holidays.workTag' : 'holidays.tag')}
     </span>
@@ -24,12 +26,13 @@ export function HolidayTag({ holiday }: { holiday: Pick<HolidayEntry, 'work'> })
 export function HolidayChip({ holiday }: { holiday: HolidayEntry }) {
   const label = useHolidayLabel()
   const s = holidayStyle(holiday)
+  const tag = useThemedColors().card(s.tagBg, s.fg)
   return (
     <span
       data-holiday={holiday.id}
       title={label(holiday)}
       className="flex items-center gap-0.5 truncate rounded px-1 py-px text-[length:calc(10px*var(--fs))] leading-4 font-bold"
-      style={{ background: s.tagBg, color: s.fg }}
+      style={{ background: tag.bg, color: tag.text }}
     >
       <Icon name={holiday.work ? 'work' : 'vacation'} className="size-[1.3em] shrink-0" />
       <span className="truncate">{label(holiday)}</span>
@@ -42,11 +45,13 @@ export function HolidayCard({ holiday, compact = false }: { holiday: HolidayEntr
   const { t } = useTranslation()
   const label = useHolidayLabel()
   const s = holidayStyle(holiday)
+  const tc = useThemedColors()
+  const card = tc.card(s.bg, s.fg)
   return (
-    <div data-holiday={holiday.id} className={`rounded-xl border ${compact ? 'px-3 py-2' : 'px-4 py-3'}`} style={{ background: s.bg, borderColor: s.border }}>
+    <div data-holiday={holiday.id} className={`rounded-xl border ${compact ? 'px-3 py-2' : 'px-4 py-3'}`} style={{ background: card.bg, borderColor: tc.bg(s.border) }}>
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <HolidayTag holiday={holiday} />
-        <strong className="min-w-0 break-words text-[length:calc(13px*var(--fs))]" style={{ color: s.fg }}>
+        <strong className="min-w-0 break-words text-[length:calc(13px*var(--fs))]" style={{ color: card.text }}>
           {label(holiday)}
         </strong>
       </span>
@@ -150,7 +155,7 @@ export function HolidayImportDialog({ onClose }: { onClose: () => void }) {
             {(country === 'CA' || country === 'AU') && ` ${t('holidays.nationalOnly')}`}
           </p>
         )}
-        {loadError && <p className="text-xs text-[#c2583d]">{t('holidays.loadError')}</p>}
+        {loadError && <p className="text-xs text-[color:var(--hc-text-c2583d)]">{t('holidays.loadError')}</p>}
 
         <div className="grid grid-cols-2 gap-3">
           <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">

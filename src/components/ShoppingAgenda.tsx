@@ -6,11 +6,13 @@ import { SHOP_STYLE, useEntryMoney, useShoppingLabel } from '../hooks/useShoppin
 import { Icon, IconBadge } from './AcaciaIcons'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { useThemedColors } from '../theme/useThemedColors'
 
 function Tag() {
   const { t } = useTranslation()
+  const tag = useThemedColors().card(SHOP_STYLE.tagBg, SHOP_STYLE.fg)
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[length:calc(10px*var(--fs))] font-bold" style={{ background: SHOP_STYLE.tagBg, color: SHOP_STYLE.fg }}>
+    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[length:calc(10px*var(--fs))] font-bold" style={{ background: tag.bg, color: tag.text }}>
       <Icon name="shopping" className="size-[1.3em]" />
       {t('calendar.shopping.tag')}
     </span>
@@ -21,6 +23,8 @@ function Tag() {
 export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: (x: ShoppingEntry) => void }) {
   const label = useShoppingLabel()
   const done = entry.expense.done
+  const tc = useThemedColors()
+  const chip = tc.card(SHOP_STYLE.bg, SHOP_STYLE.fg)
   return (
     <button
       type="button"
@@ -30,7 +34,7 @@ export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: 
         onOpen(entry)
       }}
       className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${done ? 'line-through opacity-60' : ''}`}
-      style={{ background: SHOP_STYLE.bg, borderColor: SHOP_STYLE.border, color: SHOP_STYLE.fg }}
+      style={{ background: chip.bg, borderColor: tc.bg(SHOP_STYLE.border), color: chip.text }}
     >
       <Icon name="shopping" className="size-[1.3em] shrink-0" />
       {/* 格子很窄，省略時間讓名稱先露出來；順序已經依時間排好，時間在右側清單與詳情看得到 */}
@@ -44,17 +48,19 @@ export function ShoppingCard({ entry, onOpen, compact = false }: { entry: Shoppi
   const { t } = useTranslation()
   const label = useShoppingLabel()
   const done = entry.expense.done
+  const tc = useThemedColors()
+  const card = tc.card(SHOP_STYLE.bg, SHOP_STYLE.fg)
   return (
     <button
       type="button"
       data-shopping={entry.id}
       onClick={() => onOpen(entry)}
       className={`w-full rounded-xl border border-dashed text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-4 py-3'} ${done ? 'opacity-60' : ''}`}
-      style={{ background: SHOP_STYLE.bg, borderColor: SHOP_STYLE.border }}
+      style={{ background: card.bg, borderColor: tc.bg(SHOP_STYLE.border) }}
     >
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <Tag />
-        <strong className={`min-w-0 break-words text-[length:calc(13px*var(--fs))] ${done ? 'line-through' : ''}`} style={{ color: SHOP_STYLE.fg }}>
+        <strong className={`min-w-0 break-words text-[length:calc(13px*var(--fs))] ${done ? 'line-through' : ''}`} style={{ color: card.text }}>
           {label(entry)}
         </strong>
       </span>
@@ -77,6 +83,8 @@ export function ShoppingDetailDialog({ entry, onClose }: { entry: ShoppingEntry;
   const money = useEntryMoney()
   const lng = i18n.resolvedLanguage
   const e = entry.expense
+  const tc = useThemedColors()
+  const note = tc.card(SHOP_STYLE.bg, SHOP_STYLE.fg)
   const cat = e.cat === 'other' && e.customCat ? e.customCat : t(`expenseCat.${e.cat}`)
   const date = new Intl.DateTimeFormat(lng, { dateStyle: 'full' }).format(new Date(`${e.date}T00:00`))
   const rows: [string, string][] = [
@@ -92,9 +100,9 @@ export function ShoppingDetailDialog({ entry, onClose }: { entry: ShoppingEntry;
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('calendar.shopping.linkedTitle')}>
-      <div className="mb-4 flex items-start gap-3 rounded-xl border border-dashed p-3" style={{ background: SHOP_STYLE.bg, borderColor: SHOP_STYLE.border }}>
+      <div className="mb-4 flex items-start gap-3 rounded-xl border border-dashed p-3" style={{ background: note.bg, borderColor: tc.bg(SHOP_STYLE.border) }}>
         <ShoppingBadge />
-        <p className="text-[length:calc(12px*var(--fs))] leading-relaxed" style={{ color: SHOP_STYLE.fg }}>
+        <p className="text-[length:calc(12px*var(--fs))] leading-relaxed" style={{ color: note.text }}>
           {entry.archived ? t('calendar.shopping.archivedHint') : t('calendar.shopping.readOnlyHint')}
         </p>
       </div>

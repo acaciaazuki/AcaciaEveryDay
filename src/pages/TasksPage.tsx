@@ -23,6 +23,7 @@ import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { formatTime } from '../core/time'
 import { useAppStore } from '../store/useAppStore'
 import { purgeTrashNow } from '../store/trashPurge'
+import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Task, 'id' | 'done' | 'deletedAt' | 'nextId'>
 const blank: Draft = { title: '', loc: '', date: '', time: '', titleColor: DEFAULT_TEXT_COLOR, bgColor: '#ffffff' }
@@ -103,12 +104,12 @@ export function TasksPage() {
             <section
               data-overdue-triage
               aria-labelledby="overdue-title"
-              className="rounded-(--radius-card) border border-[#e8dfcc] bg-[#f7f2e8] p-4 shadow-soft sm:px-5"
+              className="rounded-(--radius-card) border border-[color:var(--hc-line-e8dfcc)] bg-[color:var(--hc-bg-f7f2e8)] p-4 shadow-soft sm:px-5"
             >
               <h2 id="overdue-title" className="text-[length:calc(14px*var(--fs))] font-bold text-ink">
                 {t('tasks.overdue.title', { count: overdue.length })}
               </h2>
-              <p className="mt-1 text-[length:calc(12px*var(--fs))] text-[#7d7462]">{t('tasks.overdue.hint')}</p>
+              <p className="mt-1 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-7d7462)]">{t('tasks.overdue.hint')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   onClick={() => {
@@ -196,6 +197,7 @@ function TaskList({
   onMoveToday?: (task: Task) => void
 }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
       {list.map((task) => {
@@ -207,22 +209,22 @@ function TaskList({
             key={task.id}
             data-task={task.id}
             className="flex items-start gap-3 rounded-(--radius-card) border border-line p-4 shadow-soft"
-            style={{ background: task.bgColor || '#fff' }}
+            style={{ background: tc.card(task.bgColor || '#fff', task.titleColor).bg }}
           >
             <button
               type="button"
               aria-label={task.done ? t('tasks.markUndone') : t('tasks.markDone')}
               onClick={() => onToggle(task)}
-              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-white ${task.done ? 'border-sage bg-sage' : 'border-[#cfd8d3] bg-paper/60'}`}
+              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-on-sage ${task.done ? 'border-sage bg-sage' : 'border-[color:var(--hc-line-cfd8d3)] bg-paper/60'}`}
             >
               {task.done && <Icon name="check" className="size-[1.3em]" />}
             </button>
             <div className="min-w-0 flex-1">
               <button type="button" className="w-full text-left" onClick={() => onEdit(task)}>
-                <h3 className={`font-bold ${task.done ? 'line-through opacity-50' : ''}`} style={{ color: task.titleColor }}>
+                <h3 className={`font-bold ${task.done ? 'line-through opacity-50' : ''}`} style={{ color: tc.card(task.bgColor || '#fff', task.titleColor).text }}>
                   {task.title}
                 </h3>
-                <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[length:calc(11px*var(--fs))] text-muted" style={task.titleColor ? { color: task.titleColor, opacity: 0.78 } : undefined}>
+                <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[length:calc(11px*var(--fs))] text-muted" style={task.titleColor ? { color: tc.card(task.bgColor || '#fff', task.titleColor).text, opacity: 0.78 } : undefined}>
                   {task.loc && (
                     <span className="inline-flex items-center gap-1">
                       <Icon name="pin" className="size-[1.5em]" /> {task.loc}
@@ -249,7 +251,7 @@ function TaskList({
               </button>
               {late && onMoveToday && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#f3ecdf] px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-[#7d6a48]">{t('tasks.overdue.badge')}</span>
+                  <span className="rounded-full bg-[color:var(--hc-bg-f3ecdf)] px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-[color:var(--hc-text-7d6a48)]">{t('tasks.overdue.badge')}</span>
                   <button type="button" onClick={() => onMoveToday(task)} className="text-[length:calc(11.5px*var(--fs))] font-bold text-sage hover:text-sage-dark">
                     {t('tasks.overdue.moveOneToday')}
                   </button>
@@ -278,7 +280,7 @@ function EmptyState() {
   return (
     <section data-tasks-empty className="grid justify-items-center gap-4 rounded-(--radius-card) bg-paper px-6 py-10 text-center shadow-card">
       <EmptyArt />
-      <p className="max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[#5f6b65]">{t('tasks.empty')}</p>
+      <p className="max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-5f6b65)]">{t('tasks.empty')}</p>
       <form onSubmit={submit} className="flex w-full max-w-[420px] gap-2">
         <input
           aria-label={t('tasks.quickAdd')}
@@ -335,7 +337,7 @@ function TrashSection({ tasks, onToast }: { tasks: readonly Task[]; onToast: (ms
             {entries.map((task) => (
               <li key={task.id} data-trash-task={task.id} className="grid gap-2 rounded-(--radius-control) border border-dashed border-line bg-paper/70 p-3">
                 <div className="grid gap-0.5">
-                  <span className="truncate text-[length:calc(14px*var(--fs))] font-semibold text-[#6f7a74]">{task.title}</span>
+                  <span className="truncate text-[length:calc(14px*var(--fs))] font-semibold text-[color:var(--hc-text-6f7a74)]">{task.title}</span>
                   <span className="text-[length:calc(12px*var(--fs))] text-muted">{t('trash.daysLeft', { count: trashDaysLeft(task.deletedAt, Math.max(now, task.deletedAt)) })}</span>
                 </div>
                 <div className="flex gap-2">
@@ -373,6 +375,7 @@ function TrashSection({ tasks, onToast }: { tasks: readonly Task[]; onToast: (ms
  */
 function LowStockSection() {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const inventory = useAppStore((s) => s.inventory)
   const shopping = useAppStore((s) => s.shopping)
   const addToShopping = useAppStore((s) => s.addInventoryToShopping)
@@ -385,7 +388,7 @@ function LowStockSection() {
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
 
   return (
-    <section className="mb-6 rounded-(--radius-card) border border-line bg-[#f3f8f4] p-4 shadow-soft" aria-labelledby="low-stock-title">
+    <section className="mb-6 rounded-(--radius-card) border border-line bg-[color:var(--hc-bg-f3f8f4)] p-4 shadow-soft" aria-labelledby="low-stock-title">
       <h2 id="low-stock-title" className="flex items-center gap-2 text-sm font-bold text-sage-dark">
         <Icon name="box" className="size-[1.4em]" />
         {t('tasks.lowStock.title')} · {list.length}
@@ -396,7 +399,7 @@ function LowStockSection() {
           const st = cats.of(item.cat)
           const unit = item.unit || t('inv.defaultUnit')
           return (
-            <li key={item.id} className="grid content-start gap-2.5 rounded-xl border border-l-4 border-line bg-paper p-3.5" style={{ borderLeftColor: st.fg }}>
+            <li key={item.id} className="grid content-start gap-2.5 rounded-xl border border-l-4 border-line bg-paper p-3.5" style={{ borderLeftColor: tc.fg(st.fg) }}>
               <div className="flex items-start gap-3">
                 <IconBadge name={st.icon} bg={st.bg} />
                 <Link to={`/inventory?open=${item.id}`} className="min-w-0 flex-1" aria-label={t('tasks.lowStock.openItem', { name: item.name })}>
@@ -446,6 +449,7 @@ const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-lin
 
 function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: () => void; onDeleted: () => void }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const addTask = useAppStore((s) => s.addTask)
   const updateTask = useAppStore((s) => s.updateTask)
   const removeTask = useAppStore((s) => s.removeTask)
@@ -466,8 +470,10 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
 
   const bg = hex6(draft.bgColor, '#ffffff')
   const text = hex6(draft.titleColor, DEFAULT_TEXT_COLOR)
-  const readable = isReadable(text, bg)
-  const ratio = getContrastRatio(text, bg)
+  // 預覽與對比檢查都用「目前主題實際看到的顏色」：深色模式時是夜間轉換後的配色（存的仍是日間色碼）
+  const shown = tc.card(bg, text)
+  const readable = isReadable(shown.text ?? text, shown.bg ?? bg)
+  const ratio = getContrastRatio(shown.text ?? text, shown.bg ?? bg)
 
   const addSub = () => {
     const v = newSub.trim()
@@ -497,7 +503,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
     <Dialog open onOpenChange={(o) => !o && onClose()} title={task ? t('tasks.form.editTitle') : t('tasks.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
         <Field label={t('tasks.form.title')} placeholder={t('tasks.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus />
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <Field label={t('tasks.form.loc')} value={draft.loc} onChange={(e) => set({ loc: e.target.value })} />
         <div className="grid gap-3 min-[30rem]:grid-cols-2">
           <Field label={t('tasks.form.date')} type="date" value={draft.date} onChange={(e) => set({ date: e.target.value })} />
@@ -553,7 +559,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
                     type="button"
                     aria-label={t('tasks.subtasks.remove', { title: s.title })}
                     onClick={() => setSubtasks(subtasks.filter((_, j) => j !== i))}
-                    className="grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-[#fff4f1] hover:text-[#c2583d]"
+                    className="grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-[color:var(--hc-bg-fff4f1)] hover:text-[color:var(--hc-text-c2583d)]"
                   >
                     ×
                   </button>
@@ -594,7 +600,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
                   title={t(`colors.palette.${p.key}`)}
                   onClick={() => set({ bgColor: p.bg, titleColor: p.txt })}
                   className={`rounded-full border px-3 py-1.5 text-[length:calc(11.5px*var(--fs))] font-bold ${on ? 'border-sage ring-2 ring-sage/30' : 'border-line'}`}
-                  style={{ background: p.bg, color: p.txt }}
+                  style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(p.bg, p.txt))}
                 >
                   {t(`colors.palette.${p.key}`)}
                 </button>
@@ -621,7 +627,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
           </label>
         </div>
         {!readable && (
-          <div data-contrast-warning role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-control) bg-[#f7f2e8] px-3 py-2.5 text-[length:calc(12px*var(--fs))] text-[#6f624a]">
+          <div data-contrast-warning role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-control) bg-[color:var(--hc-bg-f7f2e8)] px-3 py-2.5 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-6f624a)]">
             <span className="min-w-0 flex-1">
               {t('tasks.form.lowContrast', { ratio: ratio ? ratio.toFixed(1) : '', min: MIN_CONTRAST })}
             </span>
@@ -630,7 +636,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
             </button>
           </div>
         )}
-        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" style={{ background: draft.bgColor || '#fff', color: draft.titleColor || DEFAULT_TEXT_COLOR }}>
+        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" data-color-preview style={{ background: shown.bg, color: shown.text }}>
           {draft.title || t('tasks.form.preview')}
         </div>
         <div className="mt-2 flex gap-2">

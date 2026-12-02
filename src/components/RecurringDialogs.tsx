@@ -14,6 +14,7 @@ import { CurrencyPicker } from './CurrencyPicker'
 import { Dialog } from './Dialog'
 import { Field } from './Field'
 import { IconSelect } from './IconSelect'
+import { useThemedColors } from '../theme/useThemedColors'
 
 const catLabelOf = (t: (k: string) => string, r: Pick<Recurring, 'cat' | 'customCat'>) => (r.cat === 'other' && r.customCat ? r.customCat : t(`expenseCat.${r.cat}`))
 const pill = 'inline-flex items-center rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold'
@@ -50,6 +51,7 @@ export function RecurringImportDialog({
   onImported: (count: number, completed: string[]) => void
 }) {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
   const recurring = useAppStore((s) => s.recurring)
   const shopping = useAppStore((s) => s.shopping)
@@ -111,6 +113,7 @@ export function RecurringImportDialog({
           <ul className="grid gap-2.5">
             {active.map((r) => {
               const st = EXPENSE_STYLE[r.cat]
+              const sc = tc.card(st.bg, st.fg)
               const plan = planOf(r)
               const added = plan.length === 0
               const months = batchMonthsOf(r)
@@ -119,7 +122,7 @@ export function RecurringImportDialog({
               const range = rangeOf(plan)
               const sym = currencySymbol(r.currency, lng)
               return (
-                <li key={r.id} className={`rounded-xl border border-l-4 border-line p-3 ${added ? 'opacity-60' : ''}`} style={{ background: st.bg, borderLeftColor: st.fg }}>
+                <li key={r.id} className={`rounded-xl border border-l-4 border-line p-3 ${added ? 'opacity-60' : ''}`} style={{ background: sc.bg, borderLeftColor: tc.fg(st.fg) }}>
                   <label className="flex cursor-pointer items-start gap-2.5">
                     <input
                       type="checkbox"
@@ -130,14 +133,14 @@ export function RecurringImportDialog({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-1.5">
-                        <strong className="text-sm" style={{ color: st.fg }}>
+                        <strong className="text-sm" style={{ color: sc.text }}>
                           {r.name}
                         </strong>
-                        {prog && <span className={`${pill} bg-paper text-[#55645d]`}>{t('recurring.progress', prog)}</span>}
-                        {months > 1 && <span className={`${pill} bg-paper text-[#55645d]`}>{t('recurring.batchPill', { count: months })}</span>}
-                        {added && <span className={`${pill} bg-sage text-white`}>{t(months > 1 ? 'recurring.addedBatch' : 'recurring.added')}</span>}
+                        {prog && <span className={`${pill} bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.progress', prog)}</span>}
+                        {months > 1 && <span className={`${pill} bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.batchPill', { count: months })}</span>}
+                        {added && <span className={`${pill} bg-sage text-on-sage`}>{t(months > 1 ? 'recurring.addedBatch' : 'recurring.added')}</span>}
                       </span>
-                      <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-[#55645d]">
+                      <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
                         <Icon name={st.icon} className="size-[1.5em]" /> {catLabelOf(t, r)} · {t('recurring.dayLabel', { day: r.day })}
                         {(added || !v.checked) && ` · ${formatMoney(r.amount, lng, r.currency)}`}
                       </small>
@@ -185,6 +188,7 @@ export function RecurringImportDialog({
 /** 固定支出範本庫：列出所有範本（已完成的排在後面），點一筆編輯 */
 export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: Recurring | null) => void; onBack: () => void; onClose: () => void }) {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
   const recurring = useAppStore((s) => s.recurring)
   const sorted = [...recurring].sort((a, b) => Number(a.done) - Number(b.done) || a.day - b.day)
@@ -197,6 +201,7 @@ export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: R
           <ul className="grid gap-2">
             {sorted.map((r) => {
               const st = EXPENSE_STYLE[r.cat]
+              const sc = tc.card(st.bg, st.fg)
               const prog = progressOf(r)
               const months = batchMonthsOf(r)
               return (
@@ -205,7 +210,7 @@ export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: R
                     type="button"
                     onClick={() => onEdit(r)}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl border border-l-4 border-line p-3 text-left transition hover:-translate-y-px ${r.done ? 'opacity-60 grayscale' : ''}`}
-                    style={{ background: st.bg, color: st.fg, borderLeftColor: st.fg }}
+                    style={{ background: sc.bg, color: sc.text, borderLeftColor: tc.fg(st.fg) }}
                   >
                     <span className="min-w-0">
                       <strong className="text-sm">{r.name}</strong>
@@ -302,7 +307,7 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
     <Dialog open onOpenChange={(o) => !o && onDone()} title={item ? t('recurring.form.editTitle') : t('recurring.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
         <Field label={t('recurring.form.name')} placeholder={t('recurring.form.namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <IconSelect
           label={t('shopping.form.cat')}
           value={cat}

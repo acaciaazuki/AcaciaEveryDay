@@ -134,6 +134,24 @@ describe('同源雙視窗：本機資料不互相覆蓋', () => {
     expect(titles(b)).toEqual(['寄包裹', '繳電費'])
   })
 
+  it('一個視窗改了每月結算日，另一個視窗跟著更新；停在舊設定的視窗修改其他資料也不會把結算日洗回 10 日', async () => {
+    const a = await openWindow()
+    const b = await openWindow()
+    a.app.getState().setCycleStartDay(25)
+    await settle()
+    expect(b.app.getState().settings.cycleStartDay).toBe(25)
+    // A 收不到通知時 B 又改回 1 日；A 停在 25 日的舊設定去改待辦，B 的 1 日不會被洗掉
+    a.cw.setCrossWindowForTest(false)
+    b.app.getState().setCycleStartDay(1)
+    await settle()
+    a.cw.setCrossWindowForTest(true)
+    addTask(a, '順手記一筆')
+    await settle()
+    const raw = (await a.app.persist.getOptions().storage!.getItem('acacia-next')) as { state: AppData } | null
+    expect(raw!.state.settings.cycleStartDay).toBe(1)
+    expect(a.app.getState().settings.cycleStartDay).toBe(1)
+  })
+
   it('不會無限來回寫入：合併別人資料而觸發的寫入不再廣播', async () => {
     const a = await openWindow()
     const b = await openWindow()

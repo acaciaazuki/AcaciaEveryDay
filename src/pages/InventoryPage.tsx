@@ -37,6 +37,7 @@ import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore, type InventoryInput } from '../store/useAppStore'
 import { CARD_FRAME, CARD_GRID } from '../components/cardGrid'
+import { useThemedColors } from '../theme/useThemedColors'
 
 const card = 'rounded-(--radius-card) bg-paper p-5 shadow-card'
 const segBtn = (on: boolean) => `rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${on ? 'bg-paper text-sage-dark shadow-soft' : 'text-muted hover:text-ink'}`
@@ -44,11 +45,11 @@ const badge = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[len
 
 /** 警示標籤配色：紅＝逾期、橘＝3 天內、黃＝7 天內、藍＝還早、紫＝待補貨、綠＝庫存充足 */
 const TONE: Record<DueTone | 'low' | 'enough', string> = {
-  overdue: 'bg-[#fde2e1] text-[#b83a2e]',
-  urgent: 'bg-[#ffe6d1] text-[#b4532a]',
-  soon: 'bg-weekend text-[#7a6232]',
-  ok: 'bg-[#e0f2fe] text-[#1d6fa5]',
-  low: 'bg-[#efe6fb] text-[#6b3fa0]',
+  overdue: 'bg-[color:var(--hc-bg-fde2e1)] text-[color:var(--hc-text-b83a2e)]',
+  urgent: 'bg-[color:var(--hc-bg-ffe6d1)] text-[color:var(--hc-text-b4532a)]',
+  soon: 'bg-weekend text-[color:var(--hc-text-7a6232)]',
+  ok: 'bg-[color:var(--hc-bg-e0f2fe)] text-[color:var(--hc-text-1d6fa5)]',
+  low: 'bg-[color:var(--hc-bg-efe6fb)] text-[color:var(--hc-text-6b3fa0)]',
   enough: 'bg-sage-light text-sage-dark',
 }
 
@@ -106,7 +107,7 @@ export function InventoryPage() {
       {/* A. 狀態總覽 */}
       <section className="mb-5 rounded-(--radius-card) bg-linear-to-br from-mint to-sage-light p-6">
         <h2 className="mb-1.5 text-lg font-extrabold">{t('inv.board.title')}</h2>
-        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[#55645d]">{t('inv.board.text')}</p>
+        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-55645d)]">{t('inv.board.text')}</p>
         <div className="grid grid-cols-1 gap-3 min-[481px]:grid-cols-3">
           <Stat icon="clock" bg="#ffe6d1" label={t('inv.board.due')} value={t('inv.board.unit', { count: dueCount })} onClick={() => setFilter('due')} alert={dueCount > 0} />
           <Stat icon="shopping" bg="#efe6fb" label={t('inv.board.low')} value={t('inv.board.unit', { count: lowCount })} onClick={() => setFilter('low')} alert={lowCount > 0} />
@@ -179,11 +180,11 @@ export function InventoryPage() {
 function Stat({ icon, bg, label, value, onClick, alert }: { icon: IconName; bg: string; label: string; value: ReactNode; onClick: () => void; alert?: boolean }) {
   return (
     <button type="button" onClick={onClick} className="grid content-start gap-2 rounded-(--radius-card) bg-paper/85 p-4 text-left shadow-soft transition hover:-translate-y-px">
-      <span className="flex items-center gap-2 text-[length:calc(12px*var(--fs))] font-semibold text-[#55645d]">
+      <span className="flex items-center gap-2 text-[length:calc(12px*var(--fs))] font-semibold text-[color:var(--hc-text-55645d)]">
         <IconBadge name={icon} bg={bg} />
         {label}
       </span>
-      <span className={`text-[length:calc(20px*var(--fs))] leading-tight font-extrabold tracking-tight ${alert ? 'text-[#b4532a]' : ''}`}>{value}</span>
+      <span className={`text-[length:calc(20px*var(--fs))] leading-tight font-extrabold tracking-tight ${alert ? 'text-[color:var(--hc-text-b4532a)]' : ''}`}>{value}</span>
     </button>
   )
 }
@@ -217,13 +218,14 @@ function ItemCard({
   const addToShopping = useAppStore((s) => s.addInventoryToShopping)
   const restockFromShopping = useAppStore((s) => s.restockFromShopping)
   const st = useInvCategories().of(x.cat)
+  const tc = useThemedColors()
   const low = isLow(x)
   const dues = dueDates(x, todayISO)
   const unit = x.unit || t('inv.defaultUnit')
   const label = (d: DueInfo) => t(`inv.due.${d.kind}`)
 
   return (
-    <li className={`grid content-start gap-3 bg-paper ${CARD_FRAME}`} style={{ borderLeftColor: st.fg }}>
+    <li className={`grid content-start gap-3 bg-paper ${CARD_FRAME}`} style={{ borderLeftColor: tc.fg(st.fg) }}>
       <div className="flex items-start gap-3">
         <IconBadge name={st.icon} bg={st.bg} />
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onEdit}>
@@ -242,7 +244,7 @@ function ItemCard({
           {dues.map((d) => (
             <li key={d.kind} className="grid gap-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-semibold text-[#55645d]">{label(d)}</span>
+                <span className="font-semibold text-[color:var(--hc-text-55645d)]">{label(d)}</span>
                 <span className="text-muted">
                   {d.kind === 'replace' && t('inv.due.everyDays', { count: x.cycleDays }) + ' · '}
                   {d.kind === 'pao' && t('inv.due.paoDetail', { months: x.paoMonths }) + ' · '}
@@ -253,8 +255,8 @@ function ItemCard({
                 </span>
               </div>
               {d.kind === 'replace' && (
-                <div className="h-1.5 overflow-hidden rounded-full bg-[#e6ece8]" role="progressbar" aria-label={t('inv.due.progress', { name: x.name })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cyclePercent(x, todayISO))}>
-                  <div className={`h-full rounded-full ${d.daysLeft < 0 ? 'bg-[#e08a7e]' : d.daysLeft <= 7 ? 'bg-[#f0b766]' : 'bg-sage'}`} style={{ width: `${cyclePercent(x, todayISO)}%` }} />
+                <div className="h-1.5 overflow-hidden rounded-full bg-[color:var(--hc-bg-e6ece8)]" role="progressbar" aria-label={t('inv.due.progress', { name: x.name })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cyclePercent(x, todayISO))}>
+                  <div className={`h-full rounded-full ${d.daysLeft < 0 ? 'bg-[color:var(--hc-bg-e08a7e)]' : d.daysLeft <= 7 ? 'bg-[color:var(--hc-bg-f0b766)]' : 'bg-sage'}`} style={{ width: `${cyclePercent(x, todayISO)}%` }} />
                 </div>
               )}
             </li>
@@ -266,7 +268,7 @@ function ItemCard({
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[length:calc(12px*var(--fs))] text-muted">
           {t('inv.stock.label')}
-          <b className={`mx-1 text-[length:calc(18px*var(--fs))] ${low ? 'text-[#6b3fa0]' : 'text-ink'}`}>{x.stock}</b>
+          <b className={`mx-1 text-[length:calc(18px*var(--fs))] ${low ? 'text-[color:var(--hc-text-6b3fa0)]' : 'text-ink'}`}>{x.stock}</b>
           {unit} · {t('inv.stock.min', { count: x.minStock, unit })}
         </span>
         <div className="ml-auto flex gap-1.5">
@@ -392,7 +394,7 @@ function ItemDialog({ item, todayISO, onClose }: { item: InventoryItem | null; t
     <Dialog open onOpenChange={(o) => !o && onClose()} title={item ? t('inv.form.editTitle') : t('inv.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
         <Field label={t('inv.form.name')} placeholder={t('inv.form.namePlaceholder')} value={draft.name} onChange={(e) => set({ name: e.target.value })} autoFocus />
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid gap-2">
           <IconSelect label={t('inv.form.cat')} value={cats.of(draft.cat).key} options={cats.list.map((c) => ({ value: c.key, label: c.label, icon: c.icon, bg: c.bg }))} onChange={(cat) => set({ cat })} />
           {/* 選「其他」（或自訂分類）時可以自己新增、刪除分類 */}

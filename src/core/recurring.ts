@@ -1,49 +1,57 @@
 import { toLocalISO } from './date'
-import type { BillingPeriod } from './expenses'
+import { normalizeCycleDay, shiftPeriod, type BillingPeriod } from './expenses'
 import { newId, type Archive, type Expense, type Recurring } from './schema'
 
 /** 一次批次最多加幾個月 */
 export const BATCH_MONTHS_MAX = 12
 
 /**
- * 扣款日落在本期的哪一天。週期是每月 10 日到次月 9 日：
- * 10 日（含）以後的扣款日在週期開始的那個月，1–9 日在下個月。
- * 那個月沒有這一天（例如 2 月 31 日）時用月底，結果一定落在週期內。
+ * 扣款日落在本期的哪一天（週期的結算起始日記在 period.day，舊的週期物件沒有時當作 10 日）：
+ * 扣款日大於等於結算起始日的，在週期開始的那個月；小於的在下個月。
+ * 那個月沒有這一天（例如 2 月 31 日）時用月底；結算起始日設在月底附近時，結果超出週期就夾在週期的頭尾，一定落在週期內。
  */
 export function dueDateInPeriod(day: number, period: BillingPeriod): string {
+  const cycleDay = normalizeCycleDay(period.day)
   const [y, m] = period.start.split('-').map(Number) as [number, number]
-  const month = day >= 10 ? m - 1 : m // Date 的月份從 0 開始
+  const month = day >= cycleDay ? m - 1 : m // Date 的月份從 0 開始
   const last = new Date(y, month + 1, 0).getDate()
-  return toLocalISO(new Date(y, month, Math.min(day, last)))
+  const date = toLocalISO(new Date(y, month, Math.min(day, last)))
+  return date < period.start ? period.start : date > period.end ? period.end : date
 }
 
-/** 往後（或往前）k 個週期：週期開始日一定是 10 日，所以直接加月份 */
-export function shiftPeriod(period: BillingPeriod, k: number): BillingPeriod {
-  const [y, m] = period.start.split('-').map(Number) as [number, number]
-  return { start: toLocalISO(new Date(y, m - 1 + k, 10)), end: toLocalISO(new Date(y, m + k, 9)) }
-}
+export { shiftPeriod }
 
 /** 「範本 id＋週期開始日」的識別字串，用來判斷某個月份是否已加入 */
 export const importKey = (recurringId: string, periodStart: string) => `${recurringId}@${periodStart}`
+/** 「範本 id＋扣款日」：改過結算日之後週期開始日會變，用扣款日再擋一次，同一筆扣款不會重複帶入 */
+export const importDateKey = (recurringId: string, date: string) => `${recurringId}#${date}`
 
-/** 所有已經帶入過的「範本＋週期」（記帳清單與歸檔都算，所以歸檔後也不會重複帶入） */
+/** 所有已經帶入過的「範本＋週期」與「範本＋扣款日」（記帳清單與歸檔都算，所以歸檔後也不會重複帶入） */
 export function importedKeys(shopping: Expense[], archives: Archive[]): Set<string> {
   const keys = new Set<string>()
   const scan = (list: Expense[]) => {
-    for (const e of list) if (e.recurringId && e.recurringPeriod) keys.add(importKey(e.recurringId, e.recurringPeriod))
+    for (const e of list) {
+      if (!e.recurringId) continue
+      if (e.recurringPeriod) keys.add(importKey(e.recurringId, e.recurringPeriod))
+      if (e.date) keys.add(importDateKey(e.recurringId, e.date))
+    }
   }
   scan(shopping)
   for (const a of archives) scan(a.expenses)
   return keys
 }
 
-/** 本期已經帶入過的範本 id */
+/** 本期已經帶入過的範本 id：帶入時記的週期是本期，或扣款日落在本期內（改過結算日也認得出來） */
 export function importedInPeriod(period: BillingPeriod, shopping: Expense[], archives: Archive[]): Set<string> {
   const ids = new Set<string>()
-  for (const k of importedKeys(shopping, archives)) {
-    const at = k.lastIndexOf('@')
-    if (k.slice(at + 1) === period.start) ids.add(k.slice(0, at))
+  const scan = (list: Expense[]) => {
+    for (const e of list) {
+      if (!e.recurringId) continue
+      if (e.recurringPeriod === period.start || (e.date && e.date >= period.start && e.date <= period.end)) ids.add(e.recurringId)
+    }
   }
+  scan(shopping)
+  for (const a of archives) scan(a.expenses)
   return ids
 }
 
@@ -71,10 +79,11 @@ export function planImport(r: Recurring, period: BillingPeriod, already: Set<str
   const out: PlannedMonth[] = []
   for (let k = 0; k < batchMonthsOf(r); k++) {
     const p = shiftPeriod(period, k)
-    if (already.has(importKey(r.id, p.start))) continue
+    const date = dueDateInPeriod(r.day, p)
+    if (already.has(importKey(r.id, p.start)) || already.has(importDateKey(r.id, date))) continue
     const installment = inst ? inst.next + out.length : undefined
     if (inst && installment! > inst.total) break
-    out.push({ period: p, date: dueDateInPeriod(r.day, p), installment })
+    out.push({ period: p, date, installment })
   }
   return out
 }

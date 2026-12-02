@@ -359,7 +359,18 @@
       "restore": "Restore to the list"
     },
     "qtyOnly": "Qty {{count}}",
-    "budgetOnly": "Budget progress counts {{sym}} spending only; other currencies are listed separately, not converted."
+    "budgetOnly": "Budget progress counts {{sym}} spending only; other currencies are listed separately, not converted.",
+    "cycle": {
+      "title": "Monthly billing day",
+      "label": "Each period starts on day",
+      "option": "Day {{day}} of each month",
+      "optionDefault": "Day {{day}} of each month (default)",
+      "optionMonth": "Day {{day}} of each month (calendar month)",
+      "preview": "This period: {{start}} – {{end}}",
+      "hint": "Default is the 10th (through the 9th of next month). Choose the 1st for calendar months. With the 29th–31st, months without that day start on their last day, so every day belongs to exactly one period.",
+      "edit": "Change monthly billing day",
+      "settingsHelp": "Match your payday or credit-card statement date to choose the day each ledger period starts. After changing it, this period’s totals and future archives use the new date; archived entries stay as they are."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -397,6 +408,14 @@
       "invalidJson": "This file isn’t a valid JSON backup, so it wasn’t imported. Your data is unchanged.",
       "tooDeep": "This file has an unusual structure, so it wasn’t imported. Your data is unchanged.",
       "tooManyItems": "This file has a list with more than {{items}} items and doesn’t look like a normal backup, so it wasn’t imported. Your data is unchanged."
+    },
+    "theme": {
+      "title": "Appearance",
+      "help": "Dark mode “Forest Night” uses a soft deep pine green that’s easier on the eyes at night. Applies to this device only and isn’t synced.",
+      "system": "Match system",
+      "light": "Light",
+      "dark": "Dark",
+      "systemNow": "Your system is currently {{mode}}"
     }
   },
   "expenseCat": {

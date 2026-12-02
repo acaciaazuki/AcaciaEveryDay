@@ -36,10 +36,10 @@ export function StorageBadge() {
       data-storage-badge={kind}
       title={t('tasks.storage.hint')}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[length:calc(12px*var(--fs))] font-semibold whitespace-nowrap transition-colors ${
-        cloud ? 'border-[#cfe3d8] bg-[#eef6f0] text-sage-dark hover:bg-sage-light' : offline ? 'border-[#e8dfcc] bg-[#f7f2e8] text-[#6f624a] hover:bg-[#f1e9d9]' : 'border-line bg-paper text-muted hover:bg-oat'
+        cloud ? 'border-[color:var(--hc-line-cfe3d8)] bg-[color:var(--hc-bg-eef6f0)] text-sage-dark hover:bg-sage-light' : offline ? 'border-[color:var(--hc-line-e8dfcc)] bg-[color:var(--hc-bg-f7f2e8)] text-[color:var(--hc-text-6f624a)] hover:bg-[color:var(--hc-bg-f1e9d9)]' : 'border-line bg-paper text-muted hover:bg-oat'
       }`}
     >
-      {cloud || offline ? <Icon name="cloud" className={`size-[1.5em] ${offline ? 'opacity-60 grayscale' : ''}`} /> : <span aria-hidden className="size-2 rounded-full bg-[#c9c4b6]" />}
+      {cloud || offline ? <Icon name="cloud" className={`size-[1.5em] ${offline ? 'opacity-60 grayscale' : ''}`} /> : <span aria-hidden className="size-2 rounded-full bg-[color:var(--hc-bg-c9c4b6)]" />}
       {t(`tasks.storage.${kind}`)}
     </Link>
   )

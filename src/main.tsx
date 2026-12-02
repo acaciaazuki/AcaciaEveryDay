@@ -13,6 +13,7 @@ import { startTrashPurge } from './store/trashPurge'
 import { useSyncStore } from './store/useSyncStore'
 import { captureInstallPrompt } from './pwa/install'
 import { registerServiceWorker } from './pwa/register'
+import { startThemeSync } from './theme/runtime'
 
 // 讀取使用條款同意紀錄；同意之前不碰 Google 登入、自動備份與同步
 void useConsentStore.getState().load()
@@ -27,6 +28,8 @@ whenConsented(() => {
   startTrashPurge()
 })
 
+// 外觀主題：boot.js 已在首屏套用，這裡接手跟隨系統深淺色與多視窗同步
+startThemeSync()
 // 「安裝到電腦桌面」：先接住瀏覽器只送一次的安裝事件（設定頁的安裝入口會用到）
 captureInstallPrompt()
 // 離線 App Shell：斷網時也能開啟（只快取本站程式檔案，不碰任何資料與外部連線）

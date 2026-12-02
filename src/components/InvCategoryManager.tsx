@@ -9,6 +9,7 @@ import { Icon } from './AcaciaIcons'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { SortableList } from './SortableList'
+import { useThemedColors } from '../theme/useThemedColors'
 
 /**
  * 自訂分類：輸入名稱新增、列出已有的自訂分類並可刪除。
@@ -16,6 +17,7 @@ import { SortableList } from './SortableList'
  */
 export function CustomCatEditor({ onAdded, onRemoved }: { onAdded?: (id: string) => void; onRemoved?: (id: string) => void }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const uid = useId()
   const cats = useInvCategories()
   const inventory = useAppStore((s) => s.inventory)
@@ -56,7 +58,7 @@ export function CustomCatEditor({ onAdded, onRemoved }: { onAdded?: (id: string)
   }
 
   return (
-    <div className="grid gap-2.5 rounded-(--radius-control) border border-dashed border-sage/50 bg-[#f6fbf8] p-3">
+    <div className="grid gap-2.5 rounded-(--radius-control) border border-dashed border-sage/50 bg-[color:var(--hc-bg-f6fbf8)] p-3">
       <label htmlFor={`${uid}-name`} className="text-xs font-bold text-sage-dark">
         {t('inv.cats.customTitle')}
       </label>
@@ -73,19 +75,19 @@ export function CustomCatEditor({ onAdded, onRemoved }: { onAdded?: (id: string)
             if (error) setError(null)
           }}
           onKeyDown={onKeyDown}
-          className="w-full min-w-0 flex-1 rounded-(--radius-control) border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-sage aria-invalid:border-[#c2583d]"
+          className="w-full min-w-0 flex-1 rounded-(--radius-control) border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-sage aria-invalid:border-[color:var(--hc-line-c2583d)]"
         />
         <Button className="shrink-0 px-3!" onClick={add}>
           {t('inv.cats.add')}
         </Button>
       </div>
-      <p id={`${uid}-hint`} className={`text-[length:calc(11px*var(--fs))] ${error ? 'text-[#c2583d]' : 'text-muted'}`} aria-live="polite">
+      <p id={`${uid}-hint`} className={`text-[length:calc(11px*var(--fs))] ${error ? 'text-[color:var(--hc-text-c2583d)]' : 'text-muted'}`} aria-live="polite">
         {error ? t(`inv.cats.error.${error}`, { max: INV_CAT_NAME_MAX }) : t('inv.cats.hint', { max: INV_CAT_NAME_MAX })}
       </p>
       {custom.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label={t('inv.cats.customList')}>
           {custom.map((c) => (
-            <li key={c.key} className="inline-flex items-center gap-1 rounded-full py-0.5 pr-0.5 pl-2.5 text-xs font-semibold" style={{ background: c.bg, color: c.fg }}>
+            <li key={c.key} className="inline-flex items-center gap-1 rounded-full py-0.5 pr-0.5 pl-2.5 text-xs font-semibold" style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(c.bg, c.fg))}>
               <Icon name={c.icon} className="size-[1.3em]" />
               {c.label}
               <button

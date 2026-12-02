@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { IconName } from '../core/icons'
 import { Icon } from './AcaciaIcons'
+import { useThemedColors } from '../theme/useThemedColors'
 
 export interface IconOption<V extends string> {
   value: V
@@ -37,6 +38,7 @@ export function IconSelect<V extends string>({
   const labelId = `${uid}-label`
   const listId = `${uid}-list`
   const [open, setOpen] = useState(false)
+  const tc = useThemedColors()
   const selectedIndex = Math.max(
     0,
     options.findIndex((o) => o.value === value),
@@ -107,7 +109,7 @@ export function IconSelect<V extends string>({
   }
 
   const chip = (o: IconOption<V>, small = false) => (
-    <span className={`grid ${small ? 'size-[1.8em]' : 'size-[2.3em]'} shrink-0 place-items-center rounded-full text-[#4f6b60]`} style={{ background: o.bg ?? '#eaf6ef' }}>
+    <span className={`grid ${small ? 'size-[1.8em]' : 'size-[2.3em]'} shrink-0 place-items-center rounded-full text-[color:var(--hc-text-4f6b60)]`} style={{ background: tc.bg(o.bg ?? '#eaf6ef') }}>
       <Icon name={o.icon} className={small ? 'size-[1.25em]' : 'size-[1.5em]'} />
     </span>
   )

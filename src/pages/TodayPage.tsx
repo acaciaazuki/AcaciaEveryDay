@@ -26,6 +26,7 @@ import type { HolidayEntry } from '../core/holidays'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
 import { liveTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
+import { useThemedColors } from '../theme/useThemedColors'
 
 type View = 'day' | 'week' | 'two'
 /** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往稍後辦） */
@@ -53,6 +54,7 @@ const TEXT_14 = 'text-[length:calc(14px*var(--fs))]'
 
 export function TodayPage() {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const range = useRangeText()
   // 「最近刪除」裡的行程不顯示
   const allEvents = useAppStore((s) => liveEvents(s.events))
@@ -144,7 +146,7 @@ export function TodayPage() {
           <div className="mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             <h2 className={cardTitle}>{offset === 0 && view === 'day' ? t('today.timeline') : t('today.timelineOther')}</h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-              <div role="group" aria-label={t('today.viewLabel')} className="flex rounded-full bg-[#f1efe9] p-1">
+              <div role="group" aria-label={t('today.viewLabel')} className="flex rounded-full bg-[color:var(--hc-bg-f1efe9)] p-1">
                 {VIEWS.map((v) => (
                   <button
                     key={v}
@@ -185,10 +187,10 @@ export function TodayPage() {
                   return (
                     <li key={it.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
                       <TimelineTime hhmm={it.start} />
-                      <span aria-hidden className="relative z-10 grid size-[calc(36px*var(--fs))] place-items-center rounded-full bg-[#eef6f0] text-sage-dark ring-4 ring-paper">
+                      <span aria-hidden className="relative z-10 grid size-[calc(36px*var(--fs))] place-items-center rounded-full bg-[color:var(--hc-bg-eef6f0)] text-sage-dark ring-4 ring-paper">
                         <Icon name="tasks" className="size-[1.4em]" />
                       </span>
-                      {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[#e1eae5]" />}
+                      {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
                       <TimelineTaskCard entry={it.entry} />
                     </li>
                   )
@@ -197,7 +199,7 @@ export function TodayPage() {
                     <li key={it.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
                       <TimelineTime hhmm={it.start} />
                       <ShoppingBadge className="relative z-10 ring-4 ring-paper" />
-                      {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[#e1eae5]" />}
+                      {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
                       <ShoppingCard entry={it.entry} onOpen={setViewingShop} />
                     </li>
                   )
@@ -210,14 +212,14 @@ export function TodayPage() {
                     <TimelineTime hhmm={it.span.start} />
                     <EventIconBadge icon={eventIconOf(e)} className="relative z-10 ring-4 ring-paper" />
                     {/* 垂直時間軸線：從這顆徽章連到下一顆 */}
-                    {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[#e1eae5]" />}
+                    {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
                     <button
                       type="button"
                       onClick={() => setEditing(e)}
                       className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
-                      style={{ background: e.bgColor || '#f1f5f1', borderLeftColor: e.titleColor || '#93b8a4' }}
+                      style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
                     >
-                      <h3 className="text-[length:calc(15px*var(--fs))] font-bold" style={{ color: e.titleColor || 'var(--color-ink)' }}>
+                      <h3 className="text-[length:calc(15px*var(--fs))] font-bold" style={{ color: tc.card(e.bgColor || '#f1f5f1', e.titleColor).text || 'var(--color-ink)' }}>
                         {e.title}
                       </h3>
                       <small className="mt-1.5 block text-[length:calc(12.5px*var(--fs))] text-muted tabular-nums">
@@ -225,7 +227,7 @@ export function TodayPage() {
                       </small>
                     </button>
                     {gap >= 30 && (
-                      <p className="col-start-3 flex items-center gap-1.5 py-1.5 pl-1 text-[length:calc(12px*var(--fs))] text-[#939b96]">
+                      <p className="col-start-3 flex items-center gap-1.5 py-1.5 pl-1 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-939b96)]">
                         <Icon name="cloud" className="size-[1.8em]" />
                         {t('today.gap')} · {hours(gap)}h
                       </p>
@@ -252,7 +254,7 @@ export function TodayPage() {
           <div className="mb-5 flex items-center justify-between gap-4">
             <div>
               <strong className="text-[length:calc(20px*var(--fs))] font-semibold tracking-wide tabular-nums">
-                {formatTime(wake)} <span className="font-normal text-[#a8b1ac]">–</span> {formatTime(sleep)}
+                {formatTime(wake)} <span className="font-normal text-[color:var(--hc-text-a8b1ac)]">–</span> {formatTime(sleep)}
               </strong>
               <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted">{t('today.rhythmRange')}</small>
             </div>
@@ -264,18 +266,18 @@ export function TodayPage() {
             aria-valuemin={0}
             aria-valuemax={rhythm.totalMinutes}
             aria-valuenow={rhythm.busyMinutes}
-            className="mb-4 h-2.5 overflow-hidden rounded-full bg-[#ebe8e0]"
+            className="mb-4 h-2.5 overflow-hidden rounded-full bg-[color:var(--hc-bg-ebe8e0)]"
           >
             <div className="h-full rounded-full bg-sage transition-[width] duration-500" style={{ width: `${(rhythm.busyMinutes / rhythm.totalMinutes) * 100}%` }} />
           </div>
           {/* 圖例：深綠＝已安排、淺色＝空檔 */}
-          <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-[length:calc(12.5px*var(--fs))] text-[#66726c]">
+          <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-66726c)]">
             <span className="inline-flex items-center gap-2">
               <i aria-hidden className="size-2.5 rounded-full bg-sage" />
               {t('today.busy', { h: hours(rhythm.busyMinutes) })}
             </span>
             <span className="inline-flex items-center gap-2 font-semibold text-sage-dark">
-              <i aria-hidden className="size-2.5 rounded-full bg-[#ebe8e0] ring-1 ring-[#d9d5ca]" />
+              <i aria-hidden className="size-2.5 rounded-full bg-[color:var(--hc-bg-ebe8e0)] ring-1 ring-[color:var(--hc-line-d9d5ca)]" />
               {t('today.free', { h: hours(rhythm.freeMinutes) })}
             </span>
           </div>
@@ -305,7 +307,7 @@ function TimelineTime({ hhmm }: { hhmm: string }) {
   // 沒有時間的購物記帳當作整天
   if (!hhmm) return <span className="pt-1.5 text-xs leading-tight font-bold text-muted">{t('calendar.shopping.allDay')}</span>
   return (
-    <time dateTime={hhmm} className="pt-2 text-[length:calc(13px*var(--fs))] leading-tight font-semibold text-[#6f7a74] tabular-nums">
+    <time dateTime={hhmm} className="pt-2 text-[length:calc(13px*var(--fs))] leading-tight font-semibold text-[color:var(--hc-text-6f7a74)] tabular-nums">
       {formatTime(hhmm)}
     </time>
   )
@@ -330,6 +332,7 @@ function RangeList({
   onShop: (x: ShoppingEntry) => void
 }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const range = useRangeText()
   const fmt = new Intl.DateTimeFormat(lng, { month: 'numeric', day: 'numeric', weekday: 'short' })
   return (
@@ -343,10 +346,10 @@ function RangeList({
           <li key={d} className="grid grid-cols-[calc(96px*var(--fs))_1fr] items-start gap-3">
             <div className={`pt-2 text-xs font-bold ${isToday ? 'text-sage-dark' : 'text-muted'}`}>
               {label}
-              {isToday && <span className="mt-1 block w-fit rounded-full bg-sage px-1.5 py-px text-[length:calc(10px*var(--fs))] text-white">{t('today.todayBadge')}</span>}
+              {isToday && <span className="mt-1 block w-fit rounded-full bg-sage px-1.5 py-px text-[length:calc(10px*var(--fs))] text-on-sage">{t('today.todayBadge')}</span>}
             </div>
             {evs.length === 0 && hols.length === 0 ? (
-              <span className="py-2 text-[length:calc(11px*var(--fs))] text-[#a5b0aa]">{t('today.rangeEmpty')}</span>
+              <span className="py-2 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-a5b0aa)]">{t('today.rangeEmpty')}</span>
             ) : (
               <ul className="grid gap-1.5">
                 {hols.map((h) => (
@@ -374,9 +377,9 @@ function RangeList({
                       type="button"
                       onClick={() => onEdit(e)}
                       className="w-full rounded-xl border-l-4 px-3 py-2 text-left transition hover:-translate-y-px"
-                      style={{ background: e.bgColor || '#f1f5f1', borderLeftColor: e.titleColor || '#93b8a4' }}
+                      style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
                     >
-                      <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: e.titleColor || 'var(--color-ink)' }}>
+                      <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f1f5f1', e.titleColor).text || 'var(--color-ink)' }}>
                         {e.title}
                       </strong>
                       <small className="text-[length:calc(11px*var(--fs))] text-muted">
@@ -402,19 +405,19 @@ function RangeList({
 function TimelineTaskCard({ entry, compact = false }: { entry: ScheduledTask; compact?: boolean }) {
   const { t } = useTranslation()
   const { task, start, end } = entry
-  const bg = task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0'
+  const card = useThemedColors().card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor)
   return (
     <Link
       to={`/tasks?open=${encodeURIComponent(task.id)}`}
       data-timeline-task={task.id}
-      className={`block rounded-xl border border-dashed border-[#cfdcd4] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-5 py-4'}`}
-      style={{ background: bg }}
+      className={`block rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-5 py-4'}`}
+      style={{ background: card.bg }}
     >
       <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-paper/70 px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark">
         <Icon name="tasks" className="size-[1.3em]" />
         {t('today.taskSource')}
       </span>
-      <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: task.titleColor || 'var(--color-ink)' }}>
+      <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: card.text || 'var(--color-ink)' }}>
         {task.title}
       </strong>
       <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
@@ -432,6 +435,7 @@ function diffMin(a: string, b: string) {
 
 function QuickTasks({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
+  const tc = useThemedColors()
   const tasks = useAppStore((s) => liveTasks(s.tasks))
   const toggleTask = useAppStore((s) => s.toggleTask)
   const addTask = useAppStore((s) => s.addTask)
@@ -458,22 +462,22 @@ function QuickTasks({ className = '' }: { className?: string }) {
         </Link>
       </div>
       {lowCount > 0 && (
-        <Link to="/tasks" className="mb-2 flex items-center gap-2 rounded-xl bg-[#eef6f0] px-3.5 py-2.5 text-[length:calc(12px*var(--fs))] font-semibold text-sage-dark hover:bg-sage-light">
+        <Link to="/tasks" className="mb-2 flex items-center gap-2 rounded-xl bg-[color:var(--hc-bg-eef6f0)] px-3.5 py-2.5 text-[length:calc(12px*var(--fs))] font-semibold text-sage-dark hover:bg-sage-light">
           <Icon name="box" className="size-[1.4em] shrink-0" />
           {t('today.lowStock', { count: lowCount })}
         </Link>
       )}
       {top.length === 0 ? (
-        lowCount === 0 && <p className="py-2.5 text-[length:calc(11px*var(--fs))] text-[#a5b0aa]">{t('today.quickEmpty')}</p>
+        lowCount === 0 && <p className="py-2.5 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-a5b0aa)]">{t('today.quickEmpty')}</p>
       ) : (
         <ul>
           {top.map((task) => (
             <li
               key={task.id}
               className="mb-2 flex items-center gap-3 rounded-xl px-3.5 py-3 last:mb-0"
-              style={{ background: task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', color: task.titleColor || undefined }}
+              style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor || undefined))}
             >
-              <button type="button" aria-label={t('tasks.markDone')} onClick={() => toggleTask(task.id)} className="size-4.5 shrink-0 rounded-full border-2 border-[#cfd8d3] bg-paper/60 hover:border-sage" />
+              <button type="button" aria-label={t('tasks.markDone')} onClick={() => toggleTask(task.id)} className="size-4.5 shrink-0 rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/60 hover:border-sage" />
               <span className="text-[length:calc(14px*var(--fs))] font-semibold">{task.title}</span>
             </li>
           ))}
