@@ -116,6 +116,8 @@ export async function signOut(token: string | null) {
 }
 
 export interface GoogleProfile {
+  /** Google 帳號的唯一識別（不會變）；用來判斷同一台電腦的兩個視窗是不是登入同一個帳號 */
+  sub?: string
   name?: string
   picture?: string
 }

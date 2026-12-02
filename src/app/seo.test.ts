@@ -57,6 +57,25 @@ describe('PWA manifest', () => {
     expect(m.start_url).toBe('/')
   })
 
+  it('桌面安裝：固定 id，一般圖示與 maskable 圖示分開宣告（不混寫在同一筆，Dock 圖示才不會被裁切）', () => {
+    const icons = (m as unknown as { icons: { src: string; sizes: string; purpose: string; type: string }[] }).icons
+    expect(m.id).toBe('/')
+    for (const purpose of ['any', 'maskable']) {
+      const sizes = icons.filter((i) => i.purpose === purpose && i.type === 'image/png').map((i) => i.sizes)
+      expect(sizes, purpose).toEqual(expect.arrayContaining(['192x192', '512x512']))
+    }
+    for (const i of icons) expect(i.purpose.split(' '), i.src).toHaveLength(1)
+  })
+
+  it('manifest 列的每個圖示檔都存在；Apple 主畫面圖示 180×180 也有連結', () => {
+    const files = import.meta.glob('../../public/*.{png,svg}', { query: '?url', import: 'default', eager: true }) as Record<string, string>
+    const have = new Set(Object.keys(files).map((f) => f.replace('../../public', '')))
+    const icons = (m as unknown as { icons: { src: string }[]; shortcuts: { icons: { src: string }[] }[] })
+    for (const src of [...icons.icons, ...icons.shortcuts.flatMap((x) => x.icons)].map((i) => i.src.split('?')[0])) expect(have, src).toContain(src)
+    for (const need of ['/favicon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png']) expect(have, need).toContain(need)
+    expect(html).toMatch(/<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png/)
+  })
+
   it('長按圖示的捷徑直達稍後辦與行事曆', () => {
     expect(m.shortcuts.map((s) => s.url)).toEqual(['/tasks', '/calendar'])
     for (const s of m.shortcuts) expect(s.name).toBeTruthy()

@@ -95,16 +95,18 @@ export function nextOccurrence(baseISO: string, recurrence: TaskRecurrence | und
 export function nextTaskOf(task: Task, todayISO: string, makeId: () => string): Task | null {
   const date = nextOccurrence(task.date, task.recurrence, todayISO)
   if (!date) return null
-  const { id: _id, nextId: _next, deletedAt: _del, ...rest } = task
+  const { id: _id, nextId: _next, deletedAt: _del, removedSubtasks: _removed, ...rest } = task
   void _id
   void _next
   void _del
+  void _removed
   return {
     ...rest,
     id: makeId(),
     date,
     done: false,
-    ...(task.subtasks && { subtasks: task.subtasks.map((s) => ({ ...s, id: makeId(), done: false })) }),
+    // 下一期是新的待辦：細項換新 id、改回未完成，不帶修改時間
+    ...(task.subtasks && { subtasks: task.subtasks.map(({ t: _t, ...sub }) => (void _t, { ...sub, id: makeId(), done: false })) }),
   }
 }
 
@@ -195,4 +197,59 @@ export function scheduledTasksOn(tasks: readonly Task[], iso: string): Scheduled
     if (span) out.push({ task, ...span })
   }
   return out.sort((a, b) => a.start.localeCompare(b.start))
+}
+
+/** 「刪掉的細項」最多記幾個（超過就丟掉最舊的；細項 id 是隨機產生的，不會重複使用） */
+export const REMOVED_SUBTASKS_MAX = 100
+
+const sameSubtask = (a: Subtask, b: Subtask) => a.title === b.title && a.done === b.done
+
+/**
+ * 修改待辦時幫細項蓋時間戳記（store 的 updateTask／toggleSubtask 呼叫）：
+ * - 新增或改過（標題、完成）的細項記下修改時間；時間至少比原本的大 1，裝置時鐘倒退也一定算較新的修改
+ * - 被刪掉的細項 id 記進 removedSubtasks，合併時不會因為另一台裝置還留著而復活
+ * 沒有變動時回傳原本的 next。
+ */
+export function stampSubtasks(prev: Task, next: Task, now: number): Task {
+  const before = new Map((prev.subtasks ?? []).map((s) => [s.id, s]))
+  let changed = false
+  const subtasks = next.subtasks?.map((s) => {
+    const old = before.get(s.id)
+    if (old && sameSubtask(old, s)) return old.t === s.t ? s : { ...s, t: old.t }
+    changed = true
+    return { ...s, t: Math.max(now, (old?.t ?? 0) + 1) }
+  })
+  const kept = new Set((next.subtasks ?? []).map((s) => s.id))
+  const removed = [...before.keys()].filter((id) => !kept.has(id))
+  if (!changed && removed.length === 0 && subtasks?.every((s, i) => s === next.subtasks![i])) return next
+  const out: Task = { ...next, ...(subtasks && { subtasks }) }
+  if (removed.length) out.removedSubtasks = [...new Set([...(prev.removedSubtasks ?? []), ...removed])].slice(-REMOVED_SUBTASKS_MAX)
+  return out
+}
+
+/**
+ * 同一筆待辦在兩台裝置離線期間都被修改時的合併（core/appMerge.ts 呼叫）：
+ * 標題、日期等欄位以較新的那一邊（winner）為準；細項則逐項合併，不會因為對方只是改了標題或勾了另一個細項就整批遺失：
+ * - 兩邊都有的細項：取修改時間（t）較新的；時間相同時用 winner 的
+ * - 只有一邊有的細項：保留（是那一邊新增的），除非任一邊的 removedSubtasks 記著它被刪掉了
+ * - 順序：winner 的順序，另一邊才有的接在後面
+ * 結果只由 (winner, loser) 決定，兩台裝置各自合併會得到一樣的結果。
+ */
+export function mergeTaskRecords(winner: Task, loser: Task): Task {
+  if (!winner.subtasks && !loser.subtasks && !winner.removedSubtasks && !loser.removedSubtasks) return winner
+  const removedList = [...new Set([...(winner.removedSubtasks ?? []), ...(loser.removedSubtasks ?? [])])].slice(-REMOVED_SUBTASKS_MAX)
+  const removed = new Set(removedList)
+  const theirs = new Map((loser.subtasks ?? []).map((s) => [s.id, s]))
+  const mine = new Set((winner.subtasks ?? []).map((s) => s.id))
+  const merged: Subtask[] = []
+  for (const s of winner.subtasks ?? []) {
+    const other = theirs.get(s.id)
+    merged.push(other && (other.t ?? 0) > (s.t ?? 0) ? other : s)
+  }
+  for (const s of loser.subtasks ?? []) if (!mine.has(s.id)) merged.push(s)
+  const subtasks = merged.filter((s) => !removed.has(s.id))
+  const out: Task = { ...winner }
+  if (subtasks.length || winner.subtasks) out.subtasks = subtasks
+  if (removedList.length) out.removedSubtasks = removedList
+  return out
 }

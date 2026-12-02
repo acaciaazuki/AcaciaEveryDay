@@ -266,7 +266,9 @@
       "cloud": "Synchronisation cloud connectée",
       "paused": "Synchronisation en pause · enregistré sur cet appareil",
       "native": "Enregistré sur cet appareil uniquement",
-      "hint": "Emplacement actuel de vos données. Touchez pour gérer la synchronisation et les sauvegardes JSON dans les réglages"
+      "hint": "Emplacement actuel de vos données. Touchez pour gérer la synchronisation et les sauvegardes JSON dans les réglages",
+      "offlinePending": "Modifications hors ligne (fusion automatique à la reconnexion)",
+      "offline": "Hors ligne · vos données sont sur cet appareil"
     },
     "overdue": {
       "title": "☁️ {{count}} choses des derniers jours ne sont pas encore faites. Comment les organiser ?",
@@ -389,6 +391,12 @@
       "reset": "Rétablir l’ordre par défaut",
       "edit": "Modifier l’ordre de « Collecter et organiser »",
       "editShort": "Réorganiser"
+    },
+    "importGuard": {
+      "tooLarge": "Ce fichier dépasse {{max}} Mo et ne ressemble pas à une sauvegarde ACACIA : il n’a pas été importé. Vos données n’ont pas changé.",
+      "invalidJson": "Ce fichier n’est pas une sauvegarde JSON valide : il n’a pas été importé. Vos données n’ont pas changé.",
+      "tooDeep": "La structure de ce fichier est anormale : il n’a pas été importé. Vos données n’ont pas changé.",
+      "tooManyItems": "Ce fichier contient une liste de plus de {{items}} éléments et ne ressemble pas à une sauvegarde normale : il n’a pas été importé. Vos données n’ont pas changé."
     }
   },
   "expenseCat": {
@@ -488,7 +496,6 @@
     "localOnly": "Enregistré dans ce navigateur uniquement",
     "signIn": "Se connecter avec Google pour synchroniser",
     "signOut": "Se déconnecter",
-    "signOutConfirm": "Se déconnecter de Google ? Vos données restent sur cet appareil.",
     "connecting": "Connexion à Google…",
     "syncing": "Synchronisation avec Google Drive…",
     "synced": "Synchronisé ({{time}})",
@@ -500,7 +507,26 @@
     "help": "Une fois connecté, vos données sont conservées dans l’espace réservé à l’application de votre Google Drive : vous retrouvez les mêmes données sur tous vos appareils. La première connexion charge aussi votre sauvegarde de l’ancien ACACIA.",
     "user": "Utilisateur Google",
     "nativeStatus": "Enregistré sur cet iPhone uniquement (inclus dans la sauvegarde iCloud)",
-    "nativeNotice": "L’app iOS ne prend pas encore en charge la connexion Google. Seules les données de l’appareil et la sauvegarde iCloud s’appliquent ; utilisez la version web pour la synchronisation Google Drive."
+    "nativeNotice": "L’app iOS ne prend pas encore en charge la connexion Google. Seules les données de l’appareil et la sauvegarde iCloud s’appliquent ; utilisez la version web pour la synchronisation Google Drive.",
+    "signOutTitle": "Se déconnecter de Google",
+    "signOutIntro": "Les deux options arrêtent la synchronisation et révoquent cette connexion auprès de Google. Vos données dans Google Drive ne sont pas supprimées.",
+    "signOutKeep": "Déconnecter le cloud seulement (garder les données sur cet ordinateur)",
+    "signOutKeepHint": "Pour votre ordinateur : reconnectez-vous plus tard pour reprendre la synchronisation.",
+    "signOutClear": "Se déconnecter et effacer toutes les données locales de cet ordinateur",
+    "signOutClearHint": "Pour un ordinateur partagé : efface les événements, tâches, dépenses, instantanés, préférences et le cache hors ligne de cet ordinateur.",
+    "signOutClearConfirm": "Se déconnecter et effacer toutes les données ACACIA de cet ordinateur ? Vos données cloud sont conservées : connectez-vous sur votre appareil pour les retrouver.",
+    "signOutClearConfirmUnsynced": "Certaines modifications ne sont pas encore synchronisées et seront perdues. Se déconnecter et effacer toutes les données ACACIA de cet ordinateur ?",
+    "signOutClearing": "Effacement…",
+    "accountChoice": "Compte différent : choisissez quoi faire des données de cet appareil",
+    "accountSwitch": {
+      "title": "Connexion avec un autre compte Google",
+      "intro": "« {{name}} » n’est pas le compte synchronisé la dernière fois sur cet appareil, qui contient encore des données. Pour ne pas mêler les événements, tâches et dépenses de quelqu’un d’autre à ce compte, la synchronisation est en pause. Que souhaitez-vous faire ?",
+      "useCloud": "Utiliser les données cloud du nouveau compte (effacer d’abord les données de l’ancien compte sur cet appareil)",
+      "useCloudHint": "Pour un ordinateur partagé : efface les anciennes données et instantanés de cet appareil. Les données cloud de l’ancien compte ne sont pas touchées.",
+      "merge": "Fusionner les données actuelles de cet appareil dans le nouveau compte",
+      "mergeHint": "Si vous utilisiez l’application hors ligne, ou pour déplacer vos données vers ce compte.",
+      "cancel": "Annuler la connexion"
+    }
   },
   "colors": {
     "text": {
@@ -1157,5 +1183,16 @@
     "close": "Fermer",
     "moved": "Déplacé dans Supprimés récemment. Suppression définitive dans 30 jours",
     "undo": "Annuler"
+  },
+  "install": {
+    "title": "Installer sur l’ordinateur",
+    "intro": "Installez ACACIA comme application de bureau pour l’ouvrir depuis le Dock ou le menu Démarrer dans sa propre fenêtre. Elle s’ouvre et fonctionne avec vos données locales même hors ligne.",
+    "installed": "Vous utilisez la version application de bureau.",
+    "button": "Installer l’application de bureau",
+    "hint": {
+      "safariMac": "Dans Safari, cliquez sur le bouton Partager près de la barre d’adresse → Ajouter au Dock.",
+      "ios": "Dans Safari, touchez le bouton Partager → Sur l’écran d’accueil.",
+      "unsupported": "Ce navigateur ne permet pas d’installer des applications. Ouvrez ce site dans Chrome ou Microsoft Edge, puis installez-le depuis ici."
+    }
   }
 }

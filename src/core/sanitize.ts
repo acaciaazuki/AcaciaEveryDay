@@ -57,11 +57,20 @@ export function sanitizeTasks<T>(tasks: T): T {
     if (copy.durationMinutes !== undefined && !validDuration(copy.durationMinutes)) drop('durationMinutes')
     if (copy.recurrence !== undefined && !TASK_RECURRENCE_SET.has(copy.recurrence)) drop('recurrence')
     if (copy.nextId !== undefined && typeof copy.nextId !== 'string') drop('nextId')
+    if (copy.removedSubtasks !== undefined && !(Array.isArray(copy.removedSubtasks) && copy.removedSubtasks.every((x) => typeof x === 'string'))) drop('removedSubtasks')
     if (copy.subtasks !== undefined) {
       if (!Array.isArray(copy.subtasks)) drop('subtasks')
       else {
         const list = copy.subtasks as unknown[]
-        const fixed = list.filter(validSubtask).map((s) => (typeof (s as Record<string, unknown>).done === 'boolean' ? s : { ...(s as object), done: false }))
+        const fixed = list.filter(validSubtask).map((s) => {
+          const x = s as Record<string, unknown>
+          const badDone = typeof x.done !== 'boolean'
+          const badT = x.t !== undefined && !validDeletedAt(x.t)
+          if (!badDone && !badT) return s
+          const copy: Record<string, unknown> = { ...x, ...(badDone && { done: false }) }
+          if (badT) delete copy.t
+          return copy
+        })
         if (fixed.length !== list.length || fixed.some((s, i) => s !== list[i])) {
           copy.subtasks = fixed
           dirty = true

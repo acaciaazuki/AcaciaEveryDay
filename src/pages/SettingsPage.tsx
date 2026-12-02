@@ -1,3 +1,4 @@
+import { ImportGuardError, MAX_IMPORT_BYTES, MAX_LIST_ITEMS, readImportFile } from '../core/importGuard'
 import { useEffect, useRef, useState } from 'react'
 import { backupFileName, downloadJson, downloadText } from '../adapters/downloadJson'
 import { buildIcs, icsFileName, personalIcsEvents } from '../core/ics'
@@ -5,6 +6,7 @@ import { Icon } from '../components/AcaciaIcons'
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { BackupPanel } from '../components/BackupPanel'
+import { InstallAppCard } from '../components/InstallAppCard'
 import { Button } from '../components/Button'
 import { DeleteDataPanel } from '../components/DeleteDataPanel'
 import { NavOrderPanel } from '../components/NavOrderPanel'
@@ -17,6 +19,9 @@ import { currencyName, currencySymbol } from '../core/format'
 import { CURRENCIES, FONT_SCALE, FONT_SIZES } from '../core/schema'
 import { useCurrency } from '../hooks/useCurrency'
 import { useAppStore } from '../store/useAppStore'
+
+/** 畫面顯示用的大小上限（MB） */
+const MAX_IMPORT_MB = MAX_IMPORT_BYTES / 1024 / 1024
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation()
@@ -42,11 +47,14 @@ export function SettingsPage() {
   const downloadIcs = () => downloadText(buildIcs(personalIcsEvents(useAppStore.getState().events), { calendarName: t('app.name') }), icsFileName(), 'text/calendar;charset=utf-8')
 
   const upload = async (file: File) => {
+    // 太大的檔案不讀內容、也不詢問，直接溫和提示（避免整個視窗卡住）
+    if (file.size > MAX_IMPORT_BYTES) return setMsg(t('settings.importGuard.tooLarge', { max: MAX_IMPORT_MB }))
     if (!window.confirm(t('settings.importConfirm'))) return
     try {
-      importData(JSON.parse(await file.text()))
+      importData(await readImportFile(file))
       setMsg(t('settings.importOk'))
     } catch (e) {
+      if (e instanceof ImportGuardError) return setMsg(t(`settings.importGuard.${e.code}`, { max: MAX_IMPORT_MB, items: MAX_LIST_ITEMS.toLocaleString() }))
       setMsg(t('settings.importFail', { msg: e instanceof Error ? e.message : String(e) }))
     }
   }
@@ -160,6 +168,7 @@ export function SettingsPage() {
           {msg && <p role="status" className="mt-3 text-xs text-sage-dark">{msg}</p>}
           <BackupPanel />
         </section>
+        <InstallAppCard />
         <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
           <h2 className="mb-1 font-bold">{t('settings.fontSize.title')}</h2>
           <p className="mb-3 text-xs text-muted">{t('settings.fontSize.help')}</p>

@@ -1,4 +1,5 @@
-import type { AppData, SyncMeta } from './schema'
+import type { AppData, SyncMeta, Task } from './schema'
+import { mergeTaskRecords } from './tasks'
 
 /**
  * 主資料（AppData）的逐筆同步：兩台裝置各自離線修改後，合併時每一筆分別取較新的版本，不會整份被蓋掉。
@@ -77,11 +78,22 @@ export function sameContent(x: unknown, y: unknown): boolean {
 
 const emptyMeta = (base: number): SyncMeta => ({ base, t: {}, del: {} })
 
+export interface TrackOptions {
+  /**
+   * 自動清理（回收桶、最近刪除滿 30 天）造成的移除：刪除標記的時間用這筆紀錄「最後修改的時間」，不用現在。
+   * 這樣另一台裝置離線期間把它還原（較新的修改）時，同步後還原會勝出，不會被清理蓋掉；
+   * 沒有人還原時，刪除標記跟紀錄時間相同，刪除優先，照樣清掉。
+   */
+  weakRemoval?: (key: string) => boolean
+}
+
 /**
  * 依修改前後的資料，更新修改紀錄（store 每次寫入時呼叫）。
  * 同一個物件參照視為沒改；參照不同時再比對內容，只記錄真的有變的紀錄。
+ * 時鐘偏差保護：記下的時間至少比這筆紀錄原本的時間大 1。另一台裝置的時鐘比較快時，
+ * 這台裝置接下來的修改仍然一定算「比它看到的版本新」，不會被舊資料蓋掉。
  */
-export function trackChanges(prev: AppData, next: AppData, now: number): SyncMeta {
+export function trackChanges(prev: AppData, next: AppData, now: number, options: TrackOptions = {}): SyncMeta {
   const before = prev.syncMeta ?? emptyMeta(prev.updatedAt)
   // 有變動時才複製修改紀錄；完全沒變時回傳原本的物件（store 就不用重寫、也不會多存一次）
   let t = before.t
@@ -93,16 +105,20 @@ export function trackChanges(prev: AppData, next: AppData, now: number): SyncMet
     t = { ...before.t }
     del = { ...before.del }
   }
+  /** 這筆紀錄目前記錄的修改時間（沒記的用 base） */
+  const known = (key: string) => before.t[key] ?? before.base
   const touch = (key: string) => {
-    if (t[key] === now && !(key in del)) return
+    const stamp = Math.max(now, known(key) + 1)
+    if (t[key] === stamp && !(key in del)) return
     own()
-    t[key] = now
+    t[key] = stamp
     delete del[key]
   }
   const remove = (key: string) => {
-    if (del[key] === now && !(key in t)) return
+    const stamp = options.weakRemoval?.(key) ? known(key) : Math.max(now, known(key) + 1)
+    if (del[key] === stamp && !(key in t)) return
     own()
-    del[key] = now
+    del[key] = stamp
     delete t[key]
   }
 
@@ -218,15 +234,17 @@ export function mergeAppDataWithDiff(local: AppData, remote: AppData, now: numbe
         if (aHas) sameAsLocal = false
         if (bHas) sameAsRemote = false
       } else {
-        const value = r.keep === 'a' ? aById.get(id) : bById.get(id)
+        let value = r.keep === 'a' ? aById.get(id) : bById.get(id)
+        // 待辦：兩邊都有而且內容不同時，細項逐項合併（勾選、新增細項不會因為對方改了標題就遺失）
+        if (name === 'tasks' && aHas && bHas && !sameContent(aById.get(id), bById.get(id))) {
+          value = mergeTaskRecords(value as Task, (r.keep === 'a' ? bById.get(id) : aById.get(id)) as Task)
+        }
         result.set(id, value)
         kept.add(key)
         record(key, r.time)
-        // 勝出的那一邊一定相同；另一邊要比對內容（兩邊都有、內容又一樣時也算相同）
-        const otherHas = r.keep === 'a' ? bHas : aHas
-        const same = otherHas && sameContent(aById.get(id), bById.get(id))
-        if (r.keep === 'a' && !same) sameAsRemote = false
-        if (r.keep === 'b' && !same) sameAsLocal = false
+        // 結果跟哪一邊相同（一般情況勝出的那一邊一定相同；細項合併後可能兩邊都不同）
+        if (!aHas || !sameContent(value, aById.get(id))) sameAsLocal = false
+        if (!bHas || !sameContent(value, bById.get(id))) sameAsRemote = false
       }
     }
     // 順序：較新的那一邊為準，另一邊才有的接在後面

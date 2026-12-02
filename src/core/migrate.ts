@@ -1,4 +1,5 @@
 import { LEGACY_EXPENSE_CATEGORY, LEGACY_PLACE_CATEGORY } from './categories'
+import { sanitizeImported } from './importGuard'
 import { appDataSchema, emptyAppData, SCHEMA_VERSION, type AppData } from './schema'
 
 type Raw = Record<string, unknown>
@@ -16,7 +17,9 @@ export class MigrationError extends Error {}
  * 把任何版本的資料（舊版 acacia_data、匯出的 JSON、新版資料）轉成目前版本。
  * 驗證失敗時丟出 MigrationError，呼叫端應保留原始資料、不覆蓋。
  */
-export function migrate(raw: unknown): AppData {
+export function migrate(input: unknown): AppData {
+  // 匯入檔、雲端同步檔、快照都經過這裡：先丟掉 __proto__ 等危險鍵值，並擋下筆數異常的清單（見 core/importGuard.ts）
+  const raw = sanitizeImported(input)
   if (!isObj(raw)) throw new MigrationError('資料格式不是物件')
 
   if (raw.schemaVersion === SCHEMA_VERSION) {

@@ -266,7 +266,9 @@
       "cloud": "Cloud sync connected",
       "paused": "Cloud sync paused · saved on this device",
       "native": "Saved on this device only",
-      "hint": "Where your data is saved right now. Tap to manage cloud sync and JSON backups in Settings"
+      "hint": "Where your data is saved right now. Tap to manage cloud sync and JSON backups in Settings",
+      "offlinePending": "Editing offline (merges automatically when back online)",
+      "offline": "Offline · your data is on this device"
     },
     "overdue": {
       "title": "☁️ {{count}} things from the past few days are still open. How would you like to handle them?",
@@ -389,6 +391,12 @@
       "reset": "Restore default order",
       "edit": "Edit the order of “Collect & organize”",
       "editShort": "Reorder"
+    },
+    "importGuard": {
+      "tooLarge": "This file is larger than {{max}} MB and doesn’t look like an ACACIA backup, so it wasn’t imported. Your data is unchanged.",
+      "invalidJson": "This file isn’t a valid JSON backup, so it wasn’t imported. Your data is unchanged.",
+      "tooDeep": "This file has an unusual structure, so it wasn’t imported. Your data is unchanged.",
+      "tooManyItems": "This file has a list with more than {{items}} items and doesn’t look like a normal backup, so it wasn’t imported. Your data is unchanged."
     }
   },
   "expenseCat": {
@@ -488,7 +496,6 @@
     "localOnly": "Saved in this browser only",
     "signIn": "Sign in with Google to sync",
     "signOut": "Sign out",
-    "signOutConfirm": "Sign out of Google? Your data stays on this device.",
     "connecting": "Connecting to Google…",
     "syncing": "Syncing to Google Drive…",
     "synced": "Synced ({{time}})",
@@ -500,7 +507,26 @@
     "help": "After you sign in, your data is kept in your Google Drive's app-only space, so you see the same data on any device. The first sign-in also loads your backup from the old ACACIA.",
     "user": "Google user",
     "nativeStatus": "Saved on this iPhone only (included in iCloud backup)",
-    "nativeNotice": "The iOS app does not support Google sign-in yet. Only on-device data and iCloud backup apply; use the web version for Google Drive sync."
+    "nativeNotice": "The iOS app does not support Google sign-in yet. Only on-device data and iCloud backup apply; use the web version for Google Drive sync.",
+    "signOutTitle": "Sign out of Google",
+    "signOutIntro": "Both options stop cloud sync and revoke this sign-in with Google. Your data in Google Drive is not deleted.",
+    "signOutKeep": "Disconnect cloud only (keep data on this computer)",
+    "signOutKeepHint": "For your own computer: sign in again later to continue syncing.",
+    "signOutClear": "Sign out and erase all local data on this computer",
+    "signOutClearHint": "For shared computers: erases events, tasks, expenses, snapshots, preferences and the offline cache on this computer.",
+    "signOutClearConfirm": "Sign out and erase all ACACIA data on this computer? Your cloud data is kept, so you can get it back by signing in on your own device.",
+    "signOutClearConfirmUnsynced": "Some changes have not synced to the cloud yet and will be lost. Sign out and erase all ACACIA data on this computer?",
+    "signOutClearing": "Erasing…",
+    "accountChoice": "Different account — choose what to do with the data on this device",
+    "accountSwitch": {
+      "title": "Signed in with a different Google account",
+      "intro": "“{{name}}” is not the account this device last synced with, and this device still has data. To keep someone else’s events, tasks and expenses out of this account, syncing is paused. What would you like to do?",
+      "useCloud": "Use the new account’s cloud data (erase the previous account’s data on this device first)",
+      "useCloudHint": "For shared computers: erases the old data and snapshots on this device. The previous account’s cloud data is not affected.",
+      "merge": "Merge this device’s current data into the new account",
+      "mergeHint": "If you used the app offline before, or want to move your data to this account.",
+      "cancel": "Cancel sign-in"
+    }
   },
   "colors": {
     "text": {
@@ -1157,5 +1183,16 @@
     "close": "Close",
     "moved": "Moved to Recently deleted. It will be permanently deleted after 30 days",
     "undo": "Undo"
+  },
+  "install": {
+    "title": "Install on your computer",
+    "intro": "Install ACACIA as a desktop app to open it from your Dock or Start menu in its own window. It opens and works with your local data even when you’re offline.",
+    "installed": "You’re using the desktop app version.",
+    "button": "Install desktop app",
+    "hint": {
+      "safariMac": "In Safari, click the Share button next to the address bar → Add to Dock.",
+      "ios": "In Safari, tap the Share button → Add to Home Screen.",
+      "unsupported": "This browser doesn’t support installing apps. Open this site in Chrome or Microsoft Edge, then install it from here."
+    }
   }
 }

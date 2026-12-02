@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "capacitor.config.ts"]
+  "include": ["vite.config.ts", "capacitor.config.ts", "scripts/vite-pwa.ts", "src/pwa/serviceWorkerSource.ts"]
 }

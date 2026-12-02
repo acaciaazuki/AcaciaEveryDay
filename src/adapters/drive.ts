@@ -58,20 +58,70 @@ export async function findFile(token: string, name: string): Promise<string | nu
   return data.files?.[0]?.id ?? null
 }
 
-export async function download(token: string, id: string): Promise<unknown> {
-  const res = await call(token, `${api}/drive/v3/files/${id}?alt=media`)
-  return res.json()
+/**
+ * 雲端檔案已被其他裝置或視窗更新（上傳前比對版本號不一致，或伺服器回 412）。
+ * 同步層收到後要重新「拉取 → 合併 → 上傳」，不可以直接覆蓋。
+ */
+export class DriveConflictError extends DriveError {
+  constructor(message = 'Drive 檔案已被其他裝置更新') {
+    super(message, 412)
+    this.name = 'DriveConflictError'
+  }
 }
 
-/** 建立或更新檔案，回傳檔案 id */
+/**
+ * 每個檔案「上次拉取時」的版本號。Drive API v3 沒有 etag，也不支援 If-Match／412 條件式更新，
+ * 改用 v3 文件保證「每次變更都會遞增」的 version 欄位做樂觀鎖：
+ * 下載時記下版本，上傳前再讀一次，不一樣就代表期間有人改過 → 丟出 DriveConflictError。
+ * 這是「先讀再寫」的檢查，讀與寫之間仍有極短的空窗（Drive v3 的限制）；同一台電腦的多個視窗另由 Web Locks 排隊。
+ */
+const pulledVersion = new Map<string, string>()
+
+/** 讀取檔案目前的版本號（只拿 metadata，不下載內容） */
+export async function fileVersion(token: string, id: string): Promise<string | null> {
+  const res = await call(token, `${api}/drive/v3/files/${id}?fields=id,version`)
+  return ((await res.json()) as { version?: string }).version ?? null
+}
+
+/** 下載檔案內容，並記下下載前的版本號（先讀版本再讀內容：若期間被改，只會多一次保守的重試，不會漏掉衝突） */
+export async function download(token: string, id: string): Promise<unknown> {
+  const version = await fileVersion(token, id)
+  const res = await call(token, `${api}/drive/v3/files/${id}?alt=media`)
+  const data: unknown = await res.json()
+  if (version) pulledVersion.set(id, version)
+  else pulledVersion.delete(id)
+  return data
+}
+
+/**
+ * 建立或更新檔案，回傳檔案 id。
+ * 更新既有檔案時：若這次有先下載過（記得版本號），上傳前確認雲端版本沒變，變了就丟 DriveConflictError；
+ * 伺服器回 412 也一樣當作衝突。上傳成功後記下新的版本號。
+ */
 export async function upload(token: string, id: string | null, name: string, data: unknown): Promise<string> {
+  if (id) {
+    const expected = pulledVersion.get(id)
+    if (expected !== undefined) {
+      const current = await fileVersion(token, id)
+      if (current !== null && current !== expected) throw new DriveConflictError()
+    }
+  }
   const boundary = `acacia-${crypto.randomUUID()}`
   const meta = id ? { name, mimeType: 'application/json' } : { name, mimeType: 'application/json', parents: ['appDataFolder'] }
   const part = (body: string) => `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n`
   const body = `${part(JSON.stringify(meta))}${part(JSON.stringify(data))}--${boundary}--`
-  const url = id ? `${api}/upload/drive/v3/files/${id}?uploadType=multipart` : `${api}/upload/drive/v3/files?uploadType=multipart`
-  const res = await call(token, url, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body })
-  return ((await res.json()) as { id: string }).id
+  const url = id ? `${api}/upload/drive/v3/files/${id}?uploadType=multipart&fields=id,version` : `${api}/upload/drive/v3/files?uploadType=multipart&fields=id,version`
+  let res: Response
+  try {
+    res = await call(token, url, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body })
+  } catch (e) {
+    if (e instanceof DriveError && e.status === 412) throw new DriveConflictError()
+    throw e
+  }
+  const out = (await res.json()) as { id: string; version?: string }
+  // 只追蹤同步時下載過的檔案（同步檔）；自動備份槽只放最新一份、本來就直接覆蓋，不做版本比對
+  if (out.version && pulledVersion.has(out.id)) pulledVersion.set(out.id, out.version)
+  return out.id
 }
 
 /** 刪除檔案（「刪除所有資料」用）。檔案已不存在時視為成功 */

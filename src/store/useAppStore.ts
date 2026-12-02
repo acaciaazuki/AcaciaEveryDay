@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { trackChanges } from '../core/appMerge'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { webStorage } from '../adapters/storage'
+import { bindMemory, mergingStorage } from './crossWindow'
 import { archiveCurrent, archiveEnded, periodOf, restoreArchive as restoreArchiveData } from '../core/archive'
 import { clearCountry, importSets, type HolidayFile, type ImportResult } from '../core/holidays'
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
@@ -9,7 +9,7 @@ import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from 
 import { migrate } from '../core/migrate'
 import { sanitizeEvents, sanitizeTasks } from '../core/sanitize'
 import { purgeExpiredEvents } from '../core/trash'
-import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
+import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
 import { toLocalISO } from '../core/date'
 import type { PlaceSort } from '../core/placeSort'
 import { buildImports, importedKeys, rollbackInstallment, type ImportPick } from '../core/recurring'
@@ -144,6 +144,12 @@ export type AppState = AppData & Actions
 
 const touch = () => ({ updatedAt: Date.now() })
 
+/**
+ * 自動清理（滿 30 天）時要用「弱刪除標記」的紀錄 key（見 core/appMerge.ts 的 TrackOptions）。
+ * 只在 purgeTrash 執行的那一次 setState 期間有值。
+ */
+let weakRemovals: ReadonlySet<string> | null = null
+
 export const useAppStore = create<AppState>()(
   persist(
     (rawSet, getState) => {
@@ -155,7 +161,7 @@ export const useAppStore = create<AppState>()(
         rawSet((s) => {
           const patch = typeof partial === 'function' ? partial(s) : partial
           const next = { ...s, ...patch }
-          const syncMeta = trackChanges(s, next, Date.now())
+          const syncMeta = trackChanges(s, next, Date.now(), weakRemovals ? { weakRemoval: (k) => weakRemovals!.has(k) } : {})
           // 資料沒變（例如只改了畫面狀態）時沿用原本的修改紀錄，不重建
           return syncMeta === s.syncMeta ? patch : { ...patch, syncMeta }
         })
@@ -198,7 +204,16 @@ export const useAppStore = create<AppState>()(
         const nextEvents = purgeExpiredEvents(events, now)
         const nextTasks = purgeExpiredDeletedTasks(tasks, now)
         if (nextEvents === events && nextTasks === tasks) return 0
-        setState({ events: [...nextEvents], tasks: [...nextTasks], ...touch() })
+        const gone = (name: string, before: readonly { id: string }[], after: readonly { id: string }[]) => {
+          const left = new Set(after.map((x) => x.id))
+          return before.filter((x) => !left.has(x.id)).map((x) => `${name}:${x.id}`)
+        }
+        weakRemovals = new Set([...gone('events', events, nextEvents), ...gone('tasks', tasks, nextTasks)])
+        try {
+          setState({ events: [...nextEvents], tasks: [...nextTasks], ...touch() })
+        } finally {
+          weakRemovals = null
+        }
         return events.length - nextEvents.length + tasks.length - nextTasks.length
       },
       addPlace: (input) => setState((s) => ({ places: [{ id: newId(), ...input }, ...s.places], ...touch() })),
@@ -232,8 +247,11 @@ export const useAppStore = create<AppState>()(
 
       addTask: (input) =>
         setState((s) => ({ tasks: [{ id: newId(), done: false, ...input }, ...s.tasks], ...touch() })),
-      updateTask: (id, patch) =>
-        setState((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)), ...touch() })),
+      updateTask: (id, patch) => {
+        const now = Date.now()
+        // 細項記下修改時間與刪除紀錄，兩台裝置離線同時修改時才能逐項合併（core/tasks.ts 的 stampSubtasks）
+        setState((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? stampSubtasks(t, { ...t, ...patch }, now) : t)), ...touch() }))
+      },
       toggleTask: (id, todayISO = toLocalISO()) => {
         const r = toggleTaskDone(getState().tasks, id, todayISO, newId)
         setState({ tasks: r.tasks, ...touch() })
@@ -242,7 +260,7 @@ export const useAppStore = create<AppState>()(
       toggleSubtask: (taskId, subtaskId) =>
         setState((s) => ({
           tasks: s.tasks.map((t) =>
-            t.id === taskId && t.subtasks ? { ...t, subtasks: t.subtasks.map((x) => (x.id === subtaskId ? { ...x, done: !x.done } : x)) } : t,
+            t.id === taskId && t.subtasks ? stampSubtasks(t, { ...t, subtasks: t.subtasks.map((x) => (x.id === subtaskId ? { ...x, done: !x.done } : x)) }, Date.now()) : t,
           ),
           ...touch(),
         })),
@@ -423,7 +441,8 @@ export const useAppStore = create<AppState>()(
     },
     {
       name: 'acacia-next',
-      storage: createJSONStorage(() => webStorage),
+      // 寫入前先跟本機儲存裡的最新資料逐筆合併：同時開好幾個視窗時，不會互相把對方的修改蓋掉（見 store/crossWindow.ts）
+      storage: createJSONStorage(() => mergingStorage),
       partialize: (s) => s.exportData(),
       // 舊版存的 settings 沒有新欄位（例如 currency），合併時補上預設值，不讓整個 settings 被蓋掉
       // 行程的刪除時間、結束日期，以及待辦新版加的選用欄位（時長、細項、重複、刪除時間）格式壞掉時當作沒有
@@ -442,3 +461,9 @@ export const useAppStore = create<AppState>()(
     },
   ),
 )
+
+// 跨視窗合併：讓 crossWindow 讀取與套用這個視窗記憶體裡的資料（套用時不經過修改紀錄，以合併結果為準）
+bindMemory({
+  get: () => useAppStore.getState().exportData(),
+  apply: (data) => useAppStore.setState(data),
+})

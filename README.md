@@ -58,7 +58,8 @@
 ### 7. 其他
 - **防遺漏提醒**：到達或離開某個地點時，提醒要帶的隨身物品。
 - **訂閱與續費**、**庫存與到期提醒**。
-- **PWA**：可加到主畫面以獨立視窗開啟，長按圖示有「稍後辦」「行事曆」捷徑；介面支援 6 種語言。
+- **電腦版 App（PWA）**：設定頁「安裝到電腦桌面」一鍵安裝（Chrome／Edge），Safari 依提示「加入 Dock」；以獨立視窗開啟、斷網也能打開使用本機資料，長按圖示有「稍後辦」「行事曆」捷徑；介面支援 6 種語言。
+- **共用電腦安全登出**：登出時可選「僅中斷雲端連結」或「登出並清除這台電腦上的所有本機資料」，兩種都會向 Google 撤銷授權，雲端資料不受影響。
 
 ---
 
@@ -81,7 +82,8 @@
 - **狀態與離線儲存**：Zustand + persist，網頁版存 IndexedDB、iOS App 存檔案；每筆紀錄的修改時間（`syncMeta`）用於逐筆合併；完整 JSON 匯出／匯入備份與自動快照
 - **身分驗證與雲端同步**：Google Identity Services（OAuth 2.0）+ Google Drive API（`appDataFolder`），無後端跨裝置同步
 - **地點搜尋**：經 Cloudflare Worker Proxy 查詢 Google Places API；導航直接開啟 Google 地圖連結（沒有內嵌地圖）
-- **部署與邊緣設定**：Cloudflare Pages，`_headers` 設定 `nosniff`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、COOP（`same-origin-allow-popups`，Google 登入彈窗需要）與快取規則；CSP 尚未設定（列在 Roadmap）
+- **部署與邊緣設定**：Cloudflare Pages，`_headers` 設定 `nosniff`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、COOP（`same-origin-allow-popups`，Google 登入彈窗需要）、內容安全政策（CSP，白名單見下方「部署」）與快取規則
+- **離線 App Shell**：建置時產生 Service Worker（`dist/sw.js`），只快取本站程式檔案，不碰任何外部連線與使用者資料
 
 ---
 
@@ -206,7 +208,10 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 - 自動備份：開啟網站與資料變動後，距上次超過 12 小時就在背景建立快照，存在 IndexedDB 的 `acacia-backups`（最多 7 份）；已登入時另外上傳到 Drive 的 `acacia_backup_v2.json`，不動同步檔。邏輯在 `src/core/backup.ts` 與 `src/store/useBackupStore.ts`。
 - 匯出：設定頁「資料備份與搬家」可以「匯出 JSON」（完整資料，可再匯入）與「匯出行事曆（.ics）」（我的行事曆的行程，不含最近刪除，可匯入 Apple 行事曆、Google 日曆、Outlook）。
 - 最近刪除與回收桶（30 天）：刪除的行程先放進行事曆頁的「最近刪除」、刪除的待辦先放進稍後辦頁底部的「回收桶」，30 天內可以還原，之後自動永久刪除（App 啟動、同步合併後、打開「最近刪除」或稍後辦頁面時清理；`src/core/trash.ts`、`src/core/tasks.ts` 的 `purgeExpiredDeletedTasks`）。
-- 設定頁「刪除所有資料」：刪除 Drive 上的 ACACIA 檔案（已登入時）、登出，並清空本機資料與快照（`src/store/deleteAllData.ts`）。
+- 設定頁「刪除所有資料」：刪除 Drive 上的 ACACIA 檔案（已登入時）、登出，並清空本機資料、快照與離線快取（`src/store/deleteAllData.ts`）。
+- 登出時的「登出並清除這台電腦上的所有本機資料」：撤銷 Google 授權並清空本機（同上），但**不刪雲端檔案**，適合共用電腦（`signOutAndClearDevice`）。
+- 匯入防護（`src/core/importGuard.ts`）：備份檔超過 10 MB 不讀取直接拒絕；`__proto__`、`constructor`、`prototype` 鍵值一律丟掉；單一清單超過 5 萬筆或巢狀過深時拒絕。匯入、雲端同步檔與快照還原都經過 `migrate()`，同樣套用。
+- 外部連結（`src/core/safeUrl.ts`）：另開視窗一律 `noopener noreferrer`；使用者填的網址只接受 `http(s)`，`javascript:` 等危險網址會改用 Google 地圖搜尋。
 
 ## 同步與衝突處理
 
@@ -227,7 +232,23 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 - **兩台裝置都離線修改：**各自的修改都會保留；改到同一筆時以較晚的修改為準
 - **還原快照：**當成「現在做的修改」，同步時以還原結果為準
 - **舊資料相容：**`syncMeta` 是可省略的欄位，舊版 App 讀到會忽略。沒有修改紀錄的資料（舊版 App 寫的、或升級前的本機資料），每一筆都當作整份 `updatedAt` 的時間
+- **先拉後推與衝突重試：**每次同步（登入、自動上傳、恢復連線、切回視窗）一定「拉取雲端 → 逐筆合併 → 上傳」。Drive API v3 沒有 etag／`If-Match`，所以改用檔案的 `version` 欄位做樂觀鎖：下載時記下版本，上傳前再讀一次，不一樣（或伺服器回 412）就重新拉取合併再上傳，最多 3 次（`src/adapters/drive.ts`、`src/store/useSyncStore.ts`）。這是先讀再寫的檢查，兩台裝置在同一瞬間上傳仍有極短的空窗
+- **恢復連線自動同步：**`online` 事件觸發同步；離線時的修改記為「待同步」，稍後辦頁的狀態徽章顯示「離線編輯中（恢復連線後自動合併）」
+- **同一個視窗換 Google 帳號：**這台裝置記下最近一次同步的帳號識別（`acacia_last_account`，只有 Google 的 `sub`，不含姓名或 Email；清除本機資料時一併刪除）。換另一個帳號登入、而本機又有資料時，同步先暫停，請使用者選「改用新帳號的雲端資料（先清除這台裝置上的舊帳號資料）」或「將這台裝置目前的資料合併進新帳號」；等待選擇時新帳號的權杖不交給同步，期間的修改不會被合併進去。第一次從純離線登入（沒有紀錄）、或同一個帳號，照原本流程直接合併
+- **待辦細項逐項合併：**同一筆待辦在兩台裝置都被修改時，標題等欄位取較新的，細項逐項取較新的（每個細項有自己的修改時間），刪掉的細項記在 `removedSubtasks`，不會復活
+- **時鐘偏差保護：**本機記下的修改時間至少比目前看到的版本大 1，另一台裝置時鐘比較快時，這台的新修改仍然勝出
+- **自動清理用弱刪除標記：**回收桶、最近刪除滿 30 天的清理，刪除標記的時間用那筆紀錄最後修改的時間；另一台裝置離線期間還原了它，同步後還原勝出
 - **刪除標記保留 180 天**（`TOMBSTONE_TTL`），之後清掉，修改紀錄不會無限長大；離線超過 180 天的裝置，刪掉的資料可能會再出現
+
+### 同一台電腦開好幾個視窗（桌面 App＋瀏覽器分頁）
+
+主資料存在 IndexedDB（不是 localStorage，沒有 `storage` 事件），每個視窗各有一份記憶體裡的資料。`src/store/crossWindow.ts` 負責：
+
+- **寫入前先合併：**每次存檔都在 Web Locks（`acacia-state-write`）裡「讀出目前存的 → 逐筆合併 → 寫回」，停在舊資料的視窗不會把其他視窗剛新增的資料整包蓋掉
+- **即時通知：**寫入後用 `BroadcastChannel` 通知其他視窗，它們把新資料逐筆合併進畫面；因合併而觸發的寫入不再廣播，不會來回
+- **雲端同步互斥：**同步流程在 Web Locks（`acacia-drive-sync`）裡執行，桌面 App 與分頁不會同時上傳；取得鎖後先併入本機最新資料
+- **登出、清除與換帳號：**一個視窗登出時其他視窗立刻停止同步；清除本機資料期間凍結所有視窗的寫入，清完後其他視窗重新載入；兩個視窗登入不同的 Google 帳號時，先登入的那個停止同步，避免資料混寫
+- 不支援 Web Locks 的環境退回只在視窗內排隊；單元測試預設關閉跨視窗機制，`src/store/multiWindow.test.ts` 用兩份獨立的 store 模擬兩個視窗
 
 ### 已移除的共享行事曆
 
@@ -276,7 +297,13 @@ src/
 - **安全：**`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options: DENY`（不能被其他網站嵌入）、`Permissions-Policy`（定位只給本站，用不到的權限關閉）
 - **Google 登入：**`Cross-Origin-Opener-Policy` 必須是 `same-origin-allow-popups`，改成 `same-origin` 會讓登入彈出視窗無法回傳結果
 - **快取：**只有檔名含雜湊的 `/assets/*` 長期快取；HTML 沿用 Cloudflare 預設，每次確認最新版，部署後使用者重新整理就會拿到新版。`manifest.webmanifest` 每次向伺服器確認新版（`must-revalidate`），分享預覽圖 `og-image.png` 快取一天
-- **CSP（內容安全政策）：**目前沒有設定。Google 登入、Google 字型、Drive API 與地點搜尋 Proxy 都會連外，要列出所有來源並在預覽站測過登入後再加
+- **CSP（內容安全政策）：**預設只允許本站，禁止 `eval`、外掛物件（`object-src 'none'`）、`<base>` 竄改與被其他網站嵌入。白名單只有實際用到的來源：
+  - `script-src`：只有本站與 Google 登入的那一支腳本（`https://accounts.google.com/gsi/client`）。`index.html` 沒有內嵌腳本：開機時的打包檔自我修復與字體大小在 `public/boot.js`，所以不需要 `'unsafe-inline'` 或雜湊（測試會檢查 `index.html` 的每個 `<script>` 都有 `src`）
+  - `connect-src`：Drive／使用者資料 API（`www.googleapis.com`）、撤銷授權（`oauth2.googleapis.com`）、Google 登入、地點搜尋 Proxy
+  - `style-src`／`font-src`：Google 字型；`img-src`：Google 帳號頭像（`*.googleusercontent.com`）
+  - 改用其他地點搜尋 Proxy（`VITE_PLACES_PROXY_URL`）時，要把網域加進 `connect-src`；沒加的話 `npm run build` 會直接失敗提醒（`scripts/vite-pwa.ts`）
+  - Zod 已關閉 JIT（`z.config({ jitless: true })`），不會為了試探 `eval` 而在 Console 留下違規紀錄
+- **Service Worker（`/sw.js`）與開機腳本（`/boot.js`）：**`Cache-Control: no-cache`，每次確認新版。Service Worker 頁面網路優先、打包檔快取優先，版本號由打包檔清單與 `public/` 固定檔案的內容算出（只改 `boot.js` 也會換新版），新版安裝後立刻接手並刪掉舊快取
 
 ### 上線檢查清單
 
@@ -378,8 +405,7 @@ App 內的處理（`isNativeApp()` 判斷）：
 - [x] Google Drive 同步（逐筆合併）與自動備份快照
 - [x] 隱私權政策、使用前同意、刪除所有資料
 - [x] SEO 分享預覽卡片（Open Graph／Twitter Card）與 PWA 捷徑
+- [x] 電腦版 App：安裝入口、離線 App Shell（Service Worker）、內容安全政策（CSP）、共用電腦安全登出
 - [x] iOS App 儲存層（Capacitor）
 - [ ] 記帳結算週期可自訂開始日（目前固定為每月 10 日）
 - [ ] iOS App 原生 Google 登入（目前 App 內只有本機資料與 iCloud 備份）
-- [ ] 內容安全政策（CSP）標頭
-- [ ] 離線快取（Service Worker）

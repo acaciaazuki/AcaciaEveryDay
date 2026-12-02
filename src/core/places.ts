@@ -1,3 +1,4 @@
+import { safeExternalUrl } from './safeUrl'
 import type { PlaceCategory } from './categories'
 
 /** 依名稱與 Google Places types 猜分類（沿用舊版規則） */
@@ -90,5 +91,9 @@ export function buildPlaceNote(p: PlaceResult, cat: PlaceCategory, l: PlaceNoteL
   return out.join('\n')
 }
 
+/**
+ * 地點的導航網址：使用者填的網址只接受 http／https（javascript: 等危險網址改用 Google 地圖搜尋），
+ * 沒填時用名稱＋地址搜尋 Google 地圖
+ */
 export const mapsUrl = (p: { url?: string; name: string; address?: string }) =>
-  p.url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.address ?? ''}`.trim())}`
+  safeExternalUrl(p.url) ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.address ?? ''}`.trim())}`

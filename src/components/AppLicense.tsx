@@ -1,3 +1,4 @@
+import { externalLinkProps } from '../core/safeUrl'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -42,7 +43,7 @@ export function AppLicense() {
         <button type="button" aria-expanded={showText} onClick={() => setShowText((v) => !v)} className="text-sage-dark hover:underline">
           {showText ? t('licenses.hideText') : t('licenses.viewText')}
         </button>
-        <a href={SOURCE_URL} target="_blank" rel="noreferrer noopener" className="text-muted hover:text-sage-dark hover:underline">
+        <a href={SOURCE_URL} {...externalLinkProps} className="text-muted hover:text-sage-dark hover:underline">
           {t('licenses.app.source')}
         </a>
       </p>

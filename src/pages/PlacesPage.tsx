@@ -1,3 +1,4 @@
+import { externalLinkProps } from '../core/safeUrl'
 import { Icon } from '../components/AcaciaIcons'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -254,7 +255,7 @@ export function PlacesPage() {
                 {p.hours && <p className="mt-2 max-h-24 overflow-y-auto rounded-lg border border-line bg-[#f9fbf9] px-2.5 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed whitespace-pre-wrap text-[#55645d]">{p.hours}</p>}
                 {p.note && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[#66766e]">{p.note}</p>}
                 {/* 「編輯」移到上方後，Google Maps 滿版 */}
-                <a href={mapsUrl(p)} target="_blank" rel="noreferrer" className="mt-4 block w-full rounded-(--radius-control) bg-sage px-3 py-2.5 text-center text-xs font-bold text-white hover:bg-sage-dark">
+                <a href={mapsUrl(p)} {...externalLinkProps} className="mt-4 block w-full rounded-(--radius-control) bg-sage px-3 py-2.5 text-center text-xs font-bold text-white hover:bg-sage-dark">
                   {t('places.openMaps')}
                 </a>
               </li>

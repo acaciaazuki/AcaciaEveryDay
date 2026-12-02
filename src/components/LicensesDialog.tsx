@@ -1,3 +1,4 @@
+import { externalLinkProps, safeExternalUrl } from '../core/safeUrl'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { groupByLicense, filterPackages, summarize, type LicenseCategory, type LicensePackage, type ScopeFilter } from '../core/licenses'
@@ -161,8 +162,8 @@ function PackageRow({ pkg }: { pkg: LicensePackage }) {
               {showText ? t('licenses.hideText') : t('licenses.viewText')}
             </button>
           )}
-          {pkg.repository && (
-            <a href={pkg.repository} target="_blank" rel="noreferrer noopener" className="text-muted hover:text-sage-dark hover:underline">
+          {safeExternalUrl(pkg.repository) && (
+            <a href={safeExternalUrl(pkg.repository)!} {...externalLinkProps} className="text-muted hover:text-sage-dark hover:underline">
               {t('licenses.repo')}
             </a>
           )}

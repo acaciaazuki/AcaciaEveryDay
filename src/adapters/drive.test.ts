@@ -41,3 +41,47 @@ describe('Drive 403 錯誤分類', () => {
     expect(isInsufficientPermission(e)).toBe(false)
   })
 })
+
+describe('Drive 版本比對（v3 沒有 etag／If-Match，改用 version 欄位做樂觀鎖）', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  /** 依序回應每一次 fetch，並記下送出的網址與方法 */
+  function script(...replies: [number, unknown][]) {
+    const calls: { url: string; method: string }[] = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      calls.push({ url: String(input), method: init?.method ?? 'GET' })
+      const [status, body] = replies.shift() ?? [500, {}]
+      return new Response(JSON.stringify(body), { status })
+    })
+    return calls
+  }
+
+  it('下載後雲端版本被別處改過：上傳前就發現，丟出衝突錯誤，不會送出覆蓋', async () => {
+    const { download, upload, DriveConflictError } = await import('./drive')
+    const calls = script([200, { id: 'f1', version: '5' }], [200, { tasks: [] }], [200, { id: 'f1', version: '6' }])
+    await download('tok', 'f1')
+    const e = await errorOf(upload('tok', 'f1', 'acacia_data_v2.json', {}))
+    expect(e).toBeInstanceOf(DriveConflictError)
+    expect((e as DriveError).status).toBe(412)
+    expect(calls.some((c) => c.method === 'PATCH')).toBe(false)
+  })
+
+  it('版本沒變：送出更新並記下新版本；伺服器回 412 時也當作衝突', async () => {
+    const { download, upload, DriveConflictError } = await import('./drive')
+    const calls = script([200, { id: 'f2', version: '5' }], [200, {}], [200, { id: 'f2', version: '5' }], [200, { id: 'f2', version: '7' }], [200, { id: 'f2', version: '7' }], [412, { error: { code: 412 } }])
+    await download('tok', 'f2')
+    expect(await upload('tok', 'f2', 'acacia_data_v2.json', {})).toBe('f2')
+    expect(calls[3]).toMatchObject({ method: 'PATCH' })
+    expect(calls[3].url).toContain('fields=id,version')
+    // 下一次上傳用剛記下的版本 7 比對；伺服器回 412
+    expect(await errorOf(upload('tok', 'f2', 'acacia_data_v2.json', {}))).toBeInstanceOf(DriveConflictError)
+  })
+
+  it('沒下載過的檔案（自動備份槽，只放最新一份）直接覆蓋，不做版本比對', async () => {
+    const { upload } = await import('./drive')
+    const calls = script([200, { id: 'backup', version: '9' }], [200, { id: 'backup', version: '10' }])
+    await upload('tok', 'backup', 'acacia_backup_v2.json', {})
+    await upload('tok', 'backup', 'acacia_backup_v2.json', {})
+    expect(calls.map((c) => c.method)).toEqual(['PATCH', 'PATCH'])
+  })
+})
