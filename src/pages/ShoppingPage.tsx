@@ -174,7 +174,7 @@ export function ShoppingPage() {
                         const unit = c.item.unit || t('inv.defaultUnit')
                         setToast(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }))
                       }}
-                      className={`grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[color:var(--hc-line-888)] bg-[color:var(--hc-bg-888)] text-white' : 'border-current'}`}
+                      className={`tap-target grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[color:var(--hc-line-888)] bg-[color:var(--hc-bg-888)] text-white' : 'border-current'}`}
                     >
                       {s.done && <Icon name="check" className="size-[1.3em]" />}
                     </button>

@@ -4,7 +4,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from '../i18n'
 import { PrivacyPage } from '../pages/PrivacyPage'
-import { CONTACT_EMAIL, POLICIES, policyFor } from '../pages/privacy/policy'
+import { CONTACT_EMAIL } from '../core/contact'
+import { POLICIES, policyFor } from '../pages/privacy/policies'
 import PrivacyDialog from './PrivacyDialog'
 import { PrivacyLink } from './PrivacyLink'
 
@@ -61,15 +62,25 @@ describe('隱私權政策', () => {
 
   it('Ctrl／⌘ 點擊照瀏覽器預設另開分頁，不開面板', () => {
     render(<PrivacyLink />)
-    expect(fireEvent.click(screen.getByRole('link', { name: '隱私權政策' }), { ctrlKey: true })).toBe(true)
+    // 連結自己的處理跑完後（冒泡到 window）記下有沒有被攔下，再擋住 jsdom 不支援的真正換頁
+    let prevented: boolean | undefined
+    const stopNavigation = (e: MouseEvent) => {
+      prevented = e.defaultPrevented
+      e.preventDefault()
+    }
+    window.addEventListener('click', stopNavigation)
+    fireEvent.click(screen.getByRole('link', { name: '隱私權政策' }), { ctrlKey: true })
+    window.removeEventListener('click', stopNavigation)
+    expect(prevented).toBe(false)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('依介面語言切換成英文', async () => {
     await i18n.changeLanguage('en')
     render(<PrivacyDialog open onOpenChange={() => {}} />)
+    // 英文全文是另一個按需載入的檔案：等它載入
+    expect(await screen.findByText(/Limited Use requirements/)).toBeInTheDocument()
     const dialog = screen.getByRole('dialog', { name: 'Privacy Policy' })
-    expect(within(dialog).getByText(/Limited Use requirements/)).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument()
   })
 

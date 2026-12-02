@@ -182,7 +182,7 @@ App 內「第三方授權清單」面板最上方也會顯示本 App 的授權�
 
 ```sh
 npm install
-npm run licenses   # 重新產生 src/licenses/packages.json 與 texts.json
+npm run licenses   # 重新產生 src/licenses/packages.json 與 texts/*.json（授權全文依 id 分成 16 個小檔，按需載入）
 ```
 
 新增、移除或升級套件後要重跑並 commit 產生的檔案；`npm test`（CI 每個 PR 都會跑）會檢查資料是否過期，也會擋下隨網站發布的 GPL / AGPL 套件。腳本執行時會列出 GPL / AGPL、MPL 等需要注意的授權；隨網站發布的套件出現**新的授權類型**時，也會提醒評估是否要改 `LICENSES_VERSION`（請使用者重新同意）。

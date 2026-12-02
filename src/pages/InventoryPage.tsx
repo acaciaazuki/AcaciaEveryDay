@@ -409,8 +409,8 @@ function ItemDialog({ item, todayISO, onClose }: { item: InventoryItem | null; t
         <fieldset className="grid gap-3 rounded-(--radius-control) border border-line p-3">
           <legend className="px-1 text-xs font-bold text-sage-dark">{t('inv.form.stockSection')}</legend>
           <div className="grid grid-cols-3 gap-3">
-            <Field label={t('inv.form.stock')} type="number" inputMode="numeric" min={0} step="any" value={nums.stock} onChange={(e) => setNum('stock', e.target.value)} />
-            <Field label={t('inv.form.minStock')} type="number" inputMode="numeric" min={0} step="any" value={nums.minStock} onChange={(e) => setNum('minStock', e.target.value)} />
+            <Field label={t('inv.form.stock')} type="number" inputMode="decimal" min={0} step="any" value={nums.stock} onChange={(e) => setNum('stock', e.target.value)} />
+            <Field label={t('inv.form.minStock')} type="number" inputMode="decimal" min={0} step="any" value={nums.minStock} onChange={(e) => setNum('minStock', e.target.value)} />
             <UnitSelect value={draft.unit} custom={customUnit} options={units} onPick={(unit) => (setCustomUnit(false), set({ unit }))} onCustom={() => (setCustomUnit(true), set({ unit: '' }))} />
           </div>
           {customUnit && (

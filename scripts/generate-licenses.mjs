@@ -2,7 +2,8 @@
 /**
  * 產生「開源套件授權清單」資料檔（都放在 src/licenses/）：
  * - packages.json：套件清單（名稱、版本、授權、版權聲明），打開授權清單時才載入
- * - texts.json：授權全文（去重複），按下「檢視授權全文」時才載入
+ * - texts/<0-f>.json：授權全文（去重複），依 id 第一碼分成 16 個小檔；按下「檢視授權全文」時只載入那個套件所在的一份
+ *   （整份全文超過 500 KB，拆開後每份都小、也不會觸發打包大小警告）
  *
  * 用法：npm install 之後執行 `npm run licenses`
  * （新增、移除或升級套件後都要重跑一次，並把產生的 JSON 一起 commit；
@@ -19,7 +20,7 @@
  * 它們跟主套件同授權，而且每台電腦安裝的不同，列入會讓資料檔因電腦而異。
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -247,7 +248,13 @@ function main() {
     console.log(`已寫入 src/licenses/${file}（${(json.length / 1024).toFixed(1)} KB）`)
   }
   write('packages.json', packages)
-  write('texts.json', texts)
+  // 全文依 id 第一碼（0-f）分檔；先清掉舊的分檔與舊版的單一 texts.json，避免留下沒用到的檔案
+  rmSync(join(OUT_DIR, 'texts.json'), { force: true })
+  rmSync(join(OUT_DIR, 'texts'), { recursive: true, force: true })
+  mkdirSync(join(OUT_DIR, 'texts'), { recursive: true })
+  const shards = {}
+  for (const [id, text] of Object.entries(texts)) (shards[id[0]] ??= {})[id] = text
+  for (const key of Object.keys(shards).sort()) write(`texts/${key}.json`, shards[key])
 
   const count = (f) => packages.filter(f).length
   const byLicense = {}

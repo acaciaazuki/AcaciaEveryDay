@@ -48,7 +48,7 @@ describe('使用條款同意面板', () => {
     expect(screen.queryByText('今天頁內容')).not.toBeInTheDocument()
     // 預設先看隱私權政策
     expect(screen.getByRole('tab', { name: '隱私權政策' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('重點摘要')).toBeInTheDocument()
+    expect(await screen.findByText('重點摘要')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: '第三方授權清單' }))
     expect(screen.getByRole('searchbox')).toBeInTheDocument()
     // 版本與「只存在本機」的說明

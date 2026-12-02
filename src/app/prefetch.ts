@@ -10,6 +10,12 @@ export const pages = {
   settings: () => import('../pages/SettingsPage').then((m) => m.SettingsPage),
 }
 
+/** 不常用但比較大的對話框（新增／編輯行程、作息節奏）：用到時才下載，閒置時也先下載好 */
+export const dialogs = {
+  event: () => import('../components/EventDialog').then((m) => m.EventDialog),
+  rhythm: () => import('../components/RhythmDialog').then((m) => m.RhythmDialog),
+}
+
 let prefetched = false
 /**
  * 瀏覽器閒置時依序先下載各頁面的程式（不執行、不顯示），之後點進去就不用等下載。
@@ -21,7 +27,7 @@ export function prefetchPages() {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
   if (conn?.saveData || /2g/.test(conn?.effectiveType ?? '')) return
   const idle = (fn: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 1500))
-  const queue = Object.values(pages)
+  const queue: (() => Promise<unknown>)[] = [...Object.values(dialogs), ...Object.values(pages)]
   const next = () => {
     const load = queue.shift()
     if (!load) return

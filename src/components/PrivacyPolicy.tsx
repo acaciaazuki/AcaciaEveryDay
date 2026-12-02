@@ -2,7 +2,10 @@ import { externalLinkProps } from '../core/safeUrl'
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './AcaciaIcons'
-import { CONTACT_EMAIL, EFFECTIVE_DATE, policyFor, UPDATED_DATE, type PolicyBlock } from '../pages/privacy/policy'
+import { CONTACT_EMAIL } from '../core/contact'
+import { usePolicyDoc } from '../hooks/usePolicyDoc'
+import { EFFECTIVE_DATE, UPDATED_DATE, type PolicyBlock } from '../pages/privacy/policy'
+import { scrollBehavior } from '../core/motion'
 
 const LINK = /(https:\/\/[^\s）)、，。]+|\{email\})/g
 
@@ -37,10 +40,17 @@ function Block({ block }: { block: PolicyBlock }) {
   )
 }
 
-/** 隱私權政策全文：依目前語言顯示繁中、日文或英文（放在 PrivacyDialog 裡） */
+/** 隱私權政策全文：依目前語言顯示繁中、日文或英文（放在 PrivacyDialog 與同意畫面裡；全文按需載入） */
 export function PrivacyPolicy() {
-  const { i18n } = useTranslation()
-  const doc = policyFor(i18n.resolvedLanguage)
+  const { t } = useTranslation()
+  const doc = usePolicyDoc()
+  // 載入中：保留高度、不顯示轉圈，避免一閃而過；通常只有第一次打開、而且只要幾十毫秒
+  if (!doc)
+    return (
+      <div role="status" aria-busy="true" className="min-h-[50dvh] text-sm text-muted">
+        <span className="sr-only">{t('app.loading')}</span>
+      </div>
+    )
 
   return (
     <div className="grid gap-4 text-sm">
@@ -76,7 +86,7 @@ export function PrivacyPolicy() {
                 onClick={(e) => {
                   // 在面板裡捲動，不改網址
                   e.preventDefault()
-                  document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  document.getElementById(s.id)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
                 }}
                 className="text-sage-dark hover:underline"
               >

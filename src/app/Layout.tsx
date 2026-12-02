@@ -6,7 +6,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { Icon } from '../components/AcaciaIcons'
 import type { IconName } from '../core/icons'
 import { BootSplash, BrandLogo } from '../components/BrandMark'
-import { CommandPalette } from '../components/CommandPalette'
+import { CommandPaletteHost } from '../components/CommandPaletteHost'
 import { ReminderBanner } from '../components/ReminderBanner'
 import { LicensesLink } from '../components/LicensesLink'
 import { PrivacyLink } from '../components/PrivacyLink'
@@ -18,7 +18,7 @@ import { isDue, isLow } from '../core/inventory'
 import { useNavOrder } from '../hooks/useNavOrder'
 import { useAppStore } from '../store/useAppStore'
 import { Button } from '../components/Button'
-import { EventDialog } from '../components/EventDialog'
+import { EventDialog } from '../components/LazyDialogs'
 import { GlobalToast } from '../components/GlobalToast'
 import { AccountSwitchDialog } from '../components/AccountSwitchDialog'
 import { useConsentStore } from '../store/useConsentStore'
@@ -159,13 +159,13 @@ function AppShell() {
           type="button"
           aria-label={t('search.button')}
           onClick={() => setSearchOpen(true)}
-          className="float-right mt-1 grid size-9 place-items-center rounded-full border border-line bg-paper text-sage shadow-soft min-[681px]:hidden"
+          className="tap-target float-right mt-1 grid size-9 place-items-center rounded-full border border-line bg-paper text-sage shadow-soft min-[681px]:hidden"
         >
           <Icon name="search" className="size-[1.7em]" />
         </button>
         <Outlet />
       </main>
-      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      <CommandPaletteHost open={searchOpen} onOpenChange={setSearchOpen} />
       {adding && <EventDialog event={null} date={todayISO} onClose={() => setAdding(false)} />}
       <ReminderBanner />
       <GlobalToast />

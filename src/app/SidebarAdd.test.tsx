@@ -18,12 +18,13 @@ describe('側邊欄的「＋ 新增安排」主按鈕', () => {
     useConsentStore.setState({ status: 'accepted', record: null, pending: [] })
   })
 
-  it('在品牌標誌與搜尋框之間，任何頁面都能直接開啟新增行程視窗', () => {
+  it('在品牌標誌與搜尋框之間，任何頁面都能直接開啟新增行程視窗', async () => {
     const aside = renderAt('/tasks')
     const btn = within(aside).getByRole('button', { name: '＋ 新增安排' })
     expect(btn).toHaveClass('w-full', 'bg-sage')
     expect(btn.nextElementSibling).toHaveTextContent('搜尋')
     fireEvent.click(btn)
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    // 行程對話框按需載入：等它下載完
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 })

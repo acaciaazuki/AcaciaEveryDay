@@ -2,7 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { backupFileName, downloadJson } from '../adapters/downloadJson'
-import { CONTACT_EMAIL } from '../pages/privacy/policy'
+import { CONTACT_EMAIL } from '../core/contact'
 import { useAppStore } from '../store/useAppStore'
 
 const btn = 'rounded-(--radius-control) px-4 py-2.5 text-[length:calc(14px*var(--fs))] font-bold'

@@ -30,11 +30,11 @@ describe('TodayPage', () => {
     expect(screen.getByText(/留給自己的空檔 · 2h/)).toBeInTheDocument()
   })
 
-  it('可以調整起床與就寢時間，存進設定並重新計算', () => {
+  it('可以調整起床與就寢時間，存進設定並重新計算', async () => {
     renderPage()
     expect(screen.getByText('還有 16 小時空檔')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
-    const dialog = screen.getByRole('dialog', { name: '調整今天的節奏' })
+    const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
     fireEvent.change(within(dialog).getByLabelText('起床 小時'), { target: { value: '06' } })
     fireEvent.change(within(dialog).getByLabelText('就寢 小時'), { target: { value: '21' } })
     fireEvent.click(within(dialog).getByText('儲存'))
@@ -42,11 +42,11 @@ describe('TodayPage', () => {
     expect(screen.getByText('還有 15 小時空檔')).toBeInTheDocument()
   })
 
-  it('起床與就寢相同時不能儲存；恢復預設會清掉設定', () => {
+  it('起床與就寢相同時不能儲存；恢復預設會清掉設定', async () => {
     useAppStore.setState((s) => ({ settings: { ...s.settings, rhythm: { wake: '06:00', sleep: '21:00' } } }))
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
-    const dialog = screen.getByRole('dialog', { name: '調整今天的節奏' })
+    const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
     fireEvent.change(within(dialog).getByLabelText('起床 小時'), { target: { value: '21' } })
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(within(dialog).getByRole('alert')).toHaveTextContent('起床與就寢時間不能相同')
@@ -55,10 +55,10 @@ describe('TodayPage', () => {
     expect(useAppStore.getState().settings.rhythm).toBeUndefined()
   })
 
-  it('從今天頁新增行程', () => {
+  it('從今天頁新增行程', async () => {
     renderPage()
     fireEvent.click(screen.getByText('今天還沒有安排，點擊新增 ＋'))
-    fireEvent.change(screen.getByLabelText('要做什麼？'), { target: { value: '散步' } })
+    fireEvent.change(await screen.findByLabelText('要做什麼？'), { target: { value: '散步' } })
     fireEvent.click(screen.getByText('儲存'))
     expect(screen.getAllByText('散步').length).toBeGreaterThan(0)
     expect(useAppStore.getState().events).toHaveLength(1)
@@ -139,12 +139,12 @@ describe('TodayPage', () => {
     expect([...container.querySelectorAll('[data-icon]')].map((n) => n.getAttribute('data-icon'))).toEqual(['meal', 'work', 'exercise', 'default'])
   })
 
-  it('在行程表單手動選圖示會存進資料，選回自動就清掉', () => {
+  it('在行程表單手動選圖示會存進資料，選回自動就清掉', async () => {
     const d = toLocalISO()
     useAppStore.setState({ events: [{ id: 'a', title: '早餐', dateISO: d, start: '08:00', end: '08:30', note: '' }] })
     const { container } = renderPage()
     fireEvent.click(screen.getByText('早餐'))
-    const dialog = screen.getByRole('dialog')
+    const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('radio', { name: '自動' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(dialog).getByRole('radio', { name: '運動' }))
     fireEvent.click(within(dialog).getByText('儲存'))
@@ -185,10 +185,10 @@ describe('TodayPage', () => {
     expect(document.body.textContent).not.toMatch(/批次建立/)
   })
 
-  it('選「慶祝」圖示存檔後，時間軸顯示慶祝圖示', () => {
+  it('選「慶祝」圖示存檔後，時間軸顯示慶祝圖示', async () => {
     renderPage()
     fireEvent.click(screen.getByText('＋ 新增安排'))
-    const dialog = screen.getByRole('dialog')
+    const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '小聚' } })
     fireEvent.click(within(dialog).getByRole('radio', { name: '慶祝' }))
     expect(within(dialog).getByRole('radio', { name: '慶祝' })).toHaveAttribute('aria-checked', 'true')

@@ -9,6 +9,7 @@ import { mergeTotals } from '../core/totals'
 import { TotalsText } from './TotalsText'
 import { Button } from './Button'
 import { useThemedColors } from '../theme/useThemedColors'
+import { scrollBehavior } from '../core/motion'
 
 /** 年度記帳本：依年份切換，底下列出每個已結算週期的總額、分類與明細 */
 export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, currentStart, onRestore, focusId }: { archives: Archive[]; lng: string; currency?: string; currentStart: string; onRestore: (start: string) => void; focusId?: string | null }) {
@@ -26,7 +27,7 @@ export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, current
     const row = root.current?.querySelector<HTMLElement>(`[data-expense="${CSS.escape(focusId)}"]`)
     const details = row?.closest('details')
     if (details) details.open = true
-    row?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    row?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() })
   }, [focusId, active?.year])
 
   const catLabel = (e: Pick<Expense, 'cat' | 'customCat'>) => (e.cat === 'other' && e.customCat ? e.customCat : t(`expenseCat.${e.cat}`))
