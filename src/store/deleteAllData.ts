@@ -7,6 +7,7 @@ import { useBackupStore } from './useBackupStore'
 import { useConsentStore } from './useConsentStore'
 import { kv } from '../adapters/kv'
 import { useSyncStore } from './useSyncStore'
+import { whileClearing } from './crossWindow'
 
 /** ACACIA 在 Google Drive 應用程式專用資料夾裡會用到的所有檔案（含舊版網站的同步檔、已移除的共享行事曆同步檔） */
 export const CLOUD_FILES = [DRIVE_FILE, BACKUP_DRIVE_FILE, SPACES_DRIVE_FILE, LEGACY_DRIVE_FILE] as const
@@ -42,15 +43,18 @@ async function clearOfflineCache() {
  * iOS App 會刪掉 Library/acacia/ 底下的對應資料夾，包含損毀資料另存的備查檔。
  */
 export async function clearDeviceData() {
-  await clearStateStorage()
-  await clearBackups()
-  // 舊版共享空間快照的位置（共享功能已移除，這裡只負責清掉）
-  await kv('spacesBackups').clear()
-  useBackupStore.getState().reset()
-  useAppStore.setState(emptyAppData())
-  clearLocalPrefs()
-  await clearOfflineCache()
-  await useConsentStore.getState().reset()
+  // 清除期間凍結所有視窗的寫入：其他還開著的視窗（桌面 App、分頁）不會把舊資料寫回來；清完後它們會重新載入
+  await whileClearing(async () => {
+    await clearStateStorage()
+    await clearBackups()
+    // 舊版共享空間快照的位置（共享功能已移除，這裡只負責清掉）
+    await kv('spacesBackups').clear()
+    useBackupStore.getState().reset()
+    useAppStore.setState(emptyAppData())
+    clearLocalPrefs()
+    await clearOfflineCache()
+    await useConsentStore.getState().reset()
+  })
 }
 
 /**

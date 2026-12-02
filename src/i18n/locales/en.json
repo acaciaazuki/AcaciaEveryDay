@@ -266,7 +266,9 @@
       "cloud": "Cloud sync connected",
       "paused": "Cloud sync paused · saved on this device",
       "native": "Saved on this device only",
-      "hint": "Where your data is saved right now. Tap to manage cloud sync and JSON backups in Settings"
+      "hint": "Where your data is saved right now. Tap to manage cloud sync and JSON backups in Settings",
+      "offlinePending": "Editing offline (merges automatically when back online)",
+      "offline": "Offline · your data is on this device"
     },
     "overdue": {
       "title": "☁️ {{count}} things from the past few days are still open. How would you like to handle them?",

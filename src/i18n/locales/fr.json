@@ -266,7 +266,9 @@
       "cloud": "Synchronisation cloud connectée",
       "paused": "Synchronisation en pause · enregistré sur cet appareil",
       "native": "Enregistré sur cet appareil uniquement",
-      "hint": "Emplacement actuel de vos données. Touchez pour gérer la synchronisation et les sauvegardes JSON dans les réglages"
+      "hint": "Emplacement actuel de vos données. Touchez pour gérer la synchronisation et les sauvegardes JSON dans les réglages",
+      "offlinePending": "Modifications hors ligne (fusion automatique à la reconnexion)",
+      "offline": "Hors ligne · vos données sont sur cet appareil"
     },
     "overdue": {
       "title": "☁️ {{count}} choses des derniers jours ne sont pas encore faites. Comment les organiser ?",

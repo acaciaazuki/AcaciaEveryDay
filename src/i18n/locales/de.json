@@ -266,7 +266,9 @@
       "cloud": "Cloud-Synchronisierung verbunden",
       "paused": "Synchronisierung pausiert · auf diesem Gerät gespeichert",
       "native": "Nur auf diesem Gerät gespeichert",
-      "hint": "Wo deine Daten gerade gespeichert sind. Tippen, um Cloud-Synchronisierung und JSON-Sicherungen in den Einstellungen zu verwalten"
+      "hint": "Wo deine Daten gerade gespeichert sind. Tippen, um Cloud-Synchronisierung und JSON-Sicherungen in den Einstellungen zu verwalten",
+      "offlinePending": "Offline bearbeitet (wird nach der Verbindung automatisch zusammengeführt)",
+      "offline": "Offline · deine Daten sind auf diesem Gerät"
     },
     "overdue": {
       "title": "☁️ {{count}} Dinge der letzten Tage sind noch offen. Wie möchtest du sie einplanen?",

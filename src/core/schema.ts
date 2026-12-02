@@ -53,6 +53,11 @@ export const subtaskSchema = z.object({
   id,
   title: z.string(),
   done: z.boolean().default(false),
+  /**
+   * 這個細項最後修改的時間（毫秒）。兩台裝置離線時同時改了同一筆待辦，合併時細項逐項取較新的（見 core/appMerge.ts）。
+   * 舊資料沒有這個欄位，當作 0。
+   */
+  t: z.number().int().nonnegative().optional().catch(undefined),
 })
 
 /**
@@ -74,6 +79,11 @@ export const taskSchema = z.object({
   subtasks: z.array(subtaskSchema).optional().catch(undefined),
   /** 重複週期：完成時自動建立下一期 */
   recurrence: z.enum(TASK_RECURRENCES).optional().catch(undefined),
+  /**
+   * 刪掉的細項 id（最多保留最近 100 個）。合併兩台裝置的細項時，用來分辨「對方刪掉了」與「這邊新增的」，
+   * 刪掉的細項不會因為另一台裝置還留著而復活。
+   */
+  removedSubtasks: z.array(z.string()).optional().catch(undefined),
   /** 完成後自動建立的下一期待辦 id：取消再勾選時不會重複建立 */
   nextId: z.string().optional().catch(undefined),
   /**
