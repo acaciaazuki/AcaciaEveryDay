@@ -408,6 +408,14 @@
       "invalidJson": "Diese Datei ist keine gültige JSON-Sicherung und wurde nicht importiert. Deine Daten sind unverändert.",
       "tooDeep": "Diese Datei hat eine ungewöhnliche Struktur und wurde nicht importiert. Deine Daten sind unverändert.",
       "tooManyItems": "Diese Datei enthält eine Liste mit mehr als {{items}} Einträgen und sieht nicht wie eine normale Sicherung aus. Sie wurde nicht importiert, deine Daten sind unverändert."
+    },
+    "theme": {
+      "title": "Erscheinungsbild",
+      "help": "Der Dunkelmodus „Waldnacht“ nutzt ein sanftes, tiefes Kieferngrün, das abends angenehmer für die Augen ist. Gilt nur für dieses Gerät und wird nicht synchronisiert.",
+      "system": "Wie System",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "systemNow": "System ist gerade: {{mode}}"
     }
   },
   "expenseCat": {

@@ -31,13 +31,13 @@ export function BrandMark({ className = 'size-10' }: { className?: string }) {
   return <ArtSvg art={SPRIG} className={className} />
 }
 
-/** 左上角 Logo：枝條＋ACACIA 字樣（#2c4a3f） */
+/** 左上角 Logo：枝條＋ACACIA 字樣（淺色 #2c4a3f；深色模式換成柔和的淺綠，見 index.css 的 --brand-text） */
 export function BrandLogo({ name, className = '' }: { name: string; className?: string }) {
   return (
     <span className={`flex items-center gap-2 ${className}`}>
       {/* 枝條的花集中在右上，往左微調一點，讓圖與字的視覺間距自然 */}
       <BrandMark className="-ml-1 size-10 shrink-0" />
-      <span className="text-[1.3rem] leading-none font-extrabold tracking-[0.04em]" style={{ color: COLORS.brandText }}>
+      <span className="text-[1.3rem] leading-none font-extrabold tracking-[0.04em]" style={{ color: `var(--brand-text, ${COLORS.brandText})` }}>
         {name}
       </span>
     </span>

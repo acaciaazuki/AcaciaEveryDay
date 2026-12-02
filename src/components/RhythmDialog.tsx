@@ -42,7 +42,7 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
           <TimeField label={t('rhythm.sleep')} value={draft.sleep} onChange={(sleep) => set({ sleep })} />
         </div>
         {error ? (
-          <p role="alert" className="-mt-2 text-xs text-[#c2583d]">
+          <p role="alert" className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">
             {error}
           </p>
         ) : (

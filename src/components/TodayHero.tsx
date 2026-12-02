@@ -55,11 +55,11 @@ export function TodayHero({
       data-page-head
       aria-labelledby="today-greeting"
       // 手機排在右上角浮動的搜尋鈕下方（clear-right），寬度才會跟下面的卡片對齊
-      className={`mt-4 mb-6 clear-right grid gap-y-6 rounded-[24px] border border-[#d2ddd4]/70 bg-linear-to-br from-moss to-moss-deep px-6 py-7 shadow-soft min-[681px]:mb-7 min-[681px]:px-9 min-[681px]:py-8 min-[1280px]:grid-cols-[auto_1px_minmax(0,1fr)_auto] min-[1280px]:items-center min-[1280px]:gap-x-10 min-[1280px]:px-10 min-[1280px]:py-9`}
+      className={`mt-4 mb-6 clear-right grid gap-y-6 rounded-[24px] border border-[color:var(--hc-line-d2ddd4)]/70 bg-linear-to-br from-moss to-moss-deep px-6 py-7 shadow-soft min-[681px]:mb-7 min-[681px]:px-9 min-[681px]:py-8 min-[1280px]:grid-cols-[auto_1px_minmax(0,1fr)_auto] min-[1280px]:items-center min-[1280px]:gap-x-10 min-[1280px]:px-10 min-[1280px]:py-9`}
     >
       {/* 1. 日期切換＋天氣插畫＋大問候 */}
       <div data-hero-greet className={`grid grid-cols-1 gap-y-3 min-[681px]:col-[1] min-[681px]:row-[1] min-[681px]:grid-cols-[auto_minmax(0,1fr)] min-[681px]:items-center min-[681px]:gap-x-4`}>
-        <div role="group" aria-label={t('today.dateNav')} className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[length:calc(14px*var(--fs))] tracking-wide text-[#55655d] min-[681px]:col-span-2`}>
+        <div role="group" aria-label={t('today.dateNav')} className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[length:calc(14px*var(--fs))] tracking-wide text-[color:var(--hc-text-55655d)] min-[681px]:col-span-2`}>
           {/* ‹ 日期 › 是一組，不會被拆開換行 */}
           <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
             <button type="button" aria-label={t('today.prev')} onClick={onPrev} className={stepBtn}>
@@ -80,29 +80,29 @@ export function TodayHero({
           variant={night ? 'night' : 'day'}
           className={`-order-1 -ml-1 w-[calc(76px*var(--fs))] drop-shadow-[0_6px_10px_#4f6b5c1a] min-[681px]:order-none min-[681px]:w-[calc(84px*var(--fs))] min-[1280px]:w-[calc(96px*var(--fs))]`}
         />
-        <h1 id="today-greeting" className={`text-[length:calc(30px*var(--fs))] leading-tight font-bold tracking-[0.12em] text-[#2b3832] min-[1280px]:text-[length:calc(36px*var(--fs))]`}>
+        <h1 id="today-greeting" className={`text-[length:calc(30px*var(--fs))] leading-tight font-bold tracking-[0.12em] text-[color:var(--hc-text-2b3832)] min-[1280px]:text-[length:calc(36px*var(--fs))]`}>
           {greeting}
         </h1>
       </div>
 
       {/* 桌機：問候與文字之間的細分隔線 */}
-      <span aria-hidden className={`hidden w-px self-stretch bg-[#b9c9bd]/70 min-[1280px]:col-[2] min-[1280px]:row-[1] min-[1280px]:my-2 min-[1280px]:block`} />
+      <span aria-hidden className={`hidden w-px self-stretch bg-[color:var(--hc-bg-b9c9bd)]/70 min-[1280px]:col-[2] min-[1280px]:row-[1] min-[1280px]:my-2 min-[1280px]:block`} />
 
       {/* 2. 鼓勵文字 */}
-      <div data-hero-message className={`-mt-2 text-[length:calc(15px*var(--fs))] leading-[1.8] text-[#4c5b54] min-[681px]:col-[1] min-[681px]:row-[2] min-[1280px]:col-[3] min-[1280px]:row-[1] min-[1280px]:mt-0 min-[1280px]:text-[length:calc(16px*var(--fs))]`}>
-        <h2 className="font-semibold text-[#36443e]">{t('today.bannerTitle')}</h2>
+      <div data-hero-message className={`-mt-2 text-[length:calc(15px*var(--fs))] leading-[1.8] text-[color:var(--hc-text-4c5b54)] min-[681px]:col-[1] min-[681px]:row-[2] min-[1280px]:col-[3] min-[1280px]:row-[1] min-[1280px]:mt-0 min-[1280px]:text-[length:calc(16px*var(--fs))]`}>
+        <h2 className="font-semibold text-[color:var(--hc-text-36443e)]">{t('today.bannerTitle')}</h2>
         <p>{t('today.bannerText')}</p>
       </div>
 
       {/* 3. 摘要數字：手機與中屏是一條淡白底、細線分隔的三欄；桌機是三張白色小卡 */}
       <ul
         aria-label={t('today.summary')}
-        className={`grid grid-cols-3 divide-x divide-[#c3d1c7] rounded-2xl bg-paper/45 py-3.5 min-[681px]:col-[1/-1] min-[681px]:row-[3] min-[1280px]:col-[4] min-[1280px]:row-[1] min-[1280px]:gap-3 min-[1280px]:divide-x-0 min-[1280px]:bg-transparent min-[1280px]:py-0`}
+        className={`grid grid-cols-3 divide-x divide-[color:var(--hc-line-c3d1c7)] rounded-2xl bg-paper/45 py-3.5 min-[681px]:col-[1/-1] min-[681px]:row-[3] min-[1280px]:col-[4] min-[1280px]:row-[1] min-[1280px]:gap-3 min-[1280px]:divide-x-0 min-[1280px]:bg-transparent min-[1280px]:py-0`}
       >
         {stats.map((s) => (
           <li key={s.label} className={`grid justify-items-center gap-1.5 px-2 text-center min-[1280px]:min-w-[calc(104px*var(--fs))] min-[1280px]:rounded-2xl min-[1280px]:bg-paper/80 min-[1280px]:px-5 min-[1280px]:py-4 min-[1280px]:shadow-soft`}>
             <b className="text-[length:calc(24px*var(--fs))] leading-none font-semibold text-ink tabular-nums">{s.value}</b>
-            <span className="text-[length:calc(13px*var(--fs))] whitespace-nowrap text-[#5f6e67]">{s.label}</span>
+            <span className="text-[length:calc(13px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-5f6e67)]">{s.label}</span>
           </li>
         ))}
       </ul>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ICON_NAMES, type IconName } from '../core/icons'
+import { useThemedColors } from '../theme/useThemedColors'
 
 /**
  * ACACIA 圖示庫：日系療癒軟粉彩風格。
@@ -451,8 +452,10 @@ export function Icon({ name, className = '', title, size }: { name: IconName; cl
 
 /** 粉彩圓形徽章：36px 並隨字體大小縮放（calc(36px × --fs)） */
 export function IconBadge({ name, bg, className = '' }: { name: IconName; bg: string; className?: string }) {
+  // 分類的淺色圓底在深色模式壓暗（插畫本身維持原色）
+  const background = useThemedColors().bg(bg)
   return (
-    <span data-icon={name} className={`grid size-[calc(36px*var(--fs))] shrink-0 place-items-center rounded-full text-[#4f6b60] ${className}`} style={{ background: bg }}>
+    <span data-icon={name} className={`grid size-[calc(36px*var(--fs))] shrink-0 place-items-center rounded-full text-[color:var(--hc-text-4f6b60)] ${className}`} style={{ background }}>
       <Icon name={name} className="size-[72%]" />
     </span>
   )

@@ -33,7 +33,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
     <div className="grid gap-3">
       <div className="flex items-center gap-3">
         <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-mint text-lg">
-          {profile?.picture ? <img src={profile.picture} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <Icon name="user" className="size-[70%] text-[#5f7a70]" />}
+          {profile?.picture ? <img src={profile.picture} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <Icon name="user" className="size-[70%] text-[color:var(--hc-text-5f7a70)]" />}
         </div>
         <div className="min-w-0">
           <strong className="block truncate text-[length:calc(13px*var(--fs))]">{signedIn ? profile?.name || t('sync.user') : t('sync.guest')}</strong>
@@ -57,12 +57,12 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
           {signedIn ? (
             <>
               {status === 'needsPermission' && (
-                <button type="button" onClick={() => void reauthorize()} className="flex-1 rounded-(--radius-control) bg-sage px-3 py-2 text-xs font-bold text-white">
+                <button type="button" onClick={() => void reauthorize()} className="flex-1 rounded-(--radius-control) bg-sage px-3 py-2 text-xs font-bold text-on-sage">
                   {t('sync.grantPermission')}
                 </button>
               )}
               {status === 'error' && (
-                <button type="button" onClick={() => void push()} className="flex-1 rounded-(--radius-control) bg-sage px-3 py-2 text-xs font-bold text-white">
+                <button type="button" onClick={() => void push()} className="flex-1 rounded-(--radius-control) bg-sage px-3 py-2 text-xs font-bold text-on-sage">
                   {t('sync.retry')}
                 </button>
               )}
@@ -130,7 +130,7 @@ function SignOutDialog({ synced, onClose, onKeepData }: { synced: boolean; onClo
           }}
         >
           {busy ? t('sync.signOutClearing') : t('sync.signOutClear')}
-          <small className="mt-0.5 block font-normal text-[#a0594a]">{t('sync.signOutClearHint')}</small>
+          <small className="mt-0.5 block font-normal text-[color:var(--hc-text-a0594a)]">{t('sync.signOutClearHint')}</small>
         </Button>
       </div>
       <div className="mt-4 flex justify-end">

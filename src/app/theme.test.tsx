@@ -1,0 +1,171 @@
+import 'fake-indexeddb/auto'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import i18n from '../i18n'
+import css from '../index.css?raw'
+import { getContrastRatio } from '../core/contrast'
+import { emptyAppData } from '../core/schema'
+import { THEME_KEY } from '../core/theme'
+import { ThemePicker } from '../components/ThemePicker'
+import { resetThemeForTest, startThemeSync } from '../theme/runtime'
+import { useAppStore } from '../store/useAppStore'
+import { TasksPage } from '../pages/TasksPage'
+
+/** 可以控制的系統深淺色偏好（matchMedia） */
+function mockSystem(dark: boolean) {
+  const listeners = new Set<() => void>()
+  const mq = {
+    get matches() {
+      return state.dark
+    },
+    addEventListener: (_: string, l: () => void) => listeners.add(l),
+    removeEventListener: (_: string, l: () => void) => listeners.delete(l),
+  }
+  const state = { dark }
+  vi.stubGlobal('matchMedia', () => mq)
+  return {
+    set(next: boolean) {
+      state.dark = next
+      listeners.forEach((l) => l())
+    },
+  }
+}
+
+const root = () => document.documentElement
+const themeColor = () => document.querySelector('meta[name="theme-color"]')!.getAttribute('content')
+
+describe('外觀主題（Forest Night 森林夜色）', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-TW')
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    meta.content = '#f7faf8'
+    document.head.appendChild(meta)
+    resetThemeForTest()
+  })
+  // 完整還原全域狀態，避免污染其他測試檔
+  afterEach(() => {
+    delete root().dataset.theme
+    root().style.colorScheme = ''
+    localStorage.removeItem(THEME_KEY)
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove())
+    vi.unstubAllGlobals()
+    resetThemeForTest()
+  })
+
+  it('三段切換：選深色立即套用（data-theme、color-scheme、theme-color），選回跟隨系統就依系統設定', () => {
+    mockSystem(false)
+    startThemeSync()
+    render(<ThemePicker />)
+    expect(screen.getByRole('radio', { name: '跟隨系統' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText('目前系統是淺色模式')).toBeInTheDocument()
+    act(() => fireEvent.click(screen.getByRole('radio', { name: '深色' })))
+    expect(localStorage.getItem(THEME_KEY)).toBe('dark')
+    expect(root().dataset.theme).toBe('dark')
+    expect(root().style.colorScheme).toBe('dark')
+    expect(themeColor()).toBe('#131917')
+    act(() => fireEvent.click(screen.getByRole('radio', { name: '跟隨系統' })))
+    expect(localStorage.getItem(THEME_KEY)).toBeNull()
+    expect(root().dataset.theme).toBe('light')
+    expect(themeColor()).toBe('#f7faf8')
+  })
+
+  it('跟隨系統時，系統切換深淺色立即跟著變；指定淺色時不受系統影響', () => {
+    const system = mockSystem(false)
+    startThemeSync()
+    render(<ThemePicker />)
+    act(() => system.set(true))
+    expect(root().dataset.theme).toBe('dark')
+    expect(screen.getByText('目前系統是深色模式')).toBeInTheDocument()
+    act(() => fireEvent.click(screen.getByRole('radio', { name: '淺色' })))
+    act(() => system.set(true))
+    expect(root().dataset.theme).toBe('light')
+  })
+
+  it('另一個視窗改了主題（storage 事件）：這個視窗跟著更新', () => {
+    mockSystem(false)
+    startThemeSync()
+    render(<ThemePicker />)
+    act(() => {
+      localStorage.setItem(THEME_KEY, 'dark')
+      window.dispatchEvent(new StorageEvent('storage', { key: THEME_KEY, newValue: 'dark' }))
+    })
+    expect(root().dataset.theme).toBe('dark')
+    expect(themeColor()).toBe('#131917')
+    expect(screen.getByRole('radio', { name: '深色' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('深色模式下卡片與編輯視窗的預覽顯示夜間配色，存檔與同步的色碼完全不變', () => {
+    mockSystem(true)
+    startThemeSync()
+    useAppStore.setState({ ...emptyAppData(), tasks: [{ id: 'a', title: '杏桃色的待辦', loc: '', date: '', time: '', done: false, bgColor: '#fde9d9', titleColor: '#8a4b25' }] })
+    render(<MemoryRouter><TasksPage /></MemoryRouter>)
+    const card = document.querySelector('[data-task="a"]') as HTMLElement
+    expect(card).toHaveStyle({ background: '#3a2a20' })
+    expect(screen.getByText('杏桃色的待辦')).toHaveStyle({ color: '#f4d2b8' })
+    fireEvent.click(screen.getByText('杏桃色的待辦'))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.querySelector('[data-color-preview]')).toHaveStyle({ background: '#3a2a20', color: '#f4d2b8' })
+    // 深色模式下對比檢查用實際看到的顏色：不會出現「閱讀吃力」提示
+    expect(dialog.querySelector('[data-contrast-warning]')).toBeNull()
+    fireEvent.click(within(dialog).getByText('儲存'))
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#fde9d9', titleColor: '#8a4b25' })
+  })
+})
+
+describe('深色模式色票（index.css）', () => {
+  /** 取出某個選擇器區塊裡的變數 */
+  const vars = (selector: string) => {
+    const out = new Map<string, string>()
+    let at = 0
+    while ((at = css.indexOf(selector, at)) !== -1) {
+      const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at))
+      for (const m of body.matchAll(/(--[\w-]+):\s*([^;]+);/g)) out.set(m[1], m[2].trim())
+      at += selector.length
+    }
+    return out
+  }
+  const dark = vars("html[data-theme='dark'] {")
+  const light = vars(':root {')
+
+  it('核心色票：畫布、卡片、浮層、主要文字與品牌綠都在深色區間，文字對比達 AA', () => {
+    expect(dark.get('--color-oat')).toBe('#131917')
+    expect(dark.get('--color-paper')).toBe('#1b2421')
+    expect(dark.get('--color-elevated')).toBe('#232f2b')
+    expect(dark.get('--color-sage-light')).toBe('#21352d')
+    expect(dark.get('--color-ink')).toBe('#e4ece9')
+    expect(dark.get('--color-sage')).toBe('#76ad93')
+    expect(dark.get('--color-line')).toBe('#2a3833')
+    for (const [fg, bg] of [
+      ['--color-ink', '--color-paper'],
+      ['--color-muted', '--color-paper'],
+      ['--color-sage', '--color-paper'],
+      ['--color-on-sage', '--color-sage'],
+      ['--color-sage-dark', '--color-sage-light'],
+    ]) {
+      expect(getContrastRatio(dark.get(fg), dark.get(bg))!, `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('原本寫死的色碼都改成變數：淺色模式是原本的值；深色模式的文字在深色卡片上看得清楚', () => {
+    const textVars = [...dark.keys()].filter((k) => k.startsWith('--hc-text-'))
+    expect(textVars.length).toBeGreaterThan(20)
+    for (const k of textVars) {
+      const original = `#${k.slice('--hc-text-'.length)}`
+      expect(light.get(k), k).toBe(original)
+      const before = getContrastRatio(original, '#ffffff')!
+      const after = getContrastRatio(dark.get(k), '#1b2421')!
+      // 原本就夠清楚的文字，深色模式也要達 AA；原本是淡色輔助文字的，至少 3:1
+      expect(after, `${k} → ${dark.get(k)}`).toBeGreaterThanOrEqual(before >= 4.5 ? 4.5 : 3)
+    }
+  })
+
+  it('元件不再寫死色碼（請用語意色或 --hc- 變數），深色模式才不會漏改', () => {
+    const files = import.meta.glob(['../**/*.tsx', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+    const bad = Object.entries(files).flatMap(([f, src]) =>
+      [...src.matchAll(/(?<![\w-])(?:bg|text|border(?:-[tblrxy])?|ring|outline|divide|fill|stroke|placeholder|from|via|to)-\[#[0-9a-fA-F]{3,8}\]/g)].map((m) => `${f}: ${m[0]}`),
+    )
+    expect(bad).toEqual([])
+  })
+})

@@ -17,9 +17,9 @@ const loadTexts = () => (textsPromise ??= import('../licenses/texts.json').then(
 
 const BADGE: Record<LicenseCategory, string> = {
   permissive: 'bg-sage-light text-sage-dark',
-  weak: 'bg-[#fff4d6] text-[#8a6a14]',
-  strong: 'bg-[#ffe6d1] text-[#b4532a]',
-  unknown: 'bg-[#f1f4f2] text-[#6f7d77]',
+  weak: 'bg-[color:var(--hc-bg-fff4d6)] text-[color:var(--hc-text-8a6a14)]',
+  strong: 'bg-[color:var(--hc-bg-ffe6d1)] text-[color:var(--hc-text-b4532a)]',
+  unknown: 'bg-[color:var(--hc-bg-f1f4f2)] text-[color:var(--hc-text-6f7d77)]',
 }
 
 const names = (list: LicensePackage[]) => list.map((p) => `${p.name}@${p.version}`).join('、')
@@ -63,14 +63,14 @@ export function LicensesContent() {
             <span>{t('licenses.noStrong')}</span>
           </p>
         ) : (
-          <p role="alert" className="rounded-(--radius-control) bg-[#ffe6d1] px-3 py-2.5 font-semibold text-[#b4532a]">
+          <p role="alert" className="rounded-(--radius-control) bg-[color:var(--hc-bg-ffe6d1)] px-3 py-2.5 font-semibold text-[color:var(--hc-text-b4532a)]">
             {t('licenses.strongWarn', { count: sum.strong.length, names: names(sum.strong) })}
             {sum.strong.some((p) => p.network) && <span className="mt-1 block font-normal">{t('licenses.networkWarn')}</span>}
           </p>
         )}
-        {sum.weak.length > 0 && <p className="rounded-(--radius-control) bg-[#fff8e4] px-3 py-2.5 text-[#7a5e12]">{t('licenses.weakNote', { names: names(sum.weak) })}</p>}
+        {sum.weak.length > 0 && <p className="rounded-(--radius-control) bg-[color:var(--hc-bg-fff8e4)] px-3 py-2.5 text-[color:var(--hc-text-7a5e12)]">{t('licenses.weakNote', { names: names(sum.weak) })}</p>}
         {sum.unknown.length > 0 && (
-          <p className="rounded-(--radius-control) bg-[#f1f4f2] px-3 py-2.5 text-[#5a6d63]">{t('licenses.unknownWarn', { count: sum.unknown.length, names: names(sum.unknown) })}</p>
+          <p className="rounded-(--radius-control) bg-[color:var(--hc-bg-f1f4f2)] px-3 py-2.5 text-[color:var(--hc-text-5a6d63)]">{t('licenses.unknownWarn', { count: sum.unknown.length, names: names(sum.unknown) })}</p>
         )}
         <p className="text-muted">{t('licenses.summary', { total: sum.total, runtime: sum.runtime, dev: sum.dev })}</p>
       </div>
@@ -154,8 +154,8 @@ function PackageRow({ pkg }: { pkg: LicensePackage }) {
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="font-semibold break-all">{pkg.name}</span>
         <span className="text-[length:calc(11px*var(--fs))] text-muted">v{pkg.version}</span>
-        {pkg.scope === 'dev' && <span className="rounded-full bg-[#f1f4f2] px-1.5 text-[length:calc(10px*var(--fs))] font-semibold text-[#8c9993]">{t('licenses.scope.dev')}</span>}
-        {pkg.network && <span className="rounded-full bg-[#ffe6d1] px-1.5 text-[length:calc(10px*var(--fs))] font-bold text-[#b4532a]">AGPL</span>}
+        {pkg.scope === 'dev' && <span className="rounded-full bg-[color:var(--hc-bg-f1f4f2)] px-1.5 text-[length:calc(10px*var(--fs))] font-semibold text-[color:var(--hc-text-8c9993)]">{t('licenses.scope.dev')}</span>}
+        {pkg.network && <span className="rounded-full bg-[color:var(--hc-bg-ffe6d1)] px-1.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-b4532a)]">AGPL</span>}
         <span className="ml-auto flex gap-3 text-[length:calc(11px*var(--fs))] font-semibold">
           {pkg.textId && (
             <button type="button" aria-expanded={showText} onClick={() => setShowText((v) => !v)} className="text-sage-dark hover:underline">

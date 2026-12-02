@@ -70,7 +70,7 @@ export function BackupPanel() {
           aria-label={t('backup.toggle')}
           disabled={!ready}
           onClick={() => void setEnabled(!enabled)}
-          className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${enabled ? 'bg-sage' : 'bg-[#d5ddd9]'}`}
+          className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${enabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
         >
           <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-5' : ''}`} />
         </button>
@@ -85,7 +85,7 @@ export function BackupPanel() {
         </div>
         <div className="flex flex-wrap justify-between gap-x-3">
           <dt className="text-muted">{t('backup.cloud.label')}</dt>
-          <dd className={cloudStatus === 'error' && signedIn ? 'font-bold text-[#c2583d]' : 'text-muted'}>{cloudText}</dd>
+          <dd className={cloudStatus === 'error' && signedIn ? 'font-bold text-[color:var(--hc-text-c2583d)]' : 'text-muted'}>{cloudText}</dd>
         </div>
       </dl>
 
@@ -107,7 +107,7 @@ export function BackupPanel() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 text-xs font-bold">
                     {formatStamp(s.createdAt, lng)}
-                    <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] ${s.reason === 'beforeRestore' || s.reason === 'beforeMigration' ? 'bg-[#fcf5d7] text-[#8a6d1d]' : 'bg-sage-light text-sage-dark'}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] ${s.reason === 'beforeRestore' || s.reason === 'beforeMigration' ? 'bg-[color:var(--hc-bg-fcf5d7)] text-[color:var(--hc-text-8a6d1d)]' : 'bg-sage-light text-sage-dark'}`}>
                       {t(`backup.reason.${s.reason}`)}
                     </span>
                   </div>

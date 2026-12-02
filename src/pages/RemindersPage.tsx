@@ -51,7 +51,7 @@ export function RemindersPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="flex min-w-0 items-center gap-1.5 text-base font-bold">
-                    <Icon name="pin" className="text-[#5f7a70]" />
+                    <Icon name="pin" className="text-[color:var(--hc-text-5f7a70)]" />
                     <span className="truncate">{r.place}</span>
                   </h2>
                   <p className="mt-1 text-xs text-muted">
@@ -64,12 +64,12 @@ export function RemindersPage() {
                   aria-checked={r.enabled}
                   aria-label={`${t('reminders.card.enable')}：${r.place}`}
                   onClick={() => updateReminder(r.id, { enabled: !r.enabled })}
-                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${r.enabled ? 'bg-sage' : 'bg-[#d5ddd9]'}`}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${r.enabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
                 >
                   <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform ${r.enabled ? 'translate-x-5' : ''}`} />
                 </button>
               </div>
-              <p className="text-xs font-semibold text-[#55645d]">{whenText(t, i18n.resolvedLanguage, r) + (r.start || r.end ? '' : ` · ${t('reminders.card.allDay')}`)}</p>
+              <p className="text-xs font-semibold text-[color:var(--hc-text-55645d)]">{whenText(t, i18n.resolvedLanguage, r) + (r.start || r.end ? '' : ` · ${t('reminders.card.allDay')}`)}</p>
               <ul className="flex flex-wrap gap-1.5">
                 {r.items.map((item) => (
                   <li key={item} className="rounded-full bg-sage-light px-3 py-1 text-xs font-semibold text-sage-dark">
@@ -77,7 +77,7 @@ export function RemindersPage() {
                   </li>
                 ))}
               </ul>
-              {!hasCoords(r) && <p className="rounded-lg bg-weekend px-3 py-2 text-[length:calc(11px*var(--fs))] text-[#7a6232]">{t('reminders.card.noCoords')}</p>}
+              {!hasCoords(r) && <p className="rounded-lg bg-weekend px-3 py-2 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-7a6232)]">{t('reminders.card.noCoords')}</p>}
               <div className="flex gap-2">
                 <Button variant="ghost" onClick={() => fireReminder({ reminder: r, kind: r.trigger })}>
                   {t('reminders.card.test')}

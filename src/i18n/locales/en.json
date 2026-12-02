@@ -408,6 +408,14 @@
       "invalidJson": "This file isn’t a valid JSON backup, so it wasn’t imported. Your data is unchanged.",
       "tooDeep": "This file has an unusual structure, so it wasn’t imported. Your data is unchanged.",
       "tooManyItems": "This file has a list with more than {{items}} items and doesn’t look like a normal backup, so it wasn’t imported. Your data is unchanged."
+    },
+    "theme": {
+      "title": "Appearance",
+      "help": "Dark mode “Forest Night” uses a soft deep pine green that’s easier on the eyes at night. Applies to this device only and isn’t synced.",
+      "system": "Match system",
+      "light": "Light",
+      "dark": "Dark",
+      "systemNow": "Your system is currently {{mode}}"
     }
   },
   "expenseCat": {

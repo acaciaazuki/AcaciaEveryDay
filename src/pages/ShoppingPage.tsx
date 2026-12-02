@@ -26,6 +26,7 @@ import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore } from '../store/useAppStore'
 import { CARD_FRAME, CARD_GRID } from '../components/cardGrid'
+import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Expense, 'id' | 'done'>
 /** 固定支出的彈窗：批次帶入、範本清單、編輯範本（back 是存檔後回到哪一個） */
@@ -33,6 +34,7 @@ type RecurringView = 'import' | 'list' | { edit: Recurring | null; back: 'import
 
 export function ShoppingPage() {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const shopping = useAppStore((s) => s.shopping)
   const toggleExpense = useAppStore((s) => s.toggleExpense)
   const archives = useAppStore((s) => s.archives)
@@ -90,12 +92,12 @@ export function ShoppingPage() {
             <section aria-labelledby="shopping-period" className="flex min-w-0 flex-[1_1_280px] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-2.5 shadow-soft">
               <div className="shrink-0">
                 <div className="flex items-center gap-1">
-                  <h2 id="shopping-period" className="text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap text-[#78867f]">
+                  <h2 id="shopping-period" className="text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap text-[color:var(--hc-text-78867f)]">
                     {t('shopping.period', { start: period.start.slice(5).replace('-', '/'), end: period.end.slice(5).replace('-', '/') })}
                   </h2>
                   <CycleDayButton />
                 </div>
-                <p className={`mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:calc(20px*var(--fs))] leading-tight font-extrabold tracking-tight tabular-nums ${over ? 'text-[#ef4444]' : ''}`} data-testid="period-total">
+                <p className={`mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:calc(20px*var(--fs))] leading-tight font-extrabold tracking-tight tabular-nums ${over ? 'text-[color:var(--hc-text-ef4444)]' : ''}`} data-testid="period-total">
                   <TotalsText totals={totals} money={money} fallback={currency} />
                 </p>
               </div>
@@ -103,7 +105,7 @@ export function ShoppingPage() {
               {byCategory.length > 0 && (
                 <ul aria-label={t('shopping.byCategory')} className="flex min-w-0 flex-1 flex-wrap gap-1.5 min-[1280px]:flex-nowrap min-[1280px]:overflow-x-auto min-[1280px]:[scrollbar-width:none] min-[1280px]:pr-4 min-[1280px]:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
                   {byCategory.map(([k, v]) => (
-                    <li key={k} className="rounded-full border border-line bg-[#f9f8f4] px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold whitespace-nowrap text-[#55645d]">
+                    <li key={k} className="rounded-full border border-line bg-[color:var(--hc-bg-f9f8f4)] px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold whitespace-nowrap text-[color:var(--hc-text-55645d)]">
                       {keyLabel(k)}:{' '}
                       <span className="inline-flex flex-wrap gap-x-1">
                         <TotalsText totals={v} money={money} fallback={currency} />
@@ -116,11 +118,11 @@ export function ShoppingPage() {
             {/* 預算進度：百分比、進度條、歸檔本期 */}
             <div className="flex min-w-0 flex-[1_1_230px] items-center gap-3 min-[1280px]:flex-[0_1_230px] rounded-2xl border border-line bg-paper px-4 py-2.5 shadow-soft">
               <div className="min-w-0 flex-1">
-                <p className="text-[length:calc(11px*var(--fs))] whitespace-nowrap text-[#7d8882]">{t('shopping.budget', { percent: percent.toFixed(1) })}</p>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#eeece6]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
-                  <div className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[#ef4444]' : 'bg-sage'}`} style={{ width: `${percent}%` }} />
+                <p className="text-[length:calc(11px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-7d8882)]">{t('shopping.budget', { percent: percent.toFixed(1) })}</p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
+                  <div className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-ef4444)]' : 'bg-sage'}`} style={{ width: `${percent}%` }} />
                 </div>
-                {hasForeign && <p className="mt-1 text-[length:calc(10px*var(--fs))] leading-snug text-[#9aa59f]">{t('shopping.budgetOnly', { sym: currencySymbol(currency, lng) })}</p>}
+                {hasForeign && <p className="mt-1 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">{t('shopping.budgetOnly', { sym: currencySymbol(currency, lng) })}</p>}
               </div>
               <Button variant="ghost" className="shrink-0 whitespace-nowrap" disabled={inPeriod === 0} title={inPeriod === 0 ? t('shopping.archive.nothing') : undefined} onClick={() => setConfirmArchive(true)}>
                 {t('shopping.archive.button')}
@@ -159,7 +161,7 @@ export function ShoppingPage() {
                 <li
                   key={s.id}
                   className={`flex items-center justify-between gap-3 ${CARD_FRAME} ${s.done ? 'opacity-60 grayscale' : ''}`}
-                  style={{ background: custom ? s.bgColor : st.bg, color: textColor, borderLeftColor: st.fg }}
+                  style={{ ...(({ bg, text }) => ({ background: bg, color: text }))(tc.card(custom ? s.bgColor : st.bg, textColor)), borderLeftColor: tc.fg(st.fg) }}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <button
@@ -172,7 +174,7 @@ export function ShoppingPage() {
                         const unit = c.item.unit || t('inv.defaultUnit')
                         setToast(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }))
                       }}
-                      className={`grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[#888] bg-[#888] text-white' : 'border-current'}`}
+                      className={`grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[color:var(--hc-line-888)] bg-[color:var(--hc-bg-888)] text-white' : 'border-current'}`}
                     >
                       {s.done && <Icon name="check" className="size-[1.3em]" />}
                     </button>
@@ -244,6 +246,7 @@ export function ShoppingPage() {
 
 function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose: () => void }) {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const defaultCurrency = useCurrency()
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
@@ -307,7 +310,7 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
     <Dialog open onOpenChange={(o) => !o && onClose()} title={expense ? t('shopping.form.editTitle') : t('shopping.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
         <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus />
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('shopping.form.qty')} type="number" inputMode="decimal" min={0} step="any" value={qty} onChange={(e) => onQtyUnit(e.target.value, unit)} />
           <Field label={t('common.withCurrency', { label: t('shopping.form.unit'), sym })} type="number" inputMode="decimal" min={0} step="any" placeholder="0" value={unit} onChange={(e) => onQtyUnit(qty, e.target.value)} />
@@ -353,7 +356,7 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
           {t('shopping.form.textColor')}
           <TextColorSwatches label={t('shopping.form.textColor')} value={draft.titleColor} onChange={(c) => set({ titleColor: c })} />
         </div>
-        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" style={{ background: draft.bgColor || '#fff', color: draft.titleColor || undefined }}>
+        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(draft.bgColor || '#fff', draft.titleColor || undefined))}>
           {draft.title.trim() || t('shopping.form.preview')}
         </div>
         <div className="mt-2 flex gap-2">

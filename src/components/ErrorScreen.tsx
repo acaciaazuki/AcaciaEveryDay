@@ -28,9 +28,9 @@ export function ErrorScreen({ error }: { error: unknown }) {
     <main role="alert" data-error-screen className="grid min-h-dvh place-items-center bg-oat px-5 py-10 text-ink">
       <div className="w-full max-w-md rounded-[20px] border border-line bg-paper p-7 shadow-card">
         <h1 className="text-[length:calc(18px*var(--fs))] font-bold">{t('errorScreen.title')}</h1>
-        <p className="mt-3 text-[length:calc(14px*var(--fs))] leading-relaxed text-[#55645d]">{t('errorScreen.text')}</p>
+        <p className="mt-3 text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-55645d)]">{t('errorScreen.text')}</p>
         <div className="mt-6 grid gap-2.5">
-          <button type="button" onClick={backup} className={`${btn} bg-sage text-white hover:bg-sage-dark`}>
+          <button type="button" onClick={backup} className={`${btn} bg-sage text-on-sage hover:bg-sage-dark`}>
             {t('errorScreen.backup')}
           </button>
           <button type="button" onClick={() => window.location.reload()} className={`${btn} border border-line bg-paper hover:bg-sage-light`}>
@@ -70,8 +70,8 @@ function NotFoundScreen() {
     <main data-not-found className="grid min-h-dvh place-items-center bg-oat px-5 py-10 text-ink">
       <div className="w-full max-w-md rounded-[20px] border border-line bg-paper p-7 text-center shadow-card">
         <h1 className="text-[length:calc(18px*var(--fs))] font-bold">{t('errorScreen.notFoundTitle')}</h1>
-        <p className="mt-3 text-[length:calc(14px*var(--fs))] leading-relaxed text-[#55645d]">{t('errorScreen.notFoundText')}</p>
-        <a href="/" className={`${btn} mt-6 inline-block bg-sage text-white hover:bg-sage-dark`}>
+        <p className="mt-3 text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-55645d)]">{t('errorScreen.notFoundText')}</p>
+        <a href="/" className={`${btn} mt-6 inline-block bg-sage text-on-sage hover:bg-sage-dark`}>
           {t('errorScreen.home')}
         </a>
       </div>

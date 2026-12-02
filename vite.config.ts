@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // src/app/theme.test.tsx 要讀 index.css 的原文（深色色票）；其他 CSS 照預設不處理，測試才快
+    css: { include: [/index\.css/] },
   },
 })

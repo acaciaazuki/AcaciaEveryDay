@@ -62,7 +62,7 @@ export function CycleDayButton() {
           setDraft(current)
           setOpen(true)
         }}
-        className="inline-grid size-[1.9em] place-items-center rounded-full text-[#78867f] hover:bg-sage-light hover:text-sage-dark"
+        className="inline-grid size-[1.9em] place-items-center rounded-full text-[color:var(--hc-text-78867f)] hover:bg-sage-light hover:text-sage-dark"
       >
         <Icon name="settings" className="size-[1.4em]" />
       </button>

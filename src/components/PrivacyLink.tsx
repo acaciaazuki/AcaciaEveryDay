@@ -22,7 +22,7 @@ export function PrivacyLink({ className = '' }: { className?: string }) {
           e.preventDefault()
           setOpen(true)
         }}
-        className={`text-[length:calc(10px*var(--fs))] text-[#a4afaa] underline-offset-2 transition-colors hover:text-sage-dark hover:underline ${className}`}
+        className={`text-[length:calc(10px*var(--fs))] text-[color:var(--hc-text-a4afaa)] underline-offset-2 transition-colors hover:text-sage-dark hover:underline ${className}`}
       >
         {t('privacy.link')}
       </a>

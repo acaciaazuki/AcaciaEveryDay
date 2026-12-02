@@ -26,14 +26,15 @@ import {
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore, type SubscriptionInput } from '../store/useAppStore'
+import { useThemedColors } from '../theme/useThemedColors'
 
 type Filter = 'all' | SubStatus
 const FILTERS: Filter[] = ['all', ...SUB_STATUSES]
 const STATUS_ORDER: Record<SubStatus, number> = { active: 0, paused: 1, cancelled: 2 }
 const STATUS_STYLE: Record<SubStatus, string> = {
   active: 'bg-sage-light text-sage-dark',
-  paused: 'bg-weekend text-[#7a6232]',
-  cancelled: 'bg-[#f1f4f2] text-[#8c9993]',
+  paused: 'bg-weekend text-[color:var(--hc-text-7a6232)]',
+  cancelled: 'bg-[color:var(--hc-bg-f1f4f2)] text-[color:var(--hc-text-8c9993)]',
 }
 
 const card = 'rounded-(--radius-card) bg-paper p-5 shadow-card'
@@ -41,6 +42,7 @@ const segBtn = (on: boolean) => `rounded-full px-3 py-1 text-xs font-bold whites
 
 export function SubscriptionsPage() {
   const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
   const subs = useAppStore((s) => s.subscriptions)
   const seeded = useAppStore((s) => s.subscriptionsSeeded)
   const seedSubscriptions = useAppStore((s) => s.seedSubscriptions)
@@ -85,7 +87,7 @@ export function SubscriptionsPage() {
       {/* A. 本月帳單控制台 */}
       <section className="mb-5 rounded-(--radius-card) bg-linear-to-br from-mint to-sage-light p-6">
         <h2 className="mb-1.5 text-lg font-extrabold">{t('subs.board.title')}</h2>
-        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[#55645d]">{t('subs.board.text')}</p>
+        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-55645d)]">{t('subs.board.text')}</p>
         <div className="grid grid-cols-2 gap-3 min-[1001px]:grid-cols-4">
           <Stat icon="card" bg="#cfe4f6" label={t('subs.board.month')} value={<TotalsText totals={monthTotals(subs, todayISO, currency)} money={money} fallback={currency} />} />
           <Stat icon="calendar" bg="#dff2e9" label={t('subs.board.year')} value={<TotalsText totals={yearlyTotals(subs, currency)} money={money} fallback={currency} />} />
@@ -99,7 +101,7 @@ export function SubscriptionsPage() {
         <section className={`${card} content-start`}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-1.5 font-bold">
-              <Icon name="reminders" className="text-[#5f7a70]" />
+              <Icon name="reminders" className="text-[color:var(--hc-text-5f7a70)]" />
               {t('subs.soon.title')}
             </h2>
             <div role="group" aria-label={t('subs.soon.window')} className="flex rounded-full bg-oat p-0.5">
@@ -121,7 +123,7 @@ export function SubscriptionsPage() {
                     <button
                       type="button"
                       onClick={() => setEditing(sub)}
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition hover:-translate-y-px ${urgent ? 'border-[#f3e3b0] bg-weekend' : 'border-line bg-oat'}`}
+                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition hover:-translate-y-px ${urgent ? 'border-[color:var(--hc-line-f3e3b0)] bg-weekend' : 'border-line bg-oat'}`}
                     >
                       <IconBadge name={SUB_STYLE[sub.cat].icon} bg={SUB_STYLE[sub.cat].bg} />
                       <span className="min-w-0 flex-1">
@@ -130,7 +132,7 @@ export function SubscriptionsPage() {
                       </span>
                       <span className="grid shrink-0 justify-items-end gap-1">
                         <b className="text-sm">{money(sub.amount, sub.currency)}</b>
-                        <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold ${urgent ? 'bg-paper text-[#b4532a]' : 'bg-sage-light text-sage-dark'}`}>{dueLabel(daysLeft)}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold ${urgent ? 'bg-paper text-[color:var(--hc-text-b4532a)]' : 'bg-sage-light text-sage-dark'}`}>{dueLabel(daysLeft)}</span>
                       </span>
                     </button>
                   </li>
@@ -171,7 +173,7 @@ export function SubscriptionsPage() {
                   <li
                     key={s.id}
                     className={`flex items-center gap-3 rounded-xl border border-l-4 border-line bg-paper p-3 transition hover:-translate-y-px ${s.status === 'active' ? '' : 'opacity-60'}`}
-                    style={{ borderLeftColor: st.fg }}
+                    style={{ borderLeftColor: tc.fg(st.fg) }}
                   >
                     <IconBadge name={st.icon} bg={st.bg} />
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(s)}>
@@ -220,7 +222,7 @@ export function SubscriptionsPage() {
 function Stat({ icon, bg, label, value }: { icon: IconName; bg: string; label: string; value: ReactNode }) {
   return (
     <div className="grid content-start gap-2 rounded-(--radius-card) bg-paper/85 p-4 shadow-soft">
-      <span className="flex items-center gap-2 text-[length:calc(12px*var(--fs))] font-semibold text-[#55645d]">
+      <span className="flex items-center gap-2 text-[length:calc(12px*var(--fs))] font-semibold text-[color:var(--hc-text-55645d)]">
         <IconBadge name={icon} bg={bg} />
         {label}
       </span>
@@ -289,7 +291,7 @@ function SubscriptionDialog({ sub, todayISO, onClose }: { sub: Subscription | nu
     <Dialog open onOpenChange={(o) => !o && onClose()} title={sub ? t('subs.form.editTitle') : t('subs.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
         <Field label={t('subs.form.name')} placeholder={t('subs.form.namePlaceholder')} value={draft.name} onChange={(e) => set({ name: e.target.value })} autoFocus />
-        {error && <p className="-mt-2 text-xs text-[#c2583d]">{error}</p>}
+        {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <Field label={t('subs.form.plan')} placeholder={t('subs.form.planPlaceholder')} list={`${uid}-plan`} value={draft.plan} onChange={(e) => set({ plan: e.target.value })} />
         <datalist id={`${uid}-plan`}>
           {t('subs.planSuggest').split('|').map((p) => (

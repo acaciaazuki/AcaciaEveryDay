@@ -408,6 +408,14 @@
       "invalidJson": "Ce fichier n’est pas une sauvegarde JSON valide : il n’a pas été importé. Vos données n’ont pas changé.",
       "tooDeep": "La structure de ce fichier est anormale : il n’a pas été importé. Vos données n’ont pas changé.",
       "tooManyItems": "Ce fichier contient une liste de plus de {{items}} éléments et ne ressemble pas à une sauvegarde normale : il n’a pas été importé. Vos données n’ont pas changé."
+    },
+    "theme": {
+      "title": "Apparence",
+      "help": "Le mode sombre « Forêt de nuit » utilise un vert pin profond et doux, plus reposant le soir. S’applique à cet appareil uniquement, sans synchronisation.",
+      "system": "Suivre le système",
+      "light": "Clair",
+      "dark": "Sombre",
+      "systemNow": "Le système est actuellement en mode {{mode}}"
     }
   },
   "expenseCat": {
