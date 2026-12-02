@@ -359,7 +359,18 @@
       "restore": "Restaurer dans la liste"
     },
     "qtyOnly": "Qté {{count}}",
-    "budgetOnly": "La progression du budget ne compte que les dépenses en {{sym}} ; les autres devises sont listées à part, sans conversion."
+    "budgetOnly": "La progression du budget ne compte que les dépenses en {{sym}} ; les autres devises sont listées à part, sans conversion.",
+    "cycle": {
+      "title": "Jour de clôture mensuel",
+      "label": "Chaque période commence le",
+      "option": "Le {{day}} de chaque mois",
+      "optionDefault": "Le {{day}} de chaque mois (par défaut)",
+      "optionMonth": "Le {{day}} de chaque mois (mois civil)",
+      "preview": "Cette période : {{start}} – {{end}}",
+      "hint": "Par défaut le 10 (jusqu’au 9 du mois suivant). Choisissez le 1 pour des mois civils. Du 29 au 31, les mois qui n’ont pas ce jour commencent leur dernier jour : chaque jour appartient à une seule période.",
+      "edit": "Modifier le jour de clôture mensuel",
+      "settingsHelp": "Alignez-vous sur votre jour de paie ou la clôture de votre carte pour choisir le jour où commence chaque période du registre. Après un changement, les totaux de la période et les futurs archivages utilisent la nouvelle date ; les entrées déjà archivées ne changent pas."
+    }
   },
   "settings": {
     "title": "Réglages",

@@ -1,4 +1,4 @@
-import { billingPeriod, type BillingPeriod } from './expenses'
+import { billingPeriod, DEFAULT_CYCLE_START_DAY, type BillingPeriod } from './expenses'
 import type { Archive, Expense } from './schema'
 
 interface Result {
@@ -7,8 +7,8 @@ interface Result {
   count: number
 }
 
-/** 這筆記帳日期落在哪個結算週期（每月 10 日到次月 9 日） */
-export const periodOf = (dateISO: string): BillingPeriod => billingPeriod(new Date(`${dateISO}T00:00`))
+/** 這筆記帳日期落在哪個結算週期（每月 cycleStartDay 日起，預設 10 日到次月 9 日） */
+export const periodOf = (dateISO: string, cycleStartDay: number = DEFAULT_CYCLE_START_DAY): BillingPeriod => billingPeriod(new Date(`${dateISO}T00:00`), cycleStartDay)
 
 /**
  * 依 pick 把記帳從清單搬進歸檔。pick 回傳 null 的留在清單。
@@ -43,14 +43,14 @@ function archiveBy(shopping: Expense[], archives: Archive[], pick: (e: Expense) 
 }
 
 /** 自動歸檔：週期已結束（日期早於本期開始日）的記帳，依各自的週期收進年度記帳本 */
-export function archiveEnded(shopping: Expense[], archives: Archive[], todayISO: string, now: number): Result {
-  const current = periodOf(todayISO)
-  return archiveBy(shopping, archives, (e) => (e.date && e.date < current.start ? periodOf(e.date) : null), now)
+export function archiveEnded(shopping: Expense[], archives: Archive[], todayISO: string, now: number, cycleStartDay: number = DEFAULT_CYCLE_START_DAY): Result {
+  const current = periodOf(todayISO, cycleStartDay)
+  return archiveBy(shopping, archives, (e) => (e.date && e.date < current.start ? periodOf(e.date, cycleStartDay) : null), now)
 }
 
 /** 立即歸檔本期：把日期落在本期內的記帳封存 */
-export function archiveCurrent(shopping: Expense[], archives: Archive[], todayISO: string, now: number): Result {
-  const current = periodOf(todayISO)
+export function archiveCurrent(shopping: Expense[], archives: Archive[], todayISO: string, now: number, cycleStartDay: number = DEFAULT_CYCLE_START_DAY): Result {
+  const current = periodOf(todayISO, cycleStartDay)
   return archiveBy(shopping, archives, (e) => (e.date && e.date >= current.start && e.date <= current.end ? current : null), now)
 }
 

@@ -15,6 +15,8 @@ import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { EXPENSE_CATEGORIES } from '../core/categories'
 import { toLocalISO } from '../core/date'
+import { CycleDayButton } from '../components/CycleDayPicker'
+import { useCycleStartDay } from '../hooks/useCycleStartDay'
 import { billingPeriod, expenseCurrency, formatQty, lineTotal, DEFAULT_BUDGET, EXPENSE_STYLE, summarize } from '../core/expenses'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
@@ -56,7 +58,9 @@ export function ShoppingPage() {
   const money = (n: number, cur: string) => formatMoney(n, lng, cur)
 
   const now = useNow()
-  const period = billingPeriod(now)
+  // 本期：依設定的每月結算起始日（預設 10 日）
+  const cycleDay = useCycleStartDay()
+  const period = billingPeriod(now, cycleDay)
   const todayISO = toLocalISO(now)
   // 週期結束後，上一期的記帳自動收進年度記帳本（沒有要歸檔的就什麼都不做）
   useEffect(() => {
@@ -85,9 +89,12 @@ export function ShoppingPage() {
             {/* 本期記帳：週期、總額、分類小計 */}
             <section aria-labelledby="shopping-period" className="flex min-w-0 flex-[1_1_280px] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-2.5 shadow-soft">
               <div className="shrink-0">
-                <h2 id="shopping-period" className="text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap text-[#78867f]">
-                  {t('shopping.period', { start: period.start.slice(5).replace('-', '/'), end: period.end.slice(5).replace('-', '/') })}
-                </h2>
+                <div className="flex items-center gap-1">
+                  <h2 id="shopping-period" className="text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap text-[#78867f]">
+                    {t('shopping.period', { start: period.start.slice(5).replace('-', '/'), end: period.end.slice(5).replace('-', '/') })}
+                  </h2>
+                  <CycleDayButton />
+                </div>
                 <p className={`mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:calc(20px*var(--fs))] leading-tight font-extrabold tracking-tight tabular-nums ${over ? 'text-[#ef4444]' : ''}`} data-testid="period-total">
                   <TotalsText totals={totals} money={money} fallback={currency} />
                 </p>

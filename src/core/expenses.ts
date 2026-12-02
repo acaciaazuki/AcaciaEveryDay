@@ -24,16 +24,55 @@ export const EXPENSE_STYLE: Record<ExpenseCategory, { bg: string; fg: string; ic
 export interface BillingPeriod {
   start: string
   end: string
+  /**
+   * 這個週期用的每月結算起始日（1–31）。月底夾限後 start 不一定等於這一天（例如設 31 日時 2 月從 28 日開始），
+   * 往後推算下一期、計算固定支出扣款日時要用原本的設定值。舊程式建立的週期物件沒有這個欄位，當作 10。
+   */
+  day?: number
 }
 
-/** 結算週期：每月 10 日到次月 9 日 */
-export function billingPeriod(now: Date = new Date()): BillingPeriod {
+/** 每月記帳結算起始日的預設值：每月 10 日到次月 9 日（加這個設定之前的固定規則） */
+export const DEFAULT_CYCLE_START_DAY = 10
+
+/** 結算起始日只接受 1–31 的整數；缺少、格式壞掉或超出範圍一律用預設的 10 日 */
+export function normalizeCycleDay(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 31 ? value : DEFAULT_CYCLE_START_DAY
+}
+
+/** 某個月的天數（month 從 0 開始） */
+const daysInMonth = (y: number, month: number) => new Date(y, month + 1, 0).getDate()
+
+/** 某個月的週期起始日：那個月沒有這一天時用月底（設 31 日：2 月是 28 或 29 日、4 月是 30 日） */
+export function cycleStartIn(y: number, month: number, day: number): Date {
+  return new Date(y, month, Math.min(day, daysInMonth(y, month)))
+}
+
+/** 從某個月的起始日開始的那一期：結束日是下個月起始日的前一天，所以每一天都只屬於一個週期，不重疊也不漏天 */
+function periodFrom(y: number, month: number, day: number): BillingPeriod {
+  const start = cycleStartIn(y, month, day)
+  const next = cycleStartIn(start.getFullYear(), start.getMonth() + 1, day)
+  const end = new Date(next.getFullYear(), next.getMonth(), next.getDate() - 1)
+  // 預設的 10 日不記在週期物件上：沒有 day 就是 10 日，預設設定的結果跟加這個功能之前完全一樣
+  return { start: toLocalISO(start), end: toLocalISO(end), ...(day !== DEFAULT_CYCLE_START_DAY && { day }) }
+}
+
+/**
+ * 某一天所在的結算週期：每月 cycleStartDay 日到下個月起始日的前一天。
+ * 預設 10 日（10 日到次月 9 日）；設 1 日就是自然月；設 29–31 日時，沒有那一天的月份從月底開始。
+ */
+export function billingPeriod(now: Date = new Date(), cycleStartDay: number = DEFAULT_CYCLE_START_DAY): BillingPeriod {
+  const day = normalizeCycleDay(cycleStartDay)
   const y = now.getFullYear()
-  let m = now.getMonth()
-  if (now.getDate() < 10) m -= 1
-  const start = new Date(y, m, 10)
-  const end = new Date(y, m + 1, 9)
-  return { start: toLocalISO(start), end: toLocalISO(end) }
+  const m = now.getMonth()
+  const startThisMonth = cycleStartIn(y, m, day)
+  return now.getDate() >= startThisMonth.getDate() ? periodFrom(y, m, day) : periodFrom(y, m - 1, day)
+}
+
+/** 往後（或往前）k 個週期：依週期自己的結算日推算（舊的週期物件沒有記錄時當作 10 日） */
+export function shiftPeriod(period: BillingPeriod, k: number): BillingPeriod {
+  const day = normalizeCycleDay(period.day)
+  const [y, m] = period.start.split('-').map(Number) as [number, number]
+  return periodFrom(y, m - 1 + k, day)
 }
 
 /** 分組用的 key：內建類別用代碼，自訂類別用 "custom:名稱" */

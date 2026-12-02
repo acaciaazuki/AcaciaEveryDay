@@ -359,7 +359,18 @@
       "restore": "In die Liste zurück"
     },
     "qtyOnly": "Menge {{count}}",
-    "budgetOnly": "Der Budgetfortschritt zählt nur Ausgaben in {{sym}}; andere Währungen werden separat aufgeführt, nicht umgerechnet."
+    "budgetOnly": "Der Budgetfortschritt zählt nur Ausgaben in {{sym}}; andere Währungen werden separat aufgeführt, nicht umgerechnet.",
+    "cycle": {
+      "title": "Monatlicher Abrechnungstag",
+      "label": "Jeder Zeitraum beginnt am",
+      "option": "{{day}}. jedes Monats",
+      "optionDefault": "{{day}}. jedes Monats (Standard)",
+      "optionMonth": "{{day}}. jedes Monats (Kalendermonat)",
+      "preview": "Dieser Zeitraum: {{start}} – {{end}}",
+      "hint": "Standard ist der 10. (bis zum 9. des Folgemonats). Mit dem 1. entspricht jeder Zeitraum einem Kalendermonat. Beim 29.–31. beginnen Monate ohne diesen Tag am Monatsletzten, sodass jeder Tag genau zu einem Zeitraum gehört.",
+      "edit": "Monatlichen Abrechnungstag ändern",
+      "settingsHelp": "Richte den Beginn jedes Haushaltsbuch-Zeitraums nach deinem Zahltag oder dem Kreditkarten-Abrechnungstag. Nach einer Änderung werden die Summen dieses Zeitraums und künftige Archivierungen mit dem neuen Datum berechnet; bereits archivierte Einträge bleiben unverändert."
+    }
   },
   "settings": {
     "title": "Einstellungen",

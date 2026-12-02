@@ -7,7 +7,8 @@ import { clearCountry, importSets, type HolidayFile, type ImportResult } from '.
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
 import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from '../core/inventory'
 import { migrate } from '../core/migrate'
-import { sanitizeEvents, sanitizeTasks } from '../core/sanitize'
+import { sanitizeEvents, sanitizeSettings, sanitizeTasks } from '../core/sanitize'
+import { DEFAULT_CYCLE_START_DAY, normalizeCycleDay } from '../core/expenses'
 import { purgeExpiredEvents } from '../core/trash'
 import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
 import { toLocalISO } from '../core/date'
@@ -129,6 +130,8 @@ interface Actions {
   setCurrency: (currency: string) => void
   /** 今天頁節奏的起床與就寢時間；null 回到預設 07:00–23:00 */
   setRhythm: (rhythm: { wake: string; sleep: string } | null) => void
+  /** 每月記帳結算起始日（1–31）；預設的 10 日不另外存，資料跟加這個設定之前完全一樣 */
+  setCycleStartDay: (day: number) => void
   /** 側邊欄某個區塊的自訂順序；傳 null 恢復預設順序 */
   setNavOrder: (section: string, keys: string[] | null) => void
   /** 歸檔記帳：'ended' 把已結束週期的記帳收進年度記帳本，'current' 立即封存本期。回傳歸檔的筆數 */
@@ -143,6 +146,9 @@ interface Actions {
 export type AppState = AppData & Actions
 
 const touch = () => ({ updatedAt: Date.now() })
+
+/** 目前的每月記帳結算起始日：沒設定或格式壞掉時是預設的 10 日 */
+export const cycleStartDayOf = (settings: Pick<AppData['settings'], 'cycleStartDay'>) => normalizeCycleDay(settings.cycleStartDay)
 
 /**
  * 自動清理（滿 30 天）時要用「弱刪除標記」的紀錄 key（見 core/appMerge.ts 的 TrackOptions）。
@@ -309,7 +315,7 @@ export const useAppStore = create<AppState>()(
       removeRecurring: (id) => setState((s) => ({ recurring: s.recurring.filter((x) => x.id !== id), ...touch() })),
       importRecurring: (picks, todayISO) => {
         const { recurring, shopping, archives } = getState()
-        const period = periodOf(todayISO)
+        const period = periodOf(todayISO, cycleStartDayOf(getState().settings))
         const r = buildImports(recurring, picks, period, importedKeys(shopping, archives))
         if (r.expenses.length === 0) return { count: 0, completed: [] }
         setState((s) => ({ shopping: [...r.expenses, ...s.shopping], recurring: r.templates, ...touch() }))
@@ -403,6 +409,14 @@ export const useAppStore = create<AppState>()(
 
       setFontSize: (fontSize) => setState((s) => ({ settings: { ...s.settings, fontSize }, ...touch() })),
       setCurrency: (currency) => setState((s) => ({ settings: { ...s.settings, currency }, ...touch() })),
+      setCycleStartDay: (day) =>
+        setState((s) => {
+          const next = normalizeCycleDay(day)
+          if (next === cycleStartDayOf(s.settings)) return {}
+          const { cycleStartDay: _prev, ...base } = s.settings
+          void _prev
+          return { settings: next === DEFAULT_CYCLE_START_DAY ? base : { ...base, cycleStartDay: next }, ...touch() }
+        }),
       setRhythm: (rhythm) =>
         setState((s) => {
           const { rhythm: _prev, ...base } = s.settings
@@ -421,7 +435,7 @@ export const useAppStore = create<AppState>()(
 
       archiveShopping: (mode, todayISO) => {
         const { shopping, archives } = getState()
-        const r = (mode === 'ended' ? archiveEnded : archiveCurrent)(shopping, archives, todayISO, Date.now())
+        const r = (mode === 'ended' ? archiveEnded : archiveCurrent)(shopping, archives, todayISO, Date.now(), cycleStartDayOf(getState().settings))
         if (r.count === 0) return 0
         setState({ shopping: r.shopping, archives: r.archives, ...touch() })
         return r.count
@@ -454,7 +468,7 @@ export const useAppStore = create<AppState>()(
           ...p,
           ...(p.events && { events: sanitizeEvents(p.events) }),
           ...(p.tasks && { tasks: sanitizeTasks(p.tasks) }),
-          settings: { ...current.settings, ...p.settings },
+          settings: sanitizeSettings({ ...current.settings, ...p.settings }),
         }
       },
       version: 2,
