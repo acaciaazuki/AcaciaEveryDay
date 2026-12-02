@@ -93,3 +93,64 @@ describe('設定頁「安裝到電腦桌面」', () => {
     expect(container).toBeEmptyDOMElement()
   })
 })
+
+describe('usePwaInstall', () => {
+  beforeEach(() => resetInstallForTest())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('Chromium：攔下的安裝事件呼叫 .prompt()，使用者同意後變成已安裝；安裝事件只能用一次', async () => {
+    const { renderHook } = await import('@testing-library/react')
+    const { usePwaInstall } = await import('../hooks/usePwaInstall')
+    const prompt = vi.fn(async () => {})
+    resetInstallForTest(Object.assign(new Event('beforeinstallprompt'), { prompt, userChoice: Promise.resolve({ outcome: 'accepted' as const }) }) as BeforeInstallPromptEvent)
+    const { result } = renderHook(() => usePwaInstall())
+    expect(result.current.state).toBe('prompt')
+    let accepted = false
+    await act(async () => {
+      accepted = await result.current.install()
+    })
+    expect(accepted).toBe(true)
+    expect(prompt).toHaveBeenCalledTimes(1)
+    expect(result.current.state).toBe('installed')
+    await act(async () => {
+      expect(await result.current.install()).toBe(false)
+    })
+    expect(prompt).toHaveBeenCalledTimes(1)
+  })
+
+  it('使用者在系統視窗按取消：不算安裝，按鈕回到不支援／等待下一次安裝事件', async () => {
+    const { renderHook } = await import('@testing-library/react')
+    const { usePwaInstall } = await import('../hooks/usePwaInstall')
+    resetInstallForTest(Object.assign(new Event('beforeinstallprompt'), { prompt: async () => {}, userChoice: Promise.resolve({ outcome: 'dismissed' as const }) }) as BeforeInstallPromptEvent)
+    const { result } = renderHook(() => usePwaInstall())
+    await act(async () => {
+      expect(await result.current.install()).toBe(false)
+    })
+    expect(result.current.state).not.toBe('installed')
+  })
+
+  it('瀏覽器送出 appinstalled（從網址列安裝完成）：狀態自動變成已安裝', async () => {
+    const { renderHook } = await import('@testing-library/react')
+    const { usePwaInstall } = await import('../hooks/usePwaInstall')
+    const { captureInstallPrompt } = await import('./install')
+    captureInstallPrompt()
+    const { result } = renderHook(() => usePwaInstall())
+    act(() => {
+      window.dispatchEvent(new Event('appinstalled'))
+    })
+    expect(result.current.state).toBe('installed')
+  })
+
+  it('iPhone 等不支援 beforeinstallprompt 的 navigator.standalone 模式也判斷為已安裝', async () => {
+    const { renderHook } = await import('@testing-library/react')
+    const { usePwaInstall } = await import('../hooks/usePwaInstall')
+    vi.stubGlobal('matchMedia', () => ({ matches: false }) as unknown as MediaQueryList)
+    Object.defineProperty(navigator, 'standalone', { configurable: true, value: true })
+    const { result } = renderHook(() => usePwaInstall())
+    expect(result.current.state).toBe('installed')
+    Object.defineProperty(navigator, 'standalone', { configurable: true, value: undefined })
+  })
+})

@@ -17,8 +17,9 @@
 /** 快取名稱前綴；「刪除所有資料」與「登出並清除本機資料」會清掉所有以 acacia 開頭的快取 */
 export const SHELL_CACHE_PREFIX = 'acacia-shell-'
 
-/** public/ 裡要預先快取的固定檔案（manifest 與圖示的網址帶 ?v= 版本，比對時忽略查詢字串） */
+/** public/ 裡要預先快取的固定檔案：開機腳本、manifest 與圖示（manifest 與圖示的網址帶 ?v= 版本，比對時忽略查詢字串） */
 export const SHELL_STATIC = [
+  '/boot.js',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/favicon.ico',

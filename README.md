@@ -297,12 +297,12 @@ src/
 - **Google 登入：**`Cross-Origin-Opener-Policy` 必須是 `same-origin-allow-popups`，改成 `same-origin` 會讓登入彈出視窗無法回傳結果
 - **快取：**只有檔名含雜湊的 `/assets/*` 長期快取；HTML 沿用 Cloudflare 預設，每次確認最新版，部署後使用者重新整理就會拿到新版。`manifest.webmanifest` 每次向伺服器確認新版（`must-revalidate`），分享預覽圖 `og-image.png` 快取一天
 - **CSP（內容安全政策）：**預設只允許本站，禁止 `eval`、外掛物件（`object-src 'none'`）、`<base>` 竄改與被其他網站嵌入。白名單只有實際用到的來源：
-  - `script-src`：本站、Google 登入（`accounts.google.com`），以及 `index.html` 兩段內嵌腳本的 SHA-256（改了內嵌腳本要更新雜湊，測試會比對）
+  - `script-src`：只有本站與 Google 登入的那一支腳本（`https://accounts.google.com/gsi/client`）。`index.html` 沒有內嵌腳本：開機時的打包檔自我修復與字體大小在 `public/boot.js`，所以不需要 `'unsafe-inline'` 或雜湊（測試會檢查 `index.html` 的每個 `<script>` 都有 `src`）
   - `connect-src`：Drive／使用者資料 API（`www.googleapis.com`）、撤銷授權（`oauth2.googleapis.com`）、Google 登入、地點搜尋 Proxy
   - `style-src`／`font-src`：Google 字型；`img-src`：Google 帳號頭像（`*.googleusercontent.com`）
   - 改用其他地點搜尋 Proxy（`VITE_PLACES_PROXY_URL`）時，要把網域加進 `connect-src`；沒加的話 `npm run build` 會直接失敗提醒（`scripts/vite-pwa.ts`）
   - Zod 已關閉 JIT（`z.config({ jitless: true })`），不會為了試探 `eval` 而在 Console 留下違規紀錄
-- **Service Worker（`/sw.js`）：**`Cache-Control: no-cache`，每次確認新版；頁面網路優先、打包檔快取優先，新版安裝後立刻接手並刪掉舊快取
+- **Service Worker（`/sw.js`）與開機腳本（`/boot.js`）：**`Cache-Control: no-cache`，每次確認新版。Service Worker 頁面網路優先、打包檔快取優先，版本號由打包檔清單與 `public/` 固定檔案的內容算出（只改 `boot.js` 也會換新版），新版安裝後立刻接手並刪掉舊快取
 
 ### 上線檢查清單
 

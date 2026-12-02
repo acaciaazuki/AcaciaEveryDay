@@ -83,7 +83,7 @@ describe('Cloudflare Pages 回應標頭（public/_headers）', () => {
     })
 
     it('Google 登入：載入 GIS 腳本、樣式與登入框，撤銷授權與 Drive API 都能連線', () => {
-      expect(src('script-src')).toContain('https://accounts.google.com')
+      expect(src('script-src')).toContain('https://accounts.google.com/gsi/client')
       expect(src('style-src')).toContain('https://accounts.google.com')
       expect(src('frame-src')).toContain('https://accounts.google.com')
       expect(src('connect-src')).toEqual(expect.arrayContaining(['https://accounts.google.com', 'https://www.googleapis.com', 'https://oauth2.googleapis.com']))
@@ -108,7 +108,8 @@ describe('Cloudflare Pages 回應標頭（public/_headers）', () => {
       }
       // Google 登入、Google API（Drive／使用者資料）、地點搜尋 Proxy
       expect([...used].sort()).toEqual(['https://accounts.google.com', 'https://bold-cloud-4bb3.s3311453038.workers.dev', 'https://www.googleapis.com'])
-      const allowed = [...src('connect-src'), ...src('script-src')]
+      // script-src 可能寫到路徑（例如 /gsi/client），比對時取來源的 origin
+      const allowed = [...src('connect-src'), ...src('script-src')].map((x) => (x.startsWith('https://') ? new URL(x).origin : x))
       for (const origin of used) expect(allowed, origin).toContain(origin)
     })
 
@@ -117,22 +118,24 @@ describe('Cloudflare Pages 回應標頭（public/_headers）', () => {
       expect(src('manifest-src')).toEqual(["'self'"])
     })
 
-    it('index.html 的每一段內嵌腳本都有對應的 SHA-256（改了內嵌腳本卻忘了更新 _headers 會失敗）', async () => {
-      const scripts = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+    it('script-src 只允許本站與 Google 登入的那一支腳本；index.html 沒有任何內嵌腳本，不需要 unsafe-inline 或雜湊', () => {
+      expect(src('script-src')).toEqual(["'self'", 'https://accounts.google.com/gsi/client'])
+      // 所有 <script> 都要有 src（開機腳本在 /boot.js）
+      const scripts = [...indexHtml.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1])
       expect(scripts.length).toBeGreaterThan(0)
-      const hashes = await Promise.all(
-        scripts.map(async (code) => {
-          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))
-          return `'sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}'`
-        }),
-      )
-      for (const h of hashes) expect(src('script-src')).toContain(h)
-      // 沒有多餘的舊雜湊
-      expect(src('script-src').filter((s) => s.startsWith("'sha256-"))).toHaveLength(hashes.length)
+      for (const attrs of scripts) expect(attrs, attrs).toMatch(/\ssrc="/)
+      expect(indexHtml).toContain('<script src="/boot.js"></script>')
+      // 也沒有 onclick 這類行內事件
+      expect(indexHtml).not.toMatch(/\son[a-z]+="/)
     })
   })
 
-  it('Service Worker 每次向伺服器確認新版，才不會卡在舊版', () => {
+  it('Service Worker 與開機腳本每次向伺服器確認新版，才不會卡在舊版', () => {
     expect(rules.get('/sw.js')!.get('cache-control')).toBe('no-cache')
+    expect(rules.get('/boot.js')!.get('cache-control')).toBe('no-cache')
+  })
+
+  it('原本的 5 項安全標頭都還在（加 CSP 沒有取代任何一項）', () => {
+    for (const h of ['x-content-type-options', 'referrer-policy', 'x-frame-options', 'permissions-policy', 'cross-origin-opener-policy']) expect(all.has(h), h).toBe(true)
   })
 })

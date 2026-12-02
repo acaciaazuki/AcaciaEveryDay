@@ -7,7 +7,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
-import { buildServiceWorker } from '../src/pwa/serviceWorkerSource.ts'
+import { buildServiceWorker, SHELL_STATIC } from '../src/pwa/serviceWorkerSource.ts'
 
 /** 程式內建的地點搜尋 Proxy（跟 src/adapters/placesSearch.ts 一致） */
 const DEFAULT_PLACES_PROXY = 'https://bold-cloud-4bb3.s3311453038.workers.dev'
@@ -46,7 +46,17 @@ export function acaciaPwa(): Plugin {
         .filter((f) => f.startsWith('assets/') && !f.endsWith('.map'))
         .sort()
         .map((f) => `/${f}`)
-      const version = createHash('sha256').update(assets.join('\n')).digest('hex').slice(0, 12)
+      // 版本號也要包含 public/ 固定檔案（開機腳本、manifest、圖示）的內容：只改 boot.js 時也會換新版 Service Worker，
+      // 安裝時重新下載，不會讓使用者多用一次舊檔
+      const hash = createHash('sha256').update(assets.join('\n'))
+      for (const file of SHELL_STATIC) {
+        try {
+          hash.update(readFileSync(`${root}/public${file}`))
+        } catch {
+          hash.update(`missing:${file}`)
+        }
+      }
+      const version = hash.digest('hex').slice(0, 12)
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: buildServiceWorker({ version, assets }) })
     },
   }

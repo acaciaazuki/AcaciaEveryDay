@@ -1,6 +1,5 @@
-import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { currentInstallState, promptInstall, subscribeInstall } from '../pwa/install'
+import { usePwaInstall } from '../hooks/usePwaInstall'
 import { BrandMark } from './BrandMark'
 import { Button } from './Button'
 
@@ -14,8 +13,7 @@ import { Button } from './Button'
  */
 export function InstallAppCard() {
   const { t } = useTranslation()
-  const state = useSyncExternalStore(subscribeInstall, currentInstallState, currentInstallState)
-  const [busy, setBusy] = useState(false)
+  const { state, installing, install } = usePwaInstall()
   if (state === 'native') return null
 
   return (
@@ -28,18 +26,7 @@ export function InstallAppCard() {
         </div>
       </div>
       {state === 'prompt' && (
-        <Button
-          className="mt-4"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true)
-            try {
-              await promptInstall()
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
+        <Button className="mt-4" disabled={installing} onClick={() => void install()}>
           {t('install.button')}
         </Button>
       )}
