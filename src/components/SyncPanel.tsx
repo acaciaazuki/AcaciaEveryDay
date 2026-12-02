@@ -26,6 +26,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
     synced: t('sync.synced', { time: lastSyncedAt ? new Intl.DateTimeFormat(i18n.resolvedLanguage, TIME_24).format(lastSyncedAt) : '' }),
     error: t('sync.error'),
     needsPermission: t('sync.needsPermission'),
+    accountChoice: t('sync.accountChoice'),
   }[status]
 
   return (

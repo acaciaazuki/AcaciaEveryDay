@@ -10,8 +10,47 @@ import type { AppData } from '../core/schema'
 import { useAppStore } from './useAppStore'
 import { broadcast, onPeerMessage, pullIntoMemory, withLock } from './crossWindow'
 
-/** needsPermission：已登入 Google，但沒有授權 Google 雲端硬碟（drive.appdata），要重新跳出權限勾選畫面 */
-export type SyncStatus = 'signedOut' | 'connecting' | 'syncing' | 'synced' | 'error' | 'needsPermission'
+/**
+ * needsPermission：已登入 Google，但沒有授權 Google 雲端硬碟（drive.appdata），要重新跳出權限勾選畫面
+ * accountChoice：登入的帳號跟這台裝置上次同步的帳號不同，而且本機有資料：暫停同步，等使用者選擇怎麼處理
+ */
+export type SyncStatus = 'signedOut' | 'connecting' | 'syncing' | 'synced' | 'error' | 'needsPermission' | 'accountChoice'
+
+/** 換帳號時的選擇：改用新帳號的雲端資料（先清掉本機舊資料）、把本機資料合併進新帳號、取消登入 */
+export type AccountChoice = 'useCloud' | 'merge' | 'cancel'
+
+/**
+ * 這台裝置最近一次同步的 Google 帳號（帳號唯一識別 sub，不含姓名或 Email）。
+ * 存在 localStorage（acacia 開頭：「刪除所有資料」「登出並清除本機資料」會一起清掉）；登出時保留，
+ * 下次換別的帳號登入才能提醒，避免共用電腦把前一個人的資料混進新帳號。
+ */
+export const LAST_ACCOUNT_KEY = 'acacia_last_account'
+export function lastAccount(): string | null {
+  try {
+    return localStorage.getItem(LAST_ACCOUNT_KEY)
+  } catch {
+    return null
+  }
+}
+function rememberAccount(sub: string | undefined) {
+  if (!sub) return
+  try {
+    localStorage.setItem(LAST_ACCOUNT_KEY, sub)
+  } catch {
+    /* 無痕模式等情況可忽略：只是少了換帳號提醒 */
+  }
+}
+
+/** 本機是否有使用者自己的資料（範例資料不更新 updatedAt，只有範例時不算） */
+export function hasLocalData(d: AppData): boolean {
+  if (!d.updatedAt) return false
+  return [d.events, d.tasks, d.shopping, d.places, d.reminders, d.archives, d.subscriptions, d.inventory, d.recurring].some((list) => list.length > 0)
+}
+
+/** 是否要先問使用者：上次同步的是另一個帳號，而且本機有資料。第一次登入（沒有紀錄）或同一個帳號都不打擾 */
+export function needsAccountChoice(sub: string | undefined, last: string | null, local: AppData): boolean {
+  return !!sub && !!last && sub !== last && hasLocalData(local)
+}
 
 interface SyncState {
   status: SyncStatus
@@ -26,6 +65,8 @@ interface SyncState {
   reauthorize: () => Promise<void>
   disconnect: () => Promise<void>
   push: () => Promise<void>
+  /** 換帳號時使用者的選擇（status 為 accountChoice 時才有作用） */
+  resolveAccountChoice: (choice: AccountChoice) => Promise<void>
 }
 
 /** 等 IndexedDB 的本機資料載入完成，避免把尚未載入的空資料當成本機版本 */
@@ -37,6 +78,11 @@ let pushing = false
 /** 上傳期間又有修改：上傳完成後再同步一次，修改才不會漏掉 */
 let pushAgain = false
 let applyingRemote = false
+/**
+ * 等使用者選擇怎麼處理換帳號時，新帳號的權杖先放在這裡，不放進 store：
+ * 自動上傳只看 store 的 token，在使用者決定之前，本機的任何修改都不會被合併進新帳號
+ */
+let pendingLogin: { token: string; profile: GoogleProfile } | null = null
 
 /**
  * 跟雲端同步一次（登入與每次上傳都走這裡）：
@@ -143,12 +189,12 @@ export const useSyncStore = create<SyncState>()((set, get) => {
       const { token } = stored ?? (await signIn({ consent: mode === 'consent' }))
       const profile = await fetchProfile(token)
       if (!profile) throw new Error('profile')
-      set({ token, profile, status: 'syncing' })
-
-      const fileId = await syncSafely(token, null)
-      set({ fileId, status: 'synced', lastSyncedAt: Date.now(), pending: false })
-      // 通知其他視窗：登入的是哪個帳號（不同帳號的視窗會自動停止同步，避免混寫）
-      broadcast({ type: 'signed-in', account: profile.sub })
+      // 換了一個帳號、本機又有資料：先暫停，請使用者選擇（AccountSwitchDialog）
+      if (needsAccountChoice(profile.sub, lastAccount(), useAppStore.getState().exportData())) {
+        pendingLogin = { token, profile }
+        return set({ status: 'accountChoice', profile })
+      }
+      await finishLogin(token, profile)
     } catch (e) {
       console.error('Drive 同步失敗', e)
       if (needsPermission(e)) return markNeedsPermission()
@@ -156,6 +202,16 @@ export const useSyncStore = create<SyncState>()((set, get) => {
       if (mode === 'consent' && prevStatus === 'needsPermission') return set({ status: 'needsPermission' })
       set({ status: get().token ? 'error' : 'signedOut' })
     }
+  }
+
+  /** 開始同步這個帳號；成功後記下這台裝置綁定的帳號，並通知其他視窗 */
+  const finishLogin = async (token: string, profile: GoogleProfile) => {
+    set({ token, profile, status: 'syncing' })
+    const fileId = await syncSafely(token, null)
+    set({ fileId, status: 'synced', lastSyncedAt: Date.now(), pending: false })
+    rememberAccount(profile.sub)
+    // 通知其他視窗：登入的是哪個帳號（不同帳號的視窗會自動停止同步，避免混寫）
+    broadcast({ type: 'signed-in', account: profile.sub })
   }
 
   return {
@@ -173,10 +229,36 @@ export const useSyncStore = create<SyncState>()((set, get) => {
 
     disconnect: async () => {
       clearTimeout(pushTimer)
+      // 換帳號確認中就登出：撤銷暫存的新帳號權杖
+      const waiting = pendingLogin
+      pendingLogin = null
+      if (waiting) await signOut(waiting.token)
       await signOut(get().token)
       set({ status: 'signedOut', profile: null, token: null, fileId: null, lastSyncedAt: null, pending: false })
       // 其他開著的視窗也停止同步（共用電腦登出後不會有視窗繼續用舊帳號上傳）
       broadcast({ type: 'signed-out' })
+    },
+
+    resolveAccountChoice: async (choice) => {
+      const login = pendingLogin
+      if (!login || get().status !== 'accountChoice') return
+      pendingLogin = null
+      if (choice === 'cancel') {
+        await signOut(login.token)
+        return set({ status: 'signedOut', profile: null, token: null, fileId: null, lastSyncedAt: null, pending: false })
+      }
+      try {
+        if (choice === 'useCloud') {
+          // 先清掉這台裝置上舊帳號的資料與快照（不碰任何雲端），再改用新帳號的雲端資料
+          const { clearAccountData } = await import('./deleteAllData')
+          await clearAccountData()
+        }
+        await finishLogin(login.token, login.profile)
+      } catch (e) {
+        console.error('Drive 同步失敗', e)
+        if (needsPermission(e)) return markNeedsPermission()
+        set({ status: get().token ? 'error' : 'signedOut' })
+      }
     },
 
     /** 上傳本機修改：先下載雲端合併（另一台裝置的修改不會被蓋掉），再上傳合併結果 */

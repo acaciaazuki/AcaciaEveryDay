@@ -7,7 +7,8 @@ import { useBackupStore } from './useBackupStore'
 import { useConsentStore } from './useConsentStore'
 import { kv } from '../adapters/kv'
 import { useSyncStore } from './useSyncStore'
-import { whileClearing } from './crossWindow'
+import { STATE_KEY, whileClearing } from './crossWindow'
+import { webStorage } from '../adapters/storage'
 
 /** ACACIA 在 Google Drive 應用程式專用資料夾裡會用到的所有檔案（含舊版網站的同步檔、已移除的共享行事曆同步檔） */
 export const CLOUD_FILES = [DRIVE_FILE, BACKUP_DRIVE_FILE, SPACES_DRIVE_FILE, LEGACY_DRIVE_FILE] as const
@@ -54,6 +55,21 @@ export async function clearDeviceData() {
     clearLocalPrefs()
     await clearOfflineCache()
     await useConsentStore.getState().reset()
+  })
+}
+
+/**
+ * 換帳號時「改用新帳號的雲端資料」：只清掉這台裝置上舊帳號的主資料與自動備份快照（不碰雲端）。
+ * 使用條款同意紀錄、語言等偏好設定與登入狀態都保留。清除期間凍結所有視窗的寫入，其他視窗清完後重新載入。
+ */
+export async function clearAccountData() {
+  await whileClearing(async () => {
+    await webStorage.removeItem(STATE_KEY)
+    await kv('state').del('acacia-spaces')
+    await clearBackups()
+    await kv('spacesBackups').clear()
+    useBackupStore.getState().reset()
+    useAppStore.setState(emptyAppData())
   })
 }
 

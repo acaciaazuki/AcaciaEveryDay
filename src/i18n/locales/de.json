@@ -516,7 +516,17 @@
     "signOutClearHint": "Für gemeinsam genutzte Computer: löscht Termine, Aufgaben, Ausgaben, Snapshots, Einstellungen und den Offline-Cache auf diesem Computer.",
     "signOutClearConfirm": "Abmelden und alle ACACIA-Daten auf diesem Computer löschen? Deine Cloud-Daten bleiben erhalten und lassen sich auf deinem eigenen Gerät nach der Anmeldung zurückholen.",
     "signOutClearConfirmUnsynced": "Einige Änderungen sind noch nicht synchronisiert und gehen verloren. Abmelden und alle ACACIA-Daten auf diesem Computer löschen?",
-    "signOutClearing": "Wird gelöscht…"
+    "signOutClearing": "Wird gelöscht…",
+    "accountChoice": "Anderes Konto – wähle, was mit den Daten auf diesem Gerät passieren soll",
+    "accountSwitch": {
+      "title": "Mit einem anderen Google-Konto angemeldet",
+      "intro": "„{{name}}“ ist nicht das Konto, mit dem dieses Gerät zuletzt synchronisiert hat, und auf dem Gerät sind noch Daten. Damit Termine, Aufgaben und Ausgaben einer anderen Person nicht in dieses Konto geraten, ist die Synchronisierung pausiert. Was möchtest du tun?",
+      "useCloud": "Cloud-Daten des neuen Kontos verwenden (zuerst die Daten des vorherigen Kontos auf diesem Gerät löschen)",
+      "useCloudHint": "Für gemeinsam genutzte Computer: löscht die alten Daten und Snapshots auf diesem Gerät. Die Cloud-Daten des vorherigen Kontos bleiben unverändert.",
+      "merge": "Aktuelle Daten dieses Geräts in das neue Konto übernehmen",
+      "mergeHint": "Wenn du die App bisher offline genutzt hast oder deine Daten in dieses Konto umziehen möchtest.",
+      "cancel": "Anmeldung abbrechen"
+    }
   },
   "colors": {
     "text": {

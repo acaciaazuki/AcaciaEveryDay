@@ -58,4 +58,40 @@ describe('待辦新欄位的向後相容', () => {
     expect(merged.tasks[0]).toMatchObject({ title: '原本', deletedAt: 2000 })
     expect(merged.syncMeta!.del).toEqual({})
   })
+
+  describe('細項時間戳（subtasks[].t）與 removedSubtasks：舊資料安全降級', () => {
+    const oldTask = { id: 'o', title: '舊版的待辦', loc: '', date: '', time: '', done: false, subtasks: [{ id: 's1', title: '舊細項', done: true }] }
+
+    it('舊版備份或雲端檔沒有這兩個欄位：照常讀入，不補空欄位', () => {
+      const t = migrate(base([oldTask])).tasks[0]
+      expect(t.subtasks).toEqual([{ id: 's1', title: '舊細項', done: true }])
+      expect(t.subtasks![0].t).toBeUndefined()
+      expect(t.removedSubtasks).toBeUndefined()
+    })
+
+    it('格式壞掉時當作沒有，不讓整份資料讀取失敗（雲端與匯入走 Zod，本機讀回走 sanitize）', () => {
+      const bad = { ...oldTask, removedSubtasks: 'oops', subtasks: [{ id: 's1', title: '舊細項', done: true, t: -5 }, { id: 's2', title: '時間是字串', done: false, t: 'x' }] }
+      const parsed = migrate(base([bad])).tasks[0]
+      expect(parsed.removedSubtasks).toBeUndefined()
+      expect(parsed.subtasks!.map((s) => s.t)).toEqual([undefined, undefined])
+      const local = (sanitizeTasks([bad]) as Record<string, unknown>[])[0]
+      expect(local.removedSubtasks).toBeUndefined()
+      expect((local.subtasks as Record<string, unknown>[]).map((s) => s.t)).toEqual([undefined, undefined])
+      expect((sanitizeTasks([{ ...oldTask, removedSubtasks: ['s9', 3] }]) as Record<string, unknown>[])[0].removedSubtasks).toBeUndefined()
+    })
+
+    it('新舊格式混合的兩台裝置也能合併：舊版那邊的細項沒有時間戳時當作 0', () => {
+      const now = Date.now()
+      const oldDevice: AppData = { ...base([oldTask]), updatedAt: 100, syncMeta: { base: 0, t: { 'tasks:o': 100 }, del: {} } } as AppData
+      const newDevice: AppData = {
+        ...base([{ ...oldTask, title: '新版改名', subtasks: [{ id: 's1', title: '舊細項', done: true }, { id: 's2', title: '新版加的', done: false, t: 200 }], removedSubtasks: ['gone'] }]),
+        updatedAt: 200,
+        syncMeta: { base: 0, t: { 'tasks:o': 200 }, del: {} },
+      } as AppData
+      for (const merged of [mergeAppData(oldDevice, newDevice, now), mergeAppData(newDevice, oldDevice, now)]) {
+        expect(merged.tasks[0].title).toBe('新版改名')
+        expect(merged.tasks[0].subtasks!.map((s) => s.title)).toEqual(['舊細項', '新版加的'])
+      }
+    })
+  })
 })

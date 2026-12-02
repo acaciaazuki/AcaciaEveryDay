@@ -61,6 +61,7 @@ describe('登出並清除這台電腦上的所有本機資料（共用電腦）'
     localStorage.setItem('acacia_lang', 'ja')
     localStorage.setItem('acacia_tasks_done_open', '1')
     localStorage.setItem('unrelated', 'keep')
+    localStorage.setItem('acacia_last_account', 'user-1')
     sessionStorage.setItem('acacia_next_g_token', '{"token":"tok"}')
     useSyncStore.setState({ token: 'tok', status: 'synced', profile: { name: 'QQ' } })
     useAppStore.getState().addTask({ title: '私人待辦', loc: '', date: '', time: '' })
@@ -81,6 +82,8 @@ describe('登出並清除這台電腦上的所有本機資料（共用電腦）'
     expect(localStorage.getItem('acacia_lang')).toBeNull()
     expect(localStorage.getItem('acacia_tasks_done_open')).toBeNull()
     expect(localStorage.getItem('unrelated')).toBe('keep')
+    // 這台裝置綁定的帳號紀錄也清掉：下一個人登入時不會被當成換帳號
+    expect(localStorage.getItem('acacia_last_account')).toBeNull()
     expect(sessionStorage.getItem('acacia_next_g_token')).toBeNull()
     // 只刪本站的離線快取
     expect([...cacheLeft]).toEqual(['other-site-cache'])

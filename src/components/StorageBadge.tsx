@@ -13,6 +13,7 @@ const KEY: Record<SyncStatus, 'local' | 'cloud' | 'paused'> = {
   synced: 'cloud',
   error: 'paused',
   needsPermission: 'paused',
+  accountChoice: 'paused',
 }
 
 /**

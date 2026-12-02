@@ -516,7 +516,17 @@
     "signOutClearHint": "適合共用電腦：清空這台電腦上的行程、待辦、記帳、快照、偏好設定與離線快取。",
     "signOutClearConfirm": "要登出並清除這台電腦上的所有 ACACIA 資料嗎？雲端上的資料會保留，之後在自己的裝置登入就能取回。",
     "signOutClearConfirmUnsynced": "目前還有修改沒有同步到雲端，清除後這些修改會消失。確定要登出並清除這台電腦上的所有 ACACIA 資料嗎？",
-    "signOutClearing": "正在清除…"
+    "signOutClearing": "正在清除…",
+    "accountChoice": "換了帳號，請選擇這台裝置的資料要怎麼處理",
+    "accountSwitch": {
+      "title": "登入了不同的 Google 帳號",
+      "intro": "「{{name}}」跟這台裝置上次同步的帳號不同，而這台裝置上還有資料。為了避免把別人的行程、待辦與記帳混進這個帳號，同步先暫停，請選擇：",
+      "useCloud": "改用新帳號的雲端資料（先清除這台裝置上的舊帳號資料）",
+      "useCloudHint": "適合共用電腦：清掉這台裝置上的舊資料與快照，舊帳號雲端上的資料不受影響。",
+      "merge": "將這台裝置目前的資料合併進新帳號",
+      "mergeHint": "適合原本離線使用，或想把資料搬到這個帳號。",
+      "cancel": "取消登入"
+    }
   },
   "colors": {
     "text": {

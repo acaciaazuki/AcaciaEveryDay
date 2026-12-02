@@ -516,7 +516,17 @@
     "signOutClearHint": "Pour un ordinateur partagé : efface les événements, tâches, dépenses, instantanés, préférences et le cache hors ligne de cet ordinateur.",
     "signOutClearConfirm": "Se déconnecter et effacer toutes les données ACACIA de cet ordinateur ? Vos données cloud sont conservées : connectez-vous sur votre appareil pour les retrouver.",
     "signOutClearConfirmUnsynced": "Certaines modifications ne sont pas encore synchronisées et seront perdues. Se déconnecter et effacer toutes les données ACACIA de cet ordinateur ?",
-    "signOutClearing": "Effacement…"
+    "signOutClearing": "Effacement…",
+    "accountChoice": "Compte différent : choisissez quoi faire des données de cet appareil",
+    "accountSwitch": {
+      "title": "Connexion avec un autre compte Google",
+      "intro": "« {{name}} » n’est pas le compte synchronisé la dernière fois sur cet appareil, qui contient encore des données. Pour ne pas mêler les événements, tâches et dépenses de quelqu’un d’autre à ce compte, la synchronisation est en pause. Que souhaitez-vous faire ?",
+      "useCloud": "Utiliser les données cloud du nouveau compte (effacer d’abord les données de l’ancien compte sur cet appareil)",
+      "useCloudHint": "Pour un ordinateur partagé : efface les anciennes données et instantanés de cet appareil. Les données cloud de l’ancien compte ne sont pas touchées.",
+      "merge": "Fusionner les données actuelles de cet appareil dans le nouveau compte",
+      "mergeHint": "Si vous utilisiez l’application hors ligne, ou pour déplacer vos données vers ce compte.",
+      "cancel": "Annuler la connexion"
+    }
   },
   "colors": {
     "text": {

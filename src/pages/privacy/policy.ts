@@ -103,7 +103,7 @@ const zhTW: PolicyDoc = {
           list: [
             '主要資料存在你瀏覽器的 IndexedDB（資料庫名稱 acacia-next）。',
             '自動備份快照存在另一個 IndexedDB 資料庫（acacia-backups），最多保留最近 7 份，較舊的自動刪除。',
-            '小型偏好設定存在 localStorage；Google 存取權杖存在 sessionStorage（見 2.1）。',
+            '小型偏好設定存在 localStorage；Google 存取權杖存在 sessionStorage（見 2.1）。localStorage 也會記下這台裝置最近一次同步的 Google 帳號識別碼（不含姓名或 Email），用來在換另一個帳號登入時先提醒你，避免把不同人的資料混在一起；「刪除所有資料」或「登出並清除本機資料」時一併刪除。',
             '離線快取：網頁版會用瀏覽器的 Cache Storage 保存本站的程式檔案（網頁、程式碼、樣式與圖示），讓沒有網路時也能開啟。快取裡沒有你的任何資料，也不會快取與 Google 或地點搜尋服務之間的連線內容。',
           ],
         },
@@ -285,7 +285,7 @@ const ja: PolicyDoc = {
           list: [
             '主なデータはブラウザの IndexedDB（データベース名 acacia-next）に保存します。',
             '自動バックアップのスナップショットは別の IndexedDB データベース（acacia-backups）に、最新 7 件まで保存し、古いものは自動的に削除します。',
-            '小さな設定は localStorage に、Google のアクセストークンは sessionStorage に保存します（2.1 参照）。',
+            '小さな設定は localStorage に、Google のアクセストークンは sessionStorage に保存します（2.1 参照）。localStorage には、この端末が前回同期した Google アカウントの識別子（名前やメールアドレスは含みません）も記録し、別のアカウントでログインしたときに、異なる人のデータが混ざらないよう先に確認するために使います。「すべてのデータを削除」または「ログアウトしてローカルデータを消去」で一緒に削除されます。',
             'オフラインキャッシュ：ウェブ版はオフラインでも開けるよう、ブラウザの Cache Storage に本サービスのプログラムファイル（ページ、コード、スタイル、アイコン）を保存します。キャッシュにはあなたのデータは一切含まれず、Google や場所検索サービスとの通信内容もキャッシュしません。',
           ],
         },
@@ -467,7 +467,7 @@ const en: PolicyDoc = {
           list: [
             'Your main data is stored in the browser’s IndexedDB (database name acacia-next).',
             'Automatic backup snapshots are stored in a separate IndexedDB database (acacia-backups). Up to the 7 most recent are kept; older ones are deleted automatically.',
-            'Small preferences are stored in localStorage, and the Google access token in sessionStorage (see 2.1).',
+            'Small preferences are stored in localStorage, and the Google access token in sessionStorage (see 2.1). localStorage also keeps the identifier of the Google account this device last synced with (not your name or email), so we can ask you first when a different account signs in and avoid mixing different people’s data. It is deleted by “Delete all data” or “Sign out and erase local data”.',
             'Offline cache: so the web version can open without a connection, the browser’s Cache Storage keeps the Service’s program files (pages, code, styles and icons). The cache contains none of your data, and nothing exchanged with Google or the place-search service is cached.',
           ],
         },

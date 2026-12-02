@@ -516,7 +516,17 @@
     "signOutClearHint": "For shared computers: erases events, tasks, expenses, snapshots, preferences and the offline cache on this computer.",
     "signOutClearConfirm": "Sign out and erase all ACACIA data on this computer? Your cloud data is kept, so you can get it back by signing in on your own device.",
     "signOutClearConfirmUnsynced": "Some changes have not synced to the cloud yet and will be lost. Sign out and erase all ACACIA data on this computer?",
-    "signOutClearing": "Erasing…"
+    "signOutClearing": "Erasing…",
+    "accountChoice": "Different account — choose what to do with the data on this device",
+    "accountSwitch": {
+      "title": "Signed in with a different Google account",
+      "intro": "“{{name}}” is not the account this device last synced with, and this device still has data. To keep someone else’s events, tasks and expenses out of this account, syncing is paused. What would you like to do?",
+      "useCloud": "Use the new account’s cloud data (erase the previous account’s data on this device first)",
+      "useCloudHint": "For shared computers: erases the old data and snapshots on this device. The previous account’s cloud data is not affected.",
+      "merge": "Merge this device’s current data into the new account",
+      "mergeHint": "If you used the app offline before, or want to move your data to this account.",
+      "cancel": "Cancel sign-in"
+    }
   },
   "colors": {
     "text": {
