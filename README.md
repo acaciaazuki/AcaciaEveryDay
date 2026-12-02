@@ -31,9 +31,10 @@
 - **順手完成（Quick Tasks）**：隨時記下腦中閃過的小事，零阻力快速登錄。
 
 ### 2. ▦ 行事曆（Calendar）
-- **柔和月曆**：跨日與跨午夜行程、批次建立日常行程、國定假日匯入（含補假與補班），購物記帳依日期連動顯示。
+- **柔和月曆**：跨日與跨午夜行程、週期重複行程（每天／每週／每月／每年）、批次建立與批次管理日常行程（可批次修改時間、顏色、圖示並支援一鍵復原）、國定假日匯入（含補假與補班），購物記帳依日期連動顯示。
+- **可愛生活小圖示**：月曆行程膠囊標籤與國定假日一樣在標題前顯示可愛圖示；未手動指定時會依標題關鍵字自動對應（起床、睡覺、午休、上學、上班、基金會／志工等 16 款軟粉彩圖示），也可在新增、編輯、批次新增與批次管理中一鍵挑選圖示、輸入自訂 Emoji（相容常見 Lucide 圖示名稱）或設為「無圖示」。
 - **純個人、保護隱私**：只有你自己的行事曆，行程與忙碌時段不會分享給任何人。（早期版本的共享空間與忙碌時段同步已整個移除，見下方「已移除的共享行事曆」。）
-- **視覺客製化與資料出口**：自訂文字色與卡片背景色、「最近刪除」30 天可還原，以及標準 `.ics` 行事曆匯出。
+- **視覺客製化與資料進出口**：自訂文字色與卡片背景色、「最近刪除」30 天可還原，以及標準 `.ics` 行事曆匯入與匯出。
 
 ### 3. ☑ 稍後辦（Tasks）
 - **無壓力任務整理**：記錄名稱、地點、預定日期時間、預估時長、細項清單（Checklist）與重複週期（每天／每週／每月，完成後自動建立下一期）。
@@ -46,6 +47,7 @@
 - **插畫分類圖示**：飲食、服飾、居住、交通、教育、休閒、股票、貸款、保險等，「其他」可以自訂類別名稱。
 - **購物清單**：待購／已購打勾、商店與金額、數量與單價、多幣別；買到的用品自動補進庫存。
 - **週期固定支出**：手機月費、分期付款等範本，每期一鍵批次帶入。
+- **CSV 報表匯出**：當期或歷史歸檔週期的支出明細可匯出為 `.csv` 檔案（含 UTF-8 BOM，Excel 直接開啟不亂碼，並內建試算表公式注入防護）。
 
 ### 5. ⌖ 最愛地點（Saved Places）
 - **多類別生活書籤**：餐廳、咖啡廳、甜點店、飲料店、診所、超商、書店、服飾店、公園、景點、學校、市集等。
@@ -84,7 +86,7 @@
 - **狀態與離線儲存**：Zustand + persist，網頁版存 IndexedDB、iOS App 存檔案；每筆紀錄的修改時間（`syncMeta`）用於逐筆合併；完整 JSON 匯出／匯入備份與自動快照
 - **身分驗證與雲端同步**：Google Identity Services（OAuth 2.0）+ Google Drive API（`appDataFolder`），無後端跨裝置同步
 - **地點搜尋**：經 Cloudflare Worker Proxy 查詢 Google Places API；導航直接開啟 Google 地圖連結（沒有內嵌地圖）
-- **部署與邊緣設定**：Cloudflare Pages，`_headers` 設定 `nosniff`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、COOP（`same-origin-allow-popups`，Google 登入彈窗需要）、內容安全政策（CSP，白名單見下方「部署」）與快取規則
+- **部署與邊緣設定**：Cloudflare Pages，`_headers` 設定 HSTS（`Strict-Transport-Security`）、`nosniff`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、CORP（`same-origin`）、COOP（`same-origin-allow-popups`，Google 登入彈窗需要）、內容安全政策（CSP，白名單見下方「部署」）與快取規則
 - **離線 App Shell**：建置時產生 Service Worker（`dist/sw.js`），只快取本站程式檔案，不碰任何外部連線與使用者資料
 
 ---
@@ -145,24 +147,39 @@ VITE_SUPPORT_EMAIL=you@example.com
 - `VITE_*` 會被打包進前端程式碼，任何人都看得到，**只能放公開設定，不可以放任何密鑰**。
 - 部署到 Cloudflare Pages 時另外要設 `NODE_VERSION` = `22`（見下方「部署」）。
 
-## 🗂 稍後辦的資料欄位
+## 🗂 行事曆與稍後辦的資料欄位
 
-待辦（`taskSchema`）在原本的標題、地點、日期、時間、完成、顏色之外，新增的欄位全部選填，舊資料不用遷移：
+所有擴充欄位皆為選填，舊資料不用遷移，且讀取時若個別欄位格式異常會安全回退為預設值（`.catch(undefined)`），不會導致整份資料載入失敗。
+
+### 行事曆行程（`eventSchema`）
+
+在基本的標題、日期（`dateISO`）、起訖時間（`start`／`end`）、備註與卡片顏色之外，支援以下選填欄位：
+
+| 欄位 | 說明 |
+| --- | --- |
+| `endDateISO?` | 跨日行程的結束日（`YYYY-MM-DD`）；未填或空字串代表單日行程（跨午夜與跨日展開見 `src/core/span.ts`） |
+| `icon?` | 行程小圖示：未設定時依標題關鍵字自動匹配；支援 16 組內建圖示代碼（`wake`、`sleep`、`study`、`work`、`rest`、`volunteer` 等）、常見 Lucide 圖示名稱、自訂 Emoji 字元，或 `'none'`（明確不顯示圖示）。驗證與對應邏輯在 `src/core/eventIcons.ts` |
+| `recurrence?` | `none`／`daily`／`weekly`／`monthly`／`yearly`。查詢指定日期或月份時動態展開週期行程（每月遇到沒有的日期自動取月底，閏年 2/29 平年取 2/28，見 `src/core/calendar.ts`） |
+| `deletedAt?` | 移到「最近刪除」的時間（毫秒）。滿 30 天由 `src/core/trash.ts` 自動永久清除 |
+
+### 稍後辦待辦（`taskSchema`）
+
+在原本的標題、地點、日期、時間、完成、顏色之外，支援以下選填欄位：
 
 | 欄位 | 說明 |
 | --- | --- |
 | `durationMinutes?` | 預估時長（1–1440 分鐘）。有時間但沒時長時，今天頁以 30 分鐘計算 |
-| `subtasks?` | 細項清單 `{ id, title, done }[]` |
+| `subtasks?` | 細項清單 `{ id, title, done, t? }[]`（`t` 為單項修改時間，供多裝置離線逐項合併） |
 | `recurrence?` | `none`／`daily`／`weekly`／`monthly`。完成時依原本的預定日期推算下一期（每月遇到沒有的日期用月底；逾期很久才完成時推到今天或之後，不會一次補出好幾期），複製標題、地點、顏色、時長與細項（細項重置為未完成） |
-| `nextId?` | 自動建立的下一期 id，取消再勾選時不會重複建立 |
+| `nextId?` | 自動建立的下一期 id，取消再勾選時不會重複建立；多裝置離線各自完成同一筆週期待辦時，合併後也會自動去重 |
 | `deletedAt?` | 移到回收桶的時間（毫秒，跟行程的「最近刪除」同格式）。滿 30 天由 `purgeExpiredDeletedTasks` 自動清除 |
 
-純函式集中在 `src/core/tasks.ts`（逾期重排、重複週期、回收桶、今天頁時段計算），對比度工具在 `src/core/contrast.ts`（`getContrastRatio`、`suggestTextColor`）。
+純函式集中在 `src/core/calendar.ts`、`src/core/eventIcons.ts`、`src/core/ics.ts` 與 `src/core/tasks.ts`（逾期重排、重複週期、回收桶、今天頁時段計算），對比度工具在 `src/core/contrast.ts`（`getContrastRatio`、`suggestTextColor`）。
 
 ## 🔒 隱私權政策
 
-- 線上版：<https://acaciaeveryday.pages.dev/privacy>（繁中／日文／英文；韓、法、德介面顯示英文版）
-- 全文：`src/pages/privacy/policy.ts`。改到儲存、同步或對外連線時要一起檢查，內容有變更時依 `src/core/consent.ts` 的說明更新 `PRIVACY_VERSION`
+- 線上版：<https://acaciaeveryday.pages.dev/privacy>（完整支援繁中／日文／英文／韓文／法文／德文 6 種語言）
+- 全文：`src/pages/privacy/policy.ts` 與 `src/pages/privacy/policyExtra.ts`。改到儲存、同步或對外連線時要一起檢查，內容有變更時依 `src/core/consent.ts` 的說明更新 `PRIVACY_VERSION`
 
 ## 授權
 
@@ -203,12 +220,12 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 
 ## 隱私權政策、自動備份與刪除資料
 
-- 隱私權政策（繁中／日文／英文）：側邊欄與設定頁底部的小連結點了跳出面板（`src/components/PrivacyDialog.tsx`）；公開網址 `/privacy` 打開時以今天頁為背景自動跳出同一個面板，全文在 `src/pages/privacy/policy.ts`。改到儲存、同步、定位或第三方服務時要一起更新，並改 `PRIVACY_VERSION`（見下方）；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。三種語言的章節與段落結構由測試檢查是否一致。支援信箱的正式地址是 **acacia.qiqi@gmail.com**（程式預設值，不設定環境變數也會使用它）；只有要換信箱時才需要設定 `VITE_SUPPORT_EMAIL`。
+- 隱私權政策（繁中／日文／英文／韓文／法文／德文 6 種語言）：側邊欄與設定頁底部的小連結點了跳出面板（`src/components/PrivacyDialog.tsx`）；公開網址 `/privacy` 打開時以今天頁為背景自動跳出同一個面板，全文在 `src/pages/privacy/policy.ts` 與 `src/pages/privacy/policyExtra.ts`。改到儲存、同步、定位或第三方服務時要一起更新，並改 `PRIVACY_VERSION`（見下方）；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。六種語言的章節與段落結構由測試檢查是否一致。支援信箱的正式地址是 **acacia.qiqi@gmail.com**（程式預設值，不設定環境變數也會使用它）；只有要換信箱時才需要設定 `VITE_SUPPORT_EMAIL`。
 - 使用前同意：第一次使用、或隱私權政策／第三方授權清單改版時，以全螢幕面板（`src/components/ConsentGate.tsx`）擋住整個 App，只能按「同意並開始使用」進入；沒有關閉鈕，Esc、點背景都關不掉，按「不同意」只會顯示說明、仍然擋住。同意前不啟動 Google 登入、定位、自動備份與同步。`/privacy` 網址在同意前一樣顯示政策全文。同意紀錄（版本、時間）存在本機 IndexedDB 的 `acacia-consent`，不跟 Drive 同步、不放進備份，清除瀏覽器資料或「刪除所有資料」後會再次詢問。
   - 隱私權政策改版：只要把 `src/core/consent.ts` 的 `PRIVACY_VERSION` 改成當天日期；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。
   - 第三方授權清單：套件升級不會自動要求重新同意；需要時把 `src/core/consent.ts` 的 `LICENSES_VERSION` 改成當天日期。
-- 自動備份：開啟網站與資料變動後，距上次超過 12 小時就在背景建立快照，存在 IndexedDB 的 `acacia-backups`（最多 7 份）；已登入時另外上傳到 Drive 的 `acacia_backup_v2.json`，不動同步檔。邏輯在 `src/core/backup.ts` 與 `src/store/useBackupStore.ts`。
-- 匯出：設定頁「資料備份與搬家」可以「匯出 JSON」（完整資料，可再匯入）與「匯出行事曆（.ics）」（我的行事曆的行程，不含最近刪除，可匯入 Apple 行事曆、Google 日曆、Outlook）。
+- 自動備份：開啟網站與資料變動後，距上次超過 12 小時就在背景建立快照，存在 IndexedDB 的 `acacia-backups`（最多 7 份）；已登入時另外上傳到 Drive 的 `acacia_backup_v2.json`，不動同步檔，且可在設定頁直接從雲端備份槽一鍵還原。邏輯在 `src/core/backup.ts` 與 `src/store/useBackupStore.ts`。
+- 匯入與匯出：設定頁「資料備份與搬家」支援「匯出／匯入 JSON」（完整資料備份）與「匯入／匯出行事曆（.ics）」（`src/core/ics.ts`，可匯入外部日曆行程，或將個人行程匯出至 Apple 行事曆、Google 日曆、Outlook）；記帳頁另支援匯出 `.csv` 支出明細報表（`src/core/csv.ts`，含 UTF-8 BOM 與試算表公式防護）。
 - 最近刪除與回收桶（30 天）：刪除的行程先放進行事曆頁的「最近刪除」、刪除的待辦先放進稍後辦頁底部的「回收桶」，30 天內可以還原，之後自動永久刪除（App 啟動、同步合併後、打開「最近刪除」或稍後辦頁面時清理；`src/core/trash.ts`、`src/core/tasks.ts` 的 `purgeExpiredDeletedTasks`）。
 - 設定頁「刪除所有資料」：刪除 Drive 上的 ACACIA 檔案（已登入時）、登出，並清空本機資料、快照與離線快取（`src/store/deleteAllData.ts`）。
 - 登出時的「登出並清除這台電腦上的所有本機資料」：撤銷 Google 授權並清空本機（同上），但**不刪雲端檔案**，適合共用電腦（`signOutAndClearDevice`）。
@@ -237,7 +254,8 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 - **先拉後推與衝突重試：**每次同步（登入、自動上傳、恢復連線、切回視窗）一定「拉取雲端 → 逐筆合併 → 上傳」。Drive API v3 沒有 etag／`If-Match`，所以改用檔案的 `version` 欄位做樂觀鎖：下載時記下版本，上傳前再讀一次，不一樣（或伺服器回 412）就重新拉取合併再上傳，最多 3 次（`src/adapters/drive.ts`、`src/store/useSyncStore.ts`）。這是先讀再寫的檢查，兩台裝置在同一瞬間上傳仍有極短的空窗
 - **恢復連線自動同步：**`online` 事件觸發同步；離線時的修改記為「待同步」，稍後辦頁的狀態徽章顯示「離線編輯中（恢復連線後自動合併）」
 - **同一個視窗換 Google 帳號：**這台裝置記下最近一次同步的帳號識別（`acacia_last_account`，只有 Google 的 `sub`，不含姓名或 Email；清除本機資料時一併刪除）。換另一個帳號登入、而本機又有資料時，同步先暫停，請使用者選「改用新帳號的雲端資料（先清除這台裝置上的舊帳號資料）」或「將這台裝置目前的資料合併進新帳號」；等待選擇時新帳號的權杖不交給同步，期間的修改不會被合併進去。第一次從純離線登入（沒有紀錄）、或同一個帳號，照原本流程直接合併
-- **待辦細項逐項合併：**同一筆待辦在兩台裝置都被修改時，標題等欄位取較新的，細項逐項取較新的（每個細項有自己的修改時間），刪掉的細項記在 `removedSubtasks`，不會復活
+- **待辦細項逐項合併與週期待辦去重：**同一筆待辦在兩台裝置都被修改時，標題等欄位取較新的，細項逐項取較新的（每個細項有自己的修改時間），刪掉的細項記在 `removedSubtasks`，不會復活；若兩台裝置離線時各自完成了同一筆週期待辦，合併時會自動去重多出來的下一期副本
+- **雲端重複同步檔自動清理：**若兩台裝置初次同步時剛好在 Drive `appDataFolder` 各自建立了同名 `acacia_data_v2.json`，後續同步會自動保留最新主檔並清理重複副本
 - **時鐘偏差保護：**本機記下的修改時間至少比目前看到的版本大 1，另一台裝置時鐘比較快時，這台的新修改仍然勝出
 - **自動清理用弱刪除標記：**回收桶、最近刪除滿 30 天的清理，刪除標記的時間用那筆紀錄最後修改的時間；另一台裝置離線期間還原了它，同步後還原勝出
 - **刪除標記保留 180 天**（`TOMBSTONE_TTL`），之後清掉，修改紀錄不會無限長大；離線超過 180 天的裝置，刪掉的資料可能會再出現
@@ -265,6 +283,8 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 ## 資料夾
 
 ```
+.agents/
+  rules/      AI 代理開發與文件自動同步規則（Antigravity Workspace Rules）
 scripts/      產生授權清單、網站圖示、國定假日資料的指令稿（npm run licenses / icons / holidays）
 src/
   app/        路由與 Layout（桌面側欄 / 手機底部導覽）
@@ -296,7 +316,7 @@ src/
 
 `public/_headers` 設定回應標頭（`src/app/headers.test.ts` 會檢查必要的設定還在）：
 
-- **安全：**`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options: DENY`（不能被其他網站嵌入）、`Permissions-Policy`（定位只給本站，用不到的權限關閉）
+- **安全：**`Strict-Transport-Security`（HSTS 強制 HTTPS）、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options: DENY`（不能被其他網站嵌入）、`Cross-Origin-Resource-Policy: same-origin`、`Permissions-Policy`（定位只給本站，用不到的權限關閉）
 - **Google 登入：**`Cross-Origin-Opener-Policy` 必須是 `same-origin-allow-popups`，改成 `same-origin` 會讓登入彈出視窗無法回傳結果
 - **快取：**只有檔名含雜湊的 `/assets/*` 長期快取；HTML 沿用 Cloudflare 預設，每次確認最新版，部署後使用者重新整理就會拿到新版。`manifest.webmanifest` 每次向伺服器確認新版（`must-revalidate`），分享預覽圖 `og-image.png` 快取一天
 - **CSP（內容安全政策）：**預設只允許本站，禁止 `eval`、外掛物件（`object-src 'none'`）、`<base>` 竄改與被其他網站嵌入。白名單只有實際用到的來源：
@@ -392,7 +412,8 @@ App 內的處理（`isNativeApp()` 判斷）：
 - [x] 專案骨架、色票、Layout、多語系（6 種語言）
 - [x] 資料結構與舊資料遷移
 - [x] 今天（作息、已安排時數、自由時間）
-- [x] 行事曆（批次建立、跨日與跨午夜行程、國定假日、匯出 `.ics`）
+- [x] 行事曆（批次建立與批次管理、跨日與跨午夜行程、週期重複行程、國定假日、匯入／匯出 `.ics`）
+- [x] 行事曆行程生活小圖示（標題關鍵字自動匹配、16 款軟粉彩圖示、自訂 Emoji／Lucide 名稱與批次換圖示）
 - [x] 最近刪除（行程 30 天垃圾桶）
 - [x] 稍後辦
   - [x] 逾期待辦的溫柔重排提示（移到今天／退回不限期）
@@ -400,14 +421,14 @@ App 內的處理（`isNativeApp()` 判斷）：
   - [x] 已完成摺疊區與 30 天回收桶
   - [x] 排了時間的待辦納入今天頁時間軸與自由時間
   - [x] 柔和色票組與 WCAG 對比度防呆
-- [x] 購物清單與記帳（結算週期歸檔、固定支出與分期）
+- [x] 購物清單與記帳（結算週期歸檔、固定支出與分期、匯出 `.csv` 支出報表）
 - [x] 記帳結算週期可自訂每月起始日（1–31 日，預設 10 日）
 - [x] 護眼深色模式（Forest Night 森林夜色）：跟隨系統／淺色／深色，首屏不閃白
 - [x] 最愛地點（地點搜尋、依距離與營業時間排序）
 - [x] 防遺漏提醒、訂閱與續費、庫存與到期提醒
 - [x] ⌘K 全局搜尋
-- [x] Google Drive 同步（逐筆合併）與自動備份快照
-- [x] 隱私權政策、使用前同意、刪除所有資料
+- [x] Google Drive 同步（逐筆合併）與自動備份快照（含雲端備份槽一鍵還原）
+- [x] 隱私權政策（完整 6 語）、使用前同意、刪除所有資料
 - [x] SEO 分享預覽卡片（Open Graph／Twitter Card）與 PWA 捷徑
 - [x] 電腦版 App：安裝入口、離線 App Shell（Service Worker）、內容安全政策（CSP）、共用電腦安全登出
 - [x] iOS App 儲存層（Capacitor）
