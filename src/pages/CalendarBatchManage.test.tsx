@@ -64,4 +64,27 @@ describe('行事曆批次管理', () => {
     expect(liveIds().sort()).toEqual(['e1', 'e2', 'e3'])
     expect(screen.getByText('已復原')).toBeInTheDocument()
   })
+
+  it('批次修改圖示：一次將勾選的多筆行程換成指定圖示或 Emoji，並支援一鍵復原', () => {
+    useAppStore.setState({
+      ...emptyAppData(),
+      events: [ev('s1', '上學啊！！！！！', '2026-11-10'), ev('s2', '上學啊！！！！！', '2026-11-12')],
+    })
+    open()
+    startManaging()
+    fireEvent.click(dayBox('2026-11-10')!)
+    fireEvent.click(dayBox('2026-11-12')!)
+    fireEvent.click(within(bar()).getByRole('button', { name: '修改圖示' }))
+    const dialog = screen.getByRole('dialog', { name: /批次修改圖示/ })
+    fireEvent.change(within(dialog).getByLabelText('自訂 Emoji 或圖示名稱'), { target: { value: '🎓' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: '套用圖示' }))
+
+    expect(app().events.map((e) => e.icon)).toEqual(['🎓', '🎓'])
+    expect(screen.getByText('已更新 2 項行程的圖示')).toBeInTheDocument()
+
+    // 點擊復原後，還原回原本未手動指定的自動狀態
+    fireEvent.click(screen.getByRole('button', { name: '復原' }))
+    act(() => void vi.runOnlyPendingTimers())
+    expect(app().events.map((e) => e.icon)).toEqual([undefined, undefined])
+  })
 })

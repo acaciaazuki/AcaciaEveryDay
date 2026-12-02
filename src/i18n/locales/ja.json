@@ -25,7 +25,8 @@
     "cancel": "キャンセル",
     "delete": "削除",
     "add": "追加",
-    "withCurrency": "{{label}}（{{sym}}）"
+    "withCurrency": "{{label}}（{{sym}}）",
+    "clear": "クリア"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "{{date}} をすべて選択",
       "selectAllDay": "この日をすべて選択",
       "undone": "元に戻しました",
-      "deleted": "{{count}} 件の予定を最近削除した項目に移動しました"
+      "deleted": "{{count}} 件の予定を最近削除した項目に移動しました",
+      "changeIcon": "アイコン変更",
+      "iconDialogTitle": "アイコンを一括変更（{{count}} 件選択中）",
+      "applyIcon": "適用する",
+      "iconUpdated": "{{count}} 件の予定のアイコンを更新しました"
     }
   },
   "places": {
@@ -491,7 +496,10 @@
       "weekly": "毎週",
       "monthly": "毎月",
       "yearly": "毎年"
-    }
+    },
+    "iconNone": "アイコンなし",
+    "iconCustomLabel": "カスタム絵文字・アイコン名",
+    "iconCustomPlaceholder": "または絵文字を入力（例：⏰ ☕ 📚 💼 🤝）"
   },
   "search": {
     "title": "検索",
@@ -705,7 +713,8 @@
     "flight": "飛行機",
     "book": "読書・教科書",
     "celebrate": "お祝い",
-    "default": "その他"
+    "default": "その他",
+    "volunteer": "ボランティア・イベント"
   },
   "subs": {
     "title": "サブスク・更新",

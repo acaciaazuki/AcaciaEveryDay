@@ -1,4 +1,4 @@
-import { EVENT_ICON_KEYS } from './eventIcons'
+import { isValidEventIcon } from './eventIcons'
 import { z } from 'zod'
 import { EXPENSE_CATEGORIES, PLACE_CATEGORY_KEYS } from './categories'
 import { PLACE_SORTS } from './placeSort'
@@ -37,8 +37,8 @@ export const eventSchema = z.object({
   note: z.string().default(''),
   titleColor: color,
   bgColor: color,
-  /** 手動選的生活小圖示；沒選就依標題關鍵字自動判斷 */
-  icon: z.enum(EVENT_ICON_KEYS).optional(),
+  /** 手動選的圖示（內建圖示 key、Lucide 圖示名稱、自訂 Emoji，或 'none' 代表無圖示）；不認得的值回退為自動判斷 */
+  icon: z.string().trim().refine(isValidEventIcon).optional().catch(undefined),
   /** 重複週期（每天／每週／每月／每年）；舊資料沒有時當作單次行程 */
   recurrence: z.enum(EVENT_RECURRENCES).optional().catch(undefined),
   /**

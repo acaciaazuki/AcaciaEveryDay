@@ -31,6 +31,8 @@ interface Actions {
   /** 一次新增多筆（批次建立）；回傳新行程的 id，給「復原」使用 */
   addEvents: (inputs: EventInput[]) => string[]
   updateEvent: (id: string, patch: Partial<EventInput>) => void
+  /** 批次修改多筆行程的圖示（傳 undefined 恢復依關鍵字自動匹配，傳 'none' 設為無圖示） */
+  updateEventsIcon: (ids: readonly string[], icon: string | undefined) => void
   /** 刪除：移到「最近刪除」（記下刪除時間），30 天內可以還原 */
   removeEvent: (id: string) => void
   /** 一次刪除多筆（批次刪除）：一樣移到「最近刪除」 */
@@ -182,7 +184,33 @@ export const useAppStore = create<AppState>()(
         return created.map((e) => e.id)
       },
       updateEvent: (id, patch) =>
-        setState((s) => ({ events: s.events.map((x) => (x.id === id ? { ...x, ...patch } : x)), ...touch() })),
+        setState((s) => ({
+          events: s.events.map((x) => {
+            if (x.id !== id) return x
+            const merged = { ...x, ...patch }
+            if ('icon' in patch && !patch.icon) delete merged.icon
+            return merged
+          }),
+          ...touch(),
+        })),
+      updateEventsIcon: (ids, icon) => {
+        if (ids.length === 0) return
+        const target = new Set(ids)
+        const normalized = icon?.trim() || undefined
+        setState((s) => ({
+          events: s.events.map((x) => {
+            if (!target.has(x.id)) return x
+            if (normalized === undefined) {
+              if (x.icon === undefined) return x
+              const { icon: _drop, ...rest } = x
+              void _drop
+              return rest
+            }
+            return x.icon === normalized ? x : { ...x, icon: normalized }
+          }),
+          ...touch(),
+        }))
+      },
       removeEvent: (id) => getState().removeEvents([id]),
       removeEvents: (ids) => {
         const drop = new Set(ids)

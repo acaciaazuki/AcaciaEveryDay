@@ -10,12 +10,14 @@ import { useRangeText } from '../hooks/useRangeText'
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { EventDialog } from '../components/EventDialog'
+import { EventChipIcon, EventIconPicker } from '../components/EventIcon'
 import { HolidayCard, HolidayChip, HolidayImportDialog } from '../components/HolidayAgenda'
 import { MonthNav } from '../components/MonthNav'
 import { PageHead } from '../components/PageHead'
 import { ShoppingCard, ShoppingChip, ShoppingDetailDialog } from '../components/ShoppingAgenda'
 import { monthCells, shiftMonth, weekdayNames } from '../core/calendar'
 import { toLocalISO } from '../core/date'
+import { resolveEventIcon } from '../core/eventIcons'
 import type { CalendarEvent } from '../core/schema'
 import { formatTime, formatTimeRange } from '../core/time'
 import { agendaOn, type ShoppingEntry } from '../core/shoppingAgenda'
@@ -27,7 +29,7 @@ import { HOLIDAY_STYLE, holidayStyle, useHolidaysByDate } from '../hooks/useHoli
 import { useAppStore } from '../store/useAppStore'
 import { CalendarBatchBar } from '../components/CalendarBatchBar'
 import { TriCheckbox } from '../components/TriCheckbox'
-import { deleteSelection, personalKey, type BatchSelectable } from '../store/calendarBatch'
+import { deleteSelection, personalKey, updateSelectionIcon, type BatchSelectable } from '../store/calendarBatch'
 import { liveEvents } from '../core/trash'
 import { useThemedColors } from '../theme/useThemedColors'
 
@@ -70,6 +72,8 @@ export function CalendarPage() {
   // 批次管理模式：行程前出現勾選框、每天有「全選當天」、底部有操作列；一般瀏覽時都不顯示
   const [managing, setManaging] = useState(false)
   const [picked, setPicked] = useState<Map<string, BatchSelectable>>(() => new Map())
+  const [iconBatchOpen, setIconBatchOpen] = useState(false)
+  const [batchIcon, setBatchIcon] = useState<string | undefined>(undefined)
   const closeBatchToast = useCallback(() => setBatchToast(null), [])
   // 匯入的國定假日：唯讀，排在每天最前面
   const holidaysByDate = useHolidaysByDate()
@@ -118,12 +122,19 @@ export function CalendarPage() {
   }
   const stopManaging = () => {
     setManaging(false)
+    setIconBatchOpen(false)
     setPicked(new Map())
   }
   const runDelete = () => {
     const r = deleteSelection([...picked.values()])
     setPicked(new Map())
     setBatchToast({ message: t('calendar.manage.deleted', { count: r.count }), undo: r.undo, undone: t('calendar.manage.undone') })
+  }
+  const runBatchIcon = () => {
+    const r = updateSelectionIcon([...picked.values()], batchIcon)
+    setIconBatchOpen(false)
+    setPicked(new Map())
+    setBatchToast({ message: t('calendar.manage.iconUpdated', { count: r.count }), undo: r.undo, undone: t('calendar.manage.undone') })
   }
   const dayHolidays = holidaysByDate.get(selected) ?? []
   const selectedLabel = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'full' }).format(new Date(`${selected}T00:00`))
@@ -247,21 +258,31 @@ export function CalendarPage() {
                         return managing ? <span key={it.id} data-unpickable className="pointer-events-none grid opacity-40">{chip}</span> : chip
                       }
                       const e = it.event
+                      const timeText = chipTime(it.span)
+                      const resolvedIcon = resolveEventIcon(e)
+                      const chipLabel = `${timeText ? `${timeText} ` : ''}${e.title}`
                       return (
                       <button
                         key={e.id}
                         type="button"
+                        aria-label={chipLabel}
+                        title={chipLabel}
                         onClick={(ev) => {
                           ev.stopPropagation()
                           setEditing(e)
                         }}
                         data-span={it.span.pos}
-                        className={`truncate ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold`}
+                        className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold`}
                         style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(e.bgColor || '#eaf6ef', e.titleColor || '#263633'))}
                       >
-                        {/* 行事曆版面一律 24 小時制；整天的行程不加時間，讓名稱多露一點。跨日行程顯示這一天那一段（22:30 →、→ 02:00） */}
-                        {chipTime(it.span) && `${chipTime(it.span)} `}
-                        {e.title}
+                        {/* 行事曆版面一律 24 小時制；圖示放在時間與標題之間（或整天行程最前面），尺寸與對齊完全比照國定假日標籤 */}
+                        {timeText && (
+                          <>
+                            <span className="shrink-0">{timeText}</span>{' '}
+                          </>
+                        )}
+                        <EventChipIcon icon={resolvedIcon} />
+                        <span className="min-w-0 truncate">{e.title}</span>
                       </button>
                       )
                     })}
@@ -317,6 +338,7 @@ export function CalendarPage() {
                     </li>
                   )
                 const e = it.event
+                const resolvedIcon = resolveEventIcon(e)
                 return (
                 <li key={e.id}>
                   <button
@@ -325,8 +347,9 @@ export function CalendarPage() {
                     className="w-full rounded-xl border-l-4 px-3 py-2.5 text-left"
                     style={{ background: tc.card(e.bgColor || '#f2f8f4', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#75b799') }}
                   >
-                    <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f2f8f4', e.titleColor).text || 'var(--color-ink)' }}>
-                      {e.title}
+                    <strong className="flex items-center gap-1.5 text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f2f8f4', e.titleColor).text || 'var(--color-ink)' }}>
+                      <EventChipIcon icon={resolvedIcon} />
+                      <span className="min-w-0 truncate">{e.title}</span>
                     </strong>
                     <small className="text-[length:calc(11px*var(--fs))] text-muted">
                       {range(e)} {e.note && `· ${e.note}`}
@@ -374,8 +397,31 @@ export function CalendarPage() {
         <>
           {/* 預留操作列的高度，月曆底部不會被擋住 */}
           <div aria-hidden className="h-20 shrink-0" />
-          <CalendarBatchBar count={picked.size} onDelete={runDelete} onClear={() => setPicked(new Map())} onDone={stopManaging} />
+          <CalendarBatchBar
+            count={picked.size}
+            onChangeIcon={() => {
+              const first = [...picked.values()][0]?.event.icon
+              setBatchIcon(first)
+              setIconBatchOpen(true)
+            }}
+            onDelete={runDelete}
+            onClear={() => setPicked(new Map())}
+            onDone={stopManaging}
+          />
         </>
+      )}
+      {iconBatchOpen && (
+        <Dialog open onOpenChange={(o) => !o && setIconBatchOpen(false)} title={t('calendar.manage.iconDialogTitle', { count: picked.size })}>
+          <div className="grid gap-4">
+            <EventIconPicker value={batchIcon} onChange={setBatchIcon} />
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setIconBatchOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button onClick={runBatchIcon}>{t('calendar.manage.applyIcon')}</Button>
+            </div>
+          </div>
+        </Dialog>
       )}
       {trashOpen && <TrashDialog onClose={() => setTrashOpen(false)} />}
       {batchToast && (
@@ -408,6 +454,7 @@ function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: b
   const { t } = useTranslation()
   const tc = useThemedColors()
   const { title, start, bg, fg } = pickView(item)
+  const resolvedIcon = resolveEventIcon(item.event)
   return (
     <button
       type="button"
@@ -419,16 +466,15 @@ function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: b
         ev.stopPropagation()
         onToggle()
       }}
-      className={`flex items-center gap-1 truncate rounded px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${picked ? 'ring-1 ring-sage' : ''}`}
+      className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${picked ? 'ring-1 ring-sage' : ''}`}
       style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(bg, fg))}
     >
-      <span aria-hidden className={`grid size-3 shrink-0 place-items-center rounded-sm border ${picked ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-b9c4be)] bg-paper'}`}>
+      <span aria-hidden className={`mr-0.5 grid size-3 shrink-0 place-items-center rounded-sm border ${picked ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-b9c4be)] bg-paper'}`}>
         {picked && <Icon name="check" className="size-full" />}
       </span>
-      <span className="truncate">
-        {start && `${formatTime(start)} `}
-        {title}
-      </span>
+      {start && <span className="shrink-0">{formatTime(start)} </span>}
+      <EventChipIcon icon={resolvedIcon} />
+      <span className="min-w-0 truncate">{title}</span>
     </button>
   )
 }
