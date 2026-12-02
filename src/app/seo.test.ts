@@ -57,6 +57,16 @@ describe('PWA manifest', () => {
     expect(m.start_url).toBe('/')
   })
 
+  it('桌面安裝：固定 id，一般圖示與 maskable 圖示分開宣告（不混寫在同一筆，Dock 圖示才不會被裁切）', () => {
+    const icons = (m as unknown as { icons: { src: string; sizes: string; purpose: string; type: string }[] }).icons
+    expect(m.id).toBe('/')
+    for (const purpose of ['any', 'maskable']) {
+      const sizes = icons.filter((i) => i.purpose === purpose && i.type === 'image/png').map((i) => i.sizes)
+      expect(sizes, purpose).toEqual(expect.arrayContaining(['192x192', '512x512']))
+    }
+    for (const i of icons) expect(i.purpose.split(' '), i.src).toHaveLength(1)
+  })
+
   it('長按圖示的捷徑直達稍後辦與行事曆', () => {
     expect(m.shortcuts.map((s) => s.url)).toEqual(['/tasks', '/calendar'])
     for (const s of m.shortcuts) expect(s.name).toBeTruthy()

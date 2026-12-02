@@ -3,6 +3,13 @@ import { z } from 'zod'
 import { EXPENSE_CATEGORIES, PLACE_CATEGORY_KEYS } from './categories'
 import { PLACE_SORTS } from './placeSort'
 
+/**
+ * 關閉 Zod 的 JIT（動態產生驗證程式）：Zod 預設會試著執行 Function('') 判斷能不能用，
+ * 在網站的內容安全政策（CSP，禁止 unsafe-eval）下這個試探會在 Console 留下違規紀錄。
+ * 資料量不大，不用 JIT 的速度差異感受不到。必須在任何 parse 之前設定，所以放在 schema 模組最上面。
+ */
+z.config({ jitless: true })
+
 export const SCHEMA_VERSION = 2
 
 const id = z.string().min(1)

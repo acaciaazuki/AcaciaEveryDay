@@ -1,3 +1,4 @@
+import { externalLinkProps } from '../core/safeUrl'
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './AcaciaIcons'
@@ -16,7 +17,7 @@ function rich(text: string): ReactNode[] {
       )
     if (part.startsWith('https://'))
       return (
-        <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="break-all text-sage-dark underline underline-offset-2">
+        <a key={i} href={part} {...externalLinkProps} className="break-all text-sage-dark underline underline-offset-2">
           {part}
         </a>
       )

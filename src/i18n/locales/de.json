@@ -389,6 +389,12 @@
       "reset": "Standardreihenfolge",
       "edit": "Reihenfolge von „Sammeln & ordnen“ bearbeiten",
       "editShort": "Neu ordnen"
+    },
+    "importGuard": {
+      "tooLarge": "Diese Datei ist größer als {{max}} MB und sieht nicht wie eine ACACIA-Sicherung aus. Sie wurde nicht importiert, deine Daten sind unverändert.",
+      "invalidJson": "Diese Datei ist keine gültige JSON-Sicherung und wurde nicht importiert. Deine Daten sind unverändert.",
+      "tooDeep": "Diese Datei hat eine ungewöhnliche Struktur und wurde nicht importiert. Deine Daten sind unverändert.",
+      "tooManyItems": "Diese Datei enthält eine Liste mit mehr als {{items}} Einträgen und sieht nicht wie eine normale Sicherung aus. Sie wurde nicht importiert, deine Daten sind unverändert."
     }
   },
   "expenseCat": {
@@ -488,7 +494,6 @@
     "localOnly": "Nur in diesem Browser gespeichert",
     "signIn": "Mit Google anmelden und synchronisieren",
     "signOut": "Abmelden",
-    "signOutConfirm": "Von Google abmelden? Deine Daten bleiben auf diesem Gerät.",
     "connecting": "Verbindung zu Google…",
     "syncing": "Synchronisierung mit Google Drive…",
     "synced": "Synchronisiert ({{time}})",
@@ -500,7 +505,16 @@
     "help": "Nach der Anmeldung werden deine Daten im App-Bereich deines Google Drive gespeichert, sodass du auf jedem Gerät dieselben Daten siehst. Bei der ersten Anmeldung wird auch dein Backup aus dem alten ACACIA geladen.",
     "user": "Google-Nutzer",
     "nativeStatus": "Nur auf diesem iPhone gespeichert (im iCloud-Backup enthalten)",
-    "nativeNotice": "Die iOS-App unterstützt die Google-Anmeldung noch nicht. Es gelten nur die Daten auf dem Gerät und das iCloud-Backup; für die Google-Drive-Synchronisierung bitte die Webversion nutzen."
+    "nativeNotice": "Die iOS-App unterstützt die Google-Anmeldung noch nicht. Es gelten nur die Daten auf dem Gerät und das iCloud-Backup; für die Google-Drive-Synchronisierung bitte die Webversion nutzen.",
+    "signOutTitle": "Von Google abmelden",
+    "signOutIntro": "Beide Optionen beenden die Cloud-Synchronisierung und widerrufen diese Anmeldung bei Google. Deine Daten in Google Drive werden nicht gelöscht.",
+    "signOutKeep": "Nur Cloud trennen (Daten auf diesem Computer behalten)",
+    "signOutKeepHint": "Für deinen eigenen Computer: Melde dich später wieder an, um weiter zu synchronisieren.",
+    "signOutClear": "Abmelden und alle lokalen Daten auf diesem Computer löschen",
+    "signOutClearHint": "Für gemeinsam genutzte Computer: löscht Termine, Aufgaben, Ausgaben, Snapshots, Einstellungen und den Offline-Cache auf diesem Computer.",
+    "signOutClearConfirm": "Abmelden und alle ACACIA-Daten auf diesem Computer löschen? Deine Cloud-Daten bleiben erhalten und lassen sich auf deinem eigenen Gerät nach der Anmeldung zurückholen.",
+    "signOutClearConfirmUnsynced": "Einige Änderungen sind noch nicht synchronisiert und gehen verloren. Abmelden und alle ACACIA-Daten auf diesem Computer löschen?",
+    "signOutClearing": "Wird gelöscht…"
   },
   "colors": {
     "text": {
@@ -1157,5 +1171,16 @@
     "close": "Schließen",
     "moved": "In „Zuletzt gelöscht“ verschoben. Wird nach 30 Tagen endgültig gelöscht",
     "undo": "Rückgängig"
+  },
+  "install": {
+    "title": "Auf dem Computer installieren",
+    "intro": "Installiere ACACIA als Desktop-App, um sie aus dem Dock oder Startmenü in einem eigenen Fenster zu öffnen. Sie startet und funktioniert mit deinen lokalen Daten auch offline.",
+    "installed": "Du nutzt gerade die Desktop-App-Version.",
+    "button": "Desktop-App installieren",
+    "hint": {
+      "safariMac": "Klicke in Safari auf die Teilen-Taste neben der Adressleiste → Zum Dock hinzufügen.",
+      "ios": "Tippe in Safari auf die Teilen-Taste → Zum Home-Bildschirm.",
+      "unsupported": "Dieser Browser unterstützt keine App-Installation. Öffne die Seite in Chrome oder Microsoft Edge und installiere sie dann hier."
+    }
   }
 }

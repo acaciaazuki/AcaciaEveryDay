@@ -389,6 +389,12 @@
       "reset": "恢復預設順序",
       "edit": "編輯「收集與整理」的排序",
       "editShort": "排序"
+    },
+    "importGuard": {
+      "tooLarge": "這個檔案超過 {{max}} MB，看起來不是 ACACIA 的備份檔，所以沒有匯入。資料沒有變動。",
+      "invalidJson": "這個檔案不是有效的 JSON 備份檔，所以沒有匯入。資料沒有變動。",
+      "tooDeep": "這個檔案的結構異常，所以沒有匯入。資料沒有變動。",
+      "tooManyItems": "這個檔案裡有清單超過 {{items}} 筆，看起來不是正常的備份，所以沒有匯入。資料沒有變動。"
     }
   },
   "expenseCat": {
@@ -488,7 +494,6 @@
     "localOnly": "僅儲存於此瀏覽器",
     "signIn": "Google 登入同步",
     "signOut": "登出雲端帳號",
-    "signOutConfirm": "確定要登出 Google 帳號嗎？資料仍會保留在這台裝置。",
     "connecting": "正在連線 Google…",
     "syncing": "正在同步至 Google Drive…",
     "synced": "已同步（{{time}}）",
@@ -500,7 +505,16 @@
     "help": "登入後資料會存在你 Google Drive 的應用程式專用空間，換裝置登入也能看到同一份資料。第一次登入會自動讀取舊版 ACACIA 的雲端備份。",
     "user": "Google 使用者",
     "nativeStatus": "只存在這台 iPhone（隨 iCloud 備份）",
-    "nativeNotice": "iOS App 目前不支援 Google 登入，只有本機資料與 iCloud 備份有效；需要 Google Drive 同步請改用網頁版。"
+    "nativeNotice": "iOS App 目前不支援 Google 登入，只有本機資料與 iCloud 備份有效；需要 Google Drive 同步請改用網頁版。",
+    "signOutTitle": "登出 Google 帳號",
+    "signOutIntro": "兩種方式都會中斷雲端同步，並向 Google 撤銷這次的登入授權；Google 雲端硬碟上的資料不會被刪除。",
+    "signOutKeep": "僅中斷雲端連結（保留這台電腦上的資料）",
+    "signOutKeepHint": "適合自己的電腦：之後再登入就能繼續同步。",
+    "signOutClear": "登出並清除這台電腦上的所有本機資料",
+    "signOutClearHint": "適合共用電腦：清空這台電腦上的行程、待辦、記帳、快照、偏好設定與離線快取。",
+    "signOutClearConfirm": "要登出並清除這台電腦上的所有 ACACIA 資料嗎？雲端上的資料會保留，之後在自己的裝置登入就能取回。",
+    "signOutClearConfirmUnsynced": "目前還有修改沒有同步到雲端，清除後這些修改會消失。確定要登出並清除這台電腦上的所有 ACACIA 資料嗎？",
+    "signOutClearing": "正在清除…"
   },
   "colors": {
     "text": {
@@ -1157,5 +1171,16 @@
     "close": "關閉",
     "moved": "已移到最近刪除，30 天後自動永久刪除",
     "undo": "復原"
+  },
+  "install": {
+    "title": "安裝到電腦桌面",
+    "intro": "把 ACACIA 安裝成桌面應用程式，從 Dock 或開始選單一鍵開啟，以獨立視窗使用；沒有網路時也能打開、使用本機資料。",
+    "installed": "目前已是桌面應用程式版本。",
+    "button": "安裝電腦版 App",
+    "hint": {
+      "safariMac": "在 Safari 點選網址列旁的「分享」按鈕 → 選「加入 Dock」。",
+      "ios": "在 Safari 點選「分享」按鈕 → 選「加入主畫面」。",
+      "unsupported": "目前的瀏覽器不支援安裝。可以改用 Chrome 或 Microsoft Edge 開啟本站，再回到這裡安裝。"
+    }
   }
 }

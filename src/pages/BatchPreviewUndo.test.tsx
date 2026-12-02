@@ -14,7 +14,8 @@ describe('批次新增：日期預覽與復原', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    // 也要假造 Date：只假造計時器時 setSystemTime 不會改到「今天」，月份一換測試就會壞掉
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     vi.setSystemTime(new Date(2026, 10, 24, 10, 0))
   })
   afterEach(() => vi.useRealTimers())

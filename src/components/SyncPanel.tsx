@@ -1,5 +1,9 @@
 import { Icon } from './AcaciaIcons'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from './Button'
+import { Dialog } from './Dialog'
+import { signOutAndClearDevice } from '../store/deleteAllData'
 import { useSyncStore } from '../store/useSyncStore'
 import { TIME_24 } from '../core/time'
 import { isNativeApp } from '../adapters/kv'
@@ -13,6 +17,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
   const { status, profile, lastSyncedAt, connect, reauthorize, disconnect, push } = useSyncStore()
   const signedIn = status !== 'signedOut' && status !== 'connecting'
   const native = isNativeApp()
+  const [askSignOut, setAskSignOut] = useState(false)
 
   const statusText = {
     signedOut: native ? t('sync.nativeStatus') : t('sync.localOnly'),
@@ -62,7 +67,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
               )}
               <button
                 type="button"
-                onClick={() => window.confirm(t('sync.signOutConfirm')) && void disconnect()}
+                onClick={() => setAskSignOut(true)}
                 className="flex-1 rounded-(--radius-control) border border-line bg-paper px-3 py-2 text-xs font-bold text-muted hover:bg-oat"
               >
                 {t('sync.signOut')}
@@ -80,6 +85,58 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
           )}
         </div>
       )}
+      {askSignOut && <SignOutDialog synced={status === 'synced'} onClose={() => setAskSignOut(false)} onKeepData={() => void disconnect()} />}
     </div>
+  )
+}
+
+/**
+ * 登出確認：可以只中斷雲端連結（資料留在這台電腦），或在共用電腦上一併清除這台電腦的所有本機資料。
+ * 兩種都會向 Google 撤銷這次的授權；雲端（Drive）上的資料都不會被刪除。
+ */
+function SignOutDialog({ synced, onClose, onKeepData }: { synced: boolean; onClose: () => void; onKeepData: () => void }) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  return (
+    <Dialog open onOpenChange={(o) => !o && !busy && onClose()} title={t('sync.signOutTitle')}>
+      <p className="mb-4 text-[length:calc(13px*var(--fs))] leading-relaxed text-muted">{t('sync.signOutIntro')}</p>
+      <div className="grid gap-2.5">
+        <Button
+          variant="ghost"
+          disabled={busy}
+          className="text-left"
+          onClick={() => {
+            onKeepData()
+            onClose()
+          }}
+        >
+          {t('sync.signOutKeep')}
+          <small className="mt-0.5 block font-normal text-muted">{t('sync.signOutKeepHint')}</small>
+        </Button>
+        <Button
+          variant="danger"
+          disabled={busy}
+          className="text-left"
+          onClick={async () => {
+            if (!window.confirm(t(synced ? 'sync.signOutClearConfirm' : 'sync.signOutClearConfirmUnsynced'))) return
+            setBusy(true)
+            try {
+              await signOutAndClearDevice()
+            } finally {
+              setBusy(false)
+              onClose()
+            }
+          }}
+        >
+          {busy ? t('sync.signOutClearing') : t('sync.signOutClear')}
+          <small className="mt-0.5 block font-normal text-[#a0594a]">{t('sync.signOutClearHint')}</small>
+        </Button>
+      </div>
+      <div className="mt-4 flex justify-end">
+        <Button variant="ghost" disabled={busy} onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+      </div>
+    </Dialog>
   )
 }
