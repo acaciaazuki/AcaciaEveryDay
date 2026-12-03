@@ -1091,6 +1091,30 @@
       "quarterly": "每季 {{day}} 日",
       "semiannual": "每半年 {{day}} 日",
       "yearly": "每年 {{date}}"
+    },
+    "manageBatch": {
+      "button": "批次管理支出",
+      "title": "批次管理支出",
+      "hint": "這裡列出批次加入、還沒歸檔的固定支出（含之後各期）。勾選後可以一起修改金額、備註，或一起刪除。",
+      "empty": "目前沒有批次加入的支出。用「批次加入固定支出」加入後，可以在這裡一起修改或刪除。",
+      "close": "關閉",
+      "selectGroup": "全選「{{name}}」",
+      "noTemplate": "範本已刪除",
+      "count": "{{count}} 筆",
+      "installment": "第 {{n}}/{{total}} 期",
+      "later": "之後各期",
+      "paid": "已完成",
+      "selected": "已選 {{count}} 筆",
+      "amount": "新金額",
+      "note": "新備註",
+      "keepHint": "留空的欄位不會修改；金額以各筆原本的幣別計算。",
+      "amountInvalid": "金額請填 0 以上的數字",
+      "nothing": "請填寫要修改的金額或備註",
+      "apply": "套用修改（{{count}} 筆）",
+      "delete": "刪除所選（{{count}} 筆）",
+      "confirmDelete": "確定刪除 {{count}} 筆？刪除後無法復原；刪到最新的分期款時期數會退回，之後可以重新批次加入。",
+      "updated": "已修改 {{count}} 筆支出",
+      "deleted": "已刪除 {{count}} 筆支出"
     }
   },
   "privacy": {

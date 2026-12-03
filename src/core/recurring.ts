@@ -213,14 +213,27 @@ export function buildImports(templates: Recurring[], picks: ImportPick[], period
 }
 
 /**
- * 刪掉一筆帶入的分期記帳時，如果它正好是最近一次帶入的那期，就把範本的期數退回去，
- * 讓使用者重新帶入時期數不會跳號。其他情況（範本已刪、之後又帶入過）維持原狀。
+ * 刪掉帶入的分期記帳時，如果刪到的包含最近一次帶入的那期，就把範本的期數往回退：
+ * 從最新一期往前，連續被刪掉的都退回去，讓使用者重新帶入時期數不會跳號。
+ * 只刪中間某一期（後面還有）時維持原狀；範本已刪的也不處理。
  */
-export function rollbackInstallment(templates: Recurring[], removed: Expense): Recurring[] {
-  const n = removed.installment
-  if (!removed.recurringId || n == null) return templates
+export function rollbackInstallments(templates: Recurring[], removed: Expense[]): Recurring[] {
+  const gone = new Map<string, Set<number>>()
+  for (const e of removed) {
+    if (!e.recurringId || e.installment == null) continue
+    const set = gone.get(e.recurringId) ?? new Set<number>()
+    set.add(e.installment)
+    gone.set(e.recurringId, set)
+  }
+  if (gone.size === 0) return templates
   return templates.map((r) => {
-    if (r.id !== removed.recurringId || !r.installments || r.installments.next !== n + 1) return r
-    return { ...r, installments: { ...r.installments, next: n }, done: false }
+    const set = gone.get(r.id)
+    if (!set || !r.installments) return r
+    let next = r.installments.next
+    while (next > 1 && set.has(next - 1)) next--
+    return next === r.installments.next ? r : { ...r, installments: { ...r.installments, next }, done: false }
   })
 }
+
+/** 刪掉一筆帶入的分期記帳（見 rollbackInstallments） */
+export const rollbackInstallment = (templates: Recurring[], removed: Expense): Recurring[] => rollbackInstallments(templates, [removed])
