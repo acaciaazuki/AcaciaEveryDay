@@ -28,8 +28,8 @@ export const OUT_DIR = join(ROOT, 'src/licenses')
 
 /** 寬鬆授權：保留版權與授權聲明即可，不要求公開自己的原始碼 */
 const PERMISSIVE = /^(MIT|MIT-0|ISC|0BSD|BSD-[1234]-Clause.*|Apache-2\.0|BlueOak-1\.0\.0|Unlicense|CC0-1\.0|CC-BY-[34]\.0|Zlib|WTFPL|Python-2\.0|BSL-1\.0|PSF-2\.0|OGDL-Taiwan-1\.0)$/i
-/** 弱著作權：只有修改「該套件本身的檔案」時，才要公開那些檔案 */
-const WEAK = /^(MPL-[12]\.[01]|LGPL-.*|EPL-[12]\.0|CDDL-1\.[01]|EUPL-.*|CC-BY-SA-.*)$/i
+/** 弱著作權：只有修改「該套件或字型本身的檔案」時，才要公開或以同授權散布修改的部分（例如 MPL、OFL-1.1 字型授權） */
+const WEAK = /^(MPL-[12]\.[01]|LGPL-.*|EPL-[12]\.0|CDDL-1\.[01]|EUPL-.*|CC-BY-SA-.*|OFL-1\.1)$/i
 /** 強著作權：散布時整個作品要用同授權公開原始碼；AGPL / SSPL 連「透過網路提供服務」也算 */
 const STRONG = /^(A?GPL-.*|SSPL-.*|OSL-.*|CPAL-.*)$/i
 const NETWORK = /^(AGPL-.*|SSPL-.*)$/i

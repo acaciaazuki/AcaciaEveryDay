@@ -131,10 +131,14 @@ export interface GoogleProfile {
   /** Google 帳號的唯一識別（不會變）；用來判斷同一台電腦的兩個視窗是不是登入同一個帳號 */
   sub?: string
   name?: string
-  picture?: string
 }
 
 export async function fetchProfile(token: string): Promise<GoogleProfile | null> {
   const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } })
-  return res.ok ? ((await res.json()) as GoogleProfile) : null
+  if (!res.ok) return null
+  const raw = (await res.json()) as { sub?: unknown; name?: unknown }
+  return {
+    ...(typeof raw.sub === 'string' && raw.sub ? { sub: raw.sub } : {}),
+    ...(typeof raw.name === 'string' && raw.name ? { name: raw.name } : {}),
+  }
 }

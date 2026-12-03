@@ -27,7 +27,8 @@ function loadRecent(): string[] {
 }
 function saveRecent(list: string[]) {
   try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify(list))
+    if (list.length === 0) localStorage.removeItem(RECENT_KEY)
+    else localStorage.setItem(RECENT_KEY, JSON.stringify(list))
   } catch {
     /* 無痕模式等情況存不了，不影響搜尋 */
   }

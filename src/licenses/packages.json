@@ -326,6 +326,16 @@
   "textId": "08451381c1"
  },
  {
+  "name": "@fontsource-variable/dm-sans",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "category": "weak",
+  "scope": "runtime",
+  "copyright": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)\ncopyright statement(s).",
+  "repository": "https://github.com/fontsource/font-files",
+  "textId": "960b2e8a62"
+ },
+ {
   "name": "@hnw/date-tibetan",
   "version": "1.0.2",
   "license": "MIT",

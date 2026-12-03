@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
-import { signOutAndClearDevice } from '../store/deleteAllData'
+import { cleanLegacyCloudFiles, deleteCloudDataAndDisconnect, signOutAndClearDevice } from '../store/deleteAllData'
 import { useSyncStore } from '../store/useSyncStore'
+import { accountInitial } from '../core/accountHash'
 import { TIME_24 } from '../core/time'
 import { isNativeApp } from '../adapters/kv'
 
@@ -14,10 +15,14 @@ import { isNativeApp } from '../adapters/kv'
  */
 export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
   const { t, i18n } = useTranslation()
-  const { status, profile, lastSyncedAt, connect, reauthorize, disconnect, push } = useSyncStore()
+  const { status, profile, token, lastSyncedAt, connect, reauthorize, disconnect, push } = useSyncStore()
   const signedIn = status !== 'signedOut' && status !== 'connecting'
+  const hasCloudToken = token !== null
   const native = isNativeApp()
   const [askSignOut, setAskSignOut] = useState(false)
+  const [cloudBusy, setCloudBusy] = useState(false)
+  const [cloudMsg, setCloudMsg] = useState('')
+  const initial = signedIn ? accountInitial(profile?.name) : null
 
   const statusText = {
     signedOut: native ? t('sync.nativeStatus') : t('sync.localOnly'),
@@ -29,11 +34,46 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
     accountChoice: t('sync.accountChoice'),
   }[status]
 
+  const onCleanLegacy = async () => {
+    setCloudBusy(true)
+    setCloudMsg('')
+    try {
+      const { deleted } = await cleanLegacyCloudFiles()
+      setCloudMsg(deleted > 0 ? t('sync.cloudManage.legacyDone', { count: deleted }) : t('sync.cloudManage.legacyEmpty'))
+    } catch (e) {
+      console.error('清理舊版雲端檔失敗', e)
+      setCloudMsg(t('sync.cloudManage.fail'))
+    } finally {
+      setCloudBusy(false)
+    }
+  }
+
+  const onClearCloudKeepLocal = async () => {
+    if (!window.confirm(t('sync.cloudManage.clearConfirm'))) return
+    setCloudBusy(true)
+    setCloudMsg('')
+    try {
+      await deleteCloudDataAndDisconnect()
+      setCloudMsg(t('sync.cloudManage.clearDone'))
+    } catch (e) {
+      console.error('清除雲端副本失敗', e)
+      setCloudMsg(t('sync.cloudManage.fail'))
+    } finally {
+      setCloudBusy(false)
+    }
+  }
+
   return (
     <div className="grid gap-3">
       <div className="flex items-center gap-3">
         <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-mint text-lg">
-          {profile?.picture ? <img src={profile.picture} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <Icon name="user" className="size-[70%] text-[color:var(--hc-text-5f7a70)]" />}
+          {initial ? (
+            <span aria-hidden data-testid="account-initial" className="text-[length:calc(13px*var(--fs))] font-extrabold text-sage-dark select-none">
+              {initial}
+            </span>
+          ) : (
+            <Icon name="user" className="size-[70%] text-[color:var(--hc-text-5f7a70)]" />
+          )}
         </div>
         <div className="min-w-0">
           <strong className="block truncate text-[length:calc(13px*var(--fs))]">{signedIn ? profile?.name || t('sync.user') : t('sync.guest')}</strong>
@@ -68,8 +108,9 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
               )}
               <button
                 type="button"
+                disabled={cloudBusy}
                 onClick={() => setAskSignOut(true)}
-                className="flex-1 rounded-(--radius-control) border border-line bg-paper px-3 py-2 text-xs font-bold text-muted hover:bg-oat"
+                className="flex-1 rounded-(--radius-control) border border-line bg-paper px-3 py-2 text-xs font-bold text-muted hover:bg-oat disabled:opacity-60"
               >
                 {t('sync.signOut')}
               </button>
@@ -85,6 +126,27 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
             </button>
           )}
         </div>
+      )}
+      {showHelp && !native && hasCloudToken && (
+        <div className="mt-1 grid gap-2.5 border-t border-line pt-3">
+          <div className="grid gap-1">
+            <h3 className="text-xs font-bold">{t('sync.cloudManage.title')}</h3>
+            <p className="text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">{t('sync.cloudManage.help')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" data-testid="clean-legacy-cloud" disabled={cloudBusy} onClick={() => void onCleanLegacy()}>
+              {t('sync.cloudManage.cleanLegacy')}
+            </Button>
+            <Button variant="danger" data-testid="clear-cloud-keep-local" disabled={cloudBusy} onClick={() => void onClearCloudKeepLocal()}>
+              {cloudBusy ? t('sync.cloudManage.clearing') : t('sync.cloudManage.clearKeepLocal')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {showHelp && cloudMsg && (
+        <p role="status" className="text-xs text-sage-dark">
+          {cloudMsg}
+        </p>
       )}
       {askSignOut && <SignOutDialog synced={status === 'synced'} onClose={() => setAskSignOut(false)} onKeepData={() => void disconnect()} />}
     </div>

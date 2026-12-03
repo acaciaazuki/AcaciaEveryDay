@@ -84,21 +84,23 @@ describe('Cloudflare Pages 回應標頭（public/_headers）', () => {
       for (const [name, sources] of directives) for (const s of sources) expect(['*', 'https:', 'http:'], `${name} ${s}`).not.toContain(s)
     })
 
-    it('Google 登入：載入 GIS 腳本、樣式與登入框，撤銷授權與 Drive API 都能連線', () => {
+    it('Google 登入：載入 GIS 腳本、樣式與登入框，撤銷授權與 Drive API 都能連線；頭像改為本機縮寫徽章、不開放外部圖片網域', () => {
       expect(src('script-src')).toContain('https://accounts.google.com/gsi/client')
       expect(src('style-src')).toContain('https://accounts.google.com')
       expect(src('frame-src')).toContain('https://accounts.google.com')
       expect(src('connect-src')).toEqual(expect.arrayContaining(['https://accounts.google.com', 'https://www.googleapis.com', 'https://oauth2.googleapis.com']))
-      // 帳號頭像來自 lh3.googleusercontent.com 等
-      expect(src('img-src')).toContain('https://*.googleusercontent.com')
+      expect(src('img-src')).toEqual(["'self'", 'data:', 'blob:'])
+      expect(src('img-src')).not.toContain('https://*.googleusercontent.com')
     })
 
-    it('Google 字型與程式內建的地點搜尋 Proxy 都在白名單內', () => {
-      expect(src('style-src')).toContain('https://fonts.googleapis.com')
-      expect(src('font-src')).toContain('https://fonts.gstatic.com')
+    it('字型由站內自託管（不連 Google Fonts CDN），程式內建的地點搜尋 Proxy 在白名單內', () => {
+      expect(src('font-src')).toEqual(["'self'"])
+      expect(src('style-src')).not.toContain('https://fonts.googleapis.com')
+      expect(src('font-src')).not.toContain('https://fonts.gstatic.com')
       // 跟 src/adapters/placesSearch.ts 的預設值一致；改用其他 Proxy 時，建置會檢查有沒有加進 connect-src
       expect(src('connect-src')).toContain('https://bold-cloud-4bb3.s3311453038.workers.dev')
-      expect(indexHtml).toContain('https://fonts.googleapis.com/css2')
+      expect(indexHtml).not.toContain('fonts.googleapis.com')
+      expect(indexHtml).not.toContain('fonts.gstatic.com')
     })
 
     it('程式碼裡所有連外網址的網域都在 connect-src 或 script-src 白名單內', () => {

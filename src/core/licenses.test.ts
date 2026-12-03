@@ -15,6 +15,7 @@ describe('授權分類', () => {
     expect(classify('MIT AND GPL-2.0-only')).toBe('strong')
     expect(classify('MPL-2.0')).toBe('weak')
     expect(classify('LGPL-3.0')).toBe('weak')
+    expect(classify('OFL-1.1')).toBe('weak')
     expect(classify('AGPL-3.0-only')).toBe('strong')
     expect(classify('SEE LICENSE IN LICENSE.md')).toBe('unknown')
     expect(classify(undefined)).toBe('unknown')

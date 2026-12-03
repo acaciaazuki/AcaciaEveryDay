@@ -549,7 +549,7 @@
     "empty": "Keine Treffer",
     "hint": "Suche nach Aufgabe, Notiz, Termin oder Ort",
     "recent": "Letzte Suchen",
-    "clearRecent": "Verlauf löschen",
+    "clearRecent": "Letzte Suchen löschen",
     "clear": "Leeren",
     "close": "Schließen",
     "scope": "Suchbereich",
@@ -613,6 +613,18 @@
     "signOutClearConfirmUnsynced": "Einige Änderungen sind noch nicht synchronisiert und gehen verloren. Abmelden und alle ACACIA-Daten auf diesem Computer löschen?",
     "signOutClearing": "Wird gelöscht…",
     "accountChoice": "Anderes Konto – wähle, was mit den Daten auf diesem Gerät passieren soll",
+    "cloudManage": {
+      "title": "Cloud-Daten verwalten",
+      "help": "Bereinige Altdateien früherer Versionen oder lösche alle ACACIA-Cloud-Kopien im App-Ordner von Google Drive und kehre in den reinen Lokalmodus zurück (lokale Daten und Snapshots auf diesem Gerät bleiben erhalten).",
+      "cleanLegacy": "Veraltete Cloud-Dateien bereinigen",
+      "legacyDone": "{{count}} veraltete Cloud-Datei(en) wurden entfernt.",
+      "legacyEmpty": "Keine veralteten Cloud-Dateien vorhanden.",
+      "clearKeepLocal": "Cloud-Kopie löschen & Synchronisierung beenden (lokale Daten behalten)",
+      "clearing": "Cloud-Daten werden gelöscht…",
+      "clearConfirm": "Alle ACACIA-Dateien im App-Ordner von Google Drive löschen und die Synchronisierung beenden? Lokale Daten und Snapshots auf diesem Gerät bleiben vollständig erhalten.",
+      "clearDone": "Cloud-Kopie auf Google Drive gelöscht und Synchronisierung beendet. Lokale Daten auf diesem Gerät bleiben erhalten.",
+      "fail": "Cloud-Aktion fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen."
+    },
     "accountSwitch": {
       "title": "Mit einem anderen Google-Konto angemeldet",
       "intro": "„{{name}}“ ist nicht das Konto, mit dem dieses Gerät zuletzt synchronisiert hat, und auf dem Gerät sind noch Daten. Damit Termine, Aufgaben und Ausgaben einer anderen Person nicht in dieses Konto geraten, ist die Synchronisierung pausiert. Was möchtest du tun?",
