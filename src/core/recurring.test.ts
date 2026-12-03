@@ -185,7 +185,7 @@ describe('固定支出：一次批次加好幾個月', () => {
     const s = useAppStore.getState()
     s.addRecurring({ name: '手機分期', cat: 'loan', amount: 500, currency: 'TWD', day: 15, note: '', batchMonths: 3, installments: { total: 3, next: 2 }, done: false })
     const id = useAppStore.getState().recurring[0]!.id
-    expect(s.importRecurring([{ id, amount: 500, note: '' }], '2026-11-22')).toEqual({ count: 2, completed: ['手機分期'] })
+    expect(s.importRecurring([{ id, amount: 500, note: '' }], '2026-11-22')).toEqual({ count: 2, completed: ['手機分期'], later: 1 })
     const st = useAppStore.getState()
     expect(st.shopping.map((e) => e.title).sort()).toEqual(['手機分期（2/3）', '手機分期（3/3）'])
     expect(st.recurring[0]).toMatchObject({ done: true, installments: { next: 4 } })

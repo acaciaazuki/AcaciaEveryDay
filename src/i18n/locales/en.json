@@ -375,6 +375,11 @@
       "hint": "Default is the 10th (through the 9th of next month). Choose the 1st for calendar months. With the 29th–31st, months without that day start on their last day, so every day belongs to exactly one period.",
       "edit": "Change monthly billing day",
       "settingsHelp": "Match your payday or credit-card statement date to choose the day each ledger period starts. After changing it, this period’s totals and future archives use the new date; archived entries stay as they are."
+    },
+    "upcoming": {
+      "toggle": "Scheduled for later periods: {{count}}",
+      "hint": "Fixed costs added in a batch wait here and move into the expense list automatically when their period begins, counting toward that period's total.",
+      "period": "{{start}} – {{end}}"
     }
   },
   "settings": {
@@ -1023,6 +1028,7 @@
     "confirm": "Add ({{count}})",
     "allAdded": "All fixed costs are already in this period. You can add them again next period.",
     "imported": "Added {{count}} fixed costs",
+    "importedLater": "Added {{count}} fixed costs ({{later}} belong to later periods and will appear in the expense list automatically when their period begins)",
     "listTitle": "Fixed cost templates",
     "add": "+ New fixed cost",
     "back": "Back to adding",

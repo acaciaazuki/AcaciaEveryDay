@@ -121,7 +121,8 @@ interface Actions {
    * 分期款期數加 1。回傳實際加入的筆數
    */
   /** 回傳加入了幾筆記帳，以及這次付完最後一期、自動標記完成的範本名稱 */
-  importRecurring: (picks: ImportPick[], todayISO: string) => { count: number; completed: string[] }
+  /** 回傳加入筆數、付完最後一期的範本名稱，以及其中屬於之後各期（到期才出現在記帳清單）的筆數 */
+  importRecurring: (picks: ImportPick[], todayISO: string) => { count: number; completed: string[]; later: number }
   /** 把某國某幾年的國定假日寫進行事曆（同國家同年份整份替換，不會重複）。回傳新增、更新、略過的年份 */
   importHolidays: (file: HolidayFile, years: number[]) => Omit<ImportResult, 'sets'>
   /** 清除某國匯入的所有假日 */
@@ -346,9 +347,9 @@ export const useAppStore = create<AppState>()(
         const { recurring, shopping, archives } = getState()
         const period = periodOf(todayISO, cycleStartDayOf(getState().settings))
         const r = buildImports(recurring, picks, period, importedKeys(shopping, archives))
-        if (r.expenses.length === 0) return { count: 0, completed: [] }
+        if (r.expenses.length === 0) return { count: 0, completed: [], later: 0 }
         setState((s) => ({ shopping: [...r.expenses, ...s.shopping], recurring: r.templates, ...touch() }))
-        return { count: r.expenses.length, completed: r.completed.map((x) => x.name) }
+        return { count: r.expenses.length, completed: r.completed.map((x) => x.name), later: r.expenses.filter((e) => e.date > period.end).length }
       },
 
       addSubscription: (input) =>

@@ -48,7 +48,8 @@ export function RecurringImportDialog({
   onManage: () => void
   onAdd: () => void
   onClose: () => void
-  onImported: (count: number, completed: string[]) => void
+  /** later：其中屬於之後各期的筆數（到期才出現在記帳清單） */
+  onImported: (count: number, completed: string[], later: number) => void
 }) {
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
@@ -74,11 +75,11 @@ export function RecurringImportDialog({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const { count, completed } = importRecurring(
+    const { count, completed, later } = importRecurring(
       picked.map((r) => ({ id: r.id, amount: Number(row(r).amount) || 0, note: row(r).note })),
       todayISO,
     )
-    onImported(count, completed)
+    onImported(count, completed, later)
     onClose()
   }
 
