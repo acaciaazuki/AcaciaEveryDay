@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { EXPENSE_CATEGORIES } from '../core/categories'
 import { EXPENSE_STYLE } from '../core/expenses'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
-import { BATCH_MONTHS_MAX, batchMonthsOf, batchWindow, dueInBatch, freqOf, importedKeys, nextDueAfter, planImport, progressOf, type PlannedMonth } from '../core/recurring'
+import { BATCH_COUNT_MAX, BATCH_MONTHS_MAX, batchCountOf, dueInBatch, freqOf, importedKeys, planImport, progressOf, type PlannedMonth } from '../core/recurring'
 import { scheduleText } from '../core/recurringText'
-import { normalizeCycleDay, type BillingPeriod } from '../core/expenses'
+import { billingPeriod, type BillingPeriod } from '../core/expenses'
 import { toLocalISO } from '../core/date'
+import { useCycleStartDay } from '../hooks/useCycleStartDay'
+import { useNow } from '../hooks/useNow'
 import { RECURRING_FREQS, type Recurring, type RecurringFreq } from '../core/schema'
 import { useCurrency } from '../hooks/useCurrency'
 import { useAppStore, type RecurringInput } from '../store/useAppStore'
@@ -62,7 +64,7 @@ export function RecurringImportDialog({
   const importRecurring = useAppStore((s) => s.importRecurring)
   const active = recurring.filter((r) => !r.done)
   const keys = useMemo(() => importedKeys(shopping, archives), [shopping, archives])
-  // 每個範本這次會產生哪些月份（依批次月數，略過已加入的月份）；空的代表都加過了
+  // 每個範本這次會產生哪些扣款（依批次次數，略過已加入的）；空的代表都加過了
   const plans = useMemo(() => new Map(active.map((r) => [r.id, planImport(r, period, keys)])), [active, period, keys])
   const planOf = (r: Recurring) => plans.get(r.id) ?? []
   const [rows, setRows] = useState<Record<string, Row>>(() =>
@@ -70,9 +72,6 @@ export function RecurringImportDialog({
   )
   const row = (r: Recurring): Row => rows[r.id] ?? { checked: false, amount: String(r.amount), note: r.note }
   const setRow = (id: string, patch: Partial<Row>) => setRows((all) => ({ ...all, [id]: { ...(all[id] ?? { checked: false, amount: '', note: '' }), ...patch } }))
-  // 這次範圍內根本沒有扣款的（例如每季、每年的範本還沒輪到），和「已加入」分開顯示
-  const dues = useMemo(() => new Map(active.map((r) => [r.id, dueInBatch(r, period).length])), [active, period])
-  const notDueOf = (r: Recurring) => (dues.get(r.id) ?? 0) === 0
   const available = active.filter((r) => planOf(r).length > 0)
   const picked = available.filter((r) => row(r).checked)
   const recordCount = picked.reduce((n, r) => n + planOf(r).length, 0)
@@ -115,29 +114,26 @@ export function RecurringImportDialog({
               {t('recurring.manage')}
             </Button>
           </div>
-          {available.length === 0 && active.some((r) => !notDueOf(r)) && <p className="rounded-xl bg-sage-light px-3 py-2 text-[length:calc(12px*var(--fs))] text-sage-dark">{t('recurring.allAdded')}</p>}
+          {available.length === 0 && <p className="rounded-xl bg-sage-light px-3 py-2 text-[length:calc(12px*var(--fs))] text-sage-dark">{t('recurring.allAdded')}</p>}
           <ul className="grid gap-2.5">
             {active.map((r) => {
               const st = EXPENSE_STYLE[r.cat]
               const sc = tc.card(st.bg, st.fg)
               const plan = planOf(r)
-              const notDue = notDueOf(r)
-              const added = !notDue && plan.length === 0
-              const off = notDue || added
-              const next = notDue ? nextDueAfter(r, batchWindow(r, period).to, normalizeCycleDay(period.day)) : null
-              const months = batchMonthsOf(r)
+              const added = plan.length === 0
+              const times = batchCountOf(r)
               const v = row(r)
               const prog = progressOf(r)
               const range = rangeOf(plan)
               const sym = currencySymbol(r.currency, lng)
               return (
-                <li key={r.id} className={`rounded-xl border border-l-4 border-line p-3 ${off ? 'opacity-60' : ''}`} style={{ background: sc.bg, borderLeftColor: tc.fg(st.fg) }}>
+                <li key={r.id} className={`rounded-xl border border-l-4 border-line p-3 ${added ? 'opacity-60' : ''}`} style={{ background: sc.bg, borderLeftColor: tc.fg(st.fg) }}>
                   <label className="flex cursor-pointer items-start gap-2.5">
                     <input
                       type="checkbox"
                       className="mt-1 size-4 shrink-0 accent-sage"
-                      checked={!off && v.checked}
-                      disabled={off}
+                      checked={!added && v.checked}
+                      disabled={added}
                       onChange={(e) => setRow(r.id, { checked: e.target.checked })}
                     />
                     <span className="min-w-0 flex-1">
@@ -146,19 +142,14 @@ export function RecurringImportDialog({
                           {r.name}
                         </strong>
                         {prog && <span className={`${pill} bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.progress', prog)}</span>}
-                        {months > 1 && <span className={`${pill} bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.batchPill', { count: months })}</span>}
-                        {added && <span className={`${pill} bg-sage text-on-sage`}>{t(months > 1 ? 'recurring.addedBatch' : 'recurring.added')}</span>}
+                        {times > 1 && <span className={`${pill} bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.batchPill', { count: times })}</span>}
+                        {added && <span className={`${pill} bg-sage text-on-sage`}>{t(times > 1 ? 'recurring.addedBatch' : 'recurring.added')}</span>}
                       </span>
                       <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
                         <Icon name={st.icon} className="size-[1.5em]" /> {catLabelOf(t, r)} · {scheduleText(r, t, lng)}
-                        {(off || !v.checked) && ` · ${formatMoney(r.amount, lng, r.currency)}`}
+                        {(added || !v.checked) && ` · ${formatMoney(r.amount, lng, r.currency)}`}
                       </small>
-                      {notDue && next && (
-                        <small className="mt-1 block text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]" data-testid={`notdue-${r.id}`}>
-                          {t('recurring.notDue', { date: next })}
-                        </small>
-                      )}
-                      {!off && (
+                      {!added && (
                         <small className="mt-1 block text-[length:calc(11px*var(--fs))] text-sage-dark" data-testid={`plan-${r.id}`}>
                           {plan.length === 1 ? t('recurring.due', { date: plan[0]!.date }) : t('recurring.dueMany', { count: plan.length, dates: plan.map((m) => m.date.slice(5).replace('-', '/')).join('、') })}
                           {range && ` · ${range.from === range.to ? t('recurring.willAddOne', { n: range.from }) : t('recurring.willAddRange', range)}`}
@@ -167,7 +158,7 @@ export function RecurringImportDialog({
                       )}
                     </span>
                   </label>
-                  {!off && v.checked && (
+                  {!added && v.checked && (
                     <div className="mt-2.5 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 pl-6.5">
                       <Field
                         label={t('common.withCurrency', { label: t(plan.length > 1 ? 'recurring.amountEach' : 'recurring.amount'), sym })}
@@ -217,7 +208,7 @@ export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: R
               const st = EXPENSE_STYLE[r.cat]
               const sc = tc.card(st.bg, st.fg)
               const prog = progressOf(r)
-              const months = batchMonthsOf(r)
+              const times = batchCountOf(r)
               return (
                 <li key={r.id}>
                   <button
@@ -230,7 +221,7 @@ export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: R
                       <strong className="text-sm">{r.name}</strong>
                       <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] opacity-80">
                         <Icon name={st.icon} className="size-[1.5em]" /> {catLabelOf(t, r)} · {scheduleText(r, t, lng)}
-                        {months > 1 && ` · ${t('recurring.batchPill', { count: months })}`}
+                        {times > 1 && ` · ${t('recurring.batchPill', { count: times })}`}
                         {prog && ` · ${t('recurring.progress', prog)}`}
                         {r.done && ` · ${t(prog && prog.paid >= prog.total ? 'recurring.paidOff' : 'recurring.done')}`}
                       </small>
@@ -282,9 +273,22 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
   const [total, setTotal] = useState(String(item?.installments?.total ?? 6))
   // 表單上填「已付到第幾期」（0 起），存回去是 next = 已付 + 1
   const [paid, setPaid] = useState(String(item?.installments ? item.installments.next - 1 : 0))
-  const [months, setMonths] = useState(String(item ? batchMonthsOf(item) : 1))
+  const [times, setTimes] = useState(String(item ? batchCountOf(item) : 1))
   const [done, setDone] = useState(item?.done ?? false)
   const [error, setError] = useState('')
+  const countMax = BATCH_COUNT_MAX[freq]
+  const cycleDay = useCycleStartDay()
+  const now = useNow()
+  // 依目前填的頻率與次數，預覽這次批次會加入哪幾天
+  const preview = useMemo(() => {
+    const n = Number(times)
+    if (!Number.isInteger(n) || n < 1 || n > countMax) return null
+    if (freq !== 'monthly' && !/^\d{4}-\d{2}-\d{2}$/.test(start)) return null
+    const d = Number(day)
+    if (freq === 'monthly' && (!Number.isInteger(d) || d < 1 || d > 31)) return null
+    const probe = { id: '', name: '', cat: 'other', amount: 0, currency: '', note: '', done: false, day: freq === 'monthly' ? d : 1, freq, start, batchMonths: 1, batchCount: n } satisfies Recurring
+    return dueInBatch(probe, billingPeriod(now, cycleDay)).map((x) => x.date)
+  }, [times, countMax, freq, start, day, cycleDay, now])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -297,8 +301,8 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
     // 每月用填的扣款日；以月計算的頻率用首次扣款日的「日」；每週、隔週沿用原本的值（只拿來排序）
     const d = monthly ? Number(day) : freq === 'weekly' || freq === 'biweekly' ? (item?.day ?? 10) : Number(start.slice(8, 10))
     if (!Number.isInteger(d) || d < 1 || d > 31) return setError(t('recurring.form.dayInvalid'))
-    const bm = Number(months)
-    if (!Number.isInteger(bm) || bm < 1 || bm > BATCH_MONTHS_MAX) return setError(t('recurring.form.batchInvalid', { max: BATCH_MONTHS_MAX }))
+    const bc = Number(times)
+    if (!Number.isInteger(bc) || bc < 1 || bc > countMax) return setError(t('recurring.form.batchInvalid', { max: countMax }))
     const tot = Number(total)
     const pd = Number(paid)
     if (hasInst && (!Number.isInteger(tot) || tot < 1)) return setError(t('recurring.form.totalInvalid'))
@@ -314,7 +318,9 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
       day: d,
       freq,
       start: monthly ? undefined : start,
-      batchMonths: bm,
+      batchCount: bc,
+      // 舊版 App 只認得 batchMonths（1–12），一起存一份讓它讀得進來
+      batchMonths: Math.min(bc, BATCH_MONTHS_MAX),
       note: note.trim(),
       installments: hasInst ? { total: tot, next: nx } : undefined,
       // 分期已經全部帶入完就算完成；手動勾選也可以
@@ -349,7 +355,12 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
             id="recurring-freq"
             className="w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm text-ink outline-none focus:border-sage"
             value={freq}
-            onChange={(e) => setFreq(e.target.value as RecurringFreq)}
+            onChange={(e) => {
+              const f = e.target.value as RecurringFreq
+              setFreq(f)
+              // 換頻率時次數超過新上限就自動調低
+              if (Number(times) > BATCH_COUNT_MAX[f]) setTimes(String(BATCH_COUNT_MAX[f]))
+            }}
           >
             {RECURRING_FREQS.map((f) => (
               <option key={f} value={f}>
@@ -371,16 +382,21 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
         )}
         <div className="grid gap-1.5">
           <Field
-            label={t('recurring.form.batchMonths')}
+            label={t('recurring.form.batchCount')}
             type="number"
             inputMode="numeric"
             min={1}
-            max={BATCH_MONTHS_MAX}
+            max={countMax}
             step={1}
-            value={months}
-            onChange={(e) => setMonths(e.target.value)}
+            value={times}
+            onChange={(e) => setTimes(e.target.value)}
           />
-          <p className="text-[length:calc(11px*var(--fs))] text-muted">{t('recurring.form.batchHint', { max: BATCH_MONTHS_MAX })}</p>
+          <p className="text-[length:calc(11px*var(--fs))] text-muted">{t('recurring.form.batchHint', { max: countMax })}</p>
+          {preview && (
+            <p className="rounded-xl bg-sage-light px-3 py-2 text-[length:calc(12px*var(--fs))] text-sage-dark" data-testid="batch-preview">
+              {t('recurring.form.batchPreview', { count: preview.length, from: preview[0], to: preview[preview.length - 1] })}
+            </p>
+          )}
         </div>
         <Field label={t('recurring.form.note')} placeholder={t('recurring.form.notePlaceholder')} value={note} onChange={(e) => setNote(e.target.value)} />
         <fieldset className="grid gap-3 rounded-xl border border-line p-3">
