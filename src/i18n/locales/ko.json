@@ -1091,6 +1091,30 @@
       "quarterly": "분기마다 {{day}}일",
       "semiannual": "6개월마다 {{day}}일",
       "yearly": "매년 {{date}}"
+    },
+    "manageBatch": {
+      "button": "일괄 관리",
+      "title": "추가된 고정 지출 일괄 관리",
+      "hint": "일괄 추가했고 아직 보관하지 않은 고정 지출(이후 기간 포함)이에요. 선택한 항목의 금액이나 메모를 한꺼번에 바꾸거나 한꺼번에 삭제할 수 있어요.",
+      "empty": "일괄 추가한 지출이 아직 없어요. ‘고정 지출 일괄 추가’로 추가하면 여기서 한꺼번에 수정하거나 삭제할 수 있어요.",
+      "close": "닫기",
+      "selectGroup": "‘{{name}}’ 모두 선택",
+      "noTemplate": "템플릿 삭제됨",
+      "count": "{{count}}건",
+      "installment": "{{n}}/{{total}}회차",
+      "later": "이후 기간",
+      "paid": "완료",
+      "selected": "{{count}}건 선택됨",
+      "amount": "새 금액",
+      "note": "새 메모",
+      "keepHint": "비워 둔 항목은 바뀌지 않아요. 금액은 각 지출의 원래 통화로 적용돼요.",
+      "amountInvalid": "금액은 0 이상의 숫자로 입력해 주세요",
+      "nothing": "바꿀 금액이나 메모를 입력해 주세요",
+      "apply": "변경 적용 ({{count}}건)",
+      "delete": "선택 삭제 ({{count}}건)",
+      "confirmDelete": "{{count}}건을 삭제할까요? 되돌릴 수 없어요. 가장 최근 할부를 삭제하면 회차가 되돌아가서 나중에 다시 일괄 추가할 수 있어요.",
+      "updated": "지출 {{count}}건을 수정했어요",
+      "deleted": "지출 {{count}}건을 삭제했어요"
     }
   },
   "privacy": {

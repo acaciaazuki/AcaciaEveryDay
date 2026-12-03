@@ -1091,6 +1091,30 @@
       "quarterly": "Chaque trimestre, le {{day}}",
       "semiannual": "Tous les 6 mois, le {{day}}",
       "yearly": "Chaque année, le {{date}}"
+    },
+    "manageBatch": {
+      "button": "Gérer les ajouts",
+      "title": "Gérer les frais fixes ajoutés",
+      "hint": "Frais fixes ajoutés en lot et pas encore archivés (y compris les périodes suivantes). Sélectionnez-les pour modifier ensemble le montant ou la note, ou pour les supprimer ensemble.",
+      "empty": "Aucune dépense ajoutée en lot pour l’instant. Après « Ajouter les frais fixes », vous pourrez les modifier ou les supprimer ensemble ici.",
+      "close": "Fermer",
+      "selectGroup": "Tout sélectionner pour « {{name}} »",
+      "noTemplate": "Modèle supprimé",
+      "count": "{{count}} dépenses",
+      "installment": "Échéance {{n}}/{{total}}",
+      "later": "Période suivante",
+      "paid": "Fait",
+      "selected": "{{count}} sélectionnée(s)",
+      "amount": "Nouveau montant",
+      "note": "Nouvelle note",
+      "keepHint": "Les champs vides ne sont pas modifiés ; chaque dépense garde sa devise.",
+      "amountInvalid": "Saisissez un montant supérieur ou égal à 0",
+      "nothing": "Saisissez un nouveau montant ou une note à modifier",
+      "apply": "Appliquer ({{count}})",
+      "delete": "Supprimer la sélection ({{count}})",
+      "confirmDelete": "Supprimer {{count}} dépenses ? Action irréversible. Supprimer les dernières échéances fait reculer le compteur, vous pourrez les ajouter à nouveau plus tard.",
+      "updated": "{{count}} dépenses modifiées",
+      "deleted": "{{count}} dépenses supprimées"
     }
   },
   "privacy": {

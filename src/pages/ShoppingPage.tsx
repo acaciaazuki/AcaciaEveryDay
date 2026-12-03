@@ -10,7 +10,7 @@ import { CurrencyPicker } from '../components/CurrencyPicker'
 import { IconSelect } from '../components/IconSelect'
 import { LedgerBook } from '../components/LedgerBook'
 import { PageHead } from '../components/PageHead'
-import { RecurringFormDialog, RecurringImportDialog, RecurringListDialog } from '../components/RecurringDialogs'
+import { RecurringFormDialog, RecurringImportDialog, RecurringListDialog, RecurringManageDialog } from '../components/RecurringDialogs'
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { EXPENSE_CATEGORIES } from '../core/categories'
@@ -31,7 +31,7 @@ import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Expense, 'id' | 'done'>
 /** 固定支出的彈窗：批次帶入、範本清單、編輯範本（back 是存檔後回到哪一個） */
-type RecurringView = 'import' | 'list' | { edit: Recurring | null; back: 'import' | 'list' }
+type RecurringView = 'import' | 'list' | 'manage' | { edit: Recurring | null; back: 'import' | 'list' }
 
 export function ShoppingPage() {
   const { t, i18n } = useTranslation()
@@ -74,6 +74,7 @@ export function ShoppingPage() {
   const { visible, upcoming } = splitUpcoming(shopping, period)
   const upcomingCount = upcoming.reduce((n, g) => n + g.expenses.length, 0)
   const [showUpcoming, setShowUpcoming] = useState(false)
+  const hasBatch = shopping.some((e) => e.recurringId)
   // 不同幣別分開小計、不相加；預算只跟預設貨幣的合計比較
   const { total, totals, byCategory } = summarize(shopping, period, currency)
   const hasForeign = totals.some(([c]) => c !== currency)
@@ -149,7 +150,16 @@ export function ShoppingPage() {
       <section className="rounded-(--radius-card) bg-paper p-5 shadow-card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold">{t('shopping.list')}</h2>
-          <span className="text-xs text-muted">{t('shopping.count', { count: visible.length })}</span>
+          <div className="flex items-center gap-3">
+            {/* 有批次加入的款項時才出現：一起修改或刪除（含之後各期） */}
+            {hasBatch && (
+              <Button variant="ghost" className="inline-flex items-center gap-1" onClick={() => setRecView('manage')}>
+                <Icon name="recurring" className="-my-1 size-[1.4em]" />
+                {t('recurring.manageBatch.button')}
+              </Button>
+            )}
+            <span className="text-xs text-muted">{t('shopping.count', { count: visible.length })}</span>
+          </div>
         </div>
         {visible.length === 0 ? (
           <p className="py-4 text-center text-muted">{t('shopping.empty')}</p>
@@ -293,6 +303,7 @@ export function ShoppingPage() {
           }
         />
       )}
+      {recView === 'manage' && <RecurringManageDialog period={period} onClose={() => setRecView(null)} onDone={setToast} />}
       {recView === 'list' && <RecurringListDialog onEdit={(r) => setRecView({ edit: r, back: 'list' })} onBack={() => setRecView('import')} onClose={() => setRecView(null)} />}
       {recView && typeof recView === 'object' && <RecurringFormDialog key={recView.edit?.id ?? 'new'} item={recView.edit} onDone={() => setRecView(recView.back)} />}
       {toast && <Toast message={toast} onDone={clearToast} />}

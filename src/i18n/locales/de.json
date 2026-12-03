@@ -1091,6 +1091,30 @@
       "quarterly": "Vierteljährlich am {{day}}.",
       "semiannual": "Halbjährlich am {{day}}.",
       "yearly": "Jährlich am {{date}}"
+    },
+    "manageBatch": {
+      "button": "Hinzugefügte verwalten",
+      "title": "Hinzugefügte Fixkosten verwalten",
+      "hint": "Gesammelt hinzugefügte, noch nicht archivierte Fixkosten (auch spätere Zeiträume). Auswählen, um Betrag oder Notiz gemeinsam zu ändern oder gemeinsam zu löschen.",
+      "empty": "Noch keine gesammelt hinzugefügten Ausgaben. Nach „Fixkosten hinzufügen“ kannst du sie hier gemeinsam bearbeiten oder löschen.",
+      "close": "Schließen",
+      "selectGroup": "Alle von „{{name}}“ auswählen",
+      "noTemplate": "Vorlage gelöscht",
+      "count": "{{count}} Einträge",
+      "installment": "Rate {{n}}/{{total}}",
+      "later": "Späterer Zeitraum",
+      "paid": "Erledigt",
+      "selected": "{{count}} ausgewählt",
+      "amount": "Neuer Betrag",
+      "note": "Neue Notiz",
+      "keepHint": "Leere Felder bleiben unverändert; Beträge behalten die Währung des jeweiligen Eintrags.",
+      "amountInvalid": "Bitte einen Betrag ab 0 eingeben",
+      "nothing": "Bitte einen neuen Betrag oder eine Notiz eingeben",
+      "apply": "Änderungen übernehmen ({{count}})",
+      "delete": "Auswahl löschen ({{count}})",
+      "confirmDelete": "{{count}} Einträge löschen? Das kann nicht rückgängig gemacht werden. Werden die neuesten Raten gelöscht, wird der Ratenzähler zurückgesetzt, sodass du sie später erneut hinzufügen kannst.",
+      "updated": "{{count}} Ausgaben geändert",
+      "deleted": "{{count}} Ausgaben gelöscht"
     }
   },
   "privacy": {

@@ -9,7 +9,7 @@ import { billingPeriod, type BillingPeriod } from '../core/expenses'
 import { toLocalISO } from '../core/date'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
 import { useNow } from '../hooks/useNow'
-import { RECURRING_FREQS, type Recurring, type RecurringFreq } from '../core/schema'
+import { RECURRING_FREQS, type Expense, type Recurring, type RecurringFreq } from '../core/schema'
 import { useCurrency } from '../hooks/useCurrency'
 import { useAppStore, type RecurringInput } from '../store/useAppStore'
 import { Icon } from './AcaciaIcons'
@@ -452,5 +452,169 @@ function InstallmentStatus({ total, paid }: { total: string; paid: string }) {
     <p className="rounded-xl bg-sage-light px-3 py-2 text-[length:calc(12px*var(--fs))] text-sage-dark" data-testid="installment-status">
       {t('recurring.progress', { paid: pd, total: tot })} · {left === 0 ? t('recurring.form.paidOffHint') : t('recurring.form.leftHint', { count: left })}
     </p>
+  )
+}
+
+/**
+ * 批次管理已加入的固定支出：依範本分組列出還沒歸檔的款項（含之後各期），
+ * 勾選後可以一起修改金額、備註，或一起刪除（刪到最新的分期款時期數會退回，之後可以重新批次加入）。
+ */
+export function RecurringManageDialog({ period, onClose, onDone }: { period: BillingPeriod; onClose: () => void; onDone: (message: string) => void }) {
+  const { t, i18n } = useTranslation()
+  const tc = useThemedColors()
+  const lng = i18n.resolvedLanguage ?? 'zh-TW'
+  const shopping = useAppStore((s) => s.shopping)
+  const recurring = useAppStore((s) => s.recurring)
+  const updateExpenses = useAppStore((s) => s.updateExpenses)
+  const removeExpenses = useAppStore((s) => s.removeExpenses)
+  const groups = useMemo(() => {
+    const byId = new Map<string, Expense[]>()
+    for (const e of shopping) {
+      if (!e.recurringId) continue
+      byId.set(e.recurringId, [...(byId.get(e.recurringId) ?? []), e])
+    }
+    const tplOf = new Map(recurring.map((r) => [r.id, r]))
+    return [...byId].map(([id, list]) => ({
+      id,
+      tpl: tplOf.get(id),
+      list: list.sort((a, b) => a.date.localeCompare(b.date) || (a.installment ?? 0) - (b.installment ?? 0)),
+    }))
+  }, [shopping, recurring])
+  const [picked, setPicked] = useState<Set<string>>(() => new Set())
+  const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [error, setError] = useState('')
+  // 資料同步或其他視窗刪掉的款項不算在已選裡
+  const live = new Set(groups.flatMap((g) => g.list.map((e) => e.id)))
+  const ids = [...picked].filter((id) => live.has(id))
+  const toggle = (list: string[], on: boolean) =>
+    setPicked((cur) => {
+      const next = new Set(cur)
+      for (const id of list) {
+        if (on) next.add(id)
+        else next.delete(id)
+      }
+      return next
+    })
+
+  const apply = (e: FormEvent) => {
+    e.preventDefault()
+    const patch: { amt?: number; note?: string } = {}
+    if (amount.trim()) {
+      const n = Number(amount)
+      if (!Number.isFinite(n) || n < 0) return setError(t('recurring.manageBatch.amountInvalid'))
+      patch.amt = Math.round(n * 100) / 100
+    }
+    if (note.trim()) patch.note = note.trim()
+    if (!('amt' in patch) && !('note' in patch)) return setError(t('recurring.manageBatch.nothing'))
+    updateExpenses(ids, patch)
+    onDone(t('recurring.manageBatch.updated', { count: ids.length }))
+    setPicked(new Set())
+    setAmount('')
+    setNote('')
+    setError('')
+  }
+
+  const remove = () => {
+    removeExpenses(ids)
+    onDone(t('recurring.manageBatch.deleted', { count: ids.length }))
+    setPicked(new Set())
+    setConfirmDelete(false)
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={t('recurring.manageBatch.title')}>
+      {groups.length === 0 ? (
+        <div className="grid gap-4">
+          <p className="text-sm text-muted">{t('recurring.manageBatch.empty')}</p>
+          <div className="flex">
+            <Button variant="ghost" className="ml-auto" onClick={onClose}>
+              {t('recurring.manageBatch.close')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={apply} className="grid gap-4">
+          <p className="-mt-1 text-[length:calc(12px*var(--fs))] text-muted">{t('recurring.manageBatch.hint')}</p>
+          <div className="grid gap-3">
+            {groups.map((g) => {
+              const first = g.list[0]!
+              const st = EXPENSE_STYLE[first.cat]
+              const sc = tc.card(st.bg, st.fg)
+              const gids = g.list.map((e) => e.id)
+              const all = gids.every((id) => picked.has(id))
+              const name = g.tpl?.name ?? first.title
+              return (
+                <section key={g.id} aria-label={name} data-manage-group className="rounded-xl border border-l-4 border-line p-3" style={{ background: sc.bg, borderLeftColor: tc.fg(st.fg) }}>
+                  <label className="flex cursor-pointer items-center gap-2.5">
+                    <input type="checkbox" className="size-4 shrink-0 accent-sage" checked={all} onChange={(e) => toggle(gids, e.target.checked)} aria-label={t('recurring.manageBatch.selectGroup', { name })} />
+                    <strong className="min-w-0 flex-1 text-sm" style={{ color: sc.text }}>
+                      {name}
+                    </strong>
+                    <small className="shrink-0 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
+                      {g.tpl ? scheduleText(g.tpl, t, lng) : t('recurring.manageBatch.noTemplate')} · {t('recurring.manageBatch.count', { count: g.list.length })}
+                    </small>
+                  </label>
+                  <ul className="mt-2 grid gap-1 pl-6.5">
+                    {g.list.map((e) => (
+                      <li key={e.id}>
+                        <label className="flex cursor-pointer items-center gap-2.5 text-[length:calc(12px*var(--fs))]">
+                          <input type="checkbox" className="size-4 shrink-0 accent-sage" checked={picked.has(e.id)} onChange={(ev) => toggle([e.id], ev.target.checked)} />
+                          <span className="min-w-0 flex-1 tabular-nums">
+                            {e.date}
+                            {e.installment != null && g.tpl?.installments && ` · ${t('recurring.manageBatch.installment', { n: e.installment, total: g.tpl.installments.total })}`}
+                            {e.date > period.end && <span className={`${pill} ml-1.5 bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.manageBatch.later')}</span>}
+                            {e.done && <span className={`${pill} ml-1.5 bg-sage text-on-sage`}>{t('recurring.manageBatch.paid')}</span>}
+                            {e.note && <span className="block truncate text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">{e.note}</span>}
+                          </span>
+                          <span className="shrink-0 font-bold">{formatMoney(e.amt, lng, e.currency ?? g.tpl?.currency)}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            })}
+          </div>
+          <fieldset className="grid gap-3 rounded-xl border border-line p-3" disabled={ids.length === 0}>
+            <legend className="px-1 text-sm font-semibold">{t('recurring.manageBatch.selected', { count: ids.length })}</legend>
+            <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
+              <Field label={t('recurring.manageBatch.amount')} type="number" inputMode="decimal" min={0} step="any" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Field label={t('recurring.manageBatch.note')} value={note} onChange={(e) => setNote(e.target.value)} />
+            </div>
+            <p className="text-[length:calc(11px*var(--fs))] text-muted">{t('recurring.manageBatch.keepHint')}</p>
+            {error && <p className="text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
+            {confirmDelete ? (
+              <div className="grid gap-2 rounded-xl bg-[color:var(--hc-bg-f9f8f4)] p-3" role="alert">
+                <p className="text-sm">{t('recurring.manageBatch.confirmDelete', { count: ids.length })}</p>
+                <div className="flex gap-2">
+                  <Button variant="ghost" className="ml-auto" onClick={() => setConfirmDelete(false)}>
+                    {t('common.cancel')}
+                  </Button>
+                  <Button variant="danger" onClick={remove}>
+                    {t('common.delete')}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                  {t('recurring.manageBatch.delete', { count: ids.length })}
+                </Button>
+                <Button type="submit" className="ml-auto">
+                  {t('recurring.manageBatch.apply', { count: ids.length })}
+                </Button>
+              </div>
+            )}
+          </fieldset>
+          <div className="flex">
+            <Button variant="ghost" className="ml-auto" onClick={onClose}>
+              {t('recurring.manageBatch.close')}
+            </Button>
+          </div>
+        </form>
+      )}
+    </Dialog>
   )
 }

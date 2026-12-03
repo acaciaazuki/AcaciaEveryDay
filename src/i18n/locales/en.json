@@ -1091,6 +1091,30 @@
       "quarterly": "Quarterly on day {{day}}",
       "semiannual": "Every 6 months on day {{day}}",
       "yearly": "Yearly on {{date}}"
+    },
+    "manageBatch": {
+      "button": "Manage added costs",
+      "title": "Manage added fixed costs",
+      "hint": "Fixed costs you've added in batches and haven't archived yet (including later periods). Select entries to change their amount or note together, or delete them together.",
+      "empty": "No batch-added costs yet. After using “Add fixed costs”, you can edit or delete them together here.",
+      "close": "Close",
+      "selectGroup": "Select all of “{{name}}”",
+      "noTemplate": "Template deleted",
+      "count": "{{count}} entries",
+      "installment": "Payment {{n}}/{{total}}",
+      "later": "Later period",
+      "paid": "Done",
+      "selected": "{{count}} selected",
+      "amount": "New amount",
+      "note": "New note",
+      "keepHint": "Empty fields are left unchanged; amounts keep each entry's own currency.",
+      "amountInvalid": "Enter an amount of 0 or more",
+      "nothing": "Enter a new amount or note to change",
+      "apply": "Apply changes ({{count}})",
+      "delete": "Delete selected ({{count}})",
+      "confirmDelete": "Delete {{count}} entries? This can't be undone. Deleting the latest installments rolls the payment count back so you can add them again later.",
+      "updated": "Updated {{count}} expenses",
+      "deleted": "Deleted {{count}} expenses"
     }
   },
   "privacy": {

@@ -14,7 +14,7 @@ import { purgeExpiredEvents } from '../core/trash'
 import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
 import { toLocalISO } from '../core/date'
 import type { PlaceSort } from '../core/placeSort'
-import { buildImports, importedKeys, rollbackInstallment, type ImportPick } from '../core/recurring'
+import { buildImports, importedKeys, rollbackInstallment, rollbackInstallments, type ImportPick } from '../core/recurring'
 import { DEFAULT_CURRENCY, emptyAppData, newId, type AppData, type FontSize, type CalendarEvent, type Expense, type InventoryItem, type Place, type Recurring, type Reminder, type Subscription, type Task } from '../core/schema'
 
 type TaskInput = Omit<Task, 'id' | 'done'>
@@ -83,6 +83,10 @@ interface Actions {
   /** 打勾／取消打勾；對得到庫存用品時會自動補進（或扣回）庫存，回傳庫存變動 */
   toggleExpense: (id: string) => StockChange | undefined
   removeExpense: (id: string) => void
+  /** 批次管理：一次修改好幾筆記帳（例如批次加入的固定支出） */
+  updateExpenses: (ids: string[], patch: Partial<ExpenseInput>) => void
+  /** 批次管理：一次刪除好幾筆記帳，刪到最新的分期款時把期數退回 */
+  removeExpenses: (ids: string[]) => void
   addSubscription: (input: SubscriptionInput) => void
   updateSubscription: (id: string, patch: Partial<SubscriptionInput>) => void
   removeSubscription: (id: string) => void
@@ -338,6 +342,18 @@ export const useAppStore = create<AppState>()(
             ...touch(),
           }
         }),
+
+      updateExpenses: (ids, patch) => {
+        const set = new Set(ids)
+        setState((s) => ({ shopping: s.shopping.map((x) => (set.has(x.id) ? { ...x, ...patch } : x)), ...touch() }))
+      },
+      removeExpenses: (ids) => {
+        const set = new Set(ids)
+        setState((s) => {
+          const removed = s.shopping.filter((x) => set.has(x.id))
+          return { shopping: s.shopping.filter((x) => !set.has(x.id)), recurring: rollbackInstallments(s.recurring, removed), ...touch() }
+        })
+      },
 
       addRecurring: (input) => setState((s) => ({ recurring: [...s.recurring, { id: newId(), ...input }], ...touch() })),
       updateRecurring: (id, patch) =>
