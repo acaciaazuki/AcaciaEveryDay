@@ -23,13 +23,26 @@ export function sanitizeEvents<T>(events: T): T {
     const badEnd = 'endDateISO' in e && e.endDateISO !== undefined && !validEndDate(e.endDateISO)
     const badRec = 'recurrence' in e && e.recurrence !== undefined && !EVENT_RECURRENCE_SET.has(e.recurrence)
     const badIcon = 'icon' in e && e.icon !== undefined && !isValidEventIcon(e.icon)
-    if (!badDeleted && !badEnd && !badRec && !badIcon) return e
+    const rawEx = 'excludedDates' in e ? e.excludedDates : undefined
+    const badEx =
+      rawEx !== undefined &&
+      (!Array.isArray(rawEx) || rawEx.length === 0 || rawEx.some((d) => typeof d !== 'string' || !ISO_DATE.test(d)))
+    if (!badDeleted && !badEnd && !badRec && !badIcon && !badEx) return e
     changed = true
     const copy = { ...e }
     if (badDeleted) delete copy.deletedAt
     if (badEnd) delete copy.endDateISO
     if (badRec) delete copy.recurrence
     if (badIcon) delete copy.icon
+    if (badEx) {
+      if (Array.isArray(rawEx)) {
+        const valid = rawEx.filter((d): d is string => typeof d === 'string' && ISO_DATE.test(d))
+        if (valid.length > 0) copy.excludedDates = valid
+        else delete copy.excludedDates
+      } else {
+        delete copy.excludedDates
+      }
+    }
     return copy as unknown as CalendarEvent
   })
   return (changed ? out : events) as T
@@ -60,6 +73,7 @@ export function sanitizeTasks<T>(tasks: T): T {
       dirty = true
     }
     if (copy.deletedAt !== undefined && !validDeletedAt(copy.deletedAt)) drop('deletedAt')
+    if (copy.note !== undefined && (typeof copy.note !== 'string' || copy.note === '')) drop('note')
     if (copy.durationMinutes !== undefined && !validDuration(copy.durationMinutes)) drop('durationMinutes')
     if (copy.recurrence !== undefined && !TASK_RECURRENCE_SET.has(copy.recurrence)) drop('recurrence')
     if (copy.nextId !== undefined && typeof copy.nextId !== 'string') drop('nextId')
@@ -95,11 +109,15 @@ export function sanitizeTasks<T>(tasks: T): T {
  * 每月記帳結算起始日不是 1–31 的整數時拿掉（當作預設的 10 日），其他設定原樣保留。
  */
 export function sanitizeSettings<T>(settings: T): T {
-  if (!isObj(settings) || settings.cycleStartDay === undefined) return settings
-  const v = settings.cycleStartDay
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 31) return settings
+  if (!isObj(settings)) return settings
+  const badCycle = settings.cycleStartDay !== undefined && !(typeof settings.cycleStartDay === 'number' && Number.isInteger(settings.cycleStartDay) && settings.cycleStartDay >= 1 && settings.cycleStartDay <= 31)
+  const badBudget = settings.monthlyBudget !== undefined && !(typeof settings.monthlyBudget === 'number' && Number.isFinite(settings.monthlyBudget) && settings.monthlyBudget >= 0 && settings.monthlyBudget <= 1_000_000_000)
+  const badOnlyPaid = settings.budgetOnlyPaid !== undefined && typeof settings.budgetOnlyPaid !== 'boolean'
+  if (!badCycle && !badBudget && !badOnlyPaid) return settings
   const copy = { ...settings }
-  delete copy.cycleStartDay
+  if (badCycle) delete copy.cycleStartDay
+  if (badBudget) delete copy.monthlyBudget
+  if (badOnlyPaid) delete copy.budgetOnlyPaid
   return copy as T
 }
 

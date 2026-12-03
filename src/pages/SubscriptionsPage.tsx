@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
@@ -6,6 +6,7 @@ import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { IconSelect } from '../components/IconSelect'
 import { PageHead } from '../components/PageHead'
+import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { toLocalISO } from '../core/date'
 import { currencySymbol, formatCurrency } from '../core/format'
@@ -14,6 +15,7 @@ import type { IconName } from '../core/icons'
 import { SUB_CATEGORIES, SUB_CURRENCIES, SUB_CYCLES, SUB_STATUSES, type SubStatus, type Subscription } from '../core/schema'
 import {
   CYCLE_MONTHS,
+  isSubscriptionLogged,
   monthTotals,
   nextCharge,
   sampleSubscriptions,
@@ -48,10 +50,20 @@ export function SubscriptionsPage() {
   const seedSubscriptions = useAppStore((s) => s.seedSubscriptions)
   const addSubscription = useAppStore((s) => s.addSubscription)
   const updateSubscription = useAppStore((s) => s.updateSubscription)
+  const shopping = useAppStore((s) => s.shopping)
+  const archives = useAppStore((s) => s.archives)
+  const recordSubscriptionExpense = useAppStore((s) => s.recordSubscriptionExpense)
   const [editing, setEditing] = useState<Subscription | 'new' | null>(null)
   const [windowDays, setWindowDays] = useState<UpcomingWindow>(30)
   const [filter, setFilter] = useState<Filter>('all')
+  const [toast, setToast] = useState<string | null>(null)
+  const clearToast = useCallback(() => setToast(null), [])
   const currency = useCurrency()
+
+  const logSubExpense = (sub: Subscription, chargeDate: string) => {
+    const created = recordSubscriptionExpense(sub.id, chargeDate)
+    if (created) setToast(t('subs.recordedToast', { name: sub.name, date: chargeDate }))
+  }
   useOpenFromUrl(subs, setEditing)
 
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
@@ -118,23 +130,42 @@ export function SubscriptionsPage() {
             <ul className="grid gap-2.5" aria-label={t('subs.soon.title')}>
               {soon.map(({ sub, date, daysLeft }) => {
                 const urgent = daysLeft <= 3
+                const logged = isSubscriptionLogged(sub.id, date, shopping, archives)
                 return (
-                  <li key={sub.id}>
+                  <li key={sub.id} className={`flex items-center gap-3 rounded-xl border p-3 transition hover:-translate-y-px ${urgent ? 'border-[color:var(--hc-line-f3e3b0)] bg-weekend' : 'border-line bg-oat'}`}>
                     <button
                       type="button"
                       onClick={() => setEditing(sub)}
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition hover:-translate-y-px ${urgent ? 'border-[color:var(--hc-line-f3e3b0)] bg-weekend' : 'border-line bg-oat'}`}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
                       <IconBadge name={SUB_STYLE[sub.cat].icon} bg={SUB_STYLE[sub.cat].bg} />
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{sub.name}</strong>
                         <small className="block text-[length:calc(11px*var(--fs))] text-muted">{dateLabel(date)}</small>
                       </span>
-                      <span className="grid shrink-0 justify-items-end gap-1">
-                        <b className="text-sm">{money(sub.amount, sub.currency)}</b>
-                        <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold ${urgent ? 'bg-paper text-[color:var(--hc-text-b4532a)]' : 'bg-sage-light text-sage-dark'}`}>{dueLabel(daysLeft)}</span>
-                      </span>
                     </button>
+                    <span className="grid shrink-0 justify-items-end gap-1">
+                      <b className="text-sm">{money(sub.amount, sub.currency)}</b>
+                      <span className="flex items-center gap-1">
+                        <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold ${urgent ? 'bg-paper text-[color:var(--hc-text-b4532a)]' : 'bg-sage-light text-sage-dark'}`}>{dueLabel(daysLeft)}</span>
+                        {sub.amount > 0 && (
+                          logged ? (
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-sage-light px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark">
+                              <Icon name="check" className="size-[1.1em]" />
+                              {t('subs.recordedBadge')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => logSubExpense(sub, date)}
+                              className="rounded-full border border-sage/40 bg-paper px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark transition hover:border-sage hover:bg-sage-light"
+                            >
+                              {t('subs.recordExpense')}
+                            </button>
+                          )
+                        )}
+                      </span>
+                    </span>
                   </li>
                 )
               })}
@@ -215,6 +246,7 @@ export function SubscriptionsPage() {
       {editing && (
         <SubscriptionDialog key={editing === 'new' ? 'new' : editing.id} sub={editing === 'new' ? null : editing} todayISO={todayISO} onClose={() => setEditing(null)} />
       )}
+      {toast && <Toast message={toast} onDone={clearToast} />}
     </>
   )
 }

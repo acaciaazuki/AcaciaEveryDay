@@ -28,6 +28,8 @@ export interface IcsEvent {
   category?: string
   /** 重複週期（輸出為標準 RRULE） */
   recurrence?: EventRecurrence
+  /** 單次略過的日期（輸出為標準 EXDATE） */
+  excludedDates?: readonly string[]
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -94,6 +96,7 @@ function eventLines(e: IcsEvent, stamp: string): string[] {
     lines.push(`DTSTART:${ymd(e.dateISO)}T${hms(e.start)}`, `DTEND:${ymd(endDate)}T${hms(endTime)}`)
   }
   if (e.recurrence && e.recurrence !== 'none') lines.push(`RRULE:FREQ=${RRULE_FREQ[e.recurrence]}`)
+  if (e.excludedDates?.length) lines.push(`EXDATE;VALUE=DATE:${e.excludedDates.map(ymd).join(',')}`)
   lines.push(`SUMMARY:${escapeText(e.title)}`)
   if (e.location) lines.push(`LOCATION:${escapeText(e.location)}`)
   if (e.note) lines.push(`DESCRIPTION:${escapeText(e.note)}`)
@@ -134,6 +137,7 @@ export const personalIcsEvents = (events: readonly CalendarEvent[]): IcsEvent[] 
       end: e.end,
       note: e.note,
       recurrence: e.recurrence,
+      ...(e.excludedDates?.length ? { excludedDates: e.excludedDates } : {}),
     }))
     .sort((a, b) => (a.dateISO + a.start).localeCompare(b.dateISO + b.start))
 
@@ -183,12 +187,14 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
 
   let inEvent = false
   let fields: Map<string, { params: string; value: string }> = new Map()
+  let exdates: string[] = []
 
   for (const line of lines) {
     const trimmed = line.trim()
     if (/^BEGIN:VEVENT$/i.test(trimmed)) {
       inEvent = true
       fields = new Map()
+      exdates = []
       continue
     }
     if (/^END:VEVENT$/i.test(trimmed)) {
@@ -221,6 +227,7 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
             const note = [loc, desc].filter(Boolean).join('\n')
             const rrule = fields.get('RRULE')?.value
             const recurrence = rrule ? parseRrule(rrule) : undefined
+            const excludedDates = [...new Set(exdates)].sort()
             if (out.length >= MAX_LIST_ITEMS) throw new ImportGuardError('tooManyItems', String(out.length + 1))
             out.push({
               title: summary.slice(0, 200),
@@ -232,6 +239,7 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
               titleColor: '#3d876c',
               bgColor: '#eaf6ef',
               ...(recurrence && { recurrence }),
+              ...(excludedDates.length > 0 && { excludedDates }),
             })
           }
         }
@@ -246,6 +254,13 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
     const semi = rawKey.indexOf(';')
     const name = (semi === -1 ? rawKey : rawKey.slice(0, semi)).trim().toUpperCase()
     const params = semi === -1 ? '' : rawKey.slice(semi + 1)
+    if (name === 'EXDATE') {
+      for (const part of value.split(',')) {
+        const parsedEx = parseIcsDateTime(part, params)
+        if (parsedEx) exdates.push(parsedEx.dateISO)
+      }
+      continue
+    }
     if (!fields.has(name)) fields.set(name, { params, value })
   }
   return out

@@ -49,6 +49,7 @@ export function CalendarPage() {
   const [ym, setYm] = useState(() => ({ year: now.getFullYear(), month: now.getMonth() }))
   const [selected, setSelected] = useState(todayISO)
   const [editing, setEditing] = useState<CalendarEvent | 'new' | null>(null)
+  const [editingOccurrence, setEditingOccurrence] = useState<string | undefined>(undefined)
   // 點日期打開「這一天」：列出當天全部行程與新增入口（取代原本右側的當日行程面板，手機也靠它點開行程）
   const [dayOpen, setDayOpen] = useState(false)
   const openDay = (iso: string) => {
@@ -168,7 +169,13 @@ export function CalendarPage() {
               <Button variant="ghost" size="page" onClick={() => setTrashOpen(true)}>
                 {t('trash.open')}
               </Button>
-              <Button size="page" onClick={() => setEditing('new')}>
+              <Button
+                size="page"
+                onClick={() => {
+                  setEditingOccurrence(undefined)
+                  setEditing('new')
+                }}
+              >
                 {t('calendar.add')}
               </Button>
           </>
@@ -280,6 +287,7 @@ export function CalendarPage() {
                         title={chipLabel}
                         onClick={(ev) => {
                           ev.stopPropagation()
+                          setEditingOccurrence(iso)
                           setEditing(e)
                         }}
                         data-span={it.span.pos}
@@ -354,7 +362,10 @@ export function CalendarPage() {
                 <li key={e.id}>
                   <button
                     type="button"
-                    onClick={() => fromDay(setEditing)(e)}
+                    onClick={() => {
+                      setEditingOccurrence(selected)
+                      fromDay(setEditing)(e)
+                    }}
                     className="w-full rounded-xl border-l-4 px-3 py-2.5 text-left"
                     style={{ background: tc.card(e.bgColor || '#f2f8f4', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#75b799') }}
                   >
@@ -381,10 +392,14 @@ export function CalendarPage() {
 
       {editing && (
         <EventDialog
-          key={editing === 'new' ? 'new' : editing.id}
+          key={editing === 'new' ? 'new' : `${editing.id}-${editingOccurrence ?? ''}`}
           event={editing === 'new' ? null : editing}
           date={selected}
-          onClose={() => setEditing(null)}
+          occurrenceDate={editing === 'new' ? undefined : editingOccurrence}
+          onClose={() => {
+            setEditing(null)
+            setEditingOccurrence(undefined)
+          }}
         />
       )}
       {viewingShop && <ShoppingDetailDialog entry={viewingShop} onClose={() => setViewingShop(null)} />}

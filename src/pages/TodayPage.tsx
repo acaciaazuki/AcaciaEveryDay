@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BATCH_NOTES as ALL_BATCH_NOTES } from '../i18n/cross'
 import { Link } from 'react-router'
@@ -7,12 +7,15 @@ import { Icon } from '../components/AcaciaIcons'
 import { EventIconBadge } from '../components/EventIcon'
 import { EventDialog, RhythmDialog } from '../components/LazyDialogs'
 import { HolidayCard } from '../components/HolidayAgenda'
+import { Toast } from '../components/Toast'
 import { TodayHero } from '../components/TodayHero'
 import { WeatherArt } from '../components/WeatherArt'
 import { ShoppingBadge, ShoppingCard, ShoppingDetailDialog } from '../components/ShoppingAgenda'
 import { addDays, dateRange, toLocalISO } from '../core/date'
-import type { CalendarEvent } from '../core/schema'
+import { formatCurrency } from '../core/format'
+import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
+import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
 import { busyTimesOnDay, dayRhythm, greetingKey, hours, rhythmTimes } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isLow } from '../core/inventory'
@@ -58,10 +61,18 @@ export function TodayPage() {
   const allEvents = useAppStore((s) => liveEvents(s.events))
   // 回收桶裡的待辦不算
   const tasks = useAppStore((s) => liveTasks(s.tasks))
+  const toggleTask = useAppStore((s) => s.toggleTask)
   const settings = useAppStore((s) => s.settings)
   const { wake, sleep } = rhythmTimes(settings)
   const [editingRhythm, setEditingRhythm] = useState(false)
   const [editing, setEditing] = useState<CalendarEvent | 'new' | null>(null)
+  const [editingOccurrence, setEditingOccurrence] = useState<string | undefined>(undefined)
+  const [toast, setToast] = useState<string | null>(null)
+  const clearToast = useCallback(() => setToast(null), [])
+  const handleToggleTimelineTask = (task: Task) => {
+    const created = toggleTask(task.id, todayISO)
+    if (created) setToast(t('tasks.recurrence.created', { date: created.date }))
+  }
   const [offset, setOffset] = useState(0) // 目前看的日期，相對今天的天數
   const [view, setView] = useState<View>('day')
   // 購物記帳連動進來的行程（唯讀）
@@ -146,7 +157,13 @@ export function TodayPage() {
         ]}
         // 只在手機顯示（681px 以上改用側邊欄）；行事曆從底部導覽列進入，不另放「查看月曆」
         actions={
-          <Button size="page" onClick={() => setEditing('new')}>
+          <Button
+            size="page"
+            onClick={() => {
+              setEditingOccurrence(undefined)
+              setEditing('new')
+            }}
+          >
             {t('today.addEvent')}
           </Button>
         }
@@ -191,9 +208,28 @@ export function TodayPage() {
             </ul>
           )}
           {view !== 'day' ? (
-            <RangeList days={days} agenda={timeline} holidays={(d) => holidaysByDate.get(d) ?? []} lng={lng} todayISO={todayISO} onEdit={setEditing} onShop={setViewingShop} />
+            <RangeList
+              days={days}
+              agenda={timeline}
+              holidays={(d) => holidaysByDate.get(d) ?? []}
+              lng={lng}
+              todayISO={todayISO}
+              onEdit={(e, d) => {
+                setEditingOccurrence(d)
+                setEditing(e)
+              }}
+              onToggleTask={handleToggleTimelineTask}
+              onShop={setViewingShop}
+            />
           ) : items.length === 0 ? (
-            <button type="button" onClick={() => setEditing('new')} className="w-full rounded-xl border border-dashed border-line py-8 text-center text-muted hover:bg-oat">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingOccurrence(undefined)
+                setEditing('new')
+              }}
+              className="w-full rounded-xl border border-dashed border-line py-8 text-center text-muted hover:bg-oat"
+            >
               {offset === 0 ? t('today.timelineEmpty') : t('today.timelineEmptyOther')}
             </button>
           ) : (
@@ -208,7 +244,7 @@ export function TodayPage() {
                         <Icon name="tasks" className="size-[1.4em]" />
                       </span>
                       {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
-                      <TimelineTaskCard entry={it.entry} />
+                      <TimelineTaskCard entry={it.entry} onToggle={handleToggleTimelineTask} />
                     </li>
                   )
                 if (it.kind === 'shopping')
@@ -232,7 +268,10 @@ export function TodayPage() {
                     {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
                     <button
                       type="button"
-                      onClick={() => setEditing(e)}
+                      onClick={() => {
+                        setEditingOccurrence(viewISO)
+                        setEditing(e)
+                      }}
                       className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
                       style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
                     >
@@ -255,7 +294,14 @@ export function TodayPage() {
             </ol>
           )}
           {(view !== 'day' || items.length > 0) && (
-            <button type="button" onClick={() => setEditing('new')} className={`${linkBtn} mt-6`}>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingOccurrence(undefined)
+                setEditing('new')
+              }}
+              className={`${linkBtn} mt-6`}
+            >
               {t('today.addOne')}
             </button>
           )}
@@ -300,20 +346,28 @@ export function TodayPage() {
           </div>
         </section>
 
-        <QuickTasks className="min-[1280px]:col-[2] min-[1280px]:row-[2] min-[1280px]:self-start" />
+        <div className="grid content-start gap-6 min-[1280px]:col-[2] min-[1280px]:row-[2] min-[1280px]:gap-7">
+          <QuickTasks />
+          <UpcomingSubscriptionsCard todayISO={todayISO} lng={lng} onToast={setToast} />
+        </div>
 
       </div>
 
       {editing && (
         <EventDialog
-          key={editing === 'new' ? 'new' : editing.id}
+          key={editing === 'new' ? 'new' : `${editing.id}-${editingOccurrence ?? ''}`}
           event={editing === 'new' ? null : editing}
           date={viewISO}
-          onClose={() => setEditing(null)}
+          occurrenceDate={editing === 'new' ? undefined : editingOccurrence}
+          onClose={() => {
+            setEditing(null)
+            setEditingOccurrence(undefined)
+          }}
         />
       )}
       {editingRhythm && <RhythmDialog onClose={() => setEditingRhythm(false)} />}
       {viewingShop && <ShoppingDetailDialog entry={viewingShop} onClose={() => setViewingShop(null)} />}
+      {toast && <Toast message={toast} onDone={clearToast} />}
     </div>
   )
 }
@@ -338,6 +392,7 @@ function RangeList({
   lng,
   todayISO,
   onEdit,
+  onToggleTask,
   onShop,
 }: {
   days: string[]
@@ -345,7 +400,8 @@ function RangeList({
   holidays: (iso: string) => HolidayEntry[]
   lng: string | undefined
   todayISO: string
-  onEdit: (e: CalendarEvent) => void
+  onEdit: (e: CalendarEvent, dayISO: string) => void
+  onToggleTask: (task: Task) => void
   onShop: (x: ShoppingEntry) => void
 }) {
   const { t } = useTranslation()
@@ -378,7 +434,7 @@ function RangeList({
                   if (it.kind === 'task')
                     return (
                       <li key={it.id}>
-                        <TimelineTaskCard compact entry={it.entry} />
+                        <TimelineTaskCard compact entry={it.entry} onToggle={onToggleTask} />
                       </li>
                     )
                   if (it.kind === 'shopping')
@@ -392,7 +448,7 @@ function RangeList({
                   <li key={e.id}>
                     <button
                       type="button"
-                      onClick={() => onEdit(e)}
+                      onClick={() => onEdit(e, d)}
                       className="w-full rounded-xl border-l-4 px-3 py-2 text-left transition hover:-translate-y-px"
                       style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
                     >
@@ -416,32 +472,42 @@ function RangeList({
 }
 
 /**
- * 時間軸上排了時間的待辦：標示來源「待辦」與預估時段，點了前往稍後辦編輯。
- * 不能在這裡改時間（待辦的資料只在稍後辦維護），跟購物記帳一樣是連動顯示。
+ * 時間軸上排了時間的待辦：標示來源「待辦」與預估時段，左側可直接一鍵打勾完成，點文字前往稍後辦編輯。
  */
-function TimelineTaskCard({ entry, compact = false }: { entry: ScheduledTask; compact?: boolean }) {
+function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: ScheduledTask; compact?: boolean; onToggle: (task: Task) => void }) {
   const { t } = useTranslation()
   const { task, start, end } = entry
-  const card = useThemedColors().card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor)
+  const cardStyle = useThemedColors().card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor)
   return (
-    <Link
-      to={`/tasks?open=${encodeURIComponent(task.id)}`}
-      data-timeline-task={task.id}
-      className={`block rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-5 py-4'}`}
-      style={{ background: card.bg }}
+    <div
+      className={`flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-4 py-3.5'}`}
+      style={{ background: cardStyle.bg }}
     >
-      <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-paper/70 px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark">
-        <Icon name="tasks" className="size-[1.3em]" />
-        {t('today.taskSource')}
-      </span>
-      <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: card.text || 'var(--color-ink)' }}>
-        {task.title}
-      </strong>
-      <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
-        {formatTime(start)}–{formatTime(end)}
-        {task.loc && ` · ${task.loc}`}
-      </small>
-    </Link>
+      <button
+        type="button"
+        aria-label={`${t('tasks.markDone')}：${task.title}`}
+        title={t('tasks.markDone')}
+        onClick={() => onToggle(task)}
+        className="tap-target mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/70 text-on-sage hover:border-sage"
+      />
+      <Link
+        to={`/tasks?open=${encodeURIComponent(task.id)}`}
+        data-timeline-task={task.id}
+        className="block min-w-0 flex-1"
+      >
+        <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-paper/70 px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark">
+          <Icon name="tasks" className="size-[1.3em]" />
+          {t('today.taskSource')}
+        </span>
+        <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: cardStyle.text || 'var(--color-ink)' }}>
+          {task.title}
+        </strong>
+        <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
+          {formatTime(start)}–{formatTime(end)}
+          {task.loc && ` · ${task.loc}`}
+        </small>
+      </Link>
+    </div>
   )
 }
 
@@ -518,6 +584,73 @@ function QuickTasks({ className = '' }: { className?: string }) {
           {t('today.quickAdd')}
         </button>
       )}
+    </section>
+  )
+}
+
+/** 3 天內（含今天、明天、後天）即將扣款的訂閱提醒，只在有到期項目時顯示，並可一鍵記進帳本 */
+function UpcomingSubscriptionsCard({ todayISO, lng, onToast }: { todayISO: string; lng: string | undefined; onToast: (msg: string) => void }) {
+  const { t } = useTranslation()
+  const subs = useAppStore((s) => s.subscriptions)
+  const shopping = useAppStore((s) => s.shopping)
+  const archives = useAppStore((s) => s.archives)
+  const recordSubscriptionExpense = useAppStore((s) => s.recordSubscriptionExpense)
+  const dueSoon = useMemo(() => upcomingSubscriptions(subs, todayISO, 3), [subs, todayISO])
+  if (dueSoon.length === 0) return null
+
+  const dueText = (days: number) => (days === 0 ? t('subs.soon.today') : days === 1 ? t('subs.soon.tomorrow') : t('subs.soon.inDays', { count: days }))
+
+  return (
+    <section data-today-subs-soon className={card}>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-1.5 text-[length:calc(15px*var(--fs))] font-bold">
+          <Icon name="subscription" className="text-sage" />
+          {t('today.subsSoon.title')}
+        </h2>
+        <Link to="/subscriptions" className={linkBtn}>
+          {t('today.subsSoon.manage')}
+        </Link>
+      </div>
+      <ul className="grid gap-2.5">
+        {dueSoon.map(({ sub, date, daysLeft }) => {
+          const logged = isSubscriptionLogged(sub.id, date, shopping, archives)
+          const st = SUB_STYLE[sub.cat]
+          return (
+            <li key={sub.id} className="flex items-center justify-between gap-2.5 rounded-xl border border-line bg-oat/70 px-3.5 py-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: st.bg, color: st.fg }}>
+                  <Icon name={st.icon} className="size-[1.2em]" />
+                </span>
+                <div className="min-w-0">
+                  <strong className="block truncate text-[length:calc(13.5px*var(--fs))] font-bold">{sub.name}</strong>
+                  <small className="block text-[length:calc(11px*var(--fs))] text-muted tabular-nums">
+                    {dueText(daysLeft)} · {formatCurrency(sub.amount, sub.currency, lng ?? 'zh-TW')}
+                  </small>
+                </div>
+              </div>
+              {sub.amount > 0 && (
+                logged ? (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-sage-light px-2.5 py-1 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark">
+                    <Icon name="check" className="size-[1.1em]" />
+                    {t('subs.recordedBadge')}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const created = recordSubscriptionExpense(sub.id, date)
+                      if (created) onToast(t('subs.recordedToast', { name: sub.name, date }))
+                    }}
+                    className="shrink-0 rounded-full border border-sage/40 bg-paper px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-bold text-sage-dark transition hover:border-sage hover:bg-sage-light"
+                  >
+                    {t('subs.recordExpense')}
+                  </button>
+                )
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }

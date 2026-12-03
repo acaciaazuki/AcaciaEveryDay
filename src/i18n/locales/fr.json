@@ -78,7 +78,11 @@
     "lowStock": "{{count}} article(s) bientôt épuisé(s), pensez à réapprovisionner",
     "dateNav": "Changer de date",
     "summary": "Résumé du jour",
-    "taskSource": "Tâche"
+    "taskSource": "Tâche",
+    "subsSoon": {
+      "title": "Renouvellements d’abonnement proches",
+      "manage": "Gérer →"
+    }
   },
   "calendar": {
     "title": "Calendrier",
@@ -222,7 +226,8 @@
         "unsupported": "Ce navigateur ne prend pas en charge la localisation : impossible de trier par distance. Votre ordre est affiché à la place.",
         "consent": "La localisation est utilisable après acceptation de la politique de confidentialité. Votre ordre est affiché à la place."
       }
-    }
+    },
+    "quickPick": "Choisir parmi les lieux favoris"
   },
   "tasks": {
     "title": "Plus tard",
@@ -251,7 +256,9 @@
       "customBg": "Fond personnalisé",
       "customText": "Couleur du texte personnalisée",
       "lowContrast": "Le texte et le fond sont proches et peuvent être difficiles à lire (contraste {{ratio}}:1, visez au moins {{min}}:1)",
-      "autoContrast": "✨ Ajuster la teinte du texte"
+      "autoContrast": "✨ Ajuster la teinte du texte",
+      "note": "Notes (facultatif)",
+      "notePlaceholder": "Collez un lien de paiement, numéro de téléphone ou référence…"
     },
     "markDone": "Marquer comme terminé",
     "markUndone": "Marquer comme non terminé",
@@ -380,6 +387,30 @@
       "toggle": "Prévu pour les périodes suivantes : {{count}}",
       "hint": "Les frais fixes ajoutés en lot attendent ici et apparaissent automatiquement dans la liste des dépenses au début de leur période, en comptant dans le total de celle-ci.",
       "period": "{{start}} – {{end}}"
+    },
+    "budgetConfig": {
+      "title": "Budget mensuel",
+      "edit": "Modifier le budget mensuel",
+      "show": "Afficher la barre de budget",
+      "amount": "Plafond par période ({{sym}})",
+      "onlyPaid": "Compter uniquement les achats cochés dans le budget",
+      "onlyPaidHint": "Activé, les articles prévus non cochés n’augmentent pas le pourcentage du budget.",
+      "hiddenHint": "Barre de budget masquée. Seuls les totaux et sous-totaux par catégorie s’affichent.",
+      "setBtn": "Définir un budget",
+      "reset": "Rétablir par défaut (20 000)",
+      "invalid": "Veuillez saisir un montant supérieur à 0"
+    },
+    "split": {
+      "paid": "Payé",
+      "pending": "Prévu"
+    },
+    "filter": {
+      "label": "Filtrer la liste",
+      "all": "Tout",
+      "pending": "À acheter",
+      "done": "Acheté",
+      "clearCategory": "Effacer le filtre de catégorie",
+      "emptyFiltered": "Aucun élément ne correspond au filtre actuel"
     }
   },
   "settings": {
@@ -504,7 +535,12 @@
     },
     "iconNone": "Aucune",
     "iconCustomLabel": "Émoji ou nom d’icône personnalisé",
-    "iconCustomPlaceholder": "Ou saisir un émoji (ex. ⏰ ☕ 📚 💼 🤝)"
+    "iconCustomPlaceholder": "Ou saisir un émoji (ex. ⏰ ☕ 📚 💼 🤝)",
+    "duplicate": "Dupliquer",
+    "duplicatedTitle": "Nouvel événement (copie)",
+    "skipDate": "Ignorer le {{date}} uniquement",
+    "skippedToast": "« {{title}} » ignoré le {{date}}",
+    "deleteSeries": "Supprimer toute la série"
   },
   "search": {
     "title": "Recherche",
@@ -800,7 +836,10 @@
     },
     "planSuggest": "Pro|Plus|Étudiant|Essai|Partage familial|Forfait famille",
     "paymentSuggest": "Carte bancaire|Apple Pay|Google Pay|PayPal|Virement bancaire",
-    "samplePayment": "Carte bancaire"
+    "samplePayment": "Carte bancaire",
+    "recordExpense": "Noter la dépense",
+    "recordedBadge": "Enregistré",
+    "recordedToast": "« {{name}} » ajouté au livre de comptes ({{date}})"
   },
   "inv": {
     "title": "Fournitures et rappels",

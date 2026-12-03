@@ -78,7 +78,11 @@
     "lowStock": "{{count}} items running low, plan a restock",
     "dateNav": "Change date",
     "summary": "Today at a glance",
-    "taskSource": "Task"
+    "taskSource": "Task",
+    "subsSoon": {
+      "title": "Upcoming subscription renewals",
+      "manage": "Manage →"
+    }
   },
   "calendar": {
     "title": "Calendar",
@@ -222,7 +226,8 @@
         "unsupported": "This browser doesn’t support location, so places can’t be sorted by distance. Showing your order instead.",
         "consent": "Location can be used after you accept the privacy policy. Showing your order instead."
       }
-    }
+    },
+    "quickPick": "Pick from Saved Places"
   },
   "tasks": {
     "title": "Later",
@@ -251,7 +256,9 @@
       "customBg": "Custom background",
       "customText": "Custom text color",
       "lowContrast": "The text and background are quite close and may be hard to read (contrast {{ratio}}:1, aim for at least {{min}}:1)",
-      "autoContrast": "✨ Adjust text shade automatically"
+      "autoContrast": "✨ Adjust text shade automatically",
+      "note": "Notes (optional)",
+      "notePlaceholder": "Paste payment URLs, phone numbers, or reference codes…"
     },
     "markDone": "Mark as done",
     "markUndone": "Mark as not done",
@@ -380,6 +387,30 @@
       "toggle": "Scheduled for later periods: {{count}}",
       "hint": "Fixed costs added in a batch wait here and move into the expense list automatically when their period begins, counting toward that period's total.",
       "period": "{{start}} – {{end}}"
+    },
+    "budgetConfig": {
+      "title": "Monthly budget",
+      "edit": "Edit monthly budget",
+      "show": "Show budget progress bar",
+      "amount": "Budget limit per cycle ({{sym}})",
+      "onlyPaid": "Count only purchased (checked) items toward budget",
+      "onlyPaidHint": "When enabled, unchecked planned items will not increase your budget percentage.",
+      "hiddenHint": "Budget bar is hidden. Only calm totals and category subtotals are displayed.",
+      "setBtn": "Set budget",
+      "reset": "Reset to default (20,000)",
+      "invalid": "Please enter an amount greater than 0"
+    },
+    "split": {
+      "paid": "Paid",
+      "pending": "Planned"
+    },
+    "filter": {
+      "label": "Filter list",
+      "all": "All",
+      "pending": "To buy",
+      "done": "Purchased",
+      "clearCategory": "Clear category filter",
+      "emptyFiltered": "No items match the current filter"
     }
   },
   "settings": {
@@ -504,7 +535,12 @@
     },
     "iconNone": "None",
     "iconCustomLabel": "Custom emoji or icon name",
-    "iconCustomPlaceholder": "Or type an emoji (e.g. ⏰ ☕ 📚 💼 🤝)"
+    "iconCustomPlaceholder": "Or type an emoji (e.g. ⏰ ☕ 📚 💼 🤝)",
+    "duplicate": "Duplicate",
+    "duplicatedTitle": "New event (copy)",
+    "skipDate": "Skip {{date}} only",
+    "skippedToast": "Skipped \"{{title}}\" on {{date}}",
+    "deleteSeries": "Delete entire series"
   },
   "search": {
     "title": "Search",
@@ -800,7 +836,10 @@
     },
     "planSuggest": "Pro|Plus|Student|Trial|Family share|Family plan",
     "paymentSuggest": "Credit card|Apple Pay|Google Pay|PayPal|Bank transfer",
-    "samplePayment": "Credit card"
+    "samplePayment": "Credit card",
+    "recordExpense": "Log expense",
+    "recordedBadge": "Logged",
+    "recordedToast": "Logged \"{{name}}\" to ledger ({{date}})"
   },
   "inv": {
     "title": "Supplies & reminders",

@@ -41,6 +41,8 @@ export const eventSchema = z.object({
   icon: z.string().trim().refine(isValidEventIcon).optional().catch(undefined),
   /** 重複週期（每天／每週／每月／每年）；舊資料沒有時當作單次行程 */
   recurrence: z.enum(EVENT_RECURRENCES).optional().catch(undefined),
+  /** 週期重複行程單次請假／略過的日期（YYYY-MM-DD）；舊資料沒有時視為無略過日期 */
+  excludedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().catch(undefined),
   /**
    * 移到「最近刪除」的時間（毫秒）；沒有這個欄位表示正常的行程（舊資料不用遷移）。
    * 30 天後自動永久刪除（見 core/trash.ts）。格式壞掉時當作沒有刪除，不讓整份資料讀取失敗。
@@ -74,6 +76,8 @@ export const taskSchema = z.object({
   id,
   title: z.string(),
   loc: z.string().default(''),
+  /** 備註（選填，可貼繳費網址、診所電話、單號等）；舊資料沒有時視為無備註 */
+  note: z.string().optional().catch(undefined),
   date: isoDate.default(''),
   time: hhmm.default(''),
   done: z.boolean().default(false),
@@ -129,6 +133,8 @@ export const expenseSchema = z.object({
   recurringPeriod: isoDate.optional(),
   /** 分期款帶入時是第幾期，刪掉這一筆時用來退回範本的期數 */
   installment: z.number().int().min(1).optional(),
+  /** 從哪一個訂閱服務一鍵入帳（搭配 date 避免同一次扣款重複記進帳本） */
+  subscriptionId: z.string().optional(),
   /**
    * 打勾（買到）時自動補進哪一個庫存用品、補了多少。用來避免重複入庫：
    * 有這兩個欄位就代表這一筆已經入庫過；取消打勾時依此扣回並清掉。舊資料沒有這兩個欄位
@@ -233,6 +239,15 @@ export const settingsSchema = z.object({
    * 格式壞掉（不是整數、小於 1 或大於 31）時當作沒設定，不讓整份資料讀取失敗；同步時跟其他設定一樣逐欄位取較新的
    */
   cycleStartDay: z.number().int().min(1).max(31).optional().catch(undefined),
+  /**
+   * 每月記帳預算金額（預設貨幣）：
+   * - undefined：未設定，沿用預設的 20,000
+   * - 0：使用者選擇「不顯示預算進度條」
+   * - 正數：使用者自訂的每期預算上限
+   */
+  monthlyBudget: z.number().min(0).max(1_000_000_000).optional().catch(undefined),
+  /** 為 true 時，預算進度條只計算已打勾（已購／已結清）的項目，未打勾的待買預估不計入預算進度 */
+  budgetOnlyPaid: z.boolean().optional().catch(undefined),
   /**
    * 今天頁「節奏」的起床與就寢時間（24 小時制 "HH:mm"）。沒有時用預設 07:00–23:00。
    * 就寢早於或等於起床代表睡到隔天（例如 01:00）。格式不對的值當作沒設定

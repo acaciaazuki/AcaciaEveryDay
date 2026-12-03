@@ -8,8 +8,10 @@ import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { TimeField } from '../components/TimeField'
 import { PageHead } from '../components/PageHead'
+import { SavedPlaceChips } from '../components/SavedPlaceChips'
 import { StorageBadge } from '../components/StorageBadge'
 import { Toast } from '../components/Toast'
+import { externalLinkProps, safeExternalUrl } from '../core/safeUrl'
 import { lowStockReminders } from '../core/inventory'
 import { useInvCategories } from '../hooks/useInvCategories'
 import { toLocalISO } from '../core/date'
@@ -249,6 +251,12 @@ function TaskList({
                   )}
                 </p>
               </button>
+              {task.note && (
+                <TaskNote
+                  note={task.note}
+                  color={task.titleColor ? tc.card(task.bgColor || '#fff', task.titleColor).text : undefined}
+                />
+              )}
               {late && onMoveToday && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-[color:var(--hc-bg-f3ecdf)] px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-[color:var(--hc-text-7d6a48)]">{t('tasks.overdue.badge')}</span>
@@ -486,10 +494,12 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
     e.preventDefault()
     const title = draft.title.trim()
     if (!title) return setError(t('tasks.form.titleRequired'))
+    const trimmedNote = draft.note?.trim()
     const data: Draft = {
       ...draft,
       title,
       loc: draft.loc.trim(),
+      note: trimmedNote ? trimmedNote : undefined,
       subtasks: cleanSubtasks(draft.subtasks),
       recurrence: draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined,
       durationMinutes: draft.durationMinutes || undefined,
@@ -504,7 +514,20 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
       <form onSubmit={submit} className="grid gap-4">
         <Field label={t('tasks.form.title')} placeholder={t('tasks.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
-        <Field label={t('tasks.form.loc')} value={draft.loc} onChange={(e) => set({ loc: e.target.value })} />
+        <div className="grid gap-2">
+          <Field label={t('tasks.form.loc')} value={draft.loc} onChange={(e) => set({ loc: e.target.value })} />
+          <SavedPlaceChips selectedName={draft.loc} onPick={(loc) => set({ loc })} />
+        </div>
+        <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+          {t('tasks.form.note')}
+          <textarea
+            rows={2}
+            placeholder={t('tasks.form.notePlaceholder')}
+            value={draft.note ?? ''}
+            onChange={(e) => set({ note: e.target.value })}
+            className="w-full min-w-0 resize-y rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-sm font-normal text-ink outline-none focus:border-sage"
+          />
+        </label>
         <div className="grid gap-3 min-[30rem]:grid-cols-2">
           <Field label={t('tasks.form.date')} type="date" value={draft.date} onChange={(e) => set({ date: e.target.value })} />
           <TimeField optional label={t('tasks.form.time')} value={draft.time} onChange={(time) => set({ time })} />
@@ -662,5 +685,38 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
         </div>
       </form>
     </Dialog>
+  )
+}
+
+const URL_SPLIT_RE = /(https?:\/\/[^\s<>"']+)/g
+
+/** 待辦備註：純文字保留換行，遇到安全的 http(s) 網址自動轉為另開分頁的可點擊連結 */
+function TaskNote({ note, color }: { note: string; color?: string }) {
+  const parts = note.split(URL_SPLIT_RE)
+  return (
+    <p
+      data-task-note
+      className="mt-1.5 text-[length:calc(12px*var(--fs))] leading-relaxed break-words whitespace-pre-line text-muted"
+      style={color ? { color, opacity: 0.85 } : undefined}
+    >
+      {parts.map((part, idx) => {
+        if (idx % 2 === 1) {
+          const href = safeExternalUrl(part)
+          if (href) {
+            return (
+              <a
+                key={idx}
+                href={href}
+                {...externalLinkProps}
+                className="font-semibold text-sage-dark underline underline-offset-2 hover:text-sage"
+              >
+                {part}
+              </a>
+            )
+          }
+        }
+        return <span key={idx}>{part}</span>
+      })}
+    </p>
   )
 }

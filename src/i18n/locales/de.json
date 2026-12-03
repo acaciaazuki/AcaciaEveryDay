@@ -78,7 +78,11 @@
     "lowStock": "Artikel mit geringem Bestand: {{count}}. Plane Nachschub ein",
     "dateNav": "Datum wechseln",
     "summary": "Heute im Überblick",
-    "taskSource": "Aufgabe"
+    "taskSource": "Aufgabe",
+    "subsSoon": {
+      "title": "Bevorstehende Abo-Verlängerungen",
+      "manage": "Verwalten →"
+    }
   },
   "calendar": {
     "title": "Kalender",
@@ -222,7 +226,8 @@
         "unsupported": "Dieser Browser unterstützt keine Standortermittlung, daher kann nicht nach Entfernung sortiert werden. Es wird deine Reihenfolge angezeigt.",
         "consent": "Der Standort kann genutzt werden, nachdem du der Datenschutzerklärung zugestimmt hast. Es wird deine Reihenfolge angezeigt."
       }
-    }
+    },
+    "quickPick": "Aus Lieblingsorten wählen"
   },
   "tasks": {
     "title": "Später",
@@ -251,7 +256,9 @@
       "customBg": "Eigener Hintergrund",
       "customText": "Eigene Textfarbe",
       "lowContrast": "Text und Hintergrund sind sich sehr ähnlich und schwer lesbar (Kontrast {{ratio}}:1, empfohlen mindestens {{min}}:1)",
-      "autoContrast": "✨ Textton automatisch anpassen"
+      "autoContrast": "✨ Textton automatisch anpassen",
+      "note": "Notizen (optional)",
+      "notePlaceholder": "Zahlungslink, Telefonnummer oder Referenznummer einfügen…"
     },
     "markDone": "Als erledigt markieren",
     "markUndone": "Als offen markieren",
@@ -380,6 +387,30 @@
       "toggle": "Für spätere Zeiträume geplant: {{count}}",
       "hint": "Gesammelt hinzugefügte Fixkosten warten hier und erscheinen automatisch in der Ausgabenliste, sobald ihr Zeitraum beginnt – im Gesamtbetrag dieses Zeitraums.",
       "period": "{{start}} – {{end}}"
+    },
+    "budgetConfig": {
+      "title": "Monatsbudget",
+      "edit": "Monatsbudget anpassen",
+      "show": "Budgetbalken anzeigen",
+      "amount": "Budgetlimit pro Zeitraum ({{sym}})",
+      "onlyPaid": "Nur gekaufte (abgehakte) Posten ins Budget zählen",
+      "onlyPaidHint": "Wenn aktiviert, erhöhen geplante Einkäufe den Budgetprozentsatz nicht.",
+      "hiddenHint": "Budgetbalken ausgeblendet. Es werden nur Summen und Kategorien ruhig angezeigt.",
+      "setBtn": "Budget festlegen",
+      "reset": "Standard wiederherstellen (20.000)",
+      "invalid": "Bitte einen Betrag größer als 0 eingeben"
+    },
+    "split": {
+      "paid": "Bezahlt",
+      "pending": "Geplant"
+    },
+    "filter": {
+      "label": "Liste filtern",
+      "all": "Alle",
+      "pending": "Offen",
+      "done": "Gekauft",
+      "clearCategory": "Kategoriefilter löschen",
+      "emptyFiltered": "Keine Einträge entsprechen dem aktuellen Filter"
     }
   },
   "settings": {
@@ -504,7 +535,12 @@
     },
     "iconNone": "Kein Symbol",
     "iconCustomLabel": "Eigenes Emoji oder Symbolname",
-    "iconCustomPlaceholder": "Oder Emoji eingeben (z. B. ⏰ ☕ 📚 💼 🤝)"
+    "iconCustomPlaceholder": "Oder Emoji eingeben (z. B. ⏰ ☕ 📚 💼 🤝)",
+    "duplicate": "Duplizieren",
+    "duplicatedTitle": "Neuer Termin (Kopie)",
+    "skipDate": "Nur {{date}} überspringen",
+    "skippedToast": "„{{title}}“ am {{date}} übersprungen",
+    "deleteSeries": "Gesamte Serie löschen"
   },
   "search": {
     "title": "Suche",
@@ -800,7 +836,10 @@
     },
     "planSuggest": "Pro|Plus|Student|Testphase|Familienfreigabe|Familientarif",
     "paymentSuggest": "Kreditkarte|Apple Pay|Google Pay|PayPal|Überweisung",
-    "samplePayment": "Kreditkarte"
+    "samplePayment": "Kreditkarte",
+    "recordExpense": "Ins Haushaltsbuch",
+    "recordedBadge": "Gebucht",
+    "recordedToast": "„{{name}}“ ins Haushaltsbuch eingetragen ({{date}})"
   },
   "inv": {
     "title": "Vorräte & Erinnerungen",

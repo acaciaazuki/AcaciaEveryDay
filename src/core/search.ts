@@ -110,6 +110,7 @@ export function searchAll(data: SearchData, query: string, scope: SearchScope, f
           fields: [
             ['title', x.title],
             ['loc', x.loc],
+            ['note', x.note ?? ''],
           ],
         },
         tokens,
