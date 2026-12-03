@@ -1,3 +1,4 @@
+import { isValidEventIcon } from './eventIcons'
 import type { CalendarEvent } from './schema'
 
 /**
@@ -11,6 +12,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const validDeletedAt = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0
 const validEndDate = (v: unknown) => v === '' || (typeof v === 'string' && ISO_DATE.test(v))
+const EVENT_RECURRENCE_SET: ReadonlySet<unknown> = new Set(['none', 'daily', 'weekly', 'monthly', 'yearly'])
 
 export function sanitizeEvents<T>(events: T): T {
   if (!Array.isArray(events)) return events
@@ -19,11 +21,15 @@ export function sanitizeEvents<T>(events: T): T {
     if (!isObj(e)) return e
     const badDeleted = 'deletedAt' in e && e.deletedAt !== undefined && !validDeletedAt(e.deletedAt)
     const badEnd = 'endDateISO' in e && e.endDateISO !== undefined && !validEndDate(e.endDateISO)
-    if (!badDeleted && !badEnd) return e
+    const badRec = 'recurrence' in e && e.recurrence !== undefined && !EVENT_RECURRENCE_SET.has(e.recurrence)
+    const badIcon = 'icon' in e && e.icon !== undefined && !isValidEventIcon(e.icon)
+    if (!badDeleted && !badEnd && !badRec && !badIcon) return e
     changed = true
     const copy = { ...e }
     if (badDeleted) delete copy.deletedAt
     if (badEnd) delete copy.endDateISO
+    if (badRec) delete copy.recurrence
+    if (badIcon) delete copy.icon
     return copy as unknown as CalendarEvent
   })
   return (changed ? out : events) as T
@@ -95,4 +101,104 @@ export function sanitizeSettings<T>(settings: T): T {
   const copy = { ...settings }
   delete copy.cycleStartDay
   return copy as T
+}
+
+const finiteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const nonNegNum = (v: unknown): v is number => finiteNum(v) && v >= 0
+
+/** 記帳清單的保守清理：金額與選用數量欄位損毀時修復為安全數值，不影響其他自訂欄位與參照相等性 */
+export function sanitizeShopping<T>(shopping: T): T {
+  if (!Array.isArray(shopping)) return shopping
+  let changed = false
+  const out = shopping.map((e: unknown) => {
+    if (!isObj(e)) return e
+    const badAmt = !finiteNum(e.amt)
+    const badQty = e.quantity !== undefined && !(finiteNum(e.quantity) && e.quantity > 0)
+    const badUnitPrice = e.unitPrice !== undefined && !finiteNum(e.unitPrice)
+    const badDone = typeof e.done !== 'boolean'
+    if (!badAmt && !badQty && !badUnitPrice && !badDone) return e
+    changed = true
+    const copy: Record<string, unknown> = { ...e }
+    if (badAmt) copy.amt = 0
+    if (badQty) delete copy.quantity
+    if (badUnitPrice) delete copy.unitPrice
+    if (badDone) copy.done = Boolean(e.done)
+    return copy
+  })
+  return (changed ? out : shopping) as T
+}
+
+/** 庫存用品的保守清理：庫存與週期數值損毀時回到安全預設值 */
+export function sanitizeInventory<T>(inventory: T): T {
+  if (!Array.isArray(inventory)) return inventory
+  let changed = false
+  const out = inventory.map((x: unknown) => {
+    if (!isObj(x)) return x
+    const badStock = !nonNegNum(x.stock)
+    const badMin = !nonNegNum(x.minStock)
+    const badCycle = !nonNegNum(x.cycleDays)
+    const badPao = !nonNegNum(x.paoMonths)
+    if (!badStock && !badMin && !badCycle && !badPao) return x
+    changed = true
+    const copy: Record<string, unknown> = { ...x }
+    if (badStock) copy.stock = 0
+    if (badMin) copy.minStock = 1
+    if (badCycle) copy.cycleDays = 0
+    if (badPao) copy.paoMonths = 0
+    return copy
+  })
+  return (changed ? out : inventory) as T
+}
+
+/** 訂閱清單的保守清理：金額不是有限數字時重設為 0 */
+export function sanitizeSubscriptions<T>(subscriptions: T): T {
+  if (!Array.isArray(subscriptions)) return subscriptions
+  let changed = false
+  const out = subscriptions.map((s: unknown) => {
+    if (!isObj(s)) return s
+    if (finiteNum(s.amount)) return s
+    changed = true
+    return { ...s, amount: 0 }
+  })
+  return (changed ? out : subscriptions) as T
+}
+
+/** 最愛地點的保守清理：座標超出範圍或不是有限數字時移除座標欄位 */
+export function sanitizePlaces<T>(places: T): T {
+  if (!Array.isArray(places)) return places
+  let changed = false
+  const out = places.map((p: unknown) => {
+    if (!isObj(p)) return p
+    const badLat = p.lat !== undefined && !(finiteNum(p.lat) && p.lat >= -90 && p.lat <= 90)
+    const badLng = p.lng !== undefined && !(finiteNum(p.lng) && p.lng >= -180 && p.lng <= 180)
+    if (!badLat && !badLng) return p
+    changed = true
+    const copy: Record<string, unknown> = { ...p }
+    if (badLat) delete copy.lat
+    if (badLng) delete copy.lng
+    return copy
+  })
+  return (changed ? out : places) as T
+}
+
+/** 防遺漏提醒的保守清理：座標或清單欄位損毀時修復 */
+export function sanitizeReminders<T>(reminders: T): T {
+  if (!Array.isArray(reminders)) return reminders
+  let changed = false
+  const out = reminders.map((r: unknown) => {
+    if (!isObj(r)) return r
+    const badLat = r.lat !== undefined && !(finiteNum(r.lat) && r.lat >= -90 && r.lat <= 90)
+    const badLng = r.lng !== undefined && !(finiteNum(r.lng) && r.lng >= -180 && r.lng <= 180)
+    const badItems = !Array.isArray(r.items)
+    const badDays = !Array.isArray(r.customDays)
+    if (!badLat && !badLng && !badItems && !badDays) return r
+    changed = true
+    const copy: Record<string, unknown> = { ...r }
+    if (badLat) delete copy.lat
+    if (badLng) delete copy.lng
+    if (badItems) copy.items = []
+    if (badDays) copy.customDays = []
+    return copy
+  })
+  return (changed ? out : reminders) as T
 }

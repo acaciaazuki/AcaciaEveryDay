@@ -25,7 +25,8 @@
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "add": "Hinzufügen",
-    "withCurrency": "{{label}} ({{sym}})"
+    "withCurrency": "{{label}} ({{sym}})",
+    "clear": "Löschen"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "Alle am {{date}} auswählen",
       "selectAllDay": "Ganzen Tag auswählen",
       "undone": "Rückgängig gemacht",
-      "deleted": "{{count}} Termine nach „Zuletzt gelöscht“ verschoben"
+      "deleted": "{{count}} Termine nach „Zuletzt gelöscht“ verschoben",
+      "changeIcon": "Symbol ändern",
+      "iconDialogTitle": "Symbol ändern ({{count}} ausgewählt)",
+      "applyIcon": "Übernehmen",
+      "iconUpdated": "Symbol für {{count}} Termine aktualisiert"
     }
   },
   "places": {
@@ -416,6 +421,25 @@
       "light": "Hell",
       "dark": "Dunkel",
       "systemNow": "System ist gerade: {{mode}}"
+    },
+    "exportCsv": "Ausgaben exportieren (.csv)",
+    "importIcs": "Kalender importieren (.ics)",
+    "importIcsOk": "{{count}} Termine importiert",
+    "importIcsEmpty": "Keine importierbaren Termine in dieser .ics-Datei gefunden",
+    "csv": {
+      "period": "Zeitraum",
+      "current": "Aktuelle Liste",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "title": "Posten",
+      "category": "Kategorie",
+      "store": "Geschäft",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis",
+      "amount": "Gesamtbetrag",
+      "currency": "Währung",
+      "done": "Gekauft",
+      "note": "Notiz"
     }
   },
   "expenseCat": {
@@ -464,7 +488,18 @@
     "icon": "Symbol",
     "iconAuto": "Automatisch",
     "allDay": "Ganztägig",
-    "overnightHint": "Geht über Mitternacht: endet am {{date}}"
+    "overnightHint": "Geht über Mitternacht: endet am {{date}}",
+    "recurrence": {
+      "label": "Wiederholung",
+      "none": "Nie",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich",
+      "yearly": "Jährlich"
+    },
+    "iconNone": "Kein Symbol",
+    "iconCustomLabel": "Eigenes Emoji oder Symbolname",
+    "iconCustomPlaceholder": "Oder Emoji eingeben (z. B. ⏰ ☕ 📚 💼 🤝)"
   },
   "search": {
     "title": "Suche",
@@ -678,7 +713,8 @@
     "flight": "Flug",
     "book": "Lesen",
     "celebrate": "Feier",
-    "default": "Allgemein"
+    "default": "Allgemein",
+    "volunteer": "Ehrenamt & Aktion"
   },
   "subs": {
     "title": "Abos & Verlängerungen",
@@ -1046,7 +1082,11 @@
       "uploading": "Wird hochgeladen…",
       "ok": "Hochgeladen ({{time}})",
       "error": "Hochladen fehlgeschlagen – Snapshots auf diesem Gerät sind sicher",
-      "native": "In der iOS-App nicht verfügbar; Schnappschüsse bleiben auf diesem iPhone und sind im iCloud-Backup enthalten"
+      "native": "In der iOS-App nicht verfügbar; Schnappschüsse bleiben auf diesem iPhone und sind im iCloud-Backup enthalten",
+      "restore": "Cloud-Backup wiederherstellen",
+      "restoreConfirm": "Das neueste Backup aus Ihrem Google-Drive-Backup-Slot wiederherstellen?\nIhre aktuellen Daten werden zuvor automatisch als Snapshot „Vor Wiederherstellung“ gesichert.",
+      "empty": "Im Google-Drive-Backup-Slot ist noch kein Backup vorhanden",
+      "restored": "Aus Cloud-Backup ({{time}}) wiederhergestellt"
     },
     "now": "Jetzt sichern",
     "offNote": "Automatisches Backup ist aus. Du kannst weiterhin manuell sichern.",

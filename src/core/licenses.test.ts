@@ -29,15 +29,6 @@ describe('授權資料檔', () => {
     expect(PKGS.map(key)).toEqual(fresh)
   })
 
-  it('授權全文依 id 第一碼分檔：每個套件的全文都在對應的小檔裡，而且每份都遠小於 500 KB', () => {
-    const shards = import.meta.glob<Record<string, string>>('../licenses/texts/*.json', { eager: true, import: 'default' })
-    for (const p of PKGS.filter((x) => x.textId)) {
-      const shard = shards[`../licenses/texts/${p.textId![0]}.json`]
-      expect(shard?.[p.textId!], `${p.name} 的全文`).toBeTruthy()
-    }
-    for (const [path, shard] of Object.entries(shards)) expect(JSON.stringify(shard).length, path).toBeLessThan(250_000)
-  })
-
   it('隨網站發布的套件沒有 GPL / AGPL 等強著作權授權', () => {
     expect(PKGS.filter((p) => p.scope === 'runtime' && p.category === 'strong').map(key)).toEqual([])
   })

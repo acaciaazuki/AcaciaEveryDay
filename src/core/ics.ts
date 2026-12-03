@@ -1,4 +1,6 @@
-import type { CalendarEvent } from './schema'
+import { assertImportSize, ImportGuardError, MAX_LIST_ITEMS } from './importGuard'
+import type { CalendarEvent, EventRecurrence } from './schema'
+import { checkEnd } from './span'
 
 /**
  * 匯出標準 iCalendar（.ics，RFC 5545）：其他行事曆 App（Apple 行事曆、Google 日曆、Outlook…）都能匯入。
@@ -24,6 +26,8 @@ export interface IcsEvent {
   note?: string
   /** 分類，匯入後有些 App 會顯示 */
   category?: string
+  /** 重複週期（輸出為標準 RRULE） */
+  recurrence?: EventRecurrence
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -70,6 +74,13 @@ function plusOneHour(dateISO: string, start: string): { date: string; time: stri
   return h >= 23 ? { date: addDays(dateISO, 1), time: `${pad(h - 23)}:${pad(m)}` } : { date: dateISO, time: `${pad(h + 1)}:${pad(m)}` }
 }
 
+const RRULE_FREQ: Record<Exclude<EventRecurrence, 'none'>, string> = {
+  daily: 'DAILY',
+  weekly: 'WEEKLY',
+  monthly: 'MONTHLY',
+  yearly: 'YEARLY',
+}
+
 function eventLines(e: IcsEvent, stamp: string): string[] {
   const lastDay = e.endDateISO || e.dateISO
   const lines = ['BEGIN:VEVENT', `UID:${escapeText(e.uid)}`, `DTSTAMP:${stamp}`]
@@ -82,6 +93,7 @@ function eventLines(e: IcsEvent, stamp: string): string[] {
     else if (lastDay === e.dateISO && endTime < e.start) endDate = addDays(lastDay, 1)
     lines.push(`DTSTART:${ymd(e.dateISO)}T${hms(e.start)}`, `DTEND:${ymd(endDate)}T${hms(endTime)}`)
   }
+  if (e.recurrence && e.recurrence !== 'none') lines.push(`RRULE:FREQ=${RRULE_FREQ[e.recurrence]}`)
   lines.push(`SUMMARY:${escapeText(e.title)}`)
   if (e.location) lines.push(`LOCATION:${escapeText(e.location)}`)
   if (e.note) lines.push(`DESCRIPTION:${escapeText(e.note)}`)
@@ -113,5 +125,128 @@ export const icsFileName = (now = new Date()) => `acacia-calendar-${now.toISOStr
 export const personalIcsEvents = (events: readonly CalendarEvent[]): IcsEvent[] =>
   events
     .filter((e) => e.deletedAt === undefined && e.dateISO)
-    .map((e) => ({ uid: `${e.id}@personal.acacia-everyday`, title: e.title, dateISO: e.dateISO, endDateISO: e.endDateISO ?? '', start: e.start, end: e.end, note: e.note }))
+    .map((e) => ({
+      uid: `${e.id}@personal.acacia-everyday`,
+      title: e.title,
+      dateISO: e.dateISO,
+      endDateISO: e.endDateISO ?? '',
+      start: e.start,
+      end: e.end,
+      note: e.note,
+      recurrence: e.recurrence,
+    }))
     .sort((a, b) => (a.dateISO + a.start).localeCompare(b.dateISO + b.start))
+
+/** 反跳脫 RFC 5545 文字欄位 */
+export const unescapeIcsText = (s: string) =>
+  s.replace(/\\([\\;,nN])/g, (_, ch: string) => (ch === 'n' || ch === 'N' ? '\n' : ch))
+
+function parseIcsDateTime(rawVal: string, params: string): { dateISO: string; time: string; allDay: boolean } | null {
+  const v = rawVal.trim()
+  const isDateOnly = /VALUE=DATE\b/i.test(params) || /^\d{8}$/.test(v)
+  if (isDateOnly) {
+    const m = /^(\d{4})(\d{2})(\d{2})/.exec(v)
+    if (!m) return null
+    return { dateISO: `${m[1]}-${m[2]}-${m[3]}`, time: '', allDay: true }
+  }
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/i.exec(v)
+  if (!m) return null
+  if (m[7]) {
+    // UTC 時間轉成裝置當地時區的日期與時間
+    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] ?? '0')))
+    return {
+      dateISO: `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`,
+      time: `${pad(dt.getHours())}:${pad(dt.getMinutes())}`,
+      allDay: false,
+    }
+  }
+  return { dateISO: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}`, allDay: false }
+}
+
+function parseRrule(rrule: string): EventRecurrence | undefined {
+  const m = /(?:^|;)FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)\b/i.exec(rrule)
+  if (!m) return undefined
+  const f = m[1].toUpperCase()
+  return f === 'DAILY' ? 'daily' : f === 'WEEKLY' ? 'weekly' : f === 'MONTHLY' ? 'monthly' : 'yearly'
+}
+
+/**
+ * 解析標準 iCalendar（.ics）文字，回傳可寫入行事曆的行程陣列（自動略過已取消 STATUS:CANCELLED 的項目）。
+ * 具備檔案大小與筆數防護（與 JSON 匯入共用上限）。
+ */
+export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
+  assertImportSize(new TextEncoder().encode(text).length)
+  if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error('Invalid iCalendar file')
+  const unfolded = text.replace(/\r?\n[ \t]/g, '')
+  const lines = unfolded.split(/\r?\n/)
+  const out: Omit<CalendarEvent, 'id'>[] = []
+
+  let inEvent = false
+  let fields: Map<string, { params: string; value: string }> = new Map()
+
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (/^BEGIN:VEVENT$/i.test(trimmed)) {
+      inEvent = true
+      fields = new Map()
+      continue
+    }
+    if (/^END:VEVENT$/i.test(trimmed)) {
+      if (inEvent) {
+        inEvent = false
+        const status = fields.get('STATUS')?.value.trim().toUpperCase()
+        const dtStart = fields.get('DTSTART')
+        if (status !== 'CANCELLED' && dtStart) {
+          const startParsed = parseIcsDateTime(dtStart.value, dtStart.params)
+          if (startParsed) {
+            const dtEnd = fields.get('DTEND')
+            const endParsed = dtEnd ? parseIcsDateTime(dtEnd.value, dtEnd.params) : null
+            let endDateISO = ''
+            let end = ''
+            if (startParsed.allDay) {
+              if (endParsed) {
+                const inclusiveLast = addDays(endParsed.dateISO, -1)
+                if (inclusiveLast > startParsed.dateISO) endDateISO = inclusiveLast
+              }
+            } else if (endParsed && !endParsed.allDay) {
+              end = endParsed.time
+              if (endParsed.dateISO > startParsed.dateISO) endDateISO = endParsed.dateISO
+            } else {
+              end = plusOneHour(startParsed.dateISO, startParsed.time).time
+            }
+            const checked = checkEnd({ dateISO: startParsed.dateISO, endDateISO, start: startParsed.time, end })
+            const summary = unescapeIcsText(fields.get('SUMMARY')?.value ?? '').trim() || '(Untitled)'
+            const desc = unescapeIcsText(fields.get('DESCRIPTION')?.value ?? '').trim()
+            const loc = unescapeIcsText(fields.get('LOCATION')?.value ?? '').trim()
+            const note = [loc, desc].filter(Boolean).join('\n')
+            const rrule = fields.get('RRULE')?.value
+            const recurrence = rrule ? parseRrule(rrule) : undefined
+            if (out.length >= MAX_LIST_ITEMS) throw new ImportGuardError('tooManyItems', String(out.length + 1))
+            out.push({
+              title: summary.slice(0, 200),
+              dateISO: startParsed.dateISO,
+              ...(checked.ok && checked.endDateISO ? { endDateISO: checked.endDateISO } : {}),
+              start: startParsed.time,
+              end: checked.ok ? end : '',
+              note: note.slice(0, 2000),
+              titleColor: '#3d876c',
+              bgColor: '#eaf6ef',
+              ...(recurrence && { recurrence }),
+            })
+          }
+        }
+      }
+      continue
+    }
+    if (!inEvent) continue
+    const colon = line.indexOf(':')
+    if (colon <= 0) continue
+    const rawKey = line.slice(0, colon)
+    const value = line.slice(colon + 1)
+    const semi = rawKey.indexOf(';')
+    const name = (semi === -1 ? rawKey : rawKey.slice(0, semi)).trim().toUpperCase()
+    const params = semi === -1 ? '' : rawKey.slice(semi + 1)
+    if (!fields.has(name)) fields.set(name, { params, value })
+  }
+  return out
+}

@@ -13,6 +13,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npx tsc -b
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: 確認第三方授權清單與套件一致
+        run: npm run licenses && git diff --exit-code src/licenses/

@@ -25,7 +25,8 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "add": "Ajouter",
-    "withCurrency": "{{label}} ({{sym}})"
+    "withCurrency": "{{label}} ({{sym}})",
+    "clear": "Effacer"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "Tout sélectionner le {{date}}",
       "selectAllDay": "Toute la journée",
       "undone": "Annulé",
-      "deleted": "{{count}} événements déplacés dans Supprimés récemment"
+      "deleted": "{{count}} événements déplacés dans Supprimés récemment",
+      "changeIcon": "Changer l’icône",
+      "iconDialogTitle": "Modifier l’icône ({{count}} sélectionnés)",
+      "applyIcon": "Appliquer",
+      "iconUpdated": "Icône mise à jour pour {{count}} événements"
     }
   },
   "places": {
@@ -416,6 +421,25 @@
       "light": "Clair",
       "dark": "Sombre",
       "systemNow": "Le système est actuellement en mode {{mode}}"
+    },
+    "exportCsv": "Exporter les dépenses (.csv)",
+    "importIcs": "Importer un calendrier (.ics)",
+    "importIcsOk": "{{count}} événements importés",
+    "importIcsEmpty": "Aucun événement importable trouvé dans ce fichier .ics",
+    "csv": {
+      "period": "Période",
+      "current": "Liste actuelle",
+      "date": "Date",
+      "time": "Heure",
+      "title": "Article",
+      "category": "Catégorie",
+      "store": "Magasin",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "amount": "Montant",
+      "currency": "Devise",
+      "done": "Acheté",
+      "note": "Note"
     }
   },
   "expenseCat": {
@@ -464,7 +488,18 @@
     "icon": "Icône",
     "iconAuto": "Auto",
     "allDay": "Toute la journée",
-    "overnightHint": "Passe minuit : se termine le {{date}}"
+    "overnightHint": "Passe minuit : se termine le {{date}}",
+    "recurrence": {
+      "label": "Répétition",
+      "none": "Jamais",
+      "daily": "Chaque jour",
+      "weekly": "Chaque semaine",
+      "monthly": "Chaque mois",
+      "yearly": "Chaque année"
+    },
+    "iconNone": "Aucune",
+    "iconCustomLabel": "Émoji ou nom d’icône personnalisé",
+    "iconCustomPlaceholder": "Ou saisir un émoji (ex. ⏰ ☕ 📚 💼 🤝)"
   },
   "search": {
     "title": "Recherche",
@@ -678,7 +713,8 @@
     "flight": "Vol",
     "book": "Lecture",
     "celebrate": "Fête",
-    "default": "Général"
+    "default": "Général",
+    "volunteer": "Bénévolat & activité"
   },
   "subs": {
     "title": "Abonnements et renouvellements",
@@ -1046,7 +1082,11 @@
       "uploading": "Envoi en cours…",
       "ok": "Envoyé ({{time}})",
       "error": "Échec de l’envoi — les instantanés de cet appareil sont intacts",
-      "native": "Indisponible dans l’app iOS ; les instantanés restent sur cet iPhone et sont inclus dans la sauvegarde iCloud"
+      "native": "Indisponible dans l’app iOS ; les instantanés restent sur cet iPhone et sont inclus dans la sauvegarde iCloud",
+      "restore": "Restaurer la sauvegarde cloud",
+      "restoreConfirm": "Restaurer la dernière sauvegarde depuis votre emplacement Google Drive ?\nVos données actuelles seront d’abord enregistrées dans un instantané « Avant restauration ».",
+      "empty": "Aucune sauvegarde trouvée dans l’emplacement Google Drive pour le moment",
+      "restored": "Restauré depuis la sauvegarde cloud ({{time}})"
     },
     "now": "Sauvegarder maintenant",
     "offNote": "La sauvegarde automatique est désactivée. Vous pouvez toujours sauvegarder manuellement.",

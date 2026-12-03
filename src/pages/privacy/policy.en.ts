@@ -1,6 +1,7 @@
 /**
  * 隱私權政策英文版全文（由 ./policy.ts 的 loadPolicy 按需載入，不跟首屏一起下載）。
- * 改內容時三種語言的章節與段落結構要一致（src/components/PrivacyDialog.test.tsx 會檢查），並依 src/core/consent.ts 的說明處理 PRIVACY_VERSION。
+ * 韓文、法文、德文在 ./policyExtra.ts。改內容時六種語言的章節與段落結構要一致（src/components/PrivacyDialog.test.tsx 會檢查），
+ * 並依 src/core/consent.ts 的說明處理 PRIVACY_VERSION。
  */
 import type { PolicyDoc } from './policy'
 
@@ -74,7 +75,7 @@ const en: PolicyDoc = {
         { sub: '3.1 Stored on your device first' },
         {
           list: [
-            'Your main data is stored in the browser’s IndexedDB (database name acacia-next).',
+            'Your main data is stored in the browser’s IndexedDB (entry acacia-next in the default keyval-store database).',
             'Automatic backup snapshots are stored in a separate IndexedDB database (acacia-backups). Up to the 7 most recent are kept; older ones are deleted automatically.',
             'Small preferences are stored in localStorage, and the Google access token in sessionStorage (see 2.1). localStorage also keeps the identifier of the Google account this device last synced with (not your name or email), so we can ask you first when a different account signs in and avoid mixing different people’s data. It is deleted by “Delete all data” or “Sign out and erase local data”.',
             'Offline cache: so the web version can open without a connection, the browser’s Cache Storage keeps the Service’s program files (pages, code, styles and icons). The cache contains none of your data, and nothing exchanged with Google or the place-search service is cached.',

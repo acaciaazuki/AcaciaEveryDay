@@ -1,8 +1,9 @@
 import { addDays } from './date'
+import type { EventRecurrence } from './schema'
 import { formatTime, formatTimeRange } from './time'
 
 /**
- * 跨日與跨午夜的行程（個人行程與共享行程共用）。
+ * 跨日與跨午夜的行程（含重複週期）。
  *
  * 資料：dateISO 是開始日、endDateISO 是結束日（空字串或沒有表示同一天）；
  * start 是開始日的開始時間、end 是結束日的結束時間；兩個都空是整天。
@@ -29,6 +30,7 @@ export interface Spanning {
   endDateISO?: string
   start: string
   end: string
+  recurrence?: EventRecurrence
 }
 
 /** 最後一天：結束日比開始日晚才算跨日 */
@@ -36,16 +38,56 @@ export const lastDayOf = (x: Pick<Spanning, 'dateISO' | 'endDateISO'>) => (x.end
 
 export const isMultiDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO'>) => lastDayOf(x) !== x.dateISO
 
-/** 這個行程有沒有涵蓋某一天 */
-export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO'>, iso: string) => x.dateISO <= iso && iso <= lastDayOf(x)
+const utcDayNumber = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number]
+  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000)
+}
+
+const daysInMonth = (y: number, m: number) => new Date(y, m, 0).getDate()
+
+/** 判斷某天 candidateISO 是否為重複行程的一期開始日 */
+export function matchesEventRecurrence(baseISO: string, candidateISO: string, recurrence: EventRecurrence | undefined): boolean {
+  if (!baseISO || candidateISO < baseISO) return false
+  if (candidateISO === baseISO) return true
+  if (!recurrence || recurrence === 'none') return false
+  if (recurrence === 'daily') return true
+  if (recurrence === 'weekly') return (utcDayNumber(candidateISO) - utcDayNumber(baseISO)) % 7 === 0
+  const [by, bm, bd] = baseISO.split('-').map(Number) as [number, number, number]
+  const [cy, cm, cd] = candidateISO.split('-').map(Number) as [number, number, number]
+  if (recurrence === 'monthly') {
+    return (cy - by) * 12 + (cm - bm) > 0 && cd === Math.min(bd, daysInMonth(cy, cm))
+  }
+  return cy > by && cm === bm && cd === Math.min(bd, daysInMonth(cy, cm))
+}
+
+/** 找出涵蓋 iso 那一天的那一期行程區間 [startISO, endISO]；沒有涵蓋時回傳 null */
+function activeWindowOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence'>, iso: string): { startISO: string; endISO: string } | null {
+  if (!x.dateISO || iso < x.dateISO) return null
+  const last = lastDayOf(x)
+  if (!x.recurrence || x.recurrence === 'none') {
+    return iso <= last ? { startISO: x.dateISO, endISO: last } : null
+  }
+  const durationDays = Math.max(0, Math.min(366, utcDayNumber(last) - utcDayNumber(x.dateISO)))
+  for (let offset = 0; offset <= durationDays; offset++) {
+    const candidate = offset === 0 ? iso : addDays(iso, -offset)
+    if (candidate < x.dateISO) break
+    if (matchesEventRecurrence(x.dateISO, candidate, x.recurrence)) {
+      return { startISO: candidate, endISO: durationDays === 0 ? candidate : addDays(candidate, durationDays) }
+    }
+  }
+  return null
+}
+
+/** 這個行程有沒有涵蓋某一天（支援單次、跨日與重複週期行程） */
+export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence'>, iso: string) => activeWindowOn(x, iso) !== null
 
 /** 某一天要顯示的那一段 */
 export function spanOn(x: Spanning, iso: string): DaySpan {
   const allDay = !x.start && !x.end
-  const last = lastDayOf(x)
-  if (last === x.dateISO) return { pos: 'single', start: x.start, end: x.end, allDay }
-  if (iso <= x.dateISO) return { pos: 'start', start: x.start, end: '', allDay }
-  if (iso >= last) return { pos: 'end', start: '', end: x.end, allDay }
+  const win = activeWindowOn(x, iso) ?? { startISO: x.dateISO, endISO: lastDayOf(x) }
+  if (win.endISO === win.startISO) return { pos: 'single', start: x.start, end: x.end, allDay }
+  if (iso <= win.startISO) return { pos: 'start', start: x.start, end: '', allDay }
+  if (iso >= win.endISO) return { pos: 'end', start: '', end: x.end, allDay }
   return { pos: 'middle', start: '', end: '', allDay }
 }
 

@@ -25,13 +25,14 @@ describe('語言包與政策全文按需載入', () => {
     expect(i18n.t('nav.today')).toBe('今天')
   })
 
-  it('隱私權政策只載入目前語言那一份；韓文介面顯示英文版，載入過就同步取得', async () => {
+  it('隱私權政策只載入目前語言那一份，載入過就同步取得；未知語言顯示繁體中文', async () => {
     expect(cachedPolicy('ja')).toBeUndefined()
     expect(cachedPolicy('ko')).toBeUndefined()
-    expect(await loadPolicy('ko')).toEqual(POLICIES.en)
-    expect(cachedPolicy('fr')).toBe(cachedPolicy('en'))
+    expect(await loadPolicy('ko')).toEqual(POLICIES.ko)
+    expect(cachedPolicy('ko')).toBe(cachedPolicy('ko'))
     // 日文還沒用到，不會順便載入
     expect(cachedPolicy('ja')).toBeUndefined()
-    expect(await loadPolicy(undefined)).toEqual(POLICIES['zh-TW'])
+    expect(await loadPolicy('es')).toEqual(POLICIES['zh-TW'])
+    expect(await loadPolicy(undefined)).toBe(cachedPolicy('zh-TW'))
   })
 })

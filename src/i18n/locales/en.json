@@ -25,7 +25,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "add": "Add",
-    "withCurrency": "{{label}} ({{sym}})"
+    "withCurrency": "{{label}} ({{sym}})",
+    "clear": "Clear"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "Select all on {{date}}",
       "selectAllDay": "Select the whole day",
       "undone": "Undone",
-      "deleted": "Moved {{count}} events to Recently deleted"
+      "deleted": "Moved {{count}} events to Recently deleted",
+      "changeIcon": "Change icon",
+      "iconDialogTitle": "Change icon ({{count}} selected)",
+      "applyIcon": "Apply icon",
+      "iconUpdated": "Updated icon on {{count}} events"
     }
   },
   "places": {
@@ -416,6 +421,25 @@
       "light": "Light",
       "dark": "Dark",
       "systemNow": "Your system is currently {{mode}}"
+    },
+    "exportCsv": "Export expenses (.csv)",
+    "importIcs": "Import calendar (.ics)",
+    "importIcsOk": "Imported {{count}} events",
+    "importIcsEmpty": "No importable events found in this .ics file",
+    "csv": {
+      "period": "Period",
+      "current": "Current list",
+      "date": "Date",
+      "time": "Time",
+      "title": "Item",
+      "category": "Category",
+      "store": "Store",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "amount": "Amount",
+      "currency": "Currency",
+      "done": "Purchased",
+      "note": "Note"
     }
   },
   "expenseCat": {
@@ -464,7 +488,18 @@
     "icon": "Icon",
     "iconAuto": "Auto",
     "allDay": "All day",
-    "overnightHint": "Goes past midnight: ends on {{date}}"
+    "overnightHint": "Goes past midnight: ends on {{date}}",
+    "recurrence": {
+      "label": "Repeat",
+      "none": "Never",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "iconNone": "None",
+    "iconCustomLabel": "Custom emoji or icon name",
+    "iconCustomPlaceholder": "Or type an emoji (e.g. ⏰ ☕ 📚 💼 🤝)"
   },
   "search": {
     "title": "Search",
@@ -678,7 +713,8 @@
     "flight": "Flight",
     "book": "Reading",
     "celebrate": "Celebration",
-    "default": "General"
+    "default": "General",
+    "volunteer": "Volunteer & Event"
   },
   "subs": {
     "title": "Subscriptions & renewals",
@@ -1046,7 +1082,11 @@
       "uploading": "Uploading…",
       "ok": "Uploaded ({{time}})",
       "error": "Upload failed — snapshots on this device are safe",
-      "native": "Not available in the iOS app; snapshots stay on this iPhone and are included in iCloud backup"
+      "native": "Not available in the iOS app; snapshots stay on this iPhone and are included in iCloud backup",
+      "restore": "Restore from cloud backup",
+      "restoreConfirm": "Restore the latest backup from your Google Drive backup slot?\nYour current data will first be saved as a “Before restore” snapshot so you can undo if needed.",
+      "empty": "No backup found in your Google Drive backup slot yet",
+      "restored": "Restored from cloud backup ({{time}})"
     },
     "now": "Back up now",
     "offNote": "Automatic backup is off. You can still back up manually.",

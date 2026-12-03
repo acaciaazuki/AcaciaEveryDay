@@ -34,6 +34,13 @@ export function createNativeKv(ns: KvNamespace, fs: FsApi, now: () => number = D
   const dir = `${NATIVE_ROOT}/${ns}`
   const pathOf = (key: string) => `${dir}/${fileNameOf(key)}`
   const at = (path: string) => ({ path, directory: DIRECTORY })
+  /** 同一個命名空間的檔案寫入與刪除依序排隊，避免連續存檔時同時爭搶同一個 .tmp 暫存檔 */
+  let writeQueue: Promise<unknown> = Promise.resolve()
+  const serialize = <T>(fn: () => Promise<T>): Promise<T> => {
+    const run = writeQueue.then(fn, fn)
+    writeQueue = run.catch(() => {})
+    return run
+  }
 
   const readText = async (path: string): Promise<string | null> => {
     try {
@@ -66,26 +73,32 @@ export function createNativeKv(ns: KvNamespace, fs: FsApi, now: () => number = D
       }
     },
 
-    async set(key, value) {
-      const path = pathOf(key)
-      const tmp = `${path}.tmp`
-      await fs.writeFile({ ...at(tmp), data: JSON.stringify(value), encoding: ENCODING, recursive: true })
-      try {
-        await fs.rename({ from: tmp, to: path, directory: DIRECTORY })
-      } catch {
+    set(key, value) {
+      return serialize(async () => {
+        const path = pathOf(key)
+        const tmp = `${path}.tmp`
+        await fs.writeFile({ ...at(tmp), data: JSON.stringify(value), encoding: ENCODING, recursive: true })
+        try {
+          await fs.rename({ from: tmp, to: path, directory: DIRECTORY })
+        } catch {
+          await fs.deleteFile(at(path)).catch(() => {})
+          await fs.rename({ from: tmp, to: path, directory: DIRECTORY })
+        }
+      })
+    },
+
+    del(key) {
+      return serialize(async () => {
+        const path = pathOf(key)
         await fs.deleteFile(at(path)).catch(() => {})
-        await fs.rename({ from: tmp, to: path, directory: DIRECTORY })
-      }
+        await fs.deleteFile(at(`${path}.tmp`)).catch(() => {})
+      })
     },
 
-    async del(key) {
-      const path = pathOf(key)
-      await fs.deleteFile(at(path)).catch(() => {})
-      await fs.deleteFile(at(`${path}.tmp`)).catch(() => {})
-    },
-
-    async clear() {
-      await fs.rmdir({ ...at(dir), recursive: true }).catch(() => {})
+    clear() {
+      return serialize(async () => {
+        await fs.rmdir({ ...at(dir), recursive: true }).catch(() => {})
+      })
     },
 
     async keys() {

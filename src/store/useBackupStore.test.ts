@@ -122,6 +122,24 @@ describe('自動備份', () => {
     await expect(useBackupStore.getState().restore(snap.id)).rejects.toThrow()
     expect(useAppStore.getState().tasks[0].title).toBe('現在的')
   })
+
+  it('可從 Google Drive 備份槽（acacia_backup_v2.json）讀取並還原資料，還原前自動留快照', async () => {
+    useSyncStore.setState({ token: 'tok', status: 'synced' })
+    useAppStore.getState().addTask(task('雲端備份裡的待辦'))
+    await useBackupStore.getState().backupNow('manual')
+    await vi.waitFor(() => expect(useBackupStore.getState().cloudStatus).toBe('ok'))
+
+    // 模擬換新裝置：清空本機快照與目前資料，但保留 Drive 上的 acacia_backup_v2.json
+    await storage.clearBackups()
+    useBackupStore.getState().reset()
+    useBackupStore.setState({ ready: false })
+    useAppStore.setState({ ...emptyAppData(), updatedAt: Date.now() + 5000 })
+
+    const restored = await useBackupStore.getState().restoreCloud()
+    expect(restored).not.toBeNull()
+    expect(useAppStore.getState().tasks.map((t) => t.title)).toEqual(['雲端備份裡的待辦'])
+    expect(useBackupStore.getState().snapshots[0]?.reason).toBe('beforeRestore')
+  })
 })
 
 describe('刪除所有資料', () => {

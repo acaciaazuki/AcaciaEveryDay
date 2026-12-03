@@ -1,6 +1,7 @@
 /**
  * 隱私權政策日文版全文（由 ./policy.ts 的 loadPolicy 按需載入，不跟首屏一起下載）。
- * 改內容時三種語言的章節與段落結構要一致（src/components/PrivacyDialog.test.tsx 會檢查），並依 src/core/consent.ts 的說明處理 PRIVACY_VERSION。
+ * 韓文、法文、德文在 ./policyExtra.ts。改內容時六種語言的章節與段落結構要一致（src/components/PrivacyDialog.test.tsx 會檢查），
+ * 並依 src/core/consent.ts 的說明處理 PRIVACY_VERSION。
  */
 import type { PolicyDoc } from './policy'
 
@@ -74,7 +75,7 @@ const ja: PolicyDoc = {
         { sub: '3.1 まずあなたの端末に保存' },
         {
           list: [
-            '主なデータはブラウザの IndexedDB（データベース名 acacia-next）に保存します。',
+            '主なデータはブラウザの IndexedDB（既定データベース keyval-store 内の acacia-next 項目）に保存します。',
             '自動バックアップのスナップショットは別の IndexedDB データベース（acacia-backups）に、最新 7 件まで保存し、古いものは自動的に削除します。',
             '小さな設定は localStorage に、Google のアクセストークンは sessionStorage に保存します（2.1 参照）。localStorage には、この端末が前回同期した Google アカウントの識別子（名前やメールアドレスは含みません）も記録し、別のアカウントでログインしたときに、異なる人のデータが混ざらないよう先に確認するために使います。「すべてのデータを削除」または「ログアウトしてローカルデータを消去」で一緒に削除されます。',
             'オフラインキャッシュ：ウェブ版はオフラインでも開けるよう、ブラウザの Cache Storage に本サービスのプログラムファイル（ページ、コード、スタイル、アイコン）を保存します。キャッシュにはあなたのデータは一切含まれず、Google や場所検索サービスとの通信内容もキャッシュしません。',

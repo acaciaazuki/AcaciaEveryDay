@@ -70,3 +70,14 @@ export function summarize(list: LicensePackage[]) {
     unknown: list.filter((p) => p.category === 'unknown'),
   }
 }
+
+export type LicenseTextsBundle = Record<string, string | Record<string, string>>
+
+/** 展開去重後的授權全文資料（支援帶 `__templates__` 的壓縮格式與純字串舊格式） */
+export function resolveLicenseText(bundle: LicenseTextsBundle, id: string): string {
+  const raw = bundle[id]
+  if (typeof raw !== 'string') return ''
+  const tpl = bundle.__templates__
+  if (!tpl || typeof tpl !== 'object') return raw
+  return raw.replace(/<<LIC_TPL_(\d+)>>/g, (m, k: string) => (typeof tpl[k] === 'string' ? tpl[k] : m))
+}

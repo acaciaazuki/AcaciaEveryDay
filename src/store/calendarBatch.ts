@@ -17,3 +17,16 @@ export function deleteSelection(selection: readonly BatchSelectable[]): { count:
     },
   }
 }
+
+/** 批次修改圖示：一次套用到所有勾選的行程，並回傳可還原每筆原本 icon 的復原函式 */
+export function updateSelectionIcon(selection: readonly BatchSelectable[], icon: string | undefined): { count: number; undo: () => void } {
+  const prevIcons = new Map(selection.map((x) => [x.event.id, x.event.icon]))
+  const ids = selection.map((x) => x.event.id)
+  if (ids.length) useAppStore.getState().updateEventsIcon(ids, icon)
+  return {
+    count: ids.length,
+    undo: () => {
+      for (const [id, prev] of prevIcons) useAppStore.getState().updateEvent(id, { icon: prev })
+    },
+  }
+}

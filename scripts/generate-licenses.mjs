@@ -2,8 +2,7 @@
 /**
  * 產生「開源套件授權清單」資料檔（都放在 src/licenses/）：
  * - packages.json：套件清單（名稱、版本、授權、版權聲明），打開授權清單時才載入
- * - texts/<0-f>.json：授權全文（去重複），依 id 第一碼分成 16 個小檔；按下「檢視授權全文」時只載入那個套件所在的一份
- *   （整份全文超過 500 KB，拆開後每份都小、也不會觸發打包大小警告）
+ * - texts.json：授權全文（去重複），按下「檢視授權全文」時才載入
  *
  * 用法：npm install 之後執行 `npm run licenses`
  * （新增、移除或升級套件後都要重跑一次，並把產生的 JSON 一起 commit；
@@ -20,7 +19,7 @@
  * 它們跟主套件同授權，而且每台電腦安裝的不同，列入會讓資料檔因電腦而異。
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -231,8 +230,45 @@ export function collect(root = ROOT) {
   const packages = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
   // 只保留還有被引用到的全文，並依 id 排序，讓輸出結果穩定、diff 好讀
   const used = new Set(packages.map((p) => p.textId).filter(Boolean))
-  const sortedTexts = Object.fromEntries(Object.keys(texts).filter((k) => used.has(k)).sort().map((k) => [k, texts[k]]))
-  return { packages, texts: sortedTexts, skippedPlatform }
+  const rawTexts = Object.fromEntries(Object.keys(texts).filter((k) => used.has(k)).sort().map((k) => [k, texts[k]]))
+  const compressedTexts = compressTexts(rawTexts)
+  return { packages, texts: compressedTexts, rawTexts, skippedPlatform }
+}
+
+/**
+ * 將多份授權全文裡重複出現的標準條文段落（長度 >= 100 字元、出現 >= 2 次，例如 MIT / ISC / Apache-2.0 內文）
+ * 抽成共用範本 `__templates__`，展開後與原文逐字完全一致，大幅縮減打包體積。
+ */
+export function compressTexts(rawTexts) {
+  const freq = new Map()
+  for (const text of Object.values(rawTexts)) {
+    if (String(text).includes('<<LIC_TPL_')) return rawTexts
+    const seenInDoc = new Set(String(text).split('\n\n'))
+    for (const para of seenInDoc) {
+      if (para.length >= 100) freq.set(para, (freq.get(para) ?? 0) + 1)
+    }
+  }
+  const reusable = [...freq.entries()]
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[0].length * (b[1] - 1) - a[0].length * (a[1] - 1) || a[0].localeCompare(b[0]))
+  if (reusable.length === 0) return rawTexts
+
+  const templates = {}
+  const tokenByPara = new Map()
+  reusable.forEach(([para], idx) => {
+    const id = String(idx)
+    templates[id] = para
+    tokenByPara.set(para, `<<LIC_TPL_${id}>>`)
+  })
+
+  const out = { __templates__: templates }
+  for (const [id, text] of Object.entries(rawTexts)) {
+    out[id] = String(text)
+      .split('\n\n')
+      .map((p) => tokenByPara.get(p) ?? p)
+      .join('\n\n')
+  }
+  return out
 }
 
 function main() {
@@ -248,13 +284,7 @@ function main() {
     console.log(`已寫入 src/licenses/${file}（${(json.length / 1024).toFixed(1)} KB）`)
   }
   write('packages.json', packages)
-  // 全文依 id 第一碼（0-f）分檔；先清掉舊的分檔與舊版的單一 texts.json，避免留下沒用到的檔案
-  rmSync(join(OUT_DIR, 'texts.json'), { force: true })
-  rmSync(join(OUT_DIR, 'texts'), { recursive: true, force: true })
-  mkdirSync(join(OUT_DIR, 'texts'), { recursive: true })
-  const shards = {}
-  for (const [id, text] of Object.entries(texts)) (shards[id[0]] ??= {})[id] = text
-  for (const key of Object.keys(shards).sort()) write(`texts/${key}.json`, shards[key])
+  write('texts.json', texts)
 
   const count = (f) => packages.filter(f).length
   const byLicense = {}

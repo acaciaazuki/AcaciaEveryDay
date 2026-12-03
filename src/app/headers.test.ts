@@ -29,6 +29,8 @@ describe('Cloudflare Pages 回應標頭（public/_headers）', () => {
     expect(all.get('x-content-type-options')).toBe('nosniff')
     expect(all.get('referrer-policy')).toBe('strict-origin-when-cross-origin')
     expect(all.get('x-frame-options')).toBe('DENY')
+    expect(all.get('strict-transport-security')).toContain('max-age=31536000')
+    expect(all.get('cross-origin-resource-policy')).toBe('same-origin')
   })
 
   it('不會擋到現有功能：Google 登入的彈出視窗、最愛地點的定位', () => {

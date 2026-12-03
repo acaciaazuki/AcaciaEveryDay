@@ -1,6 +1,7 @@
 /**
  * 隱私權政策繁體中文版全文（由 ./policy.ts 的 loadPolicy 按需載入，不跟首屏一起下載）。
- * 改內容時三種語言的章節與段落結構要一致（src/components/PrivacyDialog.test.tsx 會檢查），並依 src/core/consent.ts 的說明處理 PRIVACY_VERSION。
+ * 韓文、法文、德文在 ./policyExtra.ts。改內容時六種語言的章節與段落結構要一致（src/components/PrivacyDialog.test.tsx 會檢查），
+ * 並依 src/core/consent.ts 的說明處理 PRIVACY_VERSION。
  */
 import type { PolicyDoc } from './policy'
 
@@ -74,7 +75,7 @@ const zhTW: PolicyDoc = {
         { sub: '3.1 優先儲存在你的裝置' },
         {
           list: [
-            '主要資料存在你瀏覽器的 IndexedDB（資料庫名稱 acacia-next）。',
+            '主要資料存在你瀏覽器的 IndexedDB（預設資料庫 keyval-store 中的 acacia-next 項目）。',
             '自動備份快照存在另一個 IndexedDB 資料庫（acacia-backups），最多保留最近 7 份，較舊的自動刪除。',
             '小型偏好設定存在 localStorage；Google 存取權杖存在 sessionStorage（見 2.1）。localStorage 也會記下這台裝置最近一次同步的 Google 帳號識別碼（不含姓名或 Email），用來在換另一個帳號登入時先提醒你，避免把不同人的資料混在一起；「刪除所有資料」或「登出並清除本機資料」時一併刪除。',
             '離線快取：網頁版會用瀏覽器的 Cache Storage 保存本站的程式檔案（網頁、程式碼、樣式與圖示），讓沒有網路時也能開啟。快取裡沒有你的任何資料，也不會快取與 Google 或地點搜尋服務之間的連線內容。',

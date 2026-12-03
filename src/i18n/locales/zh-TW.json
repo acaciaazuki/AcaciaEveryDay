@@ -25,7 +25,8 @@
     "cancel": "取消",
     "delete": "刪除",
     "add": "新增",
-    "withCurrency": "{{label}}（{{sym}}）"
+    "withCurrency": "{{label}}（{{sym}}）",
+    "clear": "清除"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "全選 {{date}}",
       "selectAllDay": "全選當天",
       "undone": "已復原",
-      "deleted": "已將 {{count}} 項行程移到最近刪除"
+      "deleted": "已將 {{count}} 項行程移到最近刪除",
+      "changeIcon": "修改圖示",
+      "iconDialogTitle": "批次修改圖示（已選 {{count}} 項）",
+      "applyIcon": "套用圖示",
+      "iconUpdated": "已更新 {{count}} 項行程的圖示"
     }
   },
   "places": {
@@ -416,6 +421,25 @@
       "light": "淺色",
       "dark": "深色",
       "systemNow": "目前系統是{{mode}}模式"
+    },
+    "exportCsv": "匯出記帳（.csv）",
+    "importIcs": "匯入行事曆（.ics）",
+    "importIcsOk": "已匯入 {{count}} 筆行程",
+    "importIcsEmpty": "這個 .ics 檔案裡沒有可匯入的行程",
+    "csv": {
+      "period": "週期",
+      "current": "目前清單",
+      "date": "日期",
+      "time": "時間",
+      "title": "項目",
+      "category": "分類",
+      "store": "商店",
+      "quantity": "數量",
+      "unitPrice": "單價",
+      "amount": "總金額",
+      "currency": "幣別",
+      "done": "已購買",
+      "note": "備註"
     }
   },
   "expenseCat": {
@@ -464,7 +488,18 @@
     "icon": "圖示",
     "iconAuto": "自動",
     "allDay": "整天",
-    "overnightHint": "跨過午夜：結束在 {{date}}"
+    "overnightHint": "跨過午夜：結束在 {{date}}",
+    "recurrence": {
+      "label": "重複週期",
+      "none": "不重複",
+      "daily": "每天",
+      "weekly": "每週",
+      "monthly": "每月",
+      "yearly": "每年"
+    },
+    "iconNone": "無圖示",
+    "iconCustomLabel": "自訂 Emoji 或圖示名稱",
+    "iconCustomPlaceholder": "或直接輸入 Emoji（例如 ⏰ ☕ 📚 💼 🤝）"
   },
   "search": {
     "title": "搜尋",
@@ -678,7 +713,8 @@
     "flight": "飛機",
     "book": "課本閱讀",
     "celebrate": "慶祝",
-    "default": "一般"
+    "default": "一般",
+    "volunteer": "志工活動"
   },
   "subs": {
     "title": "訂閱與續費",
@@ -1046,7 +1082,11 @@
       "uploading": "上傳中…",
       "ok": "已上傳（{{time}}）",
       "error": "上傳失敗，本機快照不受影響",
-      "native": "iOS App 不支援；快照存在這台 iPhone，並隨 iCloud 備份"
+      "native": "iOS App 不支援；快照存在這台 iPhone，並隨 iCloud 備份",
+      "restore": "從雲端備份還原",
+      "restoreConfirm": "要從 Google Drive 備份槽還原最新一份雲端備份嗎？\n目前的資料會先自動存成一份「還原前」快照，之後仍可以還原回來。",
+      "empty": "Google Drive 備份槽目前還沒有備份紀錄",
+      "restored": "已從雲端備份還原（{{time}}）"
     },
     "now": "立即備份",
     "offNote": "自動備份已關閉，仍可手動備份。",

@@ -1,7 +1,7 @@
 import { externalLinkProps, safeExternalUrl } from '../core/safeUrl'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { groupByLicense, filterPackages, summarize, type LicenseCategory, type LicensePackage, type ScopeFilter } from '../core/licenses'
+import { groupByLicense, filterPackages, resolveLicenseText, summarize, type LicenseCategory, type LicensePackage, type LicenseTextsBundle, type ScopeFilter } from '../core/licenses'
 import packagesData from '../licenses/packages.json'
 import { Icon } from './AcaciaIcons'
 import { AppLicense } from './AppLicense'
@@ -9,24 +9,11 @@ import { Button } from './Button'
 import { Dialog } from './Dialog'
 
 // 這個元件由 LicensesLink 延遲載入，套件清單跟著這個 chunk 一起下載；
-// 授權全文比較大，依 id 第一碼分成 16 個小檔（scripts/generate-licenses.mjs），按「檢視授權全文」時只載入那個套件所在的一份。
+// 授權全文比較大，等第一次按「檢視授權全文」才另外載入。
 const PACKAGES = packagesData as LicensePackage[]
 
-const SHARDS = import.meta.glob<Record<string, string>>('../licenses/texts/*.json', { import: 'default' })
-const shardPromises = new Map<string, Promise<Record<string, string>>>()
-const loadText = async (id: string): Promise<string> => {
-  const path = `../licenses/texts/${id[0]}.json`
-  const load = SHARDS[path]
-  if (!load) return ''
-  let p = shardPromises.get(path)
-  if (!p) {
-    p = load()
-    // 失敗（例如離線又沒有快取）時不要記住，下次再試
-    p.catch(() => shardPromises.delete(path))
-    shardPromises.set(path, p)
-  }
-  return (await p)[id] ?? ''
-}
+let textsPromise: Promise<LicenseTextsBundle> | undefined
+const loadTexts = () => (textsPromise ??= import('../licenses/texts.json').then((m) => m.default as LicenseTextsBundle))
 
 const BADGE: Record<LicenseCategory, string> = {
   permissive: 'bg-sage-light text-sage-dark',
@@ -153,8 +140,8 @@ function PackageRow({ pkg }: { pkg: LicensePackage }) {
   useEffect(() => {
     if (!showText || text !== null || !pkg.textId) return
     let alive = true
-    loadText(pkg.textId).then(
-      (full) => alive && setText(full),
+    loadTexts().then(
+      (all) => alive && setText(resolveLicenseText(all, pkg.textId!)),
       () => alive && setFailed(true),
     )
     return () => {

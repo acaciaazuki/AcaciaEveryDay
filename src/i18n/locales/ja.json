@@ -25,7 +25,8 @@
     "cancel": "キャンセル",
     "delete": "削除",
     "add": "追加",
-    "withCurrency": "{{label}}（{{sym}}）"
+    "withCurrency": "{{label}}（{{sym}}）",
+    "clear": "クリア"
   },
   "today": {
     "greeting": {
@@ -133,7 +134,11 @@
       "selectDay": "{{date}} をすべて選択",
       "selectAllDay": "この日をすべて選択",
       "undone": "元に戻しました",
-      "deleted": "{{count}} 件の予定を最近削除した項目に移動しました"
+      "deleted": "{{count}} 件の予定を最近削除した項目に移動しました",
+      "changeIcon": "アイコン変更",
+      "iconDialogTitle": "アイコンを一括変更（{{count}} 件選択中）",
+      "applyIcon": "適用する",
+      "iconUpdated": "{{count}} 件の予定のアイコンを更新しました"
     }
   },
   "places": {
@@ -416,6 +421,25 @@
       "light": "ライト",
       "dark": "ダーク",
       "systemNow": "現在のシステム設定：{{mode}}"
+    },
+    "exportCsv": "家計簿を書き出す（.csv）",
+    "importIcs": "カレンダーを読み込む（.ics）",
+    "importIcsOk": "{{count}} 件の予定を読み込みました",
+    "importIcsEmpty": "この .ics ファイルには読み込める予定がありません",
+    "csv": {
+      "period": "期間",
+      "current": "現在のリスト",
+      "date": "日付",
+      "time": "時刻",
+      "title": "項目",
+      "category": "カテゴリ",
+      "store": "店舗",
+      "quantity": "数量",
+      "unitPrice": "単価",
+      "amount": "合計金額",
+      "currency": "通貨",
+      "done": "購入済み",
+      "note": "メモ"
     }
   },
   "expenseCat": {
@@ -464,7 +488,18 @@
     "icon": "アイコン",
     "iconAuto": "自動",
     "allDay": "終日",
-    "overnightHint": "日付をまたぎます：{{date}} に終了"
+    "overnightHint": "日付をまたぎます：{{date}} に終了",
+    "recurrence": {
+      "label": "繰り返し",
+      "none": "なし",
+      "daily": "毎日",
+      "weekly": "毎週",
+      "monthly": "毎月",
+      "yearly": "毎年"
+    },
+    "iconNone": "アイコンなし",
+    "iconCustomLabel": "カスタム絵文字・アイコン名",
+    "iconCustomPlaceholder": "または絵文字を入力（例：⏰ ☕ 📚 💼 🤝）"
   },
   "search": {
     "title": "検索",
@@ -678,7 +713,8 @@
     "flight": "飛行機",
     "book": "読書・教科書",
     "celebrate": "お祝い",
-    "default": "その他"
+    "default": "その他",
+    "volunteer": "ボランティア・イベント"
   },
   "subs": {
     "title": "サブスク・更新",
@@ -1046,7 +1082,11 @@
       "uploading": "アップロード中…",
       "ok": "アップロード済み（{{time}}）",
       "error": "アップロードに失敗しました（端末のスナップショットは無事です）",
-      "native": "iOS アプリは非対応。スナップショットはこの iPhone に保存され、iCloud にバックアップされます"
+      "native": "iOS アプリは非対応。スナップショットはこの iPhone に保存され、iCloud にバックアップされます",
+      "restore": "クラウドバックアップから復元",
+      "restoreConfirm": "Google ドライブのバックアップ枠から最新のバックアップを復元しますか？\n現在のデータは先に「復元前」スナップショットとして保存されるため、あとで元に戻せます。",
+      "empty": "Google ドライブのバックアップ枠にはまだバックアップがありません",
+      "restored": "クラウドバックアップ（{{time}}）から復元しました"
     },
     "now": "今すぐバックアップ",
     "offNote": "自動バックアップはオフです。手動でのバックアップはできます。",

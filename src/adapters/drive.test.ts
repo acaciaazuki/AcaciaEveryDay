@@ -84,4 +84,12 @@ describe('Drive 版本比對（v3 沒有 etag／If-Match，改用 version 欄位
     await upload('tok', 'backup', 'acacia_backup_v2.json', {})
     expect(calls.map((c) => c.method)).toEqual(['PATCH', 'PATCH'])
   })
+
+  it('雲端出現多份同名同步檔時，回傳最新一份並記下多餘檔案供合併清理', async () => {
+    const { findFile, takeDuplicateIds } = await import('./drive')
+    script([200, { files: [{ id: 'newest' }, { id: 'dup-1' }, { id: 'dup-2' }] }])
+    expect(await findFile('tok', 'acacia_data_v2.json')).toBe('newest')
+    expect(takeDuplicateIds('newest')).toEqual(['dup-1', 'dup-2'])
+    expect(takeDuplicateIds('newest')).toEqual([])
+  })
 })
