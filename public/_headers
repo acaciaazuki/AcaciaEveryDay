@@ -18,10 +18,10 @@
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   # 內容安全政策（CSP）：只允許下面列出的來源，其餘一律擋下（src/app/headers.test.ts 會逐項檢查）
   # - script-src：只允許本站與 Google 登入（GIS）的那一支腳本；index.html 沒有內嵌腳本（開機腳本在 /boot.js），不開放 'unsafe-inline'
-  # - style-src：React 的 style 屬性需要 'unsafe-inline'；Google 字型與 Google 登入的樣式表
+  # - style-src：React 的 style 屬性需要 'unsafe-inline'，另允許 Google 登入（GIS）的樣式表；字型改由站內自託管（font-src 'self'），開站零外部字型連線
   # - connect-src：Google Drive／使用者資料 API、撤銷授權、Google 登入、地點搜尋 Proxy（VITE_PLACES_PROXY_URL，建置時會檢查有沒有列在這裡）
-  # - img-src：Google 帳號頭像（*.googleusercontent.com）；禁止 eval、外掛物件（object-src）與 <base> 竄改
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://bold-cloud-4bb3.s3311453038.workers.dev; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  # - img-src：只允許本站與 data:/blob:（帳號改用本機名稱縮寫徽章，不向外部載入頭像圖片）；禁止 eval、外掛物件（object-src）與 <base> 竄改
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://bold-cloud-4bb3.s3311453038.workers.dev; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # 打包後的檔案名稱含內容雜湊，內容一改檔名就變，可以長期快取
 /assets/*

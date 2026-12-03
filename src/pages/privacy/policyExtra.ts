@@ -30,7 +30,7 @@ export const ko: PolicyDoc = {
         '로그인은 선택 사항이며 클라우드 동기화에만 사용됩니다. 로그인 시 Google OAuth를 통해 다음 권한을 요청합니다:',
         {
           list: [
-            '기본 프로필(userinfo.profile): 현재 로그인된 계정을 화면에 표시하기 위한 Google 계정 이름 및 프로필 사진 URL입니다. 브라우저 메모리에만 유지되며 탭을 닫으면 사라지고 데이터 파일이나 당사로 전송되지 않습니다.',
+            '기본 프로필(userinfo.profile): 로그인된 계정을 기기 내 머리글자 배지로 표시하기 위해 Google 계정 이름과 고유 식별자만 읽으며(외부 프로필 이미지는 불러오지 않음), 브라우저 메모리에만 유지되고 탭을 닫으면 사라집니다.',
             'Google Drive 앱 전용 폴더(drive.appdata): ACACIA가 직접 생성한 파일만 읽고 쓸 수 있으며 Drive의 다른 파일에는 접근할 수 없습니다.',
           ],
         },
@@ -48,7 +48,7 @@ export const ko: PolicyDoc = {
         { sub: '2.3 사용자가 작성한 콘텐츠' },
         '일정, 할 일, 가계부 및 장보기 목록(보관함 및 정기 지출 템플릿 포함), 재고 및 생활용품, 구독, 즐겨찾는 장소, 분실 방지 알림, 공휴일 데이터 및 언어·글자 크기·통화·국가 설정 등은 서비스 기능 제공에만 사용됩니다.',
         { sub: '2.4 기기 내 소규모 환경설정' },
-        '앱을 열자마자 설정을 반영하기 위해 언어, 글자 크기, 테마 및 최근 검색어를 브라우저의 localStorage에 저장하며 기기 외부로 전송되지 않습니다.',
+        '앱을 열자마자 설정을 반영하기 위해 언어, 글자 크기, 테마, 완료된 할 일 접기 상태 및 최근 검색어(⌘K 검색창에서 즉시 삭제 가능)를 브라우저의 localStorage에 저장하며(최초 동의 화면에서 거부 시 즉시 삭제), 기기 외부로 전송되지 않습니다.',
         { sub: '2.5 알림' },
         '분실 방지 알림은 푸시 서버를 거치지 않고 기기 브라우저(또는 iOS)의 로컬 알림으로 직접 표시됩니다.',
         { sub: '2.6 국가/지역 및 공휴일' },
@@ -72,8 +72,8 @@ export const ko: PolicyDoc = {
           list: [
             '주요 데이터는 브라우저의 IndexedDB(기본 데이터베이스 keyval-store 내 acacia-next 항목)에 저장됩니다.',
             '자동 백업 스냅샷은 별도의 IndexedDB 데이터베이스(acacia-backups)에 최신 7개까지 보관되며 오래된 항목은 자동 삭제됩니다.',
-            '소규모 설정은 localStorage에, Google 액세스 토큰은 sessionStorage에 저장됩니다(2.1 참조). 다른 계정 로그인 시 데이터 혼합을 방지하기 위해 마지막 동기화 계정 식별자(이름·이메일 제외)도 localStorage에 기록되며 전체 삭제 시 함께 지워집니다.',
-            '오프라인 캐시: 웹 버전은 오프라인 실행을 위해 프로그램 파일(HTML, JS, CSS, 아이콘)만 Cache Storage에 보관하며 개인 데이터나 외부 API 응답은 캐시하지 않습니다.',
+            '소규모 설정은 localStorage에, Google 액세스 토큰은 sessionStorage에 저장됩니다(2.1 참조). 다른 계정 로그인 시 데이터 혼합을 방지하기 위해 마지막 동기화 계정 식별자의 단방향 SHA-256 해시값(원본 계정 ID·이름·이메일 제외)만 localStorage에 기록되며 전체 삭제 시 함께 지워집니다.',
+            '오프라인 캐시: 약관에 동의한 뒤에만 Service Worker를 등록하고 프로그램 및 자체 호스팅 글꼴 파일만 Cache Storage에 보관하며, 로컬 데이터 삭제 시 캐시와 함께 Service Worker 등록도 해제됩니다.',
           ],
         },
         { sub: '3.2 클라우드 동기화: 본인의 Google Drive에만 저장' },
@@ -105,10 +105,10 @@ export const ko: PolicyDoc = {
         {
           list: [
             'Google Identity Services(accounts.google.com): Google 로그인 동기화 버튼을 누를 때만 로드됩니다.',
-            'Google OAuth 사용자 정보 API: 로그인 후 이름과 프로필 사진을 가져옵니다(2.1 참조).',
+            'Google OAuth 사용자 정보 API: 로그인 후 표시 이름과 고유 식별자만 가져오며 외부 프로필 이미지는 불러오지 않습니다(2.1 참조).',
             'Google Drive API: Drive 앱 전용 폴더의 ACACIA 파일을 읽고 씁니다(3.2 참조).',
             '장소 검색: 즐겨찾는 장소 추가 시 검색어를 Cloudflare Workers의 프록시(bold-cloud-4bb3.s3311453038.workers.dev)로 보내 Google Places API에서 장소명·주소·영업시간·좌표를 조회합니다. 검색어와 일반 연결 정보(IP 등)만 전달되며 위치나 다른 ACACIA 데이터는 포함되지 않습니다. 직접 입력하면 아무것도 전송되지 않습니다.',
-            'Google Fonts(fonts.googleapis.com, fonts.gstatic.com): 웹 글꼴 다운로드 시 Google에 IP 주소와 브라우저 정보가 전달됩니다.',
+            '글꼴(자체 호스팅 및 시스템 글꼴): 영문·숫자 글꼴 DM Sans(SIL Open Font License 1.1)는 앱에 내장 배포하며 한·중·일 문자는 기기 시스템 글꼴을 사용하므로 Google Fonts(fonts.googleapis.com, fonts.gstatic.com)에 연결하지 않습니다.',
             'Cloudflare Pages: 웹 버전 호스팅 서비스로 보안 및 운영을 위해 연결 로그를 기록할 수 있습니다.',
             'Google 지도: 장소의 지도 링크를 누를 때만 새 탭에서 열립니다.',
             '공휴일 데이터: 대만 행정원 인사행정총처, 중국 국무원 공고(holiday-cn), 한국 우주항공청 월력요항(holidays-kr) 및 오픈소스 date-holidays 데이터를 빌드 시 내장하며 사용 중 외부에 연결하지 않습니다.',
@@ -161,7 +161,7 @@ export const ko: PolicyDoc = {
         },
         'Google Drive 웹 설정의 「앱 관리」 또는 Google 계정 연결 관리(https://myaccount.google.com/connections)에서도 직접 삭제·철회할 수 있습니다.',
         { sub: '6.4 동의 철회' },
-        '언제든 Google에서 로그아웃하여 동기화를 중단하거나 브라우저·시스템 설정에서 위치 및 알림 권한을 끌 수 있습니다.',
+        '언제든 Google에서 로그아웃하여 동기화를 중단하거나 브라우저·시스템 설정에서 위치 및 알림 권한을 끌 수 있으며, 「설정 → 클라우드 동기화」에서 기기의 로컬 데이터는 유지한 채 Google Drive 클라우드 사본만 삭제하고 동기화를 중지할 수도 있습니다.',
       ],
     },
     {
@@ -212,7 +212,7 @@ export const fr: PolicyDoc = {
         'La connexion est facultative et ne sert qu’à la synchronisation cloud via Google OAuth avec les autorisations suivantes :',
         {
           list: [
-            'Profil de base (userinfo.profile) : nom et photo du compte Google, utilisés uniquement pour afficher le compte connecté en mémoire vive jusqu’à la fermeture de l’onglet.',
+            'Profil de base (userinfo.profile) : lit uniquement le nom et l’identifiant du compte Google afin d’afficher un badge d’initiale généré localement (aucun avatar externe n’est chargé), gardé uniquement en mémoire vive jusqu’à la fermeture de l’onglet.',
             'Dossier dédié Google Drive (drive.appdata) : permet uniquement de lire et d’écrire les fichiers créés par ACACIA, sans accès au reste de votre Drive.',
           ],
         },
@@ -230,7 +230,7 @@ export const fr: PolicyDoc = {
         { sub: '2.3 Contenu que vous créez' },
         'Événements, tâches, dépenses et listes d’achats (archives et dépenses récurrentes incluses), stocks, abonnements, lieux favoris, rappels, jours fériés importés et préférences (langue, taille du texte, devise, pays) servent exclusivement à fournir les fonctionnalités du Service.',
         { sub: '2.4 Petites préférences locales' },
-        'La langue, la taille du texte, le thème et les recherches récentes sont enregistrés dans localStorage afin d’être appliqués dès l’ouverture et ne quittent jamais votre appareil.',
+        'La langue, la taille du texte, le thème, l’état replié des tâches terminées et les recherches récentes (effaçables en un clic dans ⌘K) sont enregistrés dans localStorage (et effacés immédiatement en cas de refus initial) sans jamais quitter votre appareil.',
         { sub: '2.5 Notifications' },
         'Les rappels utilisent les notifications locales du navigateur (ou d’iOS), affichées directement par votre appareil sans serveur push.',
         { sub: '2.6 Pays / région et jours fériés' },
@@ -254,8 +254,8 @@ export const fr: PolicyDoc = {
           list: [
             'Vos données principales sont stockées dans l’IndexedDB du navigateur (entrée acacia-next de la base par défaut keyval-store).',
             'Les sauvegardes automatiques sont conservées dans une base IndexedDB distincte (acacia-backups), jusqu’aux 7 plus récentes.',
-            'Les préférences légères sont dans localStorage et le jeton Google dans sessionStorage (voir 2.1). L’identifiant technique du dernier compte synchronisé est conservé localement pour éviter de mélanger deux comptes et supprimé lors de l’effacement complet.',
-            'Cache hors ligne : Cache Storage conserve uniquement les fichiers du programme (pages, scripts, styles, icônes) et jamais vos données personnelles.',
+            'Les préférences légères sont dans localStorage et le jeton Google dans sessionStorage (voir 2.1). Seule une empreinte unidirectionnelle SHA-256 du dernier compte synchronisé (sans identifiant brut, nom ni e-mail) est conservée localement pour éviter de mélanger deux comptes et supprimée lors de l’effacement complet.',
+            'Cache hors ligne : enregistré uniquement après votre accord, le Service Worker et Cache Storage ne conservent que les fichiers du programme et les polices auto-hébergées, et sont désinscrit/vidé lors de l’effacement local.',
           ],
         },
         { sub: '3.2 Synchronisation cloud : uniquement dans votre Google Drive' },
@@ -287,10 +287,10 @@ export const fr: PolicyDoc = {
         {
           list: [
             'Google Identity Services (accounts.google.com) : chargé uniquement lors du clic sur la connexion Google.',
-            'API Google OAuth userinfo : récupère votre nom et votre avatar après connexion (voir 2.1).',
+            'API Google OAuth userinfo : récupère uniquement votre nom et identifiant après connexion sans charger d’avatar externe (voir 2.1).',
             'API Google Drive : lit et écrit les fichiers ACACIA dans appDataFolder (voir 3.2).',
             'Recherche de lieux : envoie le texte recherché au proxy Cloudflare Workers configuré (bold-cloud-4bb3.s3311453038.workers.dev) qui interroge Google Places API (nom, adresse, horaires, coordonnées). Seuls le texte recherché et les métadonnées réseau standard (adresse IP) sont transmis ; la saisie manuelle n’envoie rien.',
-            'Google Fonts (fonts.googleapis.com, fonts.gstatic.com) : le téléchargement des polices transmet votre adresse IP et les informations du navigateur à Google.',
+            'Polices (auto-hébergées et système) : la police latine DM Sans (OFL-1.1) est intégrée à l’application et les caractères CJK utilisent les polices système, sans aucune connexion à Google Fonts (fonts.googleapis.com, fonts.gstatic.com).',
             'Cloudflare Pages : héberge l’application web et peut journaliser les connexions à des fins de sécurité.',
             'Google Maps : ouvert dans un nouvel onglet uniquement lorsque vous cliquez sur un lien de carte.',
             'Données de jours fériés : issues de la DGPA (Taïwan), holiday-cn (Chine), holidays-kr (Corée) et date-holidays, intégrées lors du build sans connexion externe à l’usage.',
@@ -343,7 +343,7 @@ export const fr: PolicyDoc = {
         },
         'Vous pouvez aussi révoquer l’accès depuis Google Drive ou la page des applications tierces de votre compte Google (https://myaccount.google.com/connections).',
         { sub: '6.4 Retrait du consentement' },
-        'Déconnectez-vous de Google ou coupez les permissions de localisation et de notification à tout moment dans les réglages du navigateur ou du système.',
+        'Déconnectez-vous de Google, supprimez uniquement la copie cloud depuis « Réglages → Synchronisation cloud » tout en gardant vos données locales, ou coupez les permissions de localisation et de notification à tout moment.',
       ],
     },
     {
@@ -394,7 +394,7 @@ export const de: PolicyDoc = {
         'Die Anmeldung ist freiwillig und dient ausschließlich der Cloud-Synchronisierung über Google OAuth mit folgenden Berechtigungen:',
         {
           list: [
-            'Basisprofil (userinfo.profile): Name und Profilbild-URL Ihres Google-Kontos zur Anzeige des angemeldeten Kontos im Arbeitsspeicher des Browsers bis zum Schließen des Tabs.',
+            'Basisprofil (userinfo.profile): liest nur Anzeigenamen und Kennung Ihres Google-Kontos zur Anzeige eines lokal erzeugten Initial-Abzeichens (es wird kein externes Profilbild geladen); bleibt nur im Arbeitsspeicher bis zum Schließen des Tabs.',
             'App-spezifischer Google-Drive-Ordner (drive.appdata): erlaubt nur das Lesen und Schreiben von Dateien, die ACACIA selbst erstellt hat, ohne Zugriff auf andere Drive-Dateien.',
           ],
         },
@@ -412,7 +412,7 @@ export const de: PolicyDoc = {
         { sub: '2.3 Von Ihnen erstellte Inhalte' },
         'Termine, Aufgaben, Ausgaben und Einkaufslisten (einschließlich Archiven und Fixkosten-Vorlagen), Vorräte, Abonnements, Lieblingsorte, Erinnerungen, importierte Feiertage sowie Einstellungen (Sprache, Schriftgröße, Währung, Land) dienen ausschließlich der Bereitstellung der App-Funktionen.',
         { sub: '2.4 Kleine Geräteeinstellungen' },
-        'Sprache, Schriftgröße, Designmodus und letzte Suchbegriffe werden im localStorage gespeichert, damit sie sofort beim Start aktiv sind, und verlassen Ihr Gerät nicht.',
+        'Sprache, Schriftgröße, Designmodus, Einklappstatus erledigter Aufgaben und letzte Suchbegriffe (in ⌘K per Klick löschbar) werden im localStorage gespeichert (und bei Ablehnung sofort gelöscht) und verlassen Ihr Gerät nicht.',
         { sub: '2.5 Benachrichtigungen' },
         'Erinnerungen nutzen lokale Browser- bzw. iOS-Mitteilungen direkt auf Ihrem Gerät ohne Push-Server.',
         { sub: '2.6 Land / Region und gesetzliche Feiertage' },
@@ -436,8 +436,8 @@ export const de: PolicyDoc = {
           list: [
             'Ihre Hauptdaten liegen in der IndexedDB des Browsers (Eintrag acacia-next in der Standarddatenbank keyval-store).',
             'Automatische Backup-Snapshots werden in einer separaten IndexedDB-Datenbank (acacia-backups) mit bis zu 7 Versionen gespeichert.',
-            'Kleine Einstellungen liegen im localStorage, das Google-Token im sessionStorage (siehe 2.1). Eine anonyme Kennung des zuletzt synchronisierten Kontos verhindert versehentliches Zusammenführen verschiedener Konten und wird beim vollständigen Löschen entfernt.',
-            'Offline-Cache: Cache Storage speichert ausschließlich Programmdateien (HTML, JS, CSS, Icons) für die Offline-Nutzung und keinerlei persönliche Daten.',
+            'Kleine Einstellungen liegen im localStorage, das Google-Token im sessionStorage (siehe 2.1). Ein nicht umkehrbarer SHA-256-Hash des zuletzt synchronisierten Kontos (ohne Roh-ID, Namen oder E-Mail) verhindert versehentliches Zusammenführen verschiedener Konten und wird beim vollständigen Löschen entfernt.',
+            'Offline-Cache: erst nach Ihrer Zustimmung registriert der Dienst den Service Worker und speichert Programmdateien sowie selbst gehostete Schriftarten im Cache Storage; beim lokalen Löschen wird auch der Service Worker abgemeldet.',
           ],
         },
         { sub: '3.2 Cloud-Synchronisierung: nur in Ihrem eigenen Google Drive' },
@@ -469,10 +469,10 @@ export const de: PolicyDoc = {
         {
           list: [
             'Google Identity Services (accounts.google.com): wird nur beim Klick auf die Google-Anmeldung geladen.',
-            'Google OAuth Userinfo API: ruft nach der Anmeldung Name und Profilbild ab (siehe 2.1).',
+            'Google OAuth Userinfo API: ruft nach der Anmeldung nur Anzeigenamen und Kennung ohne externes Profilbild ab (siehe 2.1).',
             'Google Drive API: liest und schreibt ACACIA-Dateien im appDataFolder (siehe 3.2).',
             'Ortssuche: sendet Ihren Suchbegriff an den konfigurierten Cloudflare-Workers-Proxy (bold-cloud-4bb3.s3311453038.workers.dev), der die Google Places API nach Name, Adresse, Öffnungszeiten und Koordinaten abfragt. Übertragen werden nur der Suchtext und übliche Verbindungsdaten (z. B. IP-Adresse); bei manueller Eingabe wird nichts gesendet.',
-            'Google Fonts (fonts.googleapis.com, fonts.gstatic.com): beim Laden der Schriftarten erhält Google Ihre IP-Adresse und Browserdaten.',
+            'Schriftarten (selbst gehostet und Systemschriften): DM Sans (OFL-1.1) ist direkt in die App eingebettet und CJK-Zeichen nutzen Systemschriften, sodass keinerlei Verbindung zu Google Fonts (fonts.googleapis.com, fonts.gstatic.com) erfolgt.',
             'Cloudflare Pages: hostet die Web-App und kann Verbindungsdaten zu Sicherheits- und Betriebszwecken protokollieren.',
             'Google Maps: wird nur beim Antippen eines Kartenlinks in einem neuen Tab geöffnet.',
             'Feiertagsdaten: Daten der DGPA (Taiwan), holiday-cn (China), holidays-kr (Korea) und date-holidays werden beim Build eingebettet, ohne Laufzeitverbindung zu diesen Quellen.',
@@ -525,7 +525,7 @@ export const de: PolicyDoc = {
         },
         'Alternativ können Sie den Zugriff jederzeit in Google Drive unter „Apps verwalten“ oder in Ihrem Google-Konto (https://myaccount.google.com/connections) entfernen.',
         { sub: '6.4 Widerruf der Einwilligung' },
-        'Sie können sich jederzeit von Google abmelden oder Standort- und Mitteilungsberechtigungen im Browser bzw. Betriebssystem deaktivieren.',
+        'Sie können sich jederzeit von Google abmelden, unter „Einstellungen → Cloud-Synchronisierung“ nur die Cloud-Kopie löschen (während lokale Daten erhalten bleiben) oder Standort- und Mitteilungsberechtigungen deaktivieren.',
       ],
     },
     {

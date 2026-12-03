@@ -549,7 +549,7 @@
     "empty": "找不到相符的內容",
     "hint": "依任務名稱、備註、行程或地點搜尋",
     "recent": "最近搜尋",
-    "clearRecent": "清除紀錄",
+    "clearRecent": "清除最近搜尋",
     "clear": "清除",
     "close": "關閉",
     "scope": "搜尋範圍",
@@ -613,6 +613,18 @@
     "signOutClearConfirmUnsynced": "目前還有修改沒有同步到雲端，清除後這些修改會消失。確定要登出並清除這台電腦上的所有 ACACIA 資料嗎？",
     "signOutClearing": "正在清除…",
     "accountChoice": "換了帳號，請選擇這台裝置的資料要怎麼處理",
+    "cloudManage": {
+      "title": "管理雲端資料",
+      "help": "可清理舊版遺留檔案，或將 Google Drive 應用程式專用資料夾內的 ACACIA 雲端副本全部刪除並退回純本機模式（這台裝置的本機資料與快照會保留）。",
+      "cleanLegacy": "清理舊版遺留雲端檔",
+      "legacyDone": "已清理 {{count}} 個舊版遺留雲端檔。",
+      "legacyEmpty": "雲端沒有舊版遺留檔案。",
+      "clearKeepLocal": "清除雲端副本並停止同步（保留本機資料）",
+      "clearing": "正在清除雲端…",
+      "clearConfirm": "確定要刪除 Google Drive 應用程式專用資料夾內的所有 ACACIA 雲端檔案並停止同步嗎？這台裝置上的本機資料與快照會完整保留，但其他已連結裝置將不再取得這份雲端副本。",
+      "clearDone": "已刪除 Google Drive 雲端副本並停止同步，這台裝置的本機資料已完整保留。",
+      "fail": "雲端操作失敗，請確認網路連線後再試一次。"
+    },
     "accountSwitch": {
       "title": "登入了不同的 Google 帳號",
       "intro": "「{{name}}」跟這台裝置上次同步的帳號不同，而這台裝置上還有資料。為了避免把別人的行程、待辦與記帳混進這個帳號，同步先暫停，請選擇：",

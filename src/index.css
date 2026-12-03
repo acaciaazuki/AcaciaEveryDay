@@ -1,12 +1,14 @@
+@import '@fontsource-variable/dm-sans/wght.css';
 @import 'tailwindcss';
 
 /*
   ACACIA 色票：燕麥白底、鼠尾草綠（莫蘭迪綠）為主色，整體低飽和、安靜。
   主色 #527b67 疊白字對比 4.8:1、當文字疊燕麥白底 4.55:1，都符合 WCAG AA（4.5:1）。
   品牌主色也是 #527b67（分享預覽圖用同一色）；theme-color 用底色 #f7faf8，讓手機狀態列跟頁面無縫融合。
+  字型：英數採用站內自託管 DM Sans Variable（OFL-1.1，開站零外部連線），中日韓優先使用各系統原生字體。
 */
 @theme {
-  --font-sans: 'DM Sans', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', 'PingFang TC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK TC', 'Noto Sans TC', 'Noto Sans CJK JP', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Microsoft JhengHei', 'Yu Gothic UI', system-ui, sans-serif;
   --color-ink: #263633;
   --color-muted: #858e89;
   --color-sage: #527b67;

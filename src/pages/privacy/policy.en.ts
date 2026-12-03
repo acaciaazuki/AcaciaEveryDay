@@ -16,7 +16,7 @@ const en: PolicyDoc = {
     'If you turn on Google sync, your data is stored only in the app-specific folder of your own Google Drive. We run no server or database that holds your data, and we cannot see it.',
     'Location is used only to detect arriving at or leaving a place for “Don’t-forget reminders” and to calculate distances when you sort “Favorite places” by distance. It is processed on your device and never sent to us or any third party.',
     'No ads, no analytics, no trackers. We never sell or share your data.',
-    'You can export JSON, restore from an automatic backup, or delete all local and cloud data from Settings at any time.',
+    'You can export JSON, expense CSV, or calendar (.ics), restore from an automatic backup, delete only the cloud copy while keeping local data, or delete all local and cloud data from Settings at any time.',
   ],
   sections: [
     {
@@ -35,7 +35,7 @@ const en: PolicyDoc = {
         'Signing in is optional and is used only for cloud sync. When you sign in, the Service asks Google, through Google OAuth, for the following permissions:',
         {
           list: [
-            'Basic profile (userinfo.profile): your Google account name and profile picture URL, used only to show which account is signed in. They are kept in browser memory only and disappear when you close the tab. They are never written to your data file or sent to us.',
+            'Basic profile (userinfo.profile): reads only your Google account display name and unique account ID so the app can show a locally rendered initial badge for the signed-in account (no external avatar image is loaded from Google). Your display name stays in browser memory only until you close the tab and is never written to your data file or sent to us.',
             'Google Drive app-specific folder (drive.appdata): ACACIA can read and write only the files it created itself and cannot see any other file in your Drive.',
           ],
         },
@@ -51,9 +51,9 @@ const en: PolicyDoc = {
           ],
         },
         { sub: '2.3 Content you create' },
-        'Events, tasks, expenses and shopping lists (including archives and recurring templates), inventory items, subscriptions, favorite places, Don’t-forget reminders, public holidays you import into the calendar, and settings such as language, text size, default currency and the holiday country. This content is used only to provide the Service’s features.',
+        'Events, tasks, expenses and shopping lists (including archives and recurring templates), inventory items, subscriptions, favorite places, Don’t-forget reminders, public holidays you import into the calendar, and settings such as language, text size, default currency, billing cycle start day, monthly budget preferences, sidebar order, and the holiday country. This content is used only to provide the Service’s features.',
         { sub: '2.4 Small preferences on your device' },
-        'So that your preferences apply as soon as the app opens, your language, text size and recent searches are stored in the browser’s localStorage. They never leave your device.',
+        'So that your preferences apply as soon as the app opens, your language, text size, appearance theme, completed-tasks fold state, and recent searches (which can be cleared in one tap inside ⌘K search) are stored in the browser’s localStorage. If you click “Decline” on the initial consent screen, temporary localStorage entries are cleared immediately. They never leave your device.',
         { sub: '2.5 Notifications' },
         'Don’t-forget reminders can use local browser (or iOS) notifications. They are shown directly by your device and do not go through any push server.',
         { sub: '2.6 Country / region and public holidays' },
@@ -77,8 +77,8 @@ const en: PolicyDoc = {
           list: [
             'Your main data is stored in the browser’s IndexedDB (entry acacia-next in the default keyval-store database).',
             'Automatic backup snapshots are stored in a separate IndexedDB database (acacia-backups). Up to the 7 most recent are kept; older ones are deleted automatically.',
-            'Small preferences are stored in localStorage, and the Google access token in sessionStorage (see 2.1). localStorage also keeps the identifier of the Google account this device last synced with (not your name or email), so we can ask you first when a different account signs in and avoid mixing different people’s data. It is deleted by “Delete all data” or “Sign out and erase local data”.',
-            'Offline cache: so the web version can open without a connection, the browser’s Cache Storage keeps the Service’s program files (pages, code, styles and icons). The cache contains none of your data, and nothing exchanged with Google or the place-search service is cached.',
+            'Small preferences are stored in localStorage, and the Google access token in sessionStorage (see 2.1). localStorage also stores an irreversible one-way SHA-256 hash of the Google account identifier last synced on this device (never your raw account ID, name, or email), so we can ask you first when a different account signs in and avoid mixing different people’s data. It is deleted by “Delete all data” or “Sign out and erase local data”.',
+            'Offline cache: only after you click “Agree and start”, the web version registers a Service Worker, requests persistent storage, and uses Cache Storage to keep program and self-hosted font files (pages, code, styles, fonts, and icons) so the app opens offline. The cache contains none of your personal data, and erasing local data deletes the cache and unregisters the Service Worker.',
           ],
         },
         { sub: '3.2 Cloud sync: only in your own Google Drive' },
@@ -87,8 +87,8 @@ const en: PolicyDoc = {
           list: [
             'acacia_data_v2.json: your full data for sync.',
             'acacia_backup_v2.json: the latest automatic backup (overwritten on each automatic backup; it does not affect the sync file).',
-            'acacia_spaces_v1.json: the sync file of the former shared calendar feature. Shared calendars have been removed and the app no longer reads or writes this file; if it is still in your Drive, it is deleted along with everything else when you use “Delete all data”.',
-            'acacia_data.json: the sync file of the previous ACACIA website. The Service reads it once on first sign-in to migrate your data but never modifies it.',
+            'acacia_spaces_v1.json: the sync file of the former shared calendar feature. Shared calendars have been removed and the app no longer reads or writes this file; if it is still in your Drive, you can remove it anytime via “Clean up legacy cloud files” in Settings, “Delete cloud copy & stop sync”, or “Delete all data”.',
+            'acacia_data.json: the sync file of the previous ACACIA website. The Service reads it once on first sign-in to migrate your data without modifying it, and you can remove it afterward via “Clean up legacy cloud files”.',
           ],
         },
         { sub: '3.3 Transmission and encryption' },
@@ -110,10 +110,10 @@ const en: PolicyDoc = {
         {
           list: [
             'Google Identity Services (accounts.google.com): loaded only when you tap “Sign in with Google to sync”, for sign-in and authorization.',
-            'Google OAuth userinfo API: fetches your name and profile picture after sign-in (see 2.1).',
+            'Google OAuth userinfo API: fetches your display name and unique account ID after sign-in without loading external profile pictures (see 2.1).',
             'Google Drive API: reads and writes ACACIA’s files in your Drive’s app-specific folder (see 3.2).',
             'Place search: when you search while adding a favorite place, your search text is sent from your browser to the place-search service configured in the app (bold-cloud-4bb3.s3311453038.workers.dev on Cloudflare Workers, carried over from the previous ACACIA), which queries the Google Places API for place names, addresses and opening hours (and coordinates, when the service returns them). The parties that receive your search text are Cloudflare (the Workers platform), the operator of that search service, and Google. Only the search text and ordinary connection data (such as your IP address) are sent — not your location or any other ACACIA data — and these parties handle it under their own policies. If you type a place in manually instead of searching, nothing is sent; if the search service is unavailable, search fails but manual entry still works',
-            'Google Fonts (fonts.googleapis.com, fonts.gstatic.com): when the web app loads its fonts, your browser downloads them directly from Google, so Google receives your IP address and browser information.',
+            'Fonts (self-hosted and system fonts): the Latin typeface DM Sans (SIL Open Font License 1.1) is bundled directly with the app and CJK text uses your device’s system fonts. Opening ACACIA makes zero connections to Google Fonts (fonts.googleapis.com, fonts.gstatic.com), so your IP address and browser info are never sent for font loading. Font licenses are listed under Third-party licenses.',
             'Cloudflare Pages: hosts the web app. Like any website host, Cloudflare may log connection information (such as IP address and request time) for security and operations.',
             'Google Maps: opened in a new tab only when you tap a place’s map link.',
             'Public holiday data: Taiwan uses the Government Office Calendar published by the Directorate-General of Personnel Administration, Executive Yuan (Government Open Data Platform); China uses State Council notices (compiled by the open-source project holiday-cn); Korea uses the Korea AeroSpace Administration almanac (compiled by the open-source project holidays-kr); other countries use the open-source project date-holidays, calculated from statutory rules. This data is bundled into the app when the site is built, and the app never connects to these sources while you use it, so no data is sent to them. Their licenses are listed under Third-party licenses.',
@@ -151,8 +151,8 @@ const en: PolicyDoc = {
       blocks: [
         'Under the Personal Data Protection Act and the GDPR, you may request access to, a copy of, correction or deletion of your data, or ask us to stop processing it. Because you keep your own data, you can exercise most of these rights directly in the app:',
         { sub: '6.1 Access and export (data portability)' },
-        'Go to “Settings → Backup and moving data” and tap “Export JSON” to download all your data as a JSON file, which can be imported into ACACIA or other tools.',
-        'In the same place, “Export calendar (.ics)” saves your calendar events as a standard iCalendar file you can import into Apple Calendar, Google Calendar, Outlook and other apps. Files are created on your device and never pass through a server.',
+        'Go to “Settings → Backup and moving data” and tap “Export JSON” to download all your data as a JSON file, or tap “Export expenses CSV” to download a spreadsheet report of current and archived billing periods.',
+        'In the same place, “Export calendar (.ics)” and “Import calendar (.ics)” let you move standard iCalendar files to and from Apple Calendar, Google Calendar, Outlook and other apps. All files are created and parsed locally on your device and never pass through a server.',
         { sub: '6.2 Correction and restore' },
         'You can edit everything directly in the app. If you delete something by mistake, choose a snapshot under “Settings → Backup and moving data → Backup history” and restore it in one tap (a snapshot of your current data is saved first).',
         { sub: '6.3 Delete all local and cloud data' },
@@ -161,12 +161,12 @@ const en: PolicyDoc = {
             '(Recommended) Tap “Export JSON” first to keep a copy.',
             'To delete cloud data too, sign in with Google first.',
             'Go to “Settings → Delete all data”, tap “Delete all data” and confirm.',
-            'The Service deletes ACACIA’s files from your Drive’s app-specific folder (acacia_data_v2.json, acacia_backup_v2.json, acacia_spaces_v1.json and the old acacia_data.json), signs you out and revokes access, then erases all data, automatic backups, preferences and the offline cache on this device. This cannot be undone.',
+            'The Service deletes ACACIA’s files from your Drive’s app-specific folder (acacia_data_v2.json, acacia_backup_v2.json, acacia_spaces_v1.json and the old acacia_data.json), signs you out and revokes access, then erases all data, automatic backups, preferences and the offline cache and unregisters the Service Worker on this device. This cannot be undone.',
           ],
         },
         'You can also delete or revoke from Google’s side: in Google Drive on the web, open “Settings → Manage apps”, find ACACIA and choose “Delete hidden app data”; or remove ACACIA’s access under “Third-party apps & services” in your Google Account (https://myaccount.google.com/connections). Local data on other devices must be deleted on each device, or by clearing that browser’s site data.',
         { sub: '6.4 Withdrawing consent' },
-        'You can sign out of Google at any time to stop syncing, or turn off ACACIA’s location and notification permissions in your browser or system settings. Only the related features stop; everything else keeps working. When signing out, you can choose to only disconnect the cloud (your data stays on this device) or also erase all local data on this device (useful on shared computers); neither deletes your data in Google Drive.',
+        'You can sign out of Google at any time to stop syncing, or turn off ACACIA’s location and notification permissions in your browser or system settings. When signing out, you can choose to only disconnect the cloud (your data stays on this device) or also erase all local data on this device (useful on shared computers). If you want to return to local-only mode and wipe the cloud copy, use “Delete cloud copy & stop sync (keep local data)” under “Settings → Cloud sync” to remove all ACACIA files from your Google Drive app-specific folder and revoke access while keeping local data on this device.',
       ],
     },
     {

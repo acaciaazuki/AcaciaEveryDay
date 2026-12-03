@@ -549,7 +549,7 @@
     "empty": "Aucun résultat",
     "hint": "Recherchez par nom de tâche, note, événement ou lieu",
     "recent": "Recherches récentes",
-    "clearRecent": "Effacer l’historique",
+    "clearRecent": "Effacer les recherches récentes",
     "clear": "Effacer",
     "close": "Fermer",
     "scope": "Portée de la recherche",
@@ -613,6 +613,18 @@
     "signOutClearConfirmUnsynced": "Certaines modifications ne sont pas encore synchronisées et seront perdues. Se déconnecter et effacer toutes les données ACACIA de cet ordinateur ?",
     "signOutClearing": "Effacement…",
     "accountChoice": "Compte différent : choisissez quoi faire des données de cet appareil",
+    "cloudManage": {
+      "title": "Gérer les données cloud",
+      "help": "Nettoyez les anciens fichiers résiduels ou supprimez toutes les copies cloud ACACIA dans le dossier dédié de Google Drive tout en conservant vos données locales sur cet appareil.",
+      "cleanLegacy": "Nettoyer les anciens fichiers cloud",
+      "legacyDone": "{{count}} ancien(s) fichier(s) cloud supprimé(s).",
+      "legacyEmpty": "Aucun ancien fichier cloud à nettoyer.",
+      "clearKeepLocal": "Supprimer la copie cloud et arrêter la synchro (garder les données locales)",
+      "clearing": "Suppression cloud…",
+      "clearConfirm": "Supprimer tous les fichiers ACACIA du dossier dédié Google Drive et arrêter la synchronisation ? Vos données locales et instantanés sur cet appareil seront conservés.",
+      "clearDone": "La copie sur Google Drive a été supprimée et la synchronisation arrêtée. Vos données locales sont conservées.",
+      "fail": "Échec de l’opération cloud. Vérifiez votre connexion et réessayez."
+    },
     "accountSwitch": {
       "title": "Connexion avec un autre compte Google",
       "intro": "« {{name}} » n’est pas le compte synchronisé la dernière fois sur cet appareil, qui contient encore des données. Pour ne pas mêler les événements, tâches et dépenses de quelqu’un d’autre à ce compte, la synchronisation est en pause. Que souhaitez-vous faire ?",

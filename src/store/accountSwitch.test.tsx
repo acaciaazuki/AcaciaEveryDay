@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../i18n'
 import { emptyAppData, SCHEMA_VERSION, type AppData } from '../core/schema'
+import { hashAccountId } from '../core/accountHash'
 
 let currentSub = 'user-new'
 const revoked: (string | null)[] = []
@@ -85,7 +86,9 @@ describe('同一個視窗換 Google 帳號：不讓前一個人的資料混進�
     expect(useSyncStore.getState()).toMatchObject({ status: 'synced', token: 'tok-user-new' })
     expect(titles(st())).toEqual(['新帳號的待辦'])
     expect(cloudTitles()).toEqual(['新帳號的待辦'])
-    expect(lastAccount()).toBe('user-new')
+    expect(lastAccount()).toBe(hashAccountId('user-new'))
+    expect(localStorage.getItem(LAST_ACCOUNT_KEY)).toBe(hashAccountId('user-new'))
+    expect(localStorage.getItem(LAST_ACCOUNT_KEY)).not.toContain('user-new')
     // 語言等偏好設定保留
     expect(localStorage.getItem('acacia_lang')).toBe('zh-TW')
   })
@@ -97,10 +100,10 @@ describe('同一個視窗換 Google 帳號：不讓前一個人的資料混進�
     await useSyncStore.getState().resolveAccountChoice('merge')
     expect(cloudTitles()).toEqual(['新帳號的待辦', '離線時記的'])
     expect(titles(st())).toEqual(['新帳號的待辦', '離線時記的'])
-    expect(lastAccount()).toBe('user-new')
+    expect(lastAccount()).toBe(hashAccountId('user-new'))
   })
 
-  it('取消：撤銷新帳號的權杖，維持未登入，本機資料不變', async () => {
+  it('取消：撤銷新帳號的權杖，維持未登入，本機資料不變，舊帳號紀錄自動升級為單向雜湊', async () => {
     localStorage.setItem(LAST_ACCOUNT_KEY, 'user-old')
     st().addTask({ title: '前一個人的記帳', loc: '', date: '', time: '' })
     await useSyncStore.getState().connect(true)
@@ -108,21 +111,22 @@ describe('同一個視窗換 Google 帳號：不讓前一個人的資料混進�
     expect(useSyncStore.getState()).toMatchObject({ status: 'signedOut', token: null })
     expect(revoked).toEqual(['tok-user-new'])
     expect(titles(st())).toEqual(['前一個人的記帳'])
-    expect(lastAccount()).toBe('user-old')
+    expect(lastAccount()).toBe(hashAccountId('user-old'))
   })
 
   it('第一次從純離線登入（沒有帳號紀錄）、同一個帳號、或本機沒有資料：照原本流程直接合併，不打擾', async () => {
     st().addTask({ title: '離線先記的', loc: '', date: '', time: '' })
     await useSyncStore.getState().connect(true)
     expect(useSyncStore.getState().status).toBe('synced')
-    expect(lastAccount()).toBe('user-new')
+    expect(lastAccount()).toBe(hashAccountId('user-new'))
     expect(cloudTitles()).toEqual(['新帳號的待辦', '離線先記的'])
 
     const local = st().exportData()
+    expect(needsAccountChoice('user-new', hashAccountId('user-new'), local)).toBe(false)
     expect(needsAccountChoice('user-new', 'user-new', local)).toBe(false)
-    expect(needsAccountChoice('user-x', 'user-new', { ...emptyAppData(), updatedAt: 0 })).toBe(false)
-    expect(needsAccountChoice(undefined, 'user-new', local)).toBe(false)
-    expect(needsAccountChoice('user-x', 'user-new', local)).toBe(true)
+    expect(needsAccountChoice('user-x', hashAccountId('user-new'), { ...emptyAppData(), updatedAt: 0 })).toBe(false)
+    expect(needsAccountChoice(undefined, hashAccountId('user-new'), local)).toBe(false)
+    expect(needsAccountChoice('user-x', hashAccountId('user-new'), local)).toBe(true)
   })
 
   it('確認視窗清楚列出兩個選項；關掉視窗等於取消', async () => {

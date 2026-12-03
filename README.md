@@ -55,13 +55,13 @@
 - **搜尋與導航**：新增時可搜尋地點帶入名稱、地址與營業時間；一鍵開啟 Google 地圖；可依距離或「今日營業」排序。
 
 ### 6. ⌘K 全局搜尋（Command Palette）
-- 按 `⌘K`／`Ctrl+K` 開啟全局搜尋，一次檢索行程、待辦、記帳（含歸檔）、地點筆記、訂閱、庫存與固定支出。
+- 按 `⌘K`／`Ctrl+K` 開啟全局搜尋，一次檢索行程、待辦、記帳（含歸檔）、地點筆記、訂閱、庫存與固定支出；最近搜尋紀錄僅存本機且可一鍵清除。
 
 ### 7. 其他
 - **防遺漏提醒**：到達或離開某個地點時，提醒要帶的隨身物品。
 - **訂閱與續費**（即將扣款自動連動今天頁提醒，並可一鍵記進本期記帳本）、**庫存與到期提醒**。
 - **電腦版 App（PWA）**：設定頁「安裝到電腦桌面」一鍵安裝（Chrome／Edge），Safari 依提示「加入 Dock」；以獨立視窗開啟、斷網也能打開使用本機資料，長按圖示有「稍後辦」「行事曆」捷徑；介面支援 6 種語言。
-- **共用電腦安全登出**：登出時可選「僅中斷雲端連結」或「登出並清除這台電腦上的所有本機資料」，兩種都會向 Google 撤銷授權，雲端資料不受影響。
+- **雲端自主收回與共用電腦安全登出**：登出時可選「僅中斷雲端連結」或「登出並清除這台電腦上的所有本機資料」（兩種都會向 Google 撤銷授權）；設定頁另提供「清理舊版遺留雲端檔」與「清除雲端副本並停止同步（保留本機資料）」，隨時能把雲端副本刪乾淨退回純本機模式。
 
 ---
 
@@ -74,7 +74,7 @@
 | **主要文字（Ink）** | `#263633` | 深墨綠取代純黑，溫和又清楚（`--color-ink`） |
 | **深色模式（Forest Night 森林夜色）** | 畫布 `#131917`／卡片 `#1b2421`／浮層 `#232f2b`／文字 `#e4ece9`／品牌綠 `#76ad93` | 設定頁「外觀主題」可選跟隨系統、淺色、深色（只存在這台裝置的 `acacia_theme`）。溫潤的深松針綠調，不用純黑與純白；品牌綠提亮到深色卡片上 6.2:1，按鈕上的字改成深綠黑。`public/boot.js` 首屏就設好 `data-theme` 與 `theme-color`，不閃白 |
 | **自訂卡片顏色在深色模式** | 只轉換畫面，不改存檔 | 8 組柔和色票有手工調校的夜間版本；其他淺色（相對亮度 > 0.35）保留色相壓暗、文字提亮到對比 ≥ 4.5（`src/core/contrast.ts` 的 `resolveCardColorsForTheme`）。存檔與同步的仍是日間色碼 |
-| **字體** | `DM Sans` + `Noto Sans TC` | 英數幾何現代感與繁體中文易讀性；所有字級跟著設定頁的字體大小縮放 |
+| **字體** | 自託管 `DM Sans Variable` + 系統中日韓字體 | 英數幾何現代感（`OFL-1.1` 授權站內打包，開站零外部字型連線）搭配各系統原生繁中／日／韓字體；所有字級跟著設定頁的字體大小縮放 |
 | **圓角** | 卡片 `14px`／控制項 `10px` | `--radius-card`、`--radius-control` |
 | **響應式（RWD）** | 桌面側邊欄／手機底部導覽列 | 681px 以上用左側固定導覽，手機切換成底部單手導覽列 |
 
@@ -237,14 +237,15 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 ## 隱私權政策、自動備份與刪除資料
 
 - 隱私權政策（繁中／日文／英文／韓文／法文／德文 6 種語言）：側邊欄與設定頁底部的小連結點了跳出面板（`src/components/PrivacyDialog.tsx`）；公開網址 `/privacy` 打開時以今天頁為背景自動跳出同一個面板，全文依語言分檔在 `src/pages/privacy/`（`policy.zh-TW.ts`、`policy.ja.ts`、`policy.en.ts`、`policyExtra.ts`），打開時才按需載入。改到儲存、同步、定位或第三方服務時要一起更新，並改 `PRIVACY_VERSION`（見下方）；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。六種語言的章節與段落結構由測試檢查是否一致。支援信箱的正式地址是 **acacia.qiqi@gmail.com**（程式預設值，不設定環境變數也會使用它）；只有要換信箱時才需要設定 `VITE_SUPPORT_EMAIL`。
-- 使用前同意：第一次使用、或隱私權政策／第三方授權清單改版時，以全螢幕面板（`src/components/ConsentGate.tsx`）擋住整個 App，只能按「同意並開始使用」進入；沒有關閉鈕，Esc、點背景都關不掉，按「不同意」只會顯示說明、仍然擋住。同意前不啟動 Google 登入、定位、自動備份與同步。`/privacy` 網址在同意前一樣顯示政策全文。同意紀錄（版本、時間）存在本機 IndexedDB 的 `acacia-consent`，不跟 Drive 同步、不放進備份，清除瀏覽器資料或「刪除所有資料」後會再次詢問。
+- 使用前同意：第一次使用、或隱私權政策／第三方授權清單改版時，以全螢幕面板（`src/components/ConsentGate.tsx`）擋住整個 App，只能按「同意並開始使用」進入；沒有關閉鈕，Esc、點背景都關不掉，按「不同意」會清除暫存的 `localStorage` 紀錄並顯示說明、維持擋住。同意前不啟動 Google 登入、定位、自動備份、同步、Service Worker 離線快取註冊與持久儲存標記。`/privacy` 網址在同意前一樣顯示政策全文。同意紀錄（版本、時間）存在本機 IndexedDB 的 `acacia-consent`，不跟 Drive 同步、不放進備份，清除瀏覽器資料或「刪除所有資料」後會再次詢問。
   - 隱私權政策改版：只要把 `src/core/consent.ts` 的 `PRIVACY_VERSION` 改成當天日期；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。
   - 第三方授權清單：套件升級不會自動要求重新同意；需要時把 `src/core/consent.ts` 的 `LICENSES_VERSION` 改成當天日期。
 - 自動備份：開啟網站與資料變動後，距上次超過 12 小時就在背景建立快照，存在 IndexedDB 的 `acacia-backups`（最多 7 份）；已登入時另外上傳到 Drive 的 `acacia_backup_v2.json`，不動同步檔，且可在設定頁直接從雲端備份槽一鍵還原。邏輯在 `src/core/backup.ts` 與 `src/store/useBackupStore.ts`。
 - 匯入與匯出：設定頁「資料備份與搬家」支援「匯出／匯入 JSON」（完整資料備份）與「匯入／匯出行事曆（.ics）」（`src/core/ics.ts`，可匯入外部日曆行程，或將個人行程匯出至 Apple 行事曆、Google 日曆、Outlook）；記帳頁另支援匯出 `.csv` 支出明細報表（`src/core/csv.ts`，含 UTF-8 BOM 與試算表公式防護）。
 - 最近刪除與回收桶（30 天）：刪除的行程先放進行事曆頁的「最近刪除」、刪除的待辦先放進稍後辦頁底部的「回收桶」，30 天內可以還原，之後自動永久刪除（App 啟動、同步合併後、打開「最近刪除」或稍後辦頁面時清理；`src/core/trash.ts`、`src/core/tasks.ts` 的 `purgeExpiredDeletedTasks`）。
-- 設定頁「刪除所有資料」：刪除 Drive 上的 ACACIA 檔案（已登入時）、登出，並清空本機資料、快照與離線快取（`src/store/deleteAllData.ts`）。
-- 登出時的「登出並清除這台電腦上的所有本機資料」：撤銷 Google 授權並清空本機（同上），但**不刪雲端檔案**，適合共用電腦（`signOutAndClearDevice`）。
+- 設定頁「刪除所有資料」：刪除 Drive 上的 ACACIA 檔案（已登入時）、登出，並清空本機資料、快照、離線快取與註銷 Service Worker（`src/store/deleteAllData.ts`）。
+- 設定頁「管理雲端資料」：已登入時可按「清理舊版遺留雲端檔」（只刪舊版 `acacia_spaces_v1.json` 與 `acacia_data.json`），或按「清除雲端副本並停止同步（保留本機資料）」（刪除 Drive `appDataFolder` 所有 ACACIA 檔案並撤銷授權，但保留本機資料與快照，`deleteCloudDataAndDisconnect`）。
+- 登出時的「登出並清除這台電腦上的所有本機資料」：撤銷 Google 授權並清空本機（含註銷 Service Worker），但**不刪雲端檔案**，適合共用電腦（`signOutAndClearDevice`）。
 - 匯入防護（`src/core/importGuard.ts`）：備份檔超過 10 MB 不讀取直接拒絕；`__proto__`、`constructor`、`prototype` 鍵值一律丟掉；單一清單超過 5 萬筆或巢狀過深時拒絕。匯入、雲端同步檔與快照還原都經過 `migrate()`，同樣套用。
 - 外部連結（`src/core/safeUrl.ts`）：另開視窗一律 `noopener noreferrer`；使用者填的網址只接受 `http(s)`，`javascript:` 等危險網址會改用 Google 地圖搜尋。
 
@@ -269,7 +270,7 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 - **舊資料相容：**`syncMeta` 是可省略的欄位，舊版 App 讀到會忽略。沒有修改紀錄的資料（舊版 App 寫的、或升級前的本機資料），每一筆都當作整份 `updatedAt` 的時間
 - **先拉後推與衝突重試：**每次同步（登入、自動上傳、恢復連線、切回視窗）一定「拉取雲端 → 逐筆合併 → 上傳」。Drive API v3 沒有 etag／`If-Match`，所以改用檔案的 `version` 欄位做樂觀鎖：下載時記下版本，上傳前再讀一次，不一樣（或伺服器回 412）就重新拉取合併再上傳，最多 3 次（`src/adapters/drive.ts`、`src/store/useSyncStore.ts`）。這是先讀再寫的檢查，兩台裝置在同一瞬間上傳仍有極短的空窗
 - **恢復連線自動同步：**`online` 事件觸發同步；離線時的修改記為「待同步」，稍後辦頁的狀態徽章顯示「離線編輯中（恢復連線後自動合併）」
-- **同一個視窗換 Google 帳號：**這台裝置記下最近一次同步的帳號識別（`acacia_last_account`，只有 Google 的 `sub`，不含姓名或 Email；清除本機資料時一併刪除）。換另一個帳號登入、而本機又有資料時，同步先暫停，請使用者選「改用新帳號的雲端資料（先清除這台裝置上的舊帳號資料）」或「將這台裝置目前的資料合併進新帳號」；等待選擇時新帳號的權杖不交給同步，期間的修改不會被合併進去。第一次從純離線登入（沒有紀錄）、或同一個帳號，照原本流程直接合併
+- **同一個視窗換 Google 帳號：**這台裝置記下最近一次同步的帳號識別雜湊（`acacia_last_account`，只存 Google `sub` 的單向 SHA-256 雜湊值，不含原始帳號 ID、姓名或 Email；清除本機資料時一併刪除）。換另一個帳號登入、而本機又有資料時，同步先暫停，請使用者選「改用新帳號的雲端資料（先清除這台裝置上的舊帳號資料）」或「將這台裝置目前的資料合併進新帳號」；等待選擇時新帳號的權杖不交給同步，期間的修改不會被合併進去。第一次從純離線登入（沒有紀錄）、或同一個帳號，照原本流程直接合併
 - **待辦細項逐項合併與週期待辦去重：**同一筆待辦在兩台裝置都被修改時，標題等欄位取較新的，細項逐項取較新的（每個細項有自己的修改時間），刪掉的細項記在 `removedSubtasks`，不會復活；若兩台裝置離線時各自完成了同一筆週期待辦，合併時會自動去重多出來的下一期副本
 - **雲端重複同步檔自動清理：**若兩台裝置初次同步時剛好在 Drive `appDataFolder` 各自建立了同名 `acacia_data_v2.json`，後續同步會自動保留最新主檔並清理重複副本
 - **時鐘偏差保護：**本機記下的修改時間至少比目前看到的版本大 1，另一台裝置時鐘比較快時，這台的新修改仍然勝出
@@ -291,7 +292,7 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 早期版本有「共享空間／忙碌時段同步」，已整個移除，回歸個人日常工具。舊資料的處理（`src/store/legacySpacesMigration.ts`）：
 
 - **本機的 `acacia-spaces`：**第一次開啟新版時，把「自己建立、還沒刪除、所在空間還在」的共享行程轉成個人行程（地點與細節併進備註，跨日行程保留結束日），轉換前先留一份本機快照（原因「轉換共享行程前」），並把舊資料原樣另存在快照資料庫；完成後清掉 `acacia-spaces` 與 `acacia-spaces-backups`。讀取或轉換失敗時整個跳過、不清除，也不擋畫面，下次開啟再試
-- **Drive 的 `acacia_spaces_v1.json`：**不再讀寫；「刪除所有資料」時一併刪除
+- **Drive 的 `acacia_spaces_v1.json`：**不再讀寫；可在設定頁按「清理舊版遺留雲端檔」，或於「清除雲端副本並停止同步」「刪除所有資料」時刪除
 - **主資料同步檔：**本來就不含共享欄位；讀取時看不懂的欄位一律丟掉，不會出錯
 
 快照：主資料的本機快照存在 `acacia-backups`，可以在設定頁還原。
@@ -336,9 +337,9 @@ src/
 - **Google 登入：**`Cross-Origin-Opener-Policy` 必須是 `same-origin-allow-popups`，改成 `same-origin` 會讓登入彈出視窗無法回傳結果
 - **快取：**只有檔名含雜湊的 `/assets/*` 長期快取；HTML 沿用 Cloudflare 預設，每次確認最新版，部署後使用者重新整理就會拿到新版。`manifest.webmanifest` 每次向伺服器確認新版（`must-revalidate`），分享預覽圖 `og-image.png` 快取一天
 - **CSP（內容安全政策）：**預設只允許本站，禁止 `eval`、外掛物件（`object-src 'none'`）、`<base>` 竄改與被其他網站嵌入。白名單只有實際用到的來源：
-  - `script-src`：只有本站與 Google 登入的那一支腳本（`https://accounts.google.com/gsi/client`）。`index.html` 沒有內嵌腳本：開機時的打包檔自我修復、字體大小、首屏深淺色與非阻塞啟用 Google 字型都在 `public/boot.js`，所以不需要 `'unsafe-inline'` 或雜湊（測試會檢查 `index.html` 的每個 `<script>` 都有 `src`）
+  - `script-src`：只有本站與 Google 登入的那一支腳本（`https://accounts.google.com/gsi/client`）。`index.html` 沒有內嵌腳本：開機時的打包檔自我修復、字體大小與首屏深淺色都在 `public/boot.js`，所以不需要 `'unsafe-inline'` 或雜湊（測試會檢查 `index.html` 的每個 `<script>` 都有 `src`）
   - `connect-src`：Drive／使用者資料 API（`www.googleapis.com`）、撤銷授權（`oauth2.googleapis.com`）、Google 登入、地點搜尋 Proxy
-  - `style-src`／`font-src`：Google 字型；`img-src`：Google 帳號頭像（`*.googleusercontent.com`）
+  - `style-src`：本站與 Google 登入樣式表；`font-src 'self'`（字型站內自託管，不連 Google Fonts CDN）；`img-src 'self' data: blob:`（登入帳號改用本機名稱首字徽章，不向 `*.googleusercontent.com` 載入外部頭像）
   - 改用其他地點搜尋 Proxy（`VITE_PLACES_PROXY_URL`）時，要把網域加進 `connect-src`；沒加的話 `npm run build` 會直接失敗提醒（`scripts/vite-pwa.ts`）
   - Zod 已關閉 JIT（`z.config({ jitless: true })`），不會為了試探 `eval` 而在 Console 留下違規紀錄
 - **Service Worker（`/sw.js`）與開機腳本（`/boot.js`）：**`Cache-Control: no-cache`，每次確認新版。Service Worker 頁面網路優先、打包檔快取優先，版本號由打包檔清單與 `public/` 固定檔案的內容算出（只改 `boot.js` 也會換新版），新版安裝後立刻接手並刪掉舊快取

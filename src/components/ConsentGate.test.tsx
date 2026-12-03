@@ -60,16 +60,23 @@ describe('使用條款同意面板', () => {
     expect(screen.queryByRole('button', { name: /關閉/ })).not.toBeInTheDocument()
   })
 
-  it('不同意：顯示說明並維持擋住，可以回去閱讀', async () => {
+  it('不同意：清除暫存的 localStorage 設定、顯示說明並維持擋住，可以回去閱讀', async () => {
+    localStorage.setItem('acacia_lang', 'en')
+    localStorage.setItem('acacia_theme', 'dark')
+    localStorage.setItem('unrelated_key', 'keep')
     await load()
     renderApp()
     fireEvent.click(await screen.findByRole('button', { name: '不同意' }))
+    expect(localStorage.getItem('acacia_lang')).toBeNull()
+    expect(localStorage.getItem('acacia_theme')).toBeNull()
+    expect(localStorage.getItem('unrelated_key')).toBe('keep')
     expect(screen.getByRole('alert')).toHaveTextContent('需要同意才能使用 ACACIA')
     expect(screen.queryByText('今天頁內容')).not.toBeInTheDocument()
     expect(useConsentStore.getState().status).toBe('required')
     fireEvent.click(screen.getByRole('button', { name: '回去閱讀' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByText('重點摘要')).toBeInTheDocument()
+    localStorage.removeItem('unrelated_key')
   })
 
   it('同意後進入 App，並記錄目前版本', async () => {

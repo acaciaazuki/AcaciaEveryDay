@@ -93,6 +93,10 @@ describe('CommandPalette', () => {
     expect(box()).toHaveValue('公園')
     fireEvent.click(screen.getByRole('button', { name: '清除' }))
     expect(box()).toHaveValue('')
+    expect(localStorage.getItem('acacia_recent_search')).toContain('公園')
+    fireEvent.click(screen.getByRole('button', { name: '清除最近搜尋' }))
+    expect(localStorage.getItem('acacia_recent_search')).toBeNull()
+    expect(screen.queryByRole('button', { name: '公園' })).not.toBeInTheDocument()
   })
 
   it('面板本體第一次打開才載入；關閉後焦點回到觸發的按鈕', async () => {

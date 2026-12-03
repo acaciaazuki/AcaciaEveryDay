@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { CONSENT_DOCS, CURRENT_VERSIONS, type ConsentDoc } from '../core/consent'
 import { LANGUAGES } from '../i18n'
+import { clearLocalPrefs } from '../store/clearLocalData'
 import { useConsentStore } from '../store/useConsentStore'
 import { BrandMark } from './BrandMark'
 import { Button } from './Button'
@@ -129,7 +130,15 @@ export default function ConsentGate() {
             {t('consent.versions', { privacy: CURRENT_VERSIONS.privacy, licenses: CURRENT_VERSIONS.licenses })} {t('consent.note')}
           </p>
           <div className="flex flex-col-reverse gap-2 min-[520px]:flex-row min-[520px]:justify-end">
-            <Button variant="ghost" className="min-h-11 text-sm" onClick={() => setDeclined(true)} disabled={busy}>
+            <Button
+              variant="ghost"
+              className="min-h-11 text-sm"
+              onClick={() => {
+                clearLocalPrefs()
+                setDeclined(true)
+              }}
+              disabled={busy}
+            >
               {t('consent.decline')}
             </Button>
             <Button className="min-h-11 text-sm" onClick={() => void agree()} disabled={busy}>

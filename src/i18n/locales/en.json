@@ -549,7 +549,7 @@
     "empty": "No matches",
     "hint": "Search by task name, note, event or place",
     "recent": "Recent searches",
-    "clearRecent": "Clear history",
+    "clearRecent": "Clear recent searches",
     "clear": "Clear",
     "close": "Close",
     "scope": "Search scope",
@@ -613,6 +613,18 @@
     "signOutClearConfirmUnsynced": "Some changes have not synced to the cloud yet and will be lost. Sign out and erase all ACACIA data on this computer?",
     "signOutClearing": "Erasing…",
     "accountChoice": "Different account — choose what to do with the data on this device",
+    "cloudManage": {
+      "title": "Manage cloud data",
+      "help": "Clean up leftover files from older versions, or delete all ACACIA cloud copies in your Google Drive app-specific folder and return to local-only mode (local data and snapshots on this device are kept).",
+      "cleanLegacy": "Clean up legacy cloud files",
+      "legacyDone": "Removed {{count}} legacy cloud file(s).",
+      "legacyEmpty": "No legacy cloud files were found.",
+      "clearKeepLocal": "Delete cloud copy & stop sync (keep local data)",
+      "clearing": "Deleting cloud data…",
+      "clearConfirm": "Delete all ACACIA files in your Google Drive app-specific folder and stop syncing? Local data and snapshots on this device will be kept intact.",
+      "clearDone": "Deleted the Google Drive cloud copy and stopped syncing. Local data on this device has been kept.",
+      "fail": "Cloud action failed. Please check your connection and try again."
+    },
     "accountSwitch": {
       "title": "Signed in with a different Google account",
       "intro": "“{{name}}” is not the account this device last synced with, and this device still has data. To keep someone else’s events, tasks and expenses out of this account, syncing is paused. What would you like to do?",

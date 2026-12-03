@@ -5,6 +5,7 @@ import { deleteFile, download, DRIVE_FILE, findFile, isInsufficientPermission, L
 import { clearStoredToken, fetchProfile, MissingDriveScopeError, restoreToken, signIn, signOut, type GoogleProfile } from '../adapters/googleAuth'
 import { migrate } from '../core/migrate'
 import { mergeAppData, mergeAppDataWithDiff, trackChanges } from '../core/appMerge'
+import { ACCOUNT_HASH_PREFIX, hashAccountId, normalizeStoredAccount } from '../core/accountHash'
 import { purgeExpiredEvents } from '../core/trash'
 import { purgeExpiredDeletedTasks } from '../core/tasks'
 import type { AppData } from '../core/schema'
@@ -22,14 +23,24 @@ export type SyncStatus = 'signedOut' | 'connecting' | 'syncing' | 'synced' | 'er
 export type AccountChoice = 'useCloud' | 'merge' | 'cancel'
 
 /**
- * 這台裝置最近一次同步的 Google 帳號（帳號唯一識別 sub，不含姓名或 Email）。
+ * 這台裝置最近一次同步的 Google 帳號識別：只存單向 SHA-256 雜湊值（sha256:...，不含原始 sub、姓名或 Email）。
  * 存在 localStorage（acacia 開頭：「刪除所有資料」「登出並清除本機資料」會一起清掉）；登出時保留，
  * 下次換別的帳號登入才能提醒，避免共用電腦把前一個人的資料混進新帳號。
+ * 若讀到舊版明文帳號識別碼，會在讀取時自動升級改存為單向雜湊。
  */
 export const LAST_ACCOUNT_KEY = 'acacia_last_account'
 export function lastAccount(): string | null {
   try {
-    return localStorage.getItem(LAST_ACCOUNT_KEY)
+    const raw = localStorage.getItem(LAST_ACCOUNT_KEY)
+    if (!raw) return null
+    if (raw.startsWith(ACCOUNT_HASH_PREFIX)) return raw
+    const hashed = hashAccountId(raw)
+    try {
+      localStorage.setItem(LAST_ACCOUNT_KEY, hashed)
+    } catch {
+      /* 無痕模式等情況可忽略 */
+    }
+    return hashed
   } catch {
     return null
   }
@@ -37,7 +48,7 @@ export function lastAccount(): string | null {
 function rememberAccount(sub: string | undefined) {
   if (!sub) return
   try {
-    localStorage.setItem(LAST_ACCOUNT_KEY, sub)
+    localStorage.setItem(LAST_ACCOUNT_KEY, hashAccountId(sub))
   } catch {
     /* 無痕模式等情況可忽略：只是少了換帳號提醒 */
   }
@@ -51,7 +62,9 @@ export function hasLocalData(d: AppData): boolean {
 
 /** 是否要先問使用者：上次同步的是另一個帳號，而且本機有資料。第一次登入（沒有紀錄）或同一個帳號都不打擾 */
 export function needsAccountChoice(sub: string | undefined, last: string | null, local: AppData): boolean {
-  return !!sub && !!last && sub !== last && hasLocalData(local)
+  const currentHash = sub ? hashAccountId(sub) : null
+  const lastHash = normalizeStoredAccount(last)
+  return !!currentHash && !!lastHash && currentHash !== lastHash && hasLocalData(local)
 }
 
 interface SyncState {
@@ -237,8 +250,8 @@ export const useSyncStore = create<SyncState>()((set, get) => {
     const fileId = await syncSafely(token, null)
     set({ fileId, status: 'synced', lastSyncedAt: Date.now(), pending: false })
     rememberAccount(profile.sub)
-    // 通知其他視窗：登入的是哪個帳號（不同帳號的視窗會自動停止同步，避免混寫）
-    broadcast({ type: 'signed-in', account: profile.sub })
+    // 通知其他視窗：登入的是哪個帳號（傳送單向雜湊；不同帳號的視窗會自動停止同步，避免混寫）
+    broadcast({ type: 'signed-in', account: profile.sub ? hashAccountId(profile.sub) : undefined })
   }
 
   return {
@@ -341,7 +354,7 @@ onPeerMessage((m) => {
     if (token || m.type === 'clearing') stopForPeer()
   } else if (m.type === 'signed-in') {
     // 兩個視窗登入不同帳號時停止這個視窗的同步，避免把 A 帳號的資料合併進 B 帳號的雲端
-    if (token && m.account && profile?.sub && m.account !== profile.sub) stopForPeer()
+    if (token && m.account && profile?.sub && normalizeStoredAccount(m.account) !== hashAccountId(profile.sub)) stopForPeer()
   }
 })
 
