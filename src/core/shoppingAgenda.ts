@@ -87,7 +87,7 @@ export function indexAgendaByDays(events: readonly CalendarEvent[], byDate: Map<
 
   for (const e of events) {
     if (!e.dateISO || e.dateISO > maxDay) continue
-    const singleOnce = (!e.endDateISO || e.endDateISO <= e.dateISO) && (!e.recurrence || e.recurrence === 'none')
+    const singleOnce = (!e.endDateISO || e.endDateISO <= e.dateISO) && (!e.recurrence || e.recurrence === 'none') && !e.excludedDates?.length
     if (singleOnce) {
       if (daySet.has(e.dateISO)) {
         const span: DaySpan = { pos: 'single', start: e.start, end: e.end, allDay: !e.start && !e.end }

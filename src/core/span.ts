@@ -31,6 +31,7 @@ export interface Spanning {
   start: string
   end: string
   recurrence?: EventRecurrence
+  excludedDates?: readonly string[]
 }
 
 /** 最後一天：結束日比開始日晚才算跨日 */
@@ -62,11 +63,13 @@ export function matchesEventRecurrence(baseISO: string, candidateISO: string, re
   return cy > by && cm === bm && cd === Math.min(bd, daysInMonth(cy, cm))
 }
 
-/** 找出涵蓋 iso 那一天的那一期行程區間 [startISO, endISO]；沒有涵蓋時回傳 null */
-function activeWindowOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence'>, iso: string): { startISO: string; endISO: string } | null {
+/** 找出涵蓋 iso 那一天的那一期行程區間 [startISO, endISO]；沒有涵蓋（或該期已請假略過）時回傳 null */
+function activeWindowOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'excludedDates'>, iso: string): { startISO: string; endISO: string } | null {
   if (!x.dateISO || iso < x.dateISO) return null
+  const excluded = x.excludedDates?.length ? new Set(x.excludedDates) : null
   const last = lastDayOf(x)
   if (!x.recurrence || x.recurrence === 'none') {
+    if (excluded && (excluded.has(iso) || excluded.has(x.dateISO))) return null
     return iso <= last ? { startISO: x.dateISO, endISO: last } : null
   }
   const durationDays = Math.max(0, Math.min(366, utcDayNumber(last) - utcDayNumber(x.dateISO)))
@@ -74,14 +77,15 @@ function activeWindowOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence
     const candidate = offset === 0 ? iso : addDays(iso, -offset)
     if (candidate < x.dateISO) break
     if (matchesEventRecurrence(x.dateISO, candidate, x.recurrence)) {
+      if (excluded && (excluded.has(candidate) || excluded.has(iso))) continue
       return { startISO: candidate, endISO: durationDays === 0 ? candidate : addDays(candidate, durationDays) }
     }
   }
   return null
 }
 
-/** 這個行程有沒有涵蓋某一天（支援單次、跨日與重複週期行程） */
-export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence'>, iso: string) => activeWindowOn(x, iso) !== null
+/** 這個行程有沒有涵蓋某一天（支援單次、跨日、重複週期與單次略過日期） */
+export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'excludedDates'>, iso: string) => activeWindowOn(x, iso) !== null
 
 /** 某一天要顯示的那一段 */
 export function spanOn(x: Spanning, iso: string): DaySpan {

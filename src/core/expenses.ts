@@ -4,8 +4,15 @@ import { toLocalISO } from './date'
 import { DEFAULT_CURRENCY, type Expense } from './schema'
 import { addTo, amountIn, toTotals, type Totals } from './totals'
 
-/** 舊版預算固定 20,000，之後可以搬到設定頁 */
+/** 每月預算的預設值（未自訂時為 20,000；設為 0 代表隱藏預算進度條） */
 export const DEFAULT_BUDGET = 20000
+export const BUDGET_MAX = 1_000_000_000
+
+/** 正規化每月預算設定：undefined 沿用預設 20,000，0 代表隱藏預算進度條，不合法值回退為預設 */
+export function normalizeMonthlyBudget(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > BUDGET_MAX) return DEFAULT_BUDGET
+  return Math.round(value * 100) / 100
+}
 
 /** 舊版 .cat-* 的配色 */
 export const EXPENSE_STYLE: Record<ExpenseCategory, { bg: string; fg: string; icon: IconName }> = {
@@ -88,8 +95,14 @@ export const expenseCurrency = (e: Pick<Expense, 'currency'>, fallback: string =
 export interface ExpenseSummary {
   /** 預設貨幣的合計，給預算進度條用（預算只跟預設貨幣比，外幣不換算） */
   total: number
+  /** 已打勾（已購／已結清）項目的預設貨幣合計 */
+  paidTotal: number
   /** 各幣別小計，預設貨幣排第一 */
   totals: Totals
+  /** 已打勾（已購）的各幣別小計 */
+  paidTotals: Totals
+  /** 未打勾（待買預估）的各幣別小計 */
+  pendingTotals: Totals
   /** 各類別的各幣別小計，依預設貨幣金額由大到小，再依外幣金額 */
   byCategory: [key: string, totals: Totals][]
 }
@@ -97,21 +110,26 @@ export interface ExpenseSummary {
 /** 週期內的記帳依幣別分開加總；金額 0 的項目（只是購物清單）不會多出一個「NT$0」的幣別 */
 export function summarize(expenses: Expense[], period: BillingPeriod, fallback: string = DEFAULT_CURRENCY): ExpenseSummary {
   const all = new Map<string, number>()
+  const paid = new Map<string, number>()
+  const pending = new Map<string, number>()
   const cats = new Map<string, Map<string, number>>()
   for (const e of expenses) {
     if (!e.date || e.date < period.start || e.date > period.end || !e.amt) continue
     const cur = expenseCurrency(e, fallback)
     addTo(all, cur, e.amt)
+    addTo(e.done ? paid : pending, cur, e.amt)
     const k = categoryKey(e)
     if (!cats.has(k)) cats.set(k, new Map())
     addTo(cats.get(k)!, cur, e.amt)
   }
   const totals = toTotals(all, fallback)
+  const paidTotals = toTotals(paid, fallback)
+  const pendingTotals = toTotals(pending, fallback)
   const rest = (t: Totals) => t.reduce((n, [c, v]) => (c === fallback ? n : n + v), 0)
   const byCategory = [...cats.entries()]
     .map(([k, m]): [string, Totals] => [k, toTotals(m, fallback)])
     .sort((a, b) => amountIn(b[1], fallback) - amountIn(a[1], fallback) || rest(b[1]) - rest(a[1]))
-  return { total: amountIn(totals, fallback), totals, byCategory }
+  return { total: amountIn(totals, fallback), paidTotal: amountIn(paidTotals, fallback), totals, paidTotals, pendingTotals, byCategory }
 }
 
 /** 數量 × 單價（取到小數第 2 位）；任一欄位空白或不是數字時回傳 null */

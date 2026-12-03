@@ -78,7 +78,11 @@
     "lowStock": "재고가 부족한 물품이 {{count}}개 있어요. 구매 계획을 세워 주세요",
     "dateNav": "날짜 변경",
     "summary": "오늘 요약",
-    "taskSource": "할 일"
+    "taskSource": "할 일",
+    "subsSoon": {
+      "title": "곧 결제되는 구독 알림",
+      "manage": "관리 →"
+    }
   },
   "calendar": {
     "title": "캘린더",
@@ -222,7 +226,8 @@
         "unsupported": "이 브라우저는 위치 기능을 지원하지 않아 거리순으로 정렬할 수 없어요. 우선 사용자 지정 순서로 표시해요.",
         "consent": "개인정보 처리방침에 동의해야 위치 기능을 사용할 수 있어요. 우선 사용자 지정 순서로 표시해요."
       }
-    }
+    },
+    "quickPick": "즐겨찾기 장소에서 선택"
   },
   "tasks": {
     "title": "나중에 할 일",
@@ -251,7 +256,9 @@
       "customBg": "배경색 직접 선택",
       "customText": "글자색 직접 선택",
       "lowContrast": "글자와 배경 색이 비슷해서 읽기 어려울 수 있어요 (대비 {{ratio}}:1, 최소 {{min}}:1 권장)",
-      "autoContrast": "✨ 글자 명도 자동 조정"
+      "autoContrast": "✨ 글자 명도 자동 조정",
+      "note": "메모 (선택)",
+      "notePlaceholder": "결제 링크, 전화번호, 예약번호 등을 적어두세요…"
     },
     "markDone": "완료로 표시",
     "markUndone": "미완료로 표시",
@@ -380,6 +387,30 @@
       "toggle": "다음 기간 예정: {{count}}건",
       "hint": "일괄 추가한 고정 지출은 여기에 모아 두었다가 해당 기간이 시작되면 자동으로 가계부 목록에 나타나고 그 기간의 합계에 포함됩니다.",
       "period": "{{start}} – {{end}}"
+    },
+    "budgetConfig": {
+      "title": "월간 지출 예산",
+      "edit": "월간 예산 조정",
+      "show": "예산 진행률 바 표시",
+      "amount": "기간별 예산 한도 ({{sym}})",
+      "onlyPaid": "구매 완료(체크됨) 항목만 예산에 반영",
+      "onlyPaidHint": "켜면 아직 체크하지 않은 구매 예정 금액은 예산 비율에 포함되지 않습니다.",
+      "hiddenHint": "예산 진행률 바를 숨겼습니다. 합계와 카테고리별 소계만 편안하게 표시됩니다.",
+      "setBtn": "예산 설정",
+      "reset": "기본값으로 복원 (20,000)",
+      "invalid": "0보다 큰 금액을 입력해 주세요"
+    },
+    "split": {
+      "paid": "구매 완료",
+      "pending": "구매 예정"
+    },
+    "filter": {
+      "label": "목록 필터",
+      "all": "전체",
+      "pending": "미구매",
+      "done": "구매 완료",
+      "clearCategory": "카테고리 필터 해제",
+      "emptyFiltered": "현재 필터와 일치하는 항목이 없습니다"
     }
   },
   "settings": {
@@ -504,7 +535,12 @@
     },
     "iconNone": "아이콘 없음",
     "iconCustomLabel": "사용자 지정 이모지 또는 아이콘 이름",
-    "iconCustomPlaceholder": "또는 이모지 직접 입력 (예: ⏰ ☕ 📚 💼 🤝)"
+    "iconCustomPlaceholder": "또는 이모지 직접 입력 (예: ⏰ ☕ 📚 💼 🤝)",
+    "duplicate": "일정 복제",
+    "duplicatedTitle": "일정 추가 (복제)",
+    "skipDate": "{{date}} 하루만 건너뛰기",
+    "skippedToast": "{{date}} \"{{title}}\" 일정을 건너뛰었습니다",
+    "deleteSeries": "전체 반복 일정 삭제"
   },
   "search": {
     "title": "검색",
@@ -800,7 +836,10 @@
     },
     "planSuggest": "Pro|Plus|학생|체험판|가족·지인 공유|패밀리 요금제",
     "paymentSuggest": "신용카드|Apple Pay|Google Pay|LINE Pay|JKOPAY|계좌 이체",
-    "samplePayment": "신용카드"
+    "samplePayment": "신용카드",
+    "recordExpense": "가계부에 기록",
+    "recordedBadge": "기록됨",
+    "recordedToast": "\"{{name}}\" 항목을 가계부에 기록했습니다 ({{date}})"
   },
   "inv": {
     "title": "재고 및 알림",

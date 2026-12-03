@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { BackupPanel } from '../components/BackupPanel'
 import { InstallAppCard } from '../components/InstallAppCard'
 import { ThemePicker } from '../components/ThemePicker'
+import { BudgetSettingsPanel } from '../components/BudgetPicker'
 import { CycleDayPicker } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
 import { Button } from '../components/Button'
@@ -126,6 +127,10 @@ export function SettingsPage() {
           <h2 className="mb-1 font-bold">{t('shopping.cycle.title')}</h2>
           <p className="mb-3 text-xs leading-relaxed text-muted">{t('shopping.cycle.settingsHelp')}</p>
           <CycleDayPicker value={cycleDay} onChange={setCycleStartDay} />
+        </section>
+        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <h2 className="mb-3 font-bold">{t('shopping.budgetConfig.title')}</h2>
+          <BudgetSettingsPanel />
         </section>
         <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
           <h2 className="mb-1 font-bold">{t('settings.currency.title')}</h2>

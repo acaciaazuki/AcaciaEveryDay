@@ -78,7 +78,11 @@
     "lowStock": "{{count}} 件のアイテムが在庫不足です。買い物の予定を立てましょう",
     "dateNav": "日付の切り替え",
     "summary": "今日のまとめ",
-    "taskSource": "タスク"
+    "taskSource": "タスク",
+    "subsSoon": {
+      "title": "まもなく更新されるサブスク",
+      "manage": "管理 →"
+    }
   },
   "calendar": {
     "title": "カレンダー",
@@ -222,7 +226,8 @@
         "unsupported": "このブラウザは位置情報に対応していないため距離順にできません。カスタムの並び順で表示します。",
         "consent": "プライバシーポリシーに同意すると位置情報を使えます。カスタムの並び順で表示します。"
       }
-    }
+    },
+    "quickPick": "お気に入りスポットから入力"
   },
   "tasks": {
     "title": "あとでやる",
@@ -251,7 +256,9 @@
       "customBg": "背景色をカスタム",
       "customText": "文字色をカスタム",
       "lowContrast": "文字と背景の色が近く、読みにくいかもしれません（コントラスト {{ratio}}:1、推奨 {{min}}:1 以上）",
-      "autoContrast": "✨ 文字の濃さを自動調整"
+      "autoContrast": "✨ 文字の濃さを自動調整",
+      "note": "メモ（任意）",
+      "notePlaceholder": "支払いURL、電話番号、受付番号など…"
     },
     "markDone": "完了にする",
     "markUndone": "未完了に戻す",
@@ -380,6 +387,30 @@
       "toggle": "今後の期間に予定済み：{{count}} 件",
       "hint": "一括追加した固定費はここにまとめられ、その期間が始まると自動で記帳リストに表示され、その期の合計に含まれます。",
       "period": "{{start}} – {{end}}"
+    },
+    "budgetConfig": {
+      "title": "月間の家計予算",
+      "edit": "月間予算を調整",
+      "show": "予算ゲージを表示する",
+      "amount": "1期間の予算上限（{{sym}}）",
+      "onlyPaid": "購入済み（チェック済み）のみ予算に集計",
+      "onlyPaidHint": "オンにすると、未購入の予定額は予算の割合に含まれません。",
+      "hiddenHint": "予算ゲージを非表示にしました。合計とカテゴリ別小計のみ穏やかに表示します。",
+      "setBtn": "予算を設定",
+      "reset": "初期値に戻す（20,000）",
+      "invalid": "0より大きい金額を入力してください"
+    },
+    "split": {
+      "paid": "購入済み",
+      "pending": "未購入予定"
+    },
+    "filter": {
+      "label": "リストを絞り込む",
+      "all": "すべて",
+      "pending": "未購入",
+      "done": "購入済み",
+      "clearCategory": "カテゴリ絞り込みを解除",
+      "emptyFiltered": "現在の条件に一致する項目はありません"
     }
   },
   "settings": {
@@ -504,7 +535,12 @@
     },
     "iconNone": "アイコンなし",
     "iconCustomLabel": "カスタム絵文字・アイコン名",
-    "iconCustomPlaceholder": "または絵文字を入力（例：⏰ ☕ 📚 💼 🤝）"
+    "iconCustomPlaceholder": "または絵文字を入力（例：⏰ ☕ 📚 💼 🤝）",
+    "duplicate": "予定を複製",
+    "duplicatedTitle": "予定を追加（複製）",
+    "skipDate": "{{date}} のみスキップ",
+    "skippedToast": "{{date}} の「{{title}}」をスキップしました",
+    "deleteSeries": "シリーズ全体を削除"
   },
   "search": {
     "title": "検索",
@@ -800,7 +836,10 @@
     },
     "planSuggest": "Pro|Plus|学割|お試し|ファミリー共有|家族プラン",
     "paymentSuggest": "クレジットカード|Apple Pay|Google Pay|PayPay|LINE Pay|口座振替",
-    "samplePayment": "クレジットカード"
+    "samplePayment": "クレジットカード",
+    "recordExpense": "家計簿に記録",
+    "recordedBadge": "記録済み",
+    "recordedToast": "「{{name}}」を家計簿に記録しました（{{date}}）"
   },
   "inv": {
     "title": "ストック・期限",

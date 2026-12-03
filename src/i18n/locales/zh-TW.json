@@ -78,7 +78,11 @@
     "lowStock": "{{count}} 項用品庫存不足，記得安排採購",
     "dateNav": "切換日期",
     "summary": "今天的摘要",
-    "taskSource": "待辦"
+    "taskSource": "待辦",
+    "subsSoon": {
+      "title": "近期訂閱續費提醒",
+      "manage": "管理 →"
+    }
   },
   "calendar": {
     "title": "行事曆",
@@ -222,7 +226,8 @@
         "unsupported": "這個瀏覽器不支援定位，無法依距離排序，先以自訂順序顯示。",
         "consent": "同意隱私權政策後才能使用定位，先以自訂順序顯示。"
       }
-    }
+    },
+    "quickPick": "從最愛地點帶入"
   },
   "tasks": {
     "title": "稍後辦",
@@ -251,7 +256,9 @@
       "customBg": "自訂背景色",
       "customText": "自訂文字色",
       "lowContrast": "目前文字與背景較接近，閱讀可能吃力（對比 {{ratio}}:1，建議至少 {{min}}:1）",
-      "autoContrast": "✨ 自動調整文字深淺"
+      "autoContrast": "✨ 自動調整文字深淺",
+      "note": "備註（選填）",
+      "notePlaceholder": "可貼上繳費網址、聯絡電話或單號…"
     },
     "markDone": "標記為完成",
     "markUndone": "標記為未完成",
@@ -380,6 +387,30 @@
       "toggle": "之後各期已排定 {{count}} 筆",
       "hint": "批次加入的固定支出會先收在這裡，到了該期開始時自動出現在記帳清單，也會計入那一期的總額。",
       "period": "{{start}} – {{end}}"
+    },
+    "budgetConfig": {
+      "title": "每月記帳預算",
+      "edit": "調整每月預算",
+      "show": "顯示預算進度條",
+      "amount": "每期預算上限（{{sym}}）",
+      "onlyPaid": "只將「已購（已打勾）」項目計入預算進度",
+      "onlyPaidHint": "開啟後，尚未打勾的待買預估不會算進預算百分比。",
+      "hiddenHint": "已隱藏預算進度條，記帳頁只顯示溫和的總額與分類小計。",
+      "setBtn": "設定預算",
+      "reset": "恢復預設（20,000）",
+      "invalid": "請輸入大於 0 的金額"
+    },
+    "split": {
+      "paid": "已購",
+      "pending": "待買預估"
+    },
+    "filter": {
+      "label": "篩選清單",
+      "all": "全部",
+      "pending": "待買",
+      "done": "已購",
+      "clearCategory": "清除分類篩選",
+      "emptyFiltered": "沒有符合目前篩選條件的項目"
     }
   },
   "settings": {
@@ -504,7 +535,12 @@
     },
     "iconNone": "無圖示",
     "iconCustomLabel": "自訂 Emoji 或圖示名稱",
-    "iconCustomPlaceholder": "或直接輸入 Emoji（例如 ⏰ ☕ 📚 💼 🤝）"
+    "iconCustomPlaceholder": "或直接輸入 Emoji（例如 ⏰ ☕ 📚 💼 🤝）",
+    "duplicate": "複製行程",
+    "duplicatedTitle": "新增行程（複製）",
+    "skipDate": "只略過 {{date}}",
+    "skippedToast": "已略過 {{date}} 的「{{title}}」",
+    "deleteSeries": "刪除整個系列"
   },
   "search": {
     "title": "搜尋",
@@ -800,7 +836,10 @@
     },
     "planSuggest": "Pro|Plus|學生|試用|親友分享|家庭方案",
     "paymentSuggest": "信用卡|Apple Pay|Google Pay|LINE Pay|街口支付|銀行轉帳",
-    "samplePayment": "信用卡"
+    "samplePayment": "信用卡",
+    "recordExpense": "記進帳本",
+    "recordedBadge": "已記帳",
+    "recordedToast": "已將「{{name}}」記進記帳本（{{date}}）"
   },
   "inv": {
     "title": "庫存與提醒",

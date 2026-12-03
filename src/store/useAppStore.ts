@@ -9,7 +9,8 @@ import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from 
 import { migrate } from '../core/migrate'
 import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions } from '../core/sanitize'
 import { isDangerousKey } from '../core/importGuard'
-import { DEFAULT_CYCLE_START_DAY, normalizeCycleDay } from '../core/expenses'
+import { DEFAULT_BUDGET, DEFAULT_CYCLE_START_DAY, normalizeCycleDay, normalizeMonthlyBudget } from '../core/expenses'
+import { isSubscriptionLogged, subscriptionToExpense } from '../core/subscriptions'
 import { purgeExpiredEvents } from '../core/trash'
 import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
 import { toLocalISO } from '../core/date'
@@ -33,6 +34,10 @@ interface Actions {
   updateEvent: (id: string, patch: Partial<EventInput>) => void
   /** 批次修改多筆行程的圖示（傳 undefined 恢復依關鍵字自動匹配，傳 'none' 設為無圖示） */
   updateEventsIcon: (ids: readonly string[], icon: string | undefined) => void
+  /** 週期重複行程單次請假／略過指定日期（YYYY-MM-DD），不刪除整個系列 */
+  skipEventOnDate: (id: string, dateISO: string) => void
+  /** 取消略過指定日期（供請假後的「復原」使用） */
+  unskipEventOnDate: (id: string, dateISO: string) => void
   /** 刪除：移到「最近刪除」（記下刪除時間），30 天內可以還原 */
   removeEvent: (id: string) => void
   /** 一次刪除多筆（批次刪除）：一樣移到「最近刪除」 */
@@ -90,6 +95,8 @@ interface Actions {
   addSubscription: (input: SubscriptionInput) => void
   updateSubscription: (id: string, patch: Partial<SubscriptionInput>) => void
   removeSubscription: (id: string) => void
+  /** 將一筆訂閱的指定扣款日寫進記帳清單（已結清）；若該扣款日已入帳則回傳 null 不重複新增 */
+  recordSubscriptionExpense: (subId: string, chargeDate: string) => Expense | null
   /**
    * 第一次進入訂閱頁時帶入範例。不更新 updatedAt：範例不算使用者的修改，
    * 新裝置登入時雲端資料仍然會優先。
@@ -140,6 +147,10 @@ interface Actions {
   setRhythm: (rhythm: { wake: string; sleep: string } | null) => void
   /** 每月記帳結算起始日（1–31）；預設的 10 日不另外存，資料跟加這個設定之前完全一樣 */
   setCycleStartDay: (day: number) => void
+  /** 每月記帳預算（0 代表隱藏預算進度條；null 代表恢復預設 20,000） */
+  setMonthlyBudget: (budget: number | null) => void
+  /** 預算進度是否只計算已打勾（已購／已結清）的項目 */
+  setBudgetOnlyPaid: (onlyPaid: boolean) => void
   /** 側邊欄某個區塊的自訂順序；傳 null 恢復預設順序 */
   setNavOrder: (section: string, keys: string[] | null) => void
   /** 歸檔記帳：'ended' 把已結束週期的記帳收進年度記帳本，'current' 立即封存本期。回傳歸檔的筆數 */
@@ -157,6 +168,8 @@ const touch = () => ({ updatedAt: Date.now() })
 
 /** 目前的每月記帳結算起始日：沒設定或格式壞掉時是預設的 10 日 */
 export const cycleStartDayOf = (settings: Pick<AppData['settings'], 'cycleStartDay'>) => normalizeCycleDay(settings.cycleStartDay)
+/** 目前的每月記帳預算：0 代表隱藏預算條，沒設定時是預設 20,000 */
+export const monthlyBudgetOf = (settings: Pick<AppData['settings'], 'monthlyBudget'>) => normalizeMonthlyBudget(settings.monthlyBudget)
 
 /**
  * 自動清理（滿 30 天）時要用「弱刪除標記」的紀錄 key（見 core/appMerge.ts 的 TrackOptions）。
@@ -182,9 +195,9 @@ export const useAppStore = create<AppState>()(
       return {
       ...emptyAppData(),
 
-      addEvent: (input) => setState((s) => ({ events: [...s.events, { id: newId(), ...input }], ...touch() })),
+      addEvent: (input) => setState((s) => ({ events: [...s.events, { ...input, id: newId() }], ...touch() })),
       addEvents: (inputs) => {
-        const created = inputs.map((i) => ({ id: newId(), ...i }))
+        const created = inputs.map((i) => ({ ...i, id: newId() }))
         setState((s) => ({ events: [...s.events, ...created], ...touch() }))
         return created.map((e) => e.id)
       },
@@ -194,10 +207,37 @@ export const useAppStore = create<AppState>()(
             if (x.id !== id) return x
             const merged = { ...x, ...patch }
             if ('icon' in patch && !patch.icon) delete merged.icon
+            if ('excludedDates' in patch && (!patch.excludedDates || patch.excludedDates.length === 0)) delete merged.excludedDates
             return merged
           }),
           ...touch(),
         })),
+      skipEventOnDate: (id, dateISO) => {
+        if (!dateISO) return
+        setState((s) => ({
+          events: s.events.map((x) => {
+            if (x.id !== id) return x
+            const prev = x.excludedDates ?? []
+            if (prev.includes(dateISO)) return x
+            return { ...x, excludedDates: [...prev, dateISO].sort() }
+          }),
+          ...touch(),
+        }))
+      },
+      unskipEventOnDate: (id, dateISO) => {
+        if (!dateISO) return
+        setState((s) => ({
+          events: s.events.map((x) => {
+            if (x.id !== id || !x.excludedDates?.includes(dateISO)) return x
+            const next = x.excludedDates.filter((d) => d !== dateISO)
+            if (next.length > 0) return { ...x, excludedDates: next }
+            const { excludedDates: _drop, ...rest } = x
+            void _drop
+            return rest
+          }),
+          ...touch(),
+        }))
+      },
       updateEventsIcon: (ids, icon) => {
         if (ids.length === 0) return
         const target = new Set(ids)
@@ -373,6 +413,14 @@ export const useAppStore = create<AppState>()(
       updateSubscription: (id, patch) =>
         setState((s) => ({ subscriptions: s.subscriptions.map((x) => (x.id === id ? { ...x, ...patch } : x)), ...touch() })),
       removeSubscription: (id) => setState((s) => ({ subscriptions: s.subscriptions.filter((x) => x.id !== id), ...touch() })),
+      recordSubscriptionExpense: (subId, chargeDate) => {
+        const { subscriptions, shopping, archives } = getState()
+        const sub = subscriptions.find((x) => x.id === subId)
+        if (!sub || !chargeDate || isSubscriptionLogged(subId, chargeDate, shopping, archives)) return null
+        const created: Expense = { id: newId(), ...subscriptionToExpense(sub, chargeDate) }
+        setState((s) => ({ shopping: [created, ...s.shopping], ...touch() }))
+        return created
+      },
       seedSubscriptions: (inputs) =>
         setState((s) =>
           s.subscriptionsSeeded ? {} : { subscriptions: [...s.subscriptions, ...inputs.map((i) => ({ id: newId(), ...i }))], subscriptionsSeeded: true },
@@ -462,6 +510,22 @@ export const useAppStore = create<AppState>()(
           const { cycleStartDay: _prev, ...base } = s.settings
           void _prev
           return { settings: next === DEFAULT_CYCLE_START_DAY ? base : { ...base, cycleStartDay: next }, ...touch() }
+        }),
+      setMonthlyBudget: (budget) =>
+        setState((s) => {
+          const { monthlyBudget: _prev, ...base } = s.settings
+          void _prev
+          if (budget === null) return s.settings.monthlyBudget === undefined ? {} : { settings: base, ...touch() }
+          const next = normalizeMonthlyBudget(budget)
+          if (s.settings.monthlyBudget === next || (s.settings.monthlyBudget === undefined && next === DEFAULT_BUDGET)) return {}
+          return { settings: next === DEFAULT_BUDGET ? base : { ...base, monthlyBudget: next }, ...touch() }
+        }),
+      setBudgetOnlyPaid: (onlyPaid) =>
+        setState((s) => {
+          if (Boolean(s.settings.budgetOnlyPaid) === onlyPaid) return {}
+          const { budgetOnlyPaid: _prev, ...base } = s.settings
+          void _prev
+          return { settings: onlyPaid ? { ...base, budgetOnlyPaid: true } : base, ...touch() }
         }),
       setRhythm: (rhythm) =>
         setState((s) => {

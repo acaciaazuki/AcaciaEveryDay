@@ -1,7 +1,8 @@
+import type { ExpenseCategory } from './categories'
 import { addDays } from './date'
 import { addTo, toTotals, type Totals } from './totals'
 import type { IconName } from './icons'
-import type { SubCategory, SubCycle, Subscription } from './schema'
+import type { Archive, Expense, SubCategory, SubCycle, Subscription } from './schema'
 
 /** 每個扣款週期是幾個月 */
 export const CYCLE_MONTHS: Record<SubCycle, number> = { monthly: 1, quarterly: 3, yearly: 12 }
@@ -109,6 +110,44 @@ export function upcoming(subs: Subscription[], todayISO: string, days: number): 
     .filter((x) => x.date && x.date <= until)
     .map((x) => ({ ...x, daysLeft: daysBetween(todayISO, x.date) }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.sub.name.localeCompare(b.sub.name))
+}
+
+/** 訂閱分類映射到記帳分類 */
+const SUB_TO_EXPENSE_CAT: Record<SubCategory, ExpenseCategory> = {
+  entertainment: 'leisure',
+  learning: 'education',
+  life: 'housing',
+  tools: 'other',
+  work: 'other',
+  other: 'other',
+}
+
+/** 判斷某筆訂閱在指定扣款日是否已經記進購物記帳或歷史歸檔（防重複入帳） */
+export function isSubscriptionLogged(
+  subId: string,
+  chargeDate: string,
+  shopping: readonly Expense[],
+  archives: readonly Archive[],
+): boolean {
+  if (!subId || !chargeDate) return false
+  if (shopping.some((e) => e.subscriptionId === subId && e.date === chargeDate)) return true
+  return archives.some((a) => a.expenses.some((e) => e.subscriptionId === subId && e.date === chargeDate))
+}
+
+/** 將一筆訂閱轉換成已結清（done: true）的記帳項目 */
+export function subscriptionToExpense(sub: Subscription, chargeDate: string): Omit<Expense, 'id'> {
+  return {
+    title: sub.plan ? `${sub.name}（${sub.plan}）` : sub.name,
+    amt: sub.amount,
+    store: '',
+    cat: SUB_TO_EXPENSE_CAT[sub.cat],
+    currency: sub.currency,
+    date: chargeDate,
+    time: '',
+    done: true,
+    ...(sub.payment ? { note: sub.payment } : {}),
+    subscriptionId: sub.id,
+  }
 }
 
 /** 首次進入時帶入的範例（扣款日相對今天，版面才看得到即將扣款） */

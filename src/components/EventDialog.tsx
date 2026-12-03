@@ -12,22 +12,40 @@ import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
 import { Dialog } from './Dialog'
 import { EventIconPicker, EventPreviewIcon } from './EventIcon'
 import { Field } from './Field'
+import { SavedPlaceChips } from './SavedPlaceChips'
 import { TimeField } from './TimeField'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<CalendarEvent, 'id'>
 
-/** 行程新增 / 編輯，今天頁與行事曆共用 */
-export function EventDialog({ event, date, onClose }: { event: CalendarEvent | null; date?: string; onClose: () => void }) {
+/** 行程新增 / 編輯，今天頁與行事曆共用；occurrenceDate 為從月曆或時間軸點開某一天週期實例時的日期 */
+export function EventDialog({
+  event,
+  date,
+  occurrenceDate,
+  onClose,
+}: {
+  event: CalendarEvent | null
+  date?: string
+  occurrenceDate?: string
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const tc = useThemedColors()
   const addEvent = useAppStore((s) => s.addEvent)
   const updateEvent = useAppStore((s) => s.updateEvent)
   const removeEvent = useAppStore((s) => s.removeEvent)
-  const editing = !!event
-  const [draft, setDraft] = useState<Draft>(
-    event ?? { title: '', dateISO: date ?? toLocalISO(), start: '09:00', end: '10:00', note: '', titleColor: '#3d876c', bgColor: '#eaf6ef' },
-  )
+  const skipEventOnDate = useAppStore((s) => s.skipEventOnDate)
+  // 按下「複製行程」後切換為新增模式，保留目前已填的標題、時間、顏色與圖示
+  const [duplicated, setDuplicated] = useState(false)
+  const activeEvent = duplicated ? null : event
+  const editing = !!activeEvent
+  const [draft, setDraft] = useState<Draft>(() => {
+    if (!event) return { title: '', dateISO: date ?? toLocalISO(), start: '09:00', end: '10:00', note: '', titleColor: '#3d876c', bgColor: '#eaf6ef' }
+    const { id: _id, ...rest } = event
+    void _id
+    return rest
+  })
   // 整天：不存時間；切回來時還原原本填的時間
   const initialTimes = event
   const [allDay, setAllDay] = useState(() => !!initialTimes && isAllDay(initialTimes))
@@ -49,13 +67,17 @@ export function EventDialog({ event, date, onClose }: { event: CalendarEvent | n
     const recurrence = draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined
     const icon = draft.icon?.trim() || undefined
     const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, icon, note: draft.note.trim() }
-    if (event) updateEvent(event.id, data)
+    if (activeEvent) updateEvent(activeEvent.id, data)
     else addEvent(data)
     onClose()
   }
 
+  const isRepeating = Boolean(activeEvent?.recurrence && activeEvent.recurrence !== 'none')
+  const skipTarget = occurrenceDate || date || activeEvent?.dateISO || ''
+  const dialogTitle = duplicated ? t('event.duplicatedTitle') : activeEvent ? t('event.editTitle') : t('event.newTitle')
+
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()} title={event ? t('event.editTitle') : t('event.newTitle')}>
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={dialogTitle}>
       <form onSubmit={submit} className="grid gap-4">
         <div className="flex items-center gap-2.5 truncate rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.fg(draft.titleColor) }))(tc.card(draft.bgColor, draft.titleColor))}>
           <EventPreviewIcon title={draft.title} icon={draft.icon} />
@@ -122,30 +144,80 @@ export function EventDialog({ event, date, onClose }: { event: CalendarEvent | n
           <TextColorSwatches label={t('event.textColor')} value={draft.titleColor} onChange={(c) => set({ titleColor: c })} />
         </div>
         <EventIconPicker value={draft.icon} onChange={(icon) => set({ icon })} />
-        <Field label={t('event.note')} placeholder={t('event.notePlaceholder')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
-        <div className="mt-2 flex gap-2">
+        <div className="grid gap-2">
+          <Field label={t('event.note')} placeholder={t('event.notePlaceholder')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
+          <SavedPlaceChips
+            selectedName={draft.note}
+            onPick={(placeName) => {
+              const cur = draft.note.trim()
+              if (!cur) set({ note: placeName })
+              else if (!cur.includes(placeName)) set({ note: `${cur} · ${placeName}` })
+            }}
+          />
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {editing && (
-            <Button
-              variant="danger"
-              onClick={() => {
-                // 移到「最近刪除」，提示裡可以直接復原（30 天內也能從「最近刪除」還原）
-                if (!event) return
-                removeEvent(event.id)
-                const original = event
-                showToast({
-                  message: t('trash.moved'),
-                  action: {
-                    label: t('trash.undo'),
-                    onClick: () => {
-                      useAppStore.getState().restoreEvents([original])
+            <>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  // 移到「最近刪除」，提示裡可以直接復原（30 天內也能從「最近刪除」還原）
+                  if (!activeEvent) return
+                  removeEvent(activeEvent.id)
+                  const original = activeEvent
+                  showToast({
+                    message: t('trash.moved'),
+                    action: {
+                      label: t('trash.undo'),
+                      onClick: () => {
+                        useAppStore.getState().restoreEvents([original])
+                      },
                     },
-                  },
-                })
-                onClose()
-              }}
-            >
-              {t('common.delete')}
-            </Button>
+                  })
+                  onClose()
+                }}
+              >
+                {isRepeating ? t('event.deleteSeries') : t('common.delete')}
+              </Button>
+              {isRepeating && skipTarget && (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    if (!activeEvent) return
+                    const targetId = activeEvent.id
+                    const targetTitle = activeEvent.title
+                    const shortDate = skipTarget.slice(5).replace('-', '/')
+                    skipEventOnDate(targetId, skipTarget)
+                    showToast({
+                      message: t('event.skippedToast', { date: shortDate, title: targetTitle }),
+                      action: {
+                        label: t('trash.undo'),
+                        onClick: () => {
+                          useAppStore.getState().unskipEventOnDate(targetId, skipTarget)
+                        },
+                      },
+                    })
+                    onClose()
+                  }}
+                >
+                  {t('event.skipDate', { date: skipTarget.slice(5).replace('-', '/') })}
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  const targetDate = occurrenceDate || date || draft.dateISO
+                  setDuplicated(true)
+                  set({
+                    dateISO: targetDate,
+                    endDateISO: shiftEndDate(draft.dateISO, targetDate, draft.endDateISO ?? ''),
+                    excludedDates: undefined,
+                  })
+                }}
+              >
+                {t('event.duplicate')}
+              </Button>
+            </>
           )}
           <Button variant="ghost" className="ml-auto" onClick={onClose}>
             {t('common.cancel')}
