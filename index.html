@@ -34,10 +34,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--
+      非阻塞載入 Google 字型（media="print" 背景下載，完成後由 boot.js 切換為 all）：
+      避免慢速網路下等待 CJK 字型樣式表回應而卡住首屏相思樹畫面與系統字體渲染；不寫行內 onload 以符合嚴格 CSP。
+    -->
     <link
+      id="acacia-fonts"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
+      media="print"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <title>ACACIA Everyday — 讓今天留一點空白</title>
     <!--
       搜尋引擎與社群分享預覽（LINE、Threads、Discord、Facebook、X）。

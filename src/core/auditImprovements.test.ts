@@ -209,4 +209,34 @@ describe('行事曆重複行程、.ics 匯出入與記帳 CSV 公式防護', () 
     expect(csv).toContain("'=CMD()")
     expect(csv).toContain('120,TWD,1,')
   })
+
+  it('CSV 匯出遇到批次預先帶入的未來各期款項時，依結算起始日標出各自所屬週期而非一律標為本期', () => {
+    const csv = expensesToCsv(
+      [
+        { id: 'cur', title: '本期電信費', amt: 599, store: '', cat: 'other', date: '2026-12-15', time: '', done: false },
+        { id: 'fut', title: '下期電信費', amt: 599, store: '', cat: 'other', date: '2027-01-15', time: '', done: false },
+      ],
+      [],
+      'TWD',
+      {
+        period: '週期',
+        date: '日期',
+        time: '時間',
+        title: '項目',
+        category: '分類',
+        store: '商店',
+        quantity: '數量',
+        unitPrice: '單價',
+        amount: '總金額',
+        currency: '幣別',
+        done: '已購買',
+        note: '備註',
+        categoryLabel: () => '其他',
+        currentPeriodLabel: '本期',
+      },
+      { todayISO: '2026-12-20', cycleStartDay: 10 },
+    )
+    expect(csv).toContain('本期,2026-12-15,,本期電信費')
+    expect(csv).toContain('2027-01-10~2027-02-09,2027-01-15,,下期電信費')
+  })
 })

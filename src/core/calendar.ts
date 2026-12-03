@@ -13,11 +13,27 @@ export function shiftMonth(year: number, month: number, delta: number) {
   return { year: d.getFullYear(), month: d.getMonth() }
 }
 
-/** 依語系產生星期日到星期六的短名稱 */
+const weekdayCache = new Map<string, string[]>()
+const monthFmtCache = new Map<string, Intl.DateTimeFormat>()
+
+/** 依語系產生星期日到星期六的短名稱（快取結果，避免每次渲染重複建立 Intl.DateTimeFormat） */
 export function weekdayNames(lng: string | undefined) {
-  const f = new Intl.DateTimeFormat(lng, { weekday: 'narrow' })
-  return Array.from({ length: 7 }, (_, i) => f.format(new Date(2026, 1, i + 1))) // 2026-02-01 是星期日
+  const key = lng ?? ''
+  let cached = weekdayCache.get(key)
+  if (!cached) {
+    const f = new Intl.DateTimeFormat(lng, { weekday: 'narrow' })
+    cached = Array.from({ length: 7 }, (_, i) => f.format(new Date(2026, 1, i + 1))) // 2026-02-01 是星期日
+    weekdayCache.set(key, cached)
+  }
+  return cached
 }
 
-export const monthLabel = (year: number, month: number, lng: string | undefined) =>
-  new Intl.DateTimeFormat(lng, { year: 'numeric', month: 'long' }).format(new Date(year, month, 1))
+export const monthLabel = (year: number, month: number, lng: string | undefined) => {
+  const key = lng ?? ''
+  let fmt = monthFmtCache.get(key)
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(lng, { year: 'numeric', month: 'long' })
+    monthFmtCache.set(key, fmt)
+  }
+  return fmt.format(new Date(year, month, 1))
+}

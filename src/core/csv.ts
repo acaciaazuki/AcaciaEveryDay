@@ -1,3 +1,5 @@
+import { periodOf } from './archive'
+import { normalizeCycleDay } from './expenses'
 import type { Archive, Expense } from './schema'
 
 /**
@@ -33,12 +35,29 @@ export interface CsvHeaders {
   currentPeriodLabel: string
 }
 
+export interface CsvExportOptions {
+  /** 今天日期（YYYY-MM-DD）：提供時會依結算起始日自動判斷 shopping 內的未來預定款項或跨期項目並標出實際週期區間 */
+  todayISO?: string
+  /** 每月結算起始日（1–31，預設 10 日） */
+  cycleStartDay?: number
+}
+
 export function expensesToCsv(
   shopping: readonly Expense[],
   archives: readonly Archive[],
   defaultCurrency: string,
   headers: CsvHeaders,
+  options?: CsvExportOptions,
 ): string {
+  const cycleDay = normalizeCycleDay(options?.cycleStartDay)
+  const currentPeriod = options?.todayISO ? periodOf(options.todayISO, cycleDay) : null
+  const shoppingPeriodLabel = (e: Expense): string => {
+    if (!currentPeriod || !e.date) return headers.currentPeriodLabel
+    if (e.date >= currentPeriod.start && e.date <= currentPeriod.end) return headers.currentPeriodLabel
+    const p = periodOf(e.date, cycleDay)
+    return `${p.start}~${p.end}`
+  }
+
   const rows: (string | number | boolean | undefined)[][] = [
     [
       headers.period,
@@ -57,7 +76,7 @@ export function expensesToCsv(
   ]
 
   const entries: { period: string; expense: Expense }[] = [
-    ...shopping.map((expense) => ({ period: headers.currentPeriodLabel, expense })),
+    ...shopping.map((expense) => ({ period: shoppingPeriodLabel(expense), expense })),
     ...archives.flatMap((a) => a.expenses.map((expense) => ({ period: `${a.start}~${a.end}`, expense }))),
   ].sort((a, b) => (b.expense.date + b.expense.time).localeCompare(a.expense.date + a.expense.time))
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/AcaciaIcons'
 import { BatchEventsDialog } from '../components/BatchEventsDialog'
@@ -20,7 +20,7 @@ import { toLocalISO } from '../core/date'
 import { resolveEventIcon } from '../core/eventIcons'
 import type { CalendarEvent } from '../core/schema'
 import { formatTime, formatTimeRange } from '../core/time'
-import { agendaOn, type ShoppingEntry } from '../core/shoppingAgenda'
+import { agendaOn, indexAgendaByDays, type ShoppingEntry } from '../core/shoppingAgenda'
 import { useNow } from '../hooks/useNow'
 import { SHOP_STYLE, useShoppingByDate } from '../hooks/useShoppingAgenda'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
@@ -89,16 +89,24 @@ export function CalendarPage() {
     setEditing(e)
   })
 
-  const cells = monthCells(ym.year, ym.month)
+  const cells = useMemo(() => monthCells(ym.year, ym.month), [ym.year, ym.month])
   // 當月有幾週（4–6），桌面滿版時每週平均分配高度
   const weeks = Math.ceil(cells.length / 7)
   const gridRef = useRef<HTMLDivElement>(null)
   const maxChips = useChipCapacity(gridRef, MAX_CHIPS, weeks)
-  const dayItems = agendaOn(events, shopByDate, selected)
+  // 一次建好整個月 35–42 格的日程索引：點選日期、開關對話框或批次勾選時都不必重掃全部行程
+  const monthAgenda = useMemo(
+    () => indexAgendaByDays(events, shopByDate, cells.filter((c): c is string => c !== null)),
+    [events, shopByDate, cells],
+  )
+  const dayItems = useMemo(
+    () => monthAgenda.get(selected) ?? agendaOn(events, shopByDate, selected),
+    [monthAgenda, events, shopByDate, selected],
+  )
 
   /** 某一天可以批次操作的行程：我的行事曆的行程（購物連動排除） */
   const selectablesOn = (iso: string): BatchSelectable[] =>
-    agendaOn(events, shopByDate, iso).flatMap((it): BatchSelectable[] => (it.kind === 'event' ? [{ key: personalKey(it.event.id), event: it.event }] : []))
+    (monthAgenda.get(iso) ?? agendaOn(events, shopByDate, iso)).flatMap((it): BatchSelectable[] => (it.kind === 'event' ? [{ key: personalKey(it.event.id), event: it.event }] : []))
   const togglePick = (x: BatchSelectable) =>
     setPicked((prev) => {
       const next = new Map(prev)
@@ -137,7 +145,10 @@ export function CalendarPage() {
     setBatchToast({ message: t('calendar.manage.iconUpdated', { count: r.count }), undo: r.undo, undone: t('calendar.manage.undone') })
   }
   const dayHolidays = holidaysByDate.get(selected) ?? []
-  const selectedLabel = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'full' }).format(new Date(`${selected}T00:00`))
+  const selectedLabel = useMemo(
+    () => new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'full' }).format(new Date(`${selected}T00:00`)),
+    [i18n.resolvedLanguage, selected],
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -193,7 +204,7 @@ export function CalendarPage() {
               if (!iso) return <div key={`pad-${i}`} />
               // 每週從星期日開始，第 0 欄是日、第 6 欄是六
               const weekend = i % 7 === 0 || i % 7 === 6
-              const evs = agendaOn(events, shopByDate, iso)
+              const evs = monthAgenda.get(iso) ?? []
               const hols = holidaysByDate.get(iso) ?? []
               // 放假日（不含補班）的日期數字用假日色
               const isHoliday = hols.some((h) => !h.work)

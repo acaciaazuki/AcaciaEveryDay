@@ -75,3 +75,21 @@
   if (meta) meta.setAttribute('content', theme === 'dark' ? '#131917' : '#f7faf8')
 })();
 
+/*
+ * 4. 非阻塞啟用 Google 字型：index.html 的 #acacia-fonts 設為 media="print" 讓瀏覽器在背景下載、不擋首屏繪製；
+ *    等樣式表下載完成（或快取已就緒）時立刻切成 media="all" 套用字型。
+ */
+(function () {
+  function enableFonts() {
+    var link = document.getElementById('acacia-fonts')
+    if (!link) return
+    if (link.sheet) {
+      link.media = 'all'
+      return
+    }
+    link.addEventListener('load', function () { link.media = 'all' }, { once: true })
+  }
+  if (document.readyState === 'loading' && document.addEventListener) document.addEventListener('DOMContentLoaded', enableFonts, { once: true })
+  else enableFonts()
+})();
+

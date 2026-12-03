@@ -38,8 +38,10 @@ export const lastDayOf = (x: Pick<Spanning, 'dateISO' | 'endDateISO'>) => (x.end
 
 export const isMultiDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO'>) => lastDayOf(x) !== x.dateISO
 
+const parseYMD = (iso: string): [number, number, number] => [+iso.slice(0, 4), +iso.slice(5, 7), +iso.slice(8, 10)]
+
 const utcDayNumber = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number) as [number, number, number]
+  const [y, m, d] = parseYMD(iso)
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000)
 }
 
@@ -52,8 +54,8 @@ export function matchesEventRecurrence(baseISO: string, candidateISO: string, re
   if (!recurrence || recurrence === 'none') return false
   if (recurrence === 'daily') return true
   if (recurrence === 'weekly') return (utcDayNumber(candidateISO) - utcDayNumber(baseISO)) % 7 === 0
-  const [by, bm, bd] = baseISO.split('-').map(Number) as [number, number, number]
-  const [cy, cm, cd] = candidateISO.split('-').map(Number) as [number, number, number]
+  const [by, bm, bd] = parseYMD(baseISO)
+  const [cy, cm, cd] = parseYMD(candidateISO)
   if (recurrence === 'monthly') {
     return (cy - by) * 12 + (cm - bm) > 0 && cd === Math.min(bd, daysInMonth(cy, cm))
   }
