@@ -47,7 +47,7 @@
 - **插畫分類圖示**：飲食、服飾、居住、交通、教育、休閒、股票、貸款、保險等，「其他」可以自訂類別名稱。
 - **購物清單**：待購／已購打勾、商店與金額、數量與單價、多幣別；買到的用品自動補進庫存。
 - **週期固定支出**：手機月費、分期付款等範本，扣款頻率可選每週、隔週、每月、每兩個月、每季、每半年或每年，每期一鍵批次帶入，可設定一次加入幾次扣款；一次加入好幾次時，記帳清單只顯示本期，之後各期收在清單下方（可展開查看各期小計與編輯），到了該期自動出現在清單並計入那一期總額。加入後可以在記帳清單的「批次管理支出」依項目分組勾選款項（含之後各期），一起修改金額、備註或一起刪除；刪到最新的分期款時期數會自動退回，之後可以重新批次加入。
-- **CSV 報表匯出**：當期或歷史歸檔週期的支出明細可匯出為 `.csv` 檔案（含 UTF-8 BOM，Excel 直接開啟不亂碼，並內建試算表公式注入防護）。
+- **CSV 報表匯出**：當期、未來各期預定款項與歷史歸檔週期的支出明細可匯出為 `.csv` 檔案（依結算起始日標出實際週期區間，含 UTF-8 BOM，Excel 直接開啟不亂碼，並內建試算表公式注入防護）。
 
 ### 5. ⌖ 最愛地點（Saved Places）
 - **多類別生活書籤**：餐廳、咖啡廳、甜點店、飲料店、診所、超商、書店、服飾店、公園、景點、學校、市集等。
@@ -82,8 +82,8 @@
 
 ## 🛠 技術架構
 
-- **前端框架**：React 19 + TypeScript + Vite，啟用 React Compiler；同一份程式以 Capacitor 包成 iOS App
-- **狀態與離線儲存**：Zustand + persist，網頁版存 IndexedDB、iOS App 存檔案；每筆紀錄的修改時間（`syncMeta`）用於逐筆合併；完整 JSON 匯出／匯入備份與自動快照
+- **前端框架**：React 19 + TypeScript + Vite，啟用 React Compiler（精準限定於 `.tsx` 元件與自訂 Hook，開發伺服器內建頁面模組預熱）；同一份程式以 Capacitor 包成 iOS App
+- **狀態與離線儲存**：Zustand + persist，網頁版存 IndexedDB、iOS App 存檔案；單視窗操作走零反序列化快速通道，多視窗並行時以每筆紀錄的修改時間（`syncMeta`）逐筆合併；完整 JSON 匯出／匯入備份與自動快照
 - **身分驗證與雲端同步**：Google Identity Services（OAuth 2.0）+ Google Drive API（`appDataFolder`），無後端跨裝置同步
 - **地點搜尋**：經 Cloudflare Worker Proxy 查詢 Google Places API；導航直接開啟 Google 地圖連結（沒有內嵌地圖）
 - **部署與邊緣設定**：Cloudflare Pages，`_headers` 設定 HSTS（`Strict-Transport-Security`）、`nosniff`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、CORP（`same-origin`）、COOP（`same-origin-allow-popups`，Google 登入彈窗需要）、內容安全政策（CSP，白名單見下方「部署」）與快取規則
@@ -334,7 +334,7 @@ src/
 - **Google 登入：**`Cross-Origin-Opener-Policy` 必須是 `same-origin-allow-popups`，改成 `same-origin` 會讓登入彈出視窗無法回傳結果
 - **快取：**只有檔名含雜湊的 `/assets/*` 長期快取；HTML 沿用 Cloudflare 預設，每次確認最新版，部署後使用者重新整理就會拿到新版。`manifest.webmanifest` 每次向伺服器確認新版（`must-revalidate`），分享預覽圖 `og-image.png` 快取一天
 - **CSP（內容安全政策）：**預設只允許本站，禁止 `eval`、外掛物件（`object-src 'none'`）、`<base>` 竄改與被其他網站嵌入。白名單只有實際用到的來源：
-  - `script-src`：只有本站與 Google 登入的那一支腳本（`https://accounts.google.com/gsi/client`）。`index.html` 沒有內嵌腳本：開機時的打包檔自我修復與字體大小在 `public/boot.js`，所以不需要 `'unsafe-inline'` 或雜湊（測試會檢查 `index.html` 的每個 `<script>` 都有 `src`）
+  - `script-src`：只有本站與 Google 登入的那一支腳本（`https://accounts.google.com/gsi/client`）。`index.html` 沒有內嵌腳本：開機時的打包檔自我修復、字體大小、首屏深淺色與非阻塞啟用 Google 字型都在 `public/boot.js`，所以不需要 `'unsafe-inline'` 或雜湊（測試會檢查 `index.html` 的每個 `<script>` 都有 `src`）
   - `connect-src`：Drive／使用者資料 API（`www.googleapis.com`）、撤銷授權（`oauth2.googleapis.com`）、Google 登入、地點搜尋 Proxy
   - `style-src`／`font-src`：Google 字型；`img-src`：Google 帳號頭像（`*.googleusercontent.com`）
   - 改用其他地點搜尋 Proxy（`VITE_PLACES_PROXY_URL`）時，要把網域加進 `connect-src`；沒加的話 `npm run build` 會直接失敗提醒（`scripts/vite-pwa.ts`）

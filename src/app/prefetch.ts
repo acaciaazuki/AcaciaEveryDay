@@ -34,5 +34,6 @@ export function prefetchPages() {
     // 下載失敗（例如離線）就算了，點進去時會再試一次
     void load().catch(() => {}).finally(() => idle(next))
   }
-  idle(next)
+  // 等首屏渲染、IndexedDB 讀取與字型啟動穩定後再開始背景預載，避免搶佔首頁資源
+  setTimeout(() => idle(next), 1200)
 }

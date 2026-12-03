@@ -2,6 +2,7 @@ import { ImportGuardError, MAX_IMPORT_BYTES, MAX_LIST_ITEMS, readImportFile } fr
 import { useEffect, useRef, useState } from 'react'
 import { backupFileName, downloadJson, downloadText } from '../adapters/downloadJson'
 import { csvFileName, expensesToCsv } from '../core/csv'
+import { toLocalISO } from '../core/date'
 import { buildIcs, icsFileName, parseIcs, personalIcsEvents } from '../core/ics'
 import { Icon } from '../components/AcaciaIcons'
 import { Link, useLocation } from 'react-router'
@@ -53,25 +54,31 @@ export function SettingsPage() {
   const download = () => downloadJson(exportData(), backupFileName())
   // 資料可攜：標準 .ics，其他行事曆 App 可以匯入（不含「最近刪除」）
   const downloadIcs = () => downloadText(buildIcs(personalIcsEvents(useAppStore.getState().events), { calendarName: t('app.name') }), icsFileName(), 'text/calendar;charset=utf-8')
-  // 記帳報表匯出 CSV（含目前清單與所有已歸檔週期，UTF-8 BOM 可直接用 Excel／Numbers 開啟）
+  // 記帳報表匯出 CSV（含目前清單、未來各期預定款項與所有已歸檔週期，UTF-8 BOM 可直接用 Excel／Numbers 開啟）
   const downloadCsv = () => {
     const { shopping, archives, settings } = useAppStore.getState()
-    const csv = expensesToCsv(shopping, archives, settings.currency, {
-      period: t('settings.csv.period'),
-      date: t('settings.csv.date'),
-      time: t('settings.csv.time'),
-      title: t('settings.csv.title'),
-      category: t('settings.csv.category'),
-      store: t('settings.csv.store'),
-      quantity: t('settings.csv.quantity'),
-      unitPrice: t('settings.csv.unitPrice'),
-      amount: t('settings.csv.amount'),
-      currency: t('settings.csv.currency'),
-      done: t('settings.csv.done'),
-      note: t('settings.csv.note'),
-      categoryLabel: (e) => (e.cat === 'other' && e.customCat ? e.customCat : t(`expenseCat.${e.cat}`)),
-      currentPeriodLabel: t('settings.csv.current'),
-    })
+    const csv = expensesToCsv(
+      shopping,
+      archives,
+      settings.currency,
+      {
+        period: t('settings.csv.period'),
+        date: t('settings.csv.date'),
+        time: t('settings.csv.time'),
+        title: t('settings.csv.title'),
+        category: t('settings.csv.category'),
+        store: t('settings.csv.store'),
+        quantity: t('settings.csv.quantity'),
+        unitPrice: t('settings.csv.unitPrice'),
+        amount: t('settings.csv.amount'),
+        currency: t('settings.csv.currency'),
+        done: t('settings.csv.done'),
+        note: t('settings.csv.note'),
+        categoryLabel: (e) => (e.cat === 'other' && e.customCat ? e.customCat : t(`expenseCat.${e.cat}`)),
+        currentPeriodLabel: t('settings.csv.current'),
+      },
+      { todayISO: toLocalISO(new Date()), cycleStartDay: settings.cycleStartDay },
+    )
     downloadText(csv, csvFileName(), 'text/csv;charset=utf-8')
   }
 

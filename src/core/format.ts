@@ -3,12 +3,25 @@ import { CURRENCIES, DEFAULT_CURRENCY } from './schema'
 /** 沒有小數位的幣別 */
 const WHOLE = new Set(['TWD', 'JPY', 'KRW'])
 
+const numFmtCache = new Map<string, Intl.NumberFormat>()
+const symCache = new Map<string, string>()
+const displayNamesCache = new Map<string, Intl.DisplayNames>()
+
+function getNumberFormat(key: string, lng: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+  let fmt = numFmtCache.get(key)
+  if (!fmt) {
+    fmt = new Intl.NumberFormat(lng, opts)
+    numFmtCache.set(key, fmt)
+  }
+  return fmt
+}
+
 /** 三碼大寫英文字母視為 ISO 幣別代碼，其他都是使用者自訂的幣別符號 */
 export const isCurrencyCode = (c: string) => /^[A-Z]{3}$/.test(c)
 
 /** 自訂幣別符號的金額：單一字元貼著數字（฿120），較長的符號空一格（RM 12、點 300） */
 function formatCustom(n: number, sym: string, lng: string): string {
-  const num = new Intl.NumberFormat(lng, { maximumFractionDigits: 2 }).format(n)
+  const num = getNumberFormat(`dec:${lng}`, lng, { maximumFractionDigits: 2 }).format(n)
   return [...sym].length === 1 ? `${sym}${num}` : `${sym} ${num}`
 }
 
@@ -16,7 +29,12 @@ function formatCustom(n: number, sym: string, lng: string): string {
 export function formatCurrency(n: number, currency: string, lng: string): string {
   if (!isCurrencyCode(currency)) return formatCustom(n, currency, lng)
   try {
-    const text = new Intl.NumberFormat(lng, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: WHOLE.has(currency) ? 0 : 2 }).format(n)
+    const text = getNumberFormat(`cur:${lng}:${currency}`, lng, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: WHOLE.has(currency) ? 0 : 2,
+    }).format(n)
     // 繁中語系的新台幣只顯示「$」，跟美金放在一起會分不清，補成 NT$
     return currency === 'TWD' && text.startsWith('$') ? `NT${text}` : text
   } catch {
@@ -30,9 +48,14 @@ export const formatMoney = (n: number, lng: string, currency: string = DEFAULT_C
 /** 幣別符號（NT$、US$、¥、€…），給輸入框旁的幣別標籤用；取不到就回傳幣別代碼 */
 export function currencySymbol(currency: string, lng: string): string {
   if (!isCurrencyCode(currency)) return currency
+  const key = `${lng}:${currency}`
+  const hit = symCache.get(key)
+  if (hit !== undefined) return hit
   try {
-    const sym = new Intl.NumberFormat(lng, { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency
-    return currency === 'TWD' && sym === '$' ? 'NT$' : sym
+    const sym = getNumberFormat(`sym:${key}`, lng, { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency
+    const resolved = currency === 'TWD' && sym === '$' ? 'NT$' : sym
+    symCache.set(key, resolved)
+    return resolved
   } catch {
     return currency
   }
@@ -42,7 +65,12 @@ export function currencySymbol(currency: string, lng: string): string {
 export function currencyName(currency: string, lng: string): string {
   if (!isCurrencyCode(currency)) return currency
   try {
-    return new Intl.DisplayNames(lng, { type: 'currency' }).of(currency) ?? currency
+    let dn = displayNamesCache.get(lng)
+    if (!dn) {
+      dn = new Intl.DisplayNames(lng, { type: 'currency' })
+      displayNamesCache.set(lng, dn)
+    }
+    return dn.of(currency) ?? currency
   } catch {
     return currency
   }

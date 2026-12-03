@@ -31,8 +31,16 @@ const CHANNEL = 'acacia-everyday'
  * 不該把上一個測試存在 IndexedDB 的資料合併回來），跨視窗的測試再用 setCrossWindowForTest(true) 開啟。
  */
 let enabled = import.meta.env.MODE !== 'test'
+/**
+ * 這個視窗最近一次與 IndexedDB 同步一致的原始字串快照：
+ * 單一視窗日常操作時，IndexedDB 裡的內容就是這個視窗上次寫入的結果，比對相等即可直接寫入新狀態，
+ * 省下每次打勾或編輯都重複執行兩次 JSON.parse、八大清單全量 sanitize 與逐筆合併的運算；
+ * 一旦其他視窗改過 IndexedDB（字串不同），立刻走完整的逐筆合併流程，雙視窗安全性不變。
+ */
+let lastSyncedRaw: string | null = null
 export function setCrossWindowForTest(on: boolean) {
   enabled = on
+  lastSyncedRaw = null
 }
 
 /** 這個視窗的識別：自己送出的廣播不處理 */
@@ -218,16 +226,23 @@ function applyToMemory(data: AppData) {
  */
 export async function pullIntoMemory(): Promise<boolean> {
   if (!enabled || !memory || isNativeApp() || frozen) return false
+  let raw: string | null
   let stored: ReturnType<typeof parseStored>
   try {
-    stored = parseStored(await webStorage.getItem(STATE_KEY))
+    raw = await webStorage.getItem(STATE_KEY)
+    if (raw === lastSyncedRaw) return false
+    stored = parseStored(raw)
   } catch {
     return false
   }
   if (!stored || !memory || frozen) return false
   const r = mergeAppDataWithDiff(memory.get(), stored.state, Date.now())
-  if (r.sameAsLocal) return false
+  if (r.sameAsLocal) {
+    if (r.sameAsRemote) lastSyncedRaw = raw
+    return false
+  }
   applyToMemory(r.data)
+  lastSyncedRaw = raw
   return true
 }
 
@@ -237,8 +252,15 @@ export async function pullIntoMemory(): Promise<boolean> {
  * 任何一步出錯都退回直接寫入，不會因此存不了檔。
  */
 export const mergingStorage: StateStorage = {
-  getItem: (name) => webStorage.getItem(name),
-  removeItem: (name) => webStorage.removeItem(name),
+  getItem: async (name) => {
+    const raw = await webStorage.getItem(name)
+    if (name === STATE_KEY) lastSyncedRaw = raw
+    return raw
+  },
+  removeItem: (name) => {
+    if (name === STATE_KEY) lastSyncedRaw = null
+    return webStorage.removeItem(name)
+  },
   setItem: (name, value) => {
     if (frozen) return
     if (!enabled || name !== STATE_KEY || isNativeApp()) return webStorage.setItem(name, value)
@@ -248,13 +270,17 @@ export const mergingStorage: StateStorage = {
       let toWrite = value
       let gained = false
       try {
-        const current = parseStored(await webStorage.getItem(name))
-        const incoming = parseStored(value)
-        if (current && incoming) {
-          const r = mergeAppDataWithDiff(incoming.state, current.state, Date.now())
-          if (!r.sameAsLocal) {
-            toWrite = JSON.stringify({ ...incoming.rest, state: r.data })
-            gained = true
+        const currentRaw = await webStorage.getItem(name)
+        // 快速通道：IndexedDB 仍是這個視窗上次讀寫的版本（沒有其他視窗改動），直接寫入即可
+        if (currentRaw !== null && currentRaw !== lastSyncedRaw) {
+          const current = parseStored(currentRaw)
+          const incoming = parseStored(value)
+          if (current && incoming) {
+            const r = mergeAppDataWithDiff(incoming.state, current.state, Date.now())
+            if (!r.sameAsLocal) {
+              toWrite = JSON.stringify({ ...incoming.rest, state: r.data })
+              gained = true
+            }
           }
         }
       } catch {
@@ -262,6 +288,8 @@ export const mergingStorage: StateStorage = {
       }
       if (frozen) return
       await webStorage.setItem(name, toWrite)
+      // 只有沒併入外部新資料時，記憶體才已經跟 toWrite 完全一致；有併入外部資料（gained）時交由後續 pullIntoMemory 套用進記憶體後再更新
+      if (!gained) lastSyncedRaw = toWrite
       return gained
     }).then(async (gained) => {
       if (gained) await pullIntoMemory()

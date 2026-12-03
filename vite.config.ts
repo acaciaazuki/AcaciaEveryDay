@@ -5,9 +5,52 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { acaciaPwa } from './scripts/vite-pwa.ts'
 
+const isTest = Boolean(process.env.VITEST)
+
 export default defineConfig({
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss(), acaciaPwa()],
+  plugins: [
+    react(),
+    // 只在開發與正式建置時對含 React 元件（.tsx）與自訂 Hook（src/hooks、src/theme）的檔案執行 React Compiler；
+    // 跳過純邏輯與大型文字檔，且單元測試直接走 Vite 原生 Oxc 極速轉譯 JSX
+    ...(!isTest
+      ? [
+          babel({
+            include: /(?:\.tsx|[/\\]src[/\\](?:hooks|theme)[/\\][^/\\]+\.ts)(?:$|\?)/,
+            presets: [reactCompilerPreset()],
+          }),
+        ]
+      : []),
+    tailwindcss(),
+    acaciaPwa(),
+  ],
+  optimizeDeps: {
+    // 啟動本機開發伺服器時預先打包核心相依套件，避免切換頁面時臨時重新打包重整
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react/compiler-runtime',
+      'react-router',
+      'zustand',
+      'zustand/middleware',
+      'i18next',
+      'react-i18next',
+      'i18next-browser-languagedetector',
+      'idb-keyval',
+      '@radix-ui/react-dialog',
+      'cmdk',
+      'zod',
+    ],
+  },
+  server: {
+    warmup: {
+      // 開發伺服器一啟動就在背景預熱首頁與各分頁模組，第一次點進分頁時不用現場等待 Babel 編譯
+      clientFiles: ['./src/main.tsx', './src/app/Layout.tsx', './src/pages/*.tsx', './src/components/CommandPalette.tsx'],
+    },
+  },
   test: {
+    // 限制並行 worker 數量，避免本機同時啟動過多 jsdom 程序造成記憶體擠壓（Swap）反而拖慢速度
+    maxWorkers: 4,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     // src/app/theme.test.tsx 要讀 index.css 的原文（深色色票）；其他 CSS 照預設不處理，測試才快

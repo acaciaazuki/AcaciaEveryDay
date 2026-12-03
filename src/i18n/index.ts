@@ -43,7 +43,14 @@ export const i18nReady = i18n
     fallbackLng: 'zh-TW',
     supportedLngs: LANGUAGES.map((l) => l.code),
     interpolation: { escapeValue: false },
-    detection: { order: ['localStorage', 'navigator'], caches: ['localStorage'], lookupLocalStorage: 'acacia_lang' },
+    // 切換語言下載翻譯檔期間維持顯示現有文字、完成後原地更新，避免觸發 Suspense 把整個畫面清空閃白
+    react: { useSuspense: false },
+    // 測試環境的 jsdom 預設 navigator.language 為 en-US，略過 navigator 偵測才不會讓上百個測試檔同時非同步載入 en.json 產生競態
+    detection: {
+      order: import.meta.env.MODE === 'test' ? ['localStorage'] : ['localStorage', 'navigator'],
+      caches: ['localStorage'],
+      lookupLocalStorage: 'acacia_lang',
+    },
   })
 
 i18n.on('languageChanged', (lng) => document.documentElement.setAttribute('lang', lng))

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BATCH_NOTES as ALL_BATCH_NOTES } from '../i18n/cross'
 import { Link } from 'react-router'
@@ -12,7 +12,7 @@ import { WeatherArt } from '../components/WeatherArt'
 import { ShoppingBadge, ShoppingCard, ShoppingDetailDialog } from '../components/ShoppingAgenda'
 import { addDays, dateRange, toLocalISO } from '../core/date'
 import type { CalendarEvent } from '../core/schema'
-import { agendaOn, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
+import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { busyTimesOnDay, dayRhythm, greetingKey, hours, rhythmTimes } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isLow } from '../core/inventory'
@@ -73,42 +73,61 @@ export function TodayPage() {
   const now = useNow()
   const todayISO = toLocalISO(now)
   const viewISO = addDays(todayISO, offset)
-  const viewDate = new Date(`${viewISO}T00:00`)
   const span = VIEW_DAYS[view]
-  const days = dateRange(viewISO, span)
+  const days = useMemo(() => dateRange(viewISO, span), [viewISO, span])
+  // 一次建好當期所有日期（1／7／14 天）的行程與購物索引，避免統計與時間軸重複掃描全部行程
+  const agendaByDate = useMemo(() => indexAgendaByDays(allEvents, shopByDate, days), [allEvents, shopByDate, days])
   // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）計算
   // 跨日（含跨午夜）的行程只算這一天那一段；待辦跟行程重疊的時段只算一次（dayRhythm 會合併重疊），不會重複扣除
-  const tasksOn = (d: string) => scheduledTasksOn(tasks, d)
-  const busyOn = (d: string) => [...busyTimesOnDay(allEvents, d), ...tasksOn(d).map(({ start, end }) => ({ start, end }))]
-  const agenda = (d: string) => agendaOn(allEvents, shopByDate, d)
-  /** 時間軸：行程與購物記帳，加上排了時間的待辦，依開始時間排序（同一時間時行程在前） */
-  const timeline = (d: string): TimelineItem[] => {
-    const list: TimelineItem[] = agenda(d)
-    const extra = tasksOn(d).map((x): TimelineItem => ({ kind: 'task', id: `task-${x.task.id}`, start: x.start, entry: x }))
-    if (extra.length === 0) return list
-    // 跨日行程維持排在最前面（跟行事曆一樣），其餘依開始時間穩定排序
-    const isMulti = (i: TimelineItem) => i.kind === 'event' && i.span.pos !== 'single'
-    const multi = list.filter(isMulti)
-    const rest = [...list.filter((i) => !isMulti(i)), ...extra]
-    const order = new Map(rest.map((i, n) => [i, n]))
-    rest.sort((a, b) => a.start.localeCompare(b.start) || order.get(a)! - order.get(b)!)
-    return [...multi, ...rest]
-  }
+  const { timelineByDate, rangeCount, rhythm, freeMinutes } = useMemo(() => {
+    const tlMap = new Map<string, TimelineItem[]>()
+    let count = 0
+    let free = 0
+    let viewRhythm = dayRhythm([], wake, sleep)
+    for (const d of days) {
+      const dayAgenda = agendaByDate.get(d) ?? agendaOn(allEvents, shopByDate, d)
+      count += dayAgenda.length
+      const dayTasks = scheduledTasksOn(tasks, d)
+      const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end }))]
+      const r = dayRhythm(busy, wake, sleep)
+      free += r.freeMinutes
+      if (d === viewISO) viewRhythm = r
+
+      if (dayTasks.length === 0) {
+        tlMap.set(d, dayAgenda)
+      } else {
+        // 跨日行程維持排在最前面（跟行事曆一樣），其餘依開始時間穩定排序
+        const isMulti = (i: TimelineItem) => i.kind === 'event' && i.span.pos !== 'single'
+        const list: TimelineItem[] = dayAgenda
+        const extra = dayTasks.map((x): TimelineItem => ({ kind: 'task', id: `task-${x.task.id}`, start: x.start, entry: x }))
+        const multi = list.filter(isMulti)
+        const rest = [...list.filter((i) => !isMulti(i)), ...extra]
+        const order = new Map(rest.map((i, n) => [i, n]))
+        rest.sort((a, b) => a.start.localeCompare(b.start) || order.get(a)! - order.get(b)!)
+        tlMap.set(d, [...multi, ...rest])
+      }
+    }
+    return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free }
+  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO])
+
+  const timeline = (d: string): TimelineItem[] => timelineByDate.get(d) ?? []
   const items = timeline(viewISO)
-  // 行程數包含購物；節奏與自由時間只看一般行程（購物記帳只有時間點，沒有結束時間）
-  const rangeCount = days.reduce((n, d) => n + agenda(d).length, 0)
-  const openTasks = tasks.filter((x) => !x.done)
-  const rhythm = dayRhythm(busyOn(viewISO), wake, sleep)
-  const freeMinutes = days.reduce((sum, d) => sum + dayRhythm(busyOn(d), wake, sleep).freeMinutes, 0)
+  const openTasks = useMemo(() => tasks.filter((x) => !x.done), [tasks])
   const lng = i18n.resolvedLanguage
-  const dateLabel = new Intl.DateTimeFormat(lng, { dateStyle: 'full' }).format(viewDate)
-  const shortDate = new Intl.DateTimeFormat(lng, { month: 'long', day: 'numeric' }).format(viewDate)
+  const { dateLabel, shortDate, weekdayDateLabel } = useMemo(() => {
+    const d = new Date(`${viewISO}T00:00`)
+    return {
+      dateLabel: new Intl.DateTimeFormat(lng, { dateStyle: 'full' }).format(d),
+      shortDate: new Intl.DateTimeFormat(lng, { month: 'long', day: 'numeric' }).format(d),
+      weekdayDateLabel: new Intl.DateTimeFormat(lng, { month: 'long', day: 'numeric', weekday: 'long' }).format(d),
+    }
+  }, [lng, viewISO])
   const title =
     offset === 0
       ? t(`today.greeting.${greetingKey(now.getHours())}`)
       : RELATIVE[offset]
         ? t(`today.relative.${RELATIVE[offset]}`)
-        : new Intl.DateTimeFormat(lng, { month: 'long', day: 'numeric', weekday: 'long' }).format(viewDate)
+        : weekdayDateLabel
 
   return (
     // 內容最寬約 1180px、在可用寬度裡置中：寬螢幕兩側留白，不把卡片拉得扁長
@@ -332,7 +351,7 @@ function RangeList({
   const { t } = useTranslation()
   const tc = useThemedColors()
   const range = useRangeText()
-  const fmt = new Intl.DateTimeFormat(lng, { month: 'numeric', day: 'numeric', weekday: 'short' })
+  const fmt = useMemo(() => new Intl.DateTimeFormat(lng, { month: 'numeric', day: 'numeric', weekday: 'short' }), [lng])
   return (
     <ol className="grid gap-1.5">
       {days.map((d) => {
