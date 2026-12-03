@@ -60,7 +60,7 @@ describe('ShoppingPage：週期固定支出', () => {
     expect(within(dialog).getByText('確認加入（0 筆）').closest('button')).toBeDisabled()
   })
 
-  it('表單：選每週扣款並填首次扣款日，批次加入本期每一週', () => {
+  it('表單：選每週扣款、首次扣款日與批次次數，預覽並加入對應筆數', () => {
     const p = billingPeriod()
     page()
     fireEvent.click(screen.getByRole('button', { name: /批次加入固定支出/ }))
@@ -70,27 +70,48 @@ describe('ShoppingPage：週期固定支出', () => {
     fireEvent.change(screen.getByLabelText('扣款頻率'), { target: { value: 'weekly' } })
     expect(screen.queryByLabelText('每月扣款日')).toBeNull()
     fireEvent.change(screen.getByLabelText('首次扣款日'), { target: { value: p.start } })
+    fireEvent.change(screen.getByLabelText('一次批次加幾次'), { target: { value: '5' } })
+    expect(screen.getByTestId('batch-preview').textContent).toMatch(new RegExp(`這次會加入 5 筆：${p.start} 到 `))
     fireEvent.click(screen.getByRole('button', { name: '儲存' }))
-    expect(useAppStore.getState().recurring[0]).toMatchObject({ name: '才藝課', freq: 'weekly', start: p.start })
+    expect(useAppStore.getState().recurring[0]).toMatchObject({ name: '才藝課', freq: 'weekly', start: p.start, batchCount: 5, batchMonths: 5 })
     const weekday = new Intl.DateTimeFormat('zh-TW', { weekday: 'long' }).format(new Date(`${p.start}T00:00`))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText(new RegExp(`每${weekday}`))).toBeInTheDocument()
-    // 一期約 28–31 天，從週期第一天起每週一次是 5 筆（28 天的 2 月是 4 筆）
-    const count = within(dialog).getByTestId(/^plan-/).textContent!.match(/加入 (\d) 筆/)![1]
-    expect(['4', '5']).toContain(count)
-    fireEvent.click(within(dialog).getByText(`確認加入（${count} 筆）`))
-    expect(useAppStore.getState().shopping).toHaveLength(Number(count))
+    expect(within(dialog).getByTestId(/^plan-/).textContent).toMatch(/加入 5 筆/)
+    fireEvent.click(within(dialog).getByText('確認加入（5 筆）'))
+    expect(useAppStore.getState().shopping).toHaveLength(5)
   })
 
-  it('每年扣款的範本本期沒輪到時不能勾選，並顯示下次扣款日', () => {
+  it('表單：每兩個月最多 12 次、每季 8 次、每年 2 次，換頻率時超過上限自動調低', () => {
+    page()
+    fireEvent.click(screen.getByRole('button', { name: /批次加入固定支出/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('＋ 新增固定支出'))
+    const times = () => screen.getByLabelText('一次批次加幾次') as HTMLInputElement
+    fireEvent.change(screen.getByLabelText('扣款頻率'), { target: { value: 'bimonthly' } })
+    fireEvent.change(times(), { target: { value: '12' } })
+    expect(times().max).toBe('12')
+    fireEvent.change(screen.getByLabelText('扣款頻率'), { target: { value: 'quarterly' } })
+    expect(times().value).toBe('8')
+    expect(times().max).toBe('8')
+    fireEvent.change(screen.getByLabelText('扣款頻率'), { target: { value: 'yearly' } })
+    expect(times().value).toBe('2')
+    fireEvent.change(times(), { target: { value: '3' } })
+    fireEvent.change(screen.getByLabelText('項目名稱'), { target: { value: '年費' } })
+    fireEvent.submit(screen.getByRole('button', { name: '儲存' }).closest('form')!)
+    expect(screen.getByText('批次次數請填 1 到 2 的整數')).toBeInTheDocument()
+  })
+
+  it('每年扣款的範本本期沒輪到時，加入下一次扣款並放在之後各期', () => {
     const next = shiftPeriod(billingPeriod(), 6).start
     useAppStore.setState({ recurring: [tpl('年費', { freq: 'yearly', start: next })] })
     page()
     fireEvent.click(screen.getByRole('button', { name: /批次加入固定支出/ }))
     const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText(`這次範圍內沒有扣款，下次 ${next}`)).toBeInTheDocument()
-    expect(within(dialog).getByRole('checkbox')).toBeDisabled()
-    expect(within(dialog).queryByText(/都已加入/)).toBeNull()
+    expect(within(dialog).getByRole('checkbox')).toBeChecked()
+    expect(within(dialog).getByText(`${next} 扣款`)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByText('確認加入（1 筆）'))
+    expect(useAppStore.getState().shopping[0]).toMatchObject({ date: next })
+    expect(screen.getByText(/其中 1 筆屬於之後各期/)).toBeInTheDocument()
   })
 
   it('從搜尋結果的網址直接打開範本編輯', () => {
@@ -100,18 +121,18 @@ describe('ShoppingPage：週期固定支出', () => {
     expect((screen.getByLabelText('項目名稱') as HTMLInputElement).value).toBe('管理費')
   })
 
-  it('表單：設定批次月數與分期（共分幾期／已付到第幾期），驗證已付不能大於總期數', () => {
+  it('表單：設定批次次數與分期（共分幾期／已付到第幾期），驗證已付不能大於總期數', () => {
     page()
     fireEvent.click(screen.getByRole('button', { name: /批次加入固定支出/ }))
     fireEvent.click(within(screen.getByRole('dialog')).getByText('＋ 新增固定支出'))
     fireEvent.change(screen.getByLabelText('項目名稱'), { target: { value: '手機分期' } })
     fireEvent.change(screen.getByLabelText('預設金額（NT$）'), { target: { value: '1000' } })
-    expect((screen.getByLabelText('一次批次加幾個月') as HTMLInputElement).value).toBe('1')
-    fireEvent.change(screen.getByLabelText('一次批次加幾個月'), { target: { value: '13' } })
+    expect((screen.getByLabelText('一次批次加幾次') as HTMLInputElement).value).toBe('1')
+    fireEvent.change(screen.getByLabelText('一次批次加幾次'), { target: { value: '13' } })
     // 瀏覽器原生的 min/max 檢查會先擋；這裡直接送出表單，確認程式端的驗證也會擋
     fireEvent.submit(screen.getByText('儲存').closest('form')!)
-    expect(screen.getByText('批次月數請填 1 到 12 的整數')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('一次批次加幾個月'), { target: { value: '3' } })
+    expect(screen.getByText('批次次數請填 1 到 12 的整數')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('一次批次加幾次'), { target: { value: '3' } })
 
     fireEvent.click(screen.getByLabelText('分期付款'))
     fireEvent.change(screen.getByLabelText('共分幾期'), { target: { value: '6' } })
@@ -121,7 +142,7 @@ describe('ShoppingPage：週期固定支出', () => {
     fireEvent.change(screen.getByLabelText('已付到第幾期'), { target: { value: '2' } })
     expect(screen.getByTestId('installment-status').textContent).toBe('第 2 / 6 期 · 還有 4 期')
     fireEvent.click(screen.getByText('儲存'))
-    expect(useAppStore.getState().recurring[0]).toMatchObject({ name: '手機分期', batchMonths: 3, freq: 'monthly', installments: { total: 6, next: 3 }, done: false })
+    expect(useAppStore.getState().recurring[0]).toMatchObject({ name: '手機分期', batchMonths: 3, batchCount: 3, freq: 'monthly', installments: { total: 6, next: 3 }, done: false })
 
     // 批次加入：顯示進度與本次期數，一次加 3 筆
     const dialog = screen.getByRole('dialog')
@@ -139,7 +160,7 @@ describe('ShoppingPage：週期固定支出', () => {
     useAppStore.setState({ recurring: [tpl('r1', { name: '信用卡分期', batchMonths: 2, freq: 'monthly', installments: { total: 6, next: 5 } })] })
     page('/shopping?recurring=r1')
     expect((screen.getByLabelText('已付到第幾期') as HTMLInputElement).value).toBe('4')
-    expect((screen.getByLabelText('一次批次加幾個月') as HTMLInputElement).value).toBe('2')
+    expect((screen.getByLabelText('一次批次加幾次') as HTMLInputElement).value).toBe('2')
     fireEvent.click(screen.getByText('儲存'))
     fireEvent.click(screen.getByText('返回批次加入'))
     const dialog = screen.getByRole('dialog')

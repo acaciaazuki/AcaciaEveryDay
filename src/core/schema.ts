@@ -166,8 +166,13 @@ export const recurringSchema = z.object({
    */
   start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
   note: z.string().default(''),
-  /** 批次加入時一次從本期起連續產生幾個月（1–12）。舊資料沒有這個欄位時當 1 個月 */
-  batchMonths: z.number().int().min(1).max(12).default(1),
+  /**
+   * 舊欄位：批次加入時一次從本期起連續產生幾個月（1–12）。舊資料沒有這個欄位時當 1。
+   * 現在改用 batchCount（次數）；這裡仍存 min(次數, 12)，讓還沒更新的舊版 App 讀得進來
+   */
+  batchMonths: z.number().int().min(1).max(12).default(1).catch(1),
+  /** 批次加入時一次從本期起加幾次扣款（上限依頻率，見 BATCH_COUNT_MAX）。沒有時沿用 batchMonths */
+  batchCount: z.number().int().min(1).max(52).optional().catch(undefined),
   /**
    * 分期（選填）：total 總期數、next 下一次帶入是第幾期（＝已付到第幾期＋1）。
    * 表單上顯示的是「已付到第幾期」(next − 1)，儲存仍用 next，舊資料不用轉換。
