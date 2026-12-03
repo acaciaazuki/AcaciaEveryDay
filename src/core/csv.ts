@@ -1,4 +1,5 @@
 import { periodOf } from './archive'
+import { toLocalISO } from './date'
 import { normalizeCycleDay } from './expenses'
 import type { Archive, Expense } from './schema'
 
@@ -100,4 +101,4 @@ export function expensesToCsv(
   return '\uFEFF' + rows.map((r) => r.map(escapeCsvCell).join(',')).join('\r\n') + '\r\n'
 }
 
-export const csvFileName = (now = new Date()) => `acacia-expenses-${now.toISOString().slice(0, 10)}.csv`
+export const csvFileName = (now = new Date()) => `acacia-expenses-${toLocalISO(now)}.csv`

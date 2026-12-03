@@ -1,3 +1,4 @@
+import { toLocalISO } from './date'
 import { assertImportSize, ImportGuardError, MAX_LIST_ITEMS } from './importGuard'
 import type { CalendarEvent, EventRecurrence } from './schema'
 import { checkEnd } from './span'
@@ -121,8 +122,8 @@ export function buildIcs(events: readonly IcsEvent[], options: { calendarName: s
   return lines.map(foldLine).join('\r\n') + '\r\n'
 }
 
-/** 匯出檔名：acacia-calendar-YYYY-MM-DD.ics */
-export const icsFileName = (now = new Date()) => `acacia-calendar-${now.toISOString().slice(0, 10)}.ics`
+/** 匯出檔名：acacia-calendar-YYYY-MM-DD.ics（使用裝置當地日期，避免清晨 UTC 時差偏移） */
+export const icsFileName = (now = new Date()) => `acacia-calendar-${toLocalISO(now)}.ics`
 
 /** 我的行事曆（不含「最近刪除」）轉成 .ics 行程 */
 export const personalIcsEvents = (events: readonly CalendarEvent[]): IcsEvent[] =>

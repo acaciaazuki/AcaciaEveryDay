@@ -14,12 +14,12 @@ import { RecurringFormDialog, RecurringImportDialog, RecurringListDialog, Recurr
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { EXPENSE_CATEGORIES } from '../core/categories'
-import { splitUpcoming } from '../core/archive'
+import { periodOf, splitUpcoming } from '../core/archive'
 import { toLocalISO } from '../core/date'
 import { BudgetButton } from '../components/BudgetPicker'
 import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
-import { billingPeriod, categoryKey, expenseCurrency, formatQty, lineTotal, EXPENSE_STYLE, summarize } from '../core/expenses'
+import { billingPeriod, categoryKey, expenseCurrency, formatQty, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod } from '../core/expenses'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
 import type { Expense, Recurring } from '../core/schema'
@@ -33,6 +33,10 @@ import { useThemedColors } from '../theme/useThemedColors'
 type Draft = Omit<Expense, 'id' | 'done'>
 /** 固定支出的彈窗：批次帶入、範本清單、編輯範本（back 是存檔後回到哪一個） */
 type RecurringView = 'import' | 'list' | 'manage' | { edit: Recurring | null; back: 'import' | 'list' }
+type EditingTarget =
+  | 'new'
+  | { kind: 'live'; expense: Expense; focusAmount?: boolean }
+  | { kind: 'archived'; periodStart: string; expense: Expense }
 
 export function ShoppingPage() {
   const { t, i18n } = useTranslation()
@@ -42,13 +46,15 @@ export function ShoppingPage() {
   const archives = useAppStore((s) => s.archives)
   const archiveShopping = useAppStore((s) => s.archiveShopping)
   const restoreArchive = useAppStore((s) => s.restoreArchive)
-  const [editing, setEditing] = useState<Expense | 'new' | null>(null)
+  const [editing, setEditing] = useState<EditingTarget | null>(null)
   const [confirmArchive, setConfirmArchive] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
   const [recView, setRecView] = useState<RecurringView | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ message: string; action?: { label: string; onClick: () => void } } | null>(null)
+  const showMsg = useCallback((message: string, action?: { label: string; onClick: () => void }) => setToast({ message, ...(action && { action }) }), [])
   const clearToast = useCallback(() => setToast(null), [])
-  useOpenFromUrl(shopping, setEditing)
+  const openLive = useCallback((expense: Expense) => setEditing({ kind: 'live', expense }), [])
+  useOpenFromUrl(shopping, openLive)
   // 搜尋結果是固定支出範本時，直接打開那個範本的編輯框
   const recurring = useAppStore((s) => s.recurring)
   const openRecurring = useCallback((r: Recurring) => setRecView({ edit: r, back: 'list' }), [])
@@ -192,7 +198,7 @@ export function ShoppingPage() {
               <Icon name="recurring" className="-my-1 size-[1.5em]" />
               {t('recurring.button')}
             </Button>
-            <Button size="page" onClick={() => setEditing('new')}>{t('shopping.add')}</Button>
+            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('shopping.add')}</Button>
           </>
         }
       />
@@ -265,17 +271,35 @@ export function ShoppingPage() {
                       type="button"
                       aria-label={s.done ? t('shopping.markUndone') : t('shopping.markDone')}
                       onClick={() => {
-                        // 對得到庫存用品時會自動補進（取消打勾則扣回）庫存，用提示告訴使用者
+                        const wasUndone = !s.done
+                        const wasZero = s.amt === 0 && !s.recurringId
+                        // 對得到庫存用品時會自動補進（取消打勾則扣回）庫存，用提示告訴使用者；若金額仍為 0，順手附上「填寫金額」按鈕
                         const c = toggleExpense(s.id)
-                        if (!c) return
-                        const unit = c.item.unit || t('inv.defaultUnit')
-                        setToast(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }))
+                        const fillAction =
+                          wasUndone && wasZero
+                            ? {
+                                label: t('shopping.promptAmountAction'),
+                                onClick: () => {
+                                  const latest = useAppStore.getState().shopping.find((x) => x.id === s.id)
+                                  if (latest) setEditing({ kind: 'live', expense: latest, focusAmount: true })
+                                },
+                              }
+                            : undefined
+                        if (c) {
+                          const unit = c.item.unit || t('inv.defaultUnit')
+                          showMsg(
+                            c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }),
+                            fillAction,
+                          )
+                        } else if (fillAction) {
+                          showMsg(t('shopping.promptAmountToast', { title: s.title }), fillAction)
+                        }
                       }}
                       className={`tap-target grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[color:var(--hc-line-888)] bg-[color:var(--hc-bg-888)] text-white' : 'border-current'}`}
                     >
                       {s.done && <Icon name="check" className="size-[1.3em]" />}
                     </button>
-                    <button type="button" className="min-w-0 text-left" onClick={() => setEditing(s)}>
+                    <button type="button" className="min-w-0 text-left" onClick={() => setEditing({ kind: 'live', expense: s })}>
                       <strong className={`text-sm ${s.done ? 'line-through' : ''}`}>
                         {s.title}
                       </strong>
@@ -333,7 +357,7 @@ export function ShoppingPage() {
                         <ul className="mt-1 grid">
                           {g.expenses.map((e) => (
                             <li key={e.id}>
-                              <button type="button" onClick={() => setEditing(e)} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-1 text-left text-sm hover:bg-paper">
+                              <button type="button" onClick={() => setEditing({ kind: 'live', expense: e })} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-1 text-left text-sm hover:bg-paper">
                                 <span className="min-w-0 truncate">
                                   {e.title}
                                   <small className="ml-2 text-[length:calc(11px*var(--fs))] text-muted tabular-nums">{e.date.slice(5).replace('-', '/')}</small>
@@ -353,7 +377,15 @@ export function ShoppingPage() {
         )}
       </section>
 
-      <LedgerBook archives={archives} lng={lng} currency={currency} currentStart={period.start} onRestore={restoreArchive} focusId={focusId} />
+      <LedgerBook
+        archives={archives}
+        lng={lng}
+        currency={currency}
+        currentStart={period.start}
+        onRestore={restoreArchive}
+        onEditExpense={(periodStart, expense) => setEditing({ kind: 'archived', periodStart, expense })}
+        focusId={focusId}
+      />
 
       <Dialog open={confirmArchive} onOpenChange={setConfirmArchive} title={t('shopping.archive.confirmTitle')}>
         <p className="mb-5 text-sm text-muted">{t('shopping.archive.confirmText', { start: period.start, end: period.end, count: inPeriod, year: period.start.slice(0, 4) })}</p>
@@ -381,21 +413,56 @@ export function ShoppingPage() {
           onClose={() => setRecView(null)}
           onImported={(count, completed, later) =>
             count > 0 &&
-            setToast([later > 0 ? t('recurring.importedLater', { count, later }) : t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' '))
+            showMsg([later > 0 ? t('recurring.importedLater', { count, later }) : t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' '))
           }
         />
       )}
-      {recView === 'manage' && <RecurringManageDialog period={period} onClose={() => setRecView(null)} onDone={setToast} />}
+      {recView === 'manage' && <RecurringManageDialog period={period} onClose={() => setRecView(null)} onDone={(m) => showMsg(m)} />}
       {recView === 'list' && <RecurringListDialog onEdit={(r) => setRecView({ edit: r, back: 'list' })} onBack={() => setRecView('import')} onClose={() => setRecView(null)} />}
       {recView && typeof recView === 'object' && <RecurringFormDialog key={recView.edit?.id ?? 'new'} item={recView.edit} onDone={() => setRecView(recView.back)} />}
-      {toast && <Toast message={toast} onDone={clearToast} />}
+      {toast && <Toast message={toast.message} action={toast.action} duration={toast.action ? 8000 : 2600} onDone={clearToast} />}
 
-      {editing && <ExpenseDialog key={editing === 'new' ? 'new' : editing.id} expense={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <ExpenseDialog
+          key={editing === 'new' ? 'new' : `${editing.kind}:${editing.expense.id}:${editing.kind === 'live' && editing.focusAmount ? 'amt' : 'std'}`}
+          expense={editing === 'new' ? null : editing.expense}
+          archivedPeriodStart={editing !== 'new' && editing.kind === 'archived' ? editing.periodStart : undefined}
+          focusAmount={editing !== 'new' && editing.kind === 'live' ? editing.focusAmount : undefined}
+          currentPeriod={period}
+          cycleDay={cycleDay}
+          onSavedPast={(savedId, pastPeriod) => {
+            setFocusId(savedId)
+            showMsg(
+              t('shopping.form.archivedToPastToast', {
+                start: pastPeriod.start.slice(5).replace('-', '/'),
+                end: pastPeriod.end.slice(5).replace('-', '/'),
+              }),
+            )
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   )
 }
 
-function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose: () => void }) {
+function ExpenseDialog({
+  expense,
+  archivedPeriodStart,
+  focusAmount = false,
+  currentPeriod,
+  cycleDay,
+  onSavedPast,
+  onClose,
+}: {
+  expense: Expense | null
+  archivedPeriodStart?: string
+  focusAmount?: boolean
+  currentPeriod: BillingPeriod
+  cycleDay: number
+  onSavedPast: (id: string, period: BillingPeriod) => void
+  onClose: () => void
+}) {
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
   const defaultCurrency = useCurrency()
@@ -415,13 +482,19 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
   const addExpense = useAppStore((s) => s.addExpense)
   const updateExpense = useAppStore((s) => s.updateExpense)
   const removeExpense = useAppStore((s) => s.removeExpense)
-  const [draft, setDraft] = useState<Draft>(
-    expense ?? { title: '', amt: 0, store: '', cat: 'food', customCat: '', date: toLocalISO(), time: '12:00', bgColor: '#ffffff' },
-  )
+  const updateArchivedExpense = useAppStore((s) => s.updateArchivedExpense)
+  const removeArchivedExpense = useAppStore((s) => s.removeArchivedExpense)
+  const [draft, setDraft] = useState<Draft>(() => {
+    if (!expense) return { title: '', amt: 0, store: '', cat: 'food', customCat: '', date: toLocalISO(), time: '12:00', bgColor: '#ffffff' }
+    const { id: _id, done: _done, ...rest } = expense
+    void _id
+    void _done
+    return rest
+  })
   // 數量、單價、總金額都用字串存，輸入時才不會被數字格式打斷
   const [qty, setQty] = useState(expense?.quantity != null ? String(expense.quantity) : '1')
   const [unit, setUnit] = useState(expense?.unitPrice != null ? String(expense.unitPrice) : '')
-  const [amt, setAmt] = useState(expense ? String(expense.amt) : '')
+  const [amt, setAmt] = useState(expense ? (focusAmount && expense.amt === 0 ? '' : String(expense.amt)) : '')
   // 改數量或單價時自動算出總金額；單價是空的就不動總金額
   const onQtyUnit = (nextQty: string, nextUnit: string) => {
     setQty(nextQty)
@@ -431,6 +504,7 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
   }
   const [error, setError] = useState('')
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -452,15 +526,22 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
       unitPrice: unitPrice != null && Number.isFinite(unitPrice) ? unitPrice : undefined,
       quantity: unitPrice != null && Number.isFinite(unitPrice) && quantity > 0 ? quantity : undefined,
     }
-    if (expense) updateExpense(expense.id, data)
-    else addExpense(data)
+    if (archivedPeriodStart && expense) {
+      updateArchivedExpense(archivedPeriodStart, expense.id, data)
+    } else if (expense) {
+      updateExpense(expense.id, data)
+      if (data.date && data.date < currentPeriod.start) onSavedPast(expense.id, periodOf(data.date, cycleDay))
+    } else {
+      const createdId = addExpense(data)
+      if (data.date && data.date < currentPeriod.start) onSavedPast(createdId, periodOf(data.date, cycleDay))
+    }
     onClose()
   }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={expense ? t('shopping.form.editTitle') : t('shopping.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
-        <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus />
+        <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount} />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('shopping.form.qty')} type="number" inputMode="decimal" min={0} step="any" value={qty} onChange={(e) => onQtyUnit(e.target.value, unit)} />
@@ -475,6 +556,7 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
             step="any"
             placeholder="0"
             value={amt}
+            autoFocus={focusAmount}
             onChange={(e) => {
               // 直接改總金額：單價不再成立，清掉讓兩邊不會互相覆蓋
               setAmt(e.target.value)
@@ -499,6 +581,11 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
           <Field label={t('shopping.form.date')} type="date" value={draft.date} onChange={(e) => set({ date: e.target.value })} />
           <TimeField optional label={t('shopping.form.time')} value={draft.time} onChange={(time) => set({ time })} />
         </div>
+        {pastPeriod && (
+          <p role="status" data-past-period-hint className="-mt-1.5 rounded-(--radius-control) border border-line bg-sage-light/70 px-3 py-2 text-xs leading-relaxed text-sage-dark">
+            {t('shopping.form.pastPeriodHint', { start: pastPeriod.start, end: pastPeriod.end })}
+          </p>
+        )}
         <div className="grid gap-1.5 text-xs font-semibold text-muted">
           {t('shopping.form.color')}
           <ColorSwatches label={t('shopping.form.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
@@ -515,7 +602,8 @@ function ExpenseDialog({ expense, onClose }: { expense: Expense | null; onClose:
             <Button
               variant="danger"
               onClick={() => {
-                removeExpense(expense.id)
+                if (archivedPeriodStart) removeArchivedExpense(archivedPeriodStart, expense.id)
+                else removeExpense(expense.id)
                 onClose()
               }}
             >

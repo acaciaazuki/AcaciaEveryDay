@@ -26,6 +26,7 @@
     "delete": "Löschen",
     "add": "Hinzufügen",
     "withCurrency": "{{label}} ({{sym}})",
+    "quickAddShortcut": "Kurzbefehl: Taste N zum Hinzufügen",
     "clear": "Löschen"
   },
   "today": {
@@ -152,6 +153,7 @@
     "all": "Alle",
     "empty": "Keine gespeicherten Orte in dieser Kategorie",
     "openMaps": "↗ Google Maps",
+    "scheduleEvent": "＋ Als Termin planen",
     "edit": "Bearbeiten",
     "form": {
       "newTitle": "Ort speichern",
@@ -185,7 +187,9 @@
       "privacyHintOffline": "Online-Suche ist deaktiviert: es werden keinerlei Suchanfragen gesendet. Nutze Google-Maps-Links / Koordinaten oder die manuelle Eingabe.",
       "parsedLocal": "Daten lokal auf Ihrem Gerät aus Kartenlink / Koordinaten übernommen (keine externe Anfrage)",
       "shortUrlLocal": "Kartenlink lokal gespeichert (keine externe Anfrage). Kurzlinks enthalten keinen Namen – bitte Namen unten eintragen.",
-      "offlineOnlyHint": "Reiner Lokalmodus (Online-Suche aus). Füge eine vollständige Google-Maps-URL / Koordinaten ein oder fülle die Felder unten aus."
+      "offlineOnlyHint": "Reiner Lokalmodus (Online-Suche aus). Füge eine vollständige Google-Maps-URL / Koordinaten ein oder fülle die Felder unten aus.",
+      "duplicateHint": "Dieser Ort ist möglicherweise bereits gespeichert: „{{name}}“ ({{cat}})",
+      "editExisting": "Vorhandene Karte bearbeiten"
     },
     "settings": {
       "title": "Online-Suche für Lieblingsorte",
@@ -366,8 +370,12 @@
       "unit": "Stückpreis",
       "amtHint": "Der Betrag ist optional, so funktioniert es auch als einfache Einkaufsliste. Jeder Artikel kann eine eigene Währung haben; Währungen werden getrennt summiert.",
       "note": "Notiz",
-      "notePlaceholder": "Optional"
+      "notePlaceholder": "Optional",
+      "pastPeriodHint": "Dieses Datum liegt vor dem aktuellen Zeitraum – beim Speichern wird es automatisch unter „{{start}} – {{end}}“ im Jahres-Haushaltsbuch unten eingeordnet und bleibt dort anklickbar bearbeitbar.",
+      "archivedToPastToast": "Im Archiv ({{start}} – {{end}}) gespeichert und unten aufgeklappt"
     },
+    "promptAmountToast": "„{{title}}“ abgehakt – möchtest du gleich den Betrag eintragen?",
+    "promptAmountAction": "Betrag eingeben",
     "archive": {
       "button": "Zeitraum archivieren",
       "nothing": "In diesem Zeitraum gibt es noch nichts zu archivieren",
@@ -382,7 +390,10 @@
       "yearBook": "Haushaltsbuch {{year}}",
       "yearSummary": "Zeiträume: {{periods}} ·",
       "range": "{{start}} – {{end}}",
-      "restore": "In die Liste zurück"
+      "restore": "In die Liste zurück",
+      "searchPlaceholder": "Archiv nach Artikel, Geschäft, Kategorie, Notiz durchsuchen…",
+      "searchEmpty": "Keine passenden archivierten Einträge gefunden",
+      "searchResultTitle": "Archivtreffer ({{count}}) ·"
     },
     "qtyOnly": "Menge {{count}}",
     "budgetOnly": "Der Budgetfortschritt zählt nur Ausgaben in {{sym}}; andere Währungen werden separat aufgeführt, nicht umgerechnet.",
@@ -865,7 +876,12 @@
     "samplePayment": "Kreditkarte",
     "recordExpense": "Ins Haushaltsbuch",
     "recordedBadge": "Gebucht",
-    "recordedToast": "„{{name}}“ ins Haushaltsbuch eingetragen ({{date}})"
+    "recordedToast": "„{{name}}“ ins Haushaltsbuch eingetragen ({{date}})",
+    "missed": {
+      "title": "Kürzlich abgebucht · noch nicht gebucht ({{count}})",
+      "hint": "Abos, deren Zahlungstag in der Zwischenzeit verstrichen ist – mit einem Klick im passenden Zeitraum nachtragen.",
+      "logBtn": "Nachtragen"
+    }
   },
   "inv": {
     "title": "Vorräte & Erinnerungen",

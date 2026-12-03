@@ -112,6 +112,40 @@ export function upcoming(subs: Subscription[], todayISO: string, days: number): 
     .sort((a, b) => a.date.localeCompare(b.date) || a.sub.name.localeCompare(b.sub.name))
 }
 
+export interface MissedCharge {
+  sub: Subscription
+  date: string
+  daysAgo: number
+}
+
+/**
+ * 跨月未開啟 App 時的防漏補記：找出最近 lookbackDays 天內（不含今天）已經過了扣款日、
+ * 但尚未記進購物記帳或歷史歸檔的使用中訂閱扣款，依日期由新到舊排列。
+ */
+export function missedCharges(
+  subs: readonly Subscription[],
+  todayISO: string,
+  shopping: readonly Expense[],
+  archives: readonly Archive[],
+  lookbackDays = 62,
+): MissedCharge[] {
+  if (lookbackDays <= 0) return []
+  const from = addDays(todayISO, -lookbackDays)
+  const yesterday = addDays(todayISO, -1)
+  if (from > yesterday) return []
+  const out: MissedCharge[] = []
+  for (const sub of subs) {
+    if (!isActive(sub) || sub.amount <= 0 || !sub.nextDate || sub.nextDate > yesterday) continue
+    const effectiveFrom = sub.nextDate > from ? sub.nextDate : from
+    for (const date of chargeDates(sub, effectiveFrom, yesterday)) {
+      if (!isSubscriptionLogged(sub.id, date, shopping, archives)) {
+        out.push({ sub, date, daysAgo: daysBetween(date, todayISO) })
+      }
+    }
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date) || a.sub.name.localeCompare(b.sub.name))
+}
+
 /** 訂閱分類映射到記帳分類 */
 const SUB_TO_EXPENSE_CAT: Record<SubCategory, ExpenseCategory> = {
   entertainment: 'leisure',

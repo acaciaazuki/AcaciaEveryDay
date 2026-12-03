@@ -89,7 +89,7 @@ export function TasksPage() {
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <StorageBadge />
-            <Button size="page" onClick={() => setEditing('new')}>
+            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>
               {t('tasks.add')}
             </Button>
           </div>

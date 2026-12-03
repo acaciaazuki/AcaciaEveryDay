@@ -26,6 +26,7 @@
     "delete": "削除",
     "add": "追加",
     "withCurrency": "{{label}}（{{sym}}）",
+    "quickAddShortcut": "ショートカット：N キーで新規追加",
     "clear": "クリア"
   },
   "today": {
@@ -152,6 +153,7 @@
     "all": "すべて",
     "empty": "このカテゴリにはまだ場所がありません",
     "openMaps": "↗ Google マップ",
+    "scheduleEvent": "＋ 予定に入れる",
     "edit": "編集",
     "form": {
       "newTitle": "場所を保存",
@@ -185,7 +187,9 @@
       "privacyHintOffline": "オンライン検索はオフです。通信は一切行われず、Google マップの URL・座標の貼り付け解析または手入力のみを使用します。",
       "parsedLocal": "端末内で地図リンク・座標から情報を反映しました（外部通信なし）",
       "shortUrlLocal": "地図リンクを保存しました（外部通信なし）。短縮 URL には店名・座標が含まれないため、場所名を入力してください。",
-      "offlineOnlyHint": "現在はローカル専用モード（オンライン検索オフ）です。Google マップの完全な URL・座標を貼り付けるか、下の欄に直接入力してください。"
+      "offlineOnlyHint": "現在はローカル専用モード（オンライン検索オフ）です。Google マップの完全な URL・座標を貼り付けるか、下の欄に直接入力してください。",
+      "duplicateHint": "この場所はすでに登録されている可能性があります：「{{name}}」（{{cat}}）",
+      "editExisting": "既存のカードを編集"
     },
     "settings": {
       "title": "お気に入りの場所のオンライン検索",
@@ -366,8 +370,12 @@
       "unit": "単価",
       "amtHint": "金額は任意なので、普通の買い物リストとしても使えます。項目ごとに通貨を選べ、通貨ごとに小計します。",
       "note": "メモ",
-      "notePlaceholder": "任意"
+      "notePlaceholder": "任意",
+      "pastPeriodHint": "今期より前の日付のため、保存すると下の年間家計簿「{{start}} – {{end}}」に自動で分類されます（タップしていつでも編集可能）。",
+      "archivedToPastToast": "過去の家計簿（{{start}} – {{end}}）に記録し、下に展開しました"
     },
+    "promptAmountToast": "「{{title}}」を購入済みにしました — 実際の金額も記録しますか？",
+    "promptAmountAction": "金額を入力",
     "archive": {
       "button": "今期をアーカイブ",
       "nothing": "アーカイブできる記録がありません",
@@ -382,7 +390,10 @@
       "yearBook": "{{year}}年の記録帳",
       "yearSummary": "全{{periods}}期 ·",
       "range": "{{start}} – {{end}}",
-      "restore": "記録リストに戻す"
+      "restore": "記録リストに戻す",
+      "searchPlaceholder": "過去の品名・店名・分類・メモを検索…",
+      "searchEmpty": "一致する過去の記録はありません",
+      "searchResultTitle": "検索結果（{{count}} 件） ·"
     },
     "qtyOnly": "数量 {{count}}",
     "budgetOnly": "予算の進捗は {{sym}} の支出のみ集計します。他の通貨は換算せず別に表示します。",
@@ -865,7 +876,12 @@
     "samplePayment": "クレジットカード",
     "recordExpense": "家計簿に記録",
     "recordedBadge": "記録済み",
-    "recordedToast": "「{{name}}」を家計簿に記録しました（{{date}}）"
+    "recordedToast": "「{{name}}」を家計簿に記録しました（{{date}}）",
+    "missed": {
+      "title": "最近の引き落とし・未記録（{{count}}）",
+      "hint": "アプリを開いていなかった期間に引き落とし日を過ぎたサブスクを、ワンタップで該当期間の家計簿に記録できます。",
+      "logBtn": "家計簿に補記"
+    }
   },
   "inv": {
     "title": "ストック・期限",

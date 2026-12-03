@@ -26,6 +26,7 @@
     "delete": "Delete",
     "add": "Add",
     "withCurrency": "{{label}} ({{sym}})",
+    "quickAddShortcut": "Shortcut: press N to quick-add",
     "clear": "Clear"
   },
   "today": {
@@ -152,6 +153,7 @@
     "all": "All",
     "empty": "No saved places in this category",
     "openMaps": "↗ Google Maps",
+    "scheduleEvent": "＋ Add to calendar",
     "edit": "Edit",
     "form": {
       "newTitle": "Save a place",
@@ -185,7 +187,9 @@
       "privacyHintOffline": "Online search is off: zero search requests are sent. Paste a Google Maps URL / coordinates for local parsing, or fill in the fields manually.",
       "parsedLocal": "Filled from map link / coordinates locally on your device (no external request sent)",
       "shortUrlLocal": "Saved map link locally (no external request sent). Short links don’t contain the place name or coordinates — please enter the name below.",
-      "offlineOnlyHint": "Online search is turned off (local-only mode). Paste a full Google Maps URL / coordinates, or fill in the fields below."
+      "offlineOnlyHint": "Online search is turned off (local-only mode). Paste a full Google Maps URL / coordinates, or fill in the fields below.",
+      "duplicateHint": "This place may already be saved: “{{name}}” ({{cat}})",
+      "editExisting": "Edit existing card"
     },
     "settings": {
       "title": "Online place search",
@@ -366,8 +370,12 @@
       "unit": "Unit price",
       "amtHint": "Amount is optional, so it works as a plain shopping list too. Each item can use its own currency; currencies are subtotaled separately.",
       "note": "Note",
-      "notePlaceholder": "Optional"
+      "notePlaceholder": "Optional",
+      "pastPeriodHint": "This date is earlier than the current period — saving will automatically file it into “{{start}} – {{end}}” in the Yearly Ledger below, where you can tap it anytime to edit.",
+      "archivedToPastToast": "Filed into past ledger ({{start}} – {{end}}) and expanded below"
     },
+    "promptAmountToast": "Marked “{{title}}” bought — want to enter the amount spent?",
+    "promptAmountAction": "Enter amount",
     "archive": {
       "button": "Archive this period",
       "nothing": "Nothing to archive in this period yet",
@@ -382,7 +390,10 @@
       "yearBook": "{{year}} ledger",
       "yearSummary": "{{periods}} periods ·",
       "range": "{{start}} – {{end}}",
-      "restore": "Restore to the list"
+      "restore": "Restore to the list",
+      "searchPlaceholder": "Search archived items, stores, categories, notes…",
+      "searchEmpty": "No archived entries match your search",
+      "searchResultTitle": "Archived matches ({{count}}) ·"
     },
     "qtyOnly": "Qty {{count}}",
     "budgetOnly": "Budget progress counts {{sym}} spending only; other currencies are listed separately, not converted.",
@@ -865,7 +876,12 @@
     "samplePayment": "Credit card",
     "recordExpense": "Log expense",
     "recordedBadge": "Logged",
-    "recordedToast": "Logged \"{{name}}\" to ledger ({{date}})"
+    "recordedToast": "Logged \"{{name}}\" to ledger ({{date}})",
+    "missed": {
+      "title": "Recent past charges not yet logged ({{count}})",
+      "hint": "Subscriptions whose billing date passed while you were away — log them to the matching billing period in one tap.",
+      "logBtn": "Log charge"
+    }
   },
   "inv": {
     "title": "Supplies & reminders",

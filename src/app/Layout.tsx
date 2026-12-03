@@ -74,6 +74,22 @@ function AppShell() {
   useReminderMonitor()
   // 畫面顯示後，閒置時先下載其他頁面的程式，之後切換頁面不用等
   useEffect(() => prefetchPages(), [])
+  // 全站單鍵快捷鍵 N：未聚焦輸入框且沒有開啟對話框時，直接觸發當頁右上角的主新增按鈕（例如記帳頁開「＋ 新增記帳」、最愛地點開「＋ 新增地點」）；設定頁等無當頁新增鈕時開「新增安排」
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return
+      if (e.key !== 'n' && e.key !== 'N') return
+      const target = e.target
+      if (target instanceof HTMLElement && (target.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.closest('[contenteditable="true"]'))) return
+      if (document.querySelector('[role="dialog"]')) return
+      e.preventDefault()
+      const pageAdd = document.querySelector<HTMLButtonElement>('main [data-quick-add]')
+      if (pageAdd && !pageAdd.disabled) pageAdd.click()
+      else setAdding(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const { pathname } = useLocation()
   // 行事曆撐滿視窗高度、最寬 2000px，月曆才放得下較多行程
   const wide = pathname.startsWith('/calendar')

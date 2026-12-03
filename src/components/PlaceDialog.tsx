@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlacesSearchError, searchPlaces } from '../adapters/placesSearch'
 import { PLACE_CATEGORIES, PLACE_CATEGORY_KEYS, type PlaceCategory } from '../core/categories'
-import { buildPlaceNote, detectPlaceCategory, formatOpeningHours, parseGoogleMapsInput, placeName, resultCoords, type PlaceNoteLabels, type PlaceResult } from '../core/places'
+import { buildPlaceNote, detectPlaceCategory, findSimilarPlaces, formatOpeningHours, parseGoogleMapsInput, placeName, resultCoords, type PlaceNoteLabels, type PlaceResult } from '../core/places'
 import { parseCoords } from '../core/reminders'
 import type { Place } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
@@ -18,8 +18,17 @@ const blank: Draft = { name: '', cat: 'restaurant', address: '', hours: '', note
 
 type SearchState = { kind: 'idle' } | { kind: 'loading' } | { kind: 'results'; items: PlaceResult[] } | { kind: 'message'; text: string }
 
-export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: () => void }) {
+export function PlaceDialog({
+  place,
+  onClose,
+  onSwitchToEdit,
+}: {
+  place: Place | null
+  onClose: () => void
+  onSwitchToEdit?: (existing: Place) => void
+}) {
   const { t } = useTranslation()
+  const places = useAppStore((s) => s.places)
   const addPlace = useAppStore((s) => s.addPlace)
   const updatePlace = useAppStore((s) => s.updatePlace)
   const removePlace = useAppStore((s) => s.removePlace)
@@ -34,6 +43,19 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
   const [coordError, setCoordError] = useState('')
   const abortRef = useRef<AbortController | null>(null)
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  const parsedCoordsForDup = coordText.trim() ? parseCoords(coordText) : null
+  const similarPlaces = !place
+    ? findSimilarPlaces(
+        {
+          name: draft.name,
+          address: draft.address,
+          lat: parsedCoordsForDup?.lat ?? draft.lat,
+          lng: parsedCoordsForDup?.lng ?? draft.lng,
+        },
+        places,
+      )
+    : []
+  const firstSimilar = similarPlaces[0]
 
   const labels: PlaceNoteLabels = {
     closedDays: (days) => t('places.note.closedDays', { days }),
@@ -198,6 +220,24 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
         )}
         <Field label={t('places.form.name')} placeholder={t('places.form.namePlaceholder')} value={draft.name} onChange={(e) => set({ name: e.target.value })} />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
+        {firstSimilar && (
+          <div
+            role="status"
+            data-duplicate-place-warning
+            className="-mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-(--radius-control) border border-[color:var(--hc-line-f3e3b0)] bg-weekend px-3 py-2 text-xs leading-relaxed text-[color:var(--hc-text-7a6232)]"
+          >
+            <span>{t('places.form.duplicateHint', { name: firstSimilar.name, cat: t(`placeCat.${firstSimilar.cat}`) })}</span>
+            {onSwitchToEdit && (
+              <button
+                type="button"
+                onClick={() => onSwitchToEdit(firstSimilar)}
+                className="shrink-0 font-bold text-sage-dark underline underline-offset-2 hover:text-ink"
+              >
+                {t('places.form.editExisting')}
+              </button>
+            )}
+          </div>
+        )}
         <Field label={t('places.form.address')} value={draft.address} onChange={(e) => set({ address: e.target.value })} />
         <Field
           label={t('places.form.coords')}

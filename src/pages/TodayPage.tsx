@@ -159,6 +159,9 @@ export function TodayPage() {
         actions={
           <Button
             size="page"
+            data-quick-add
+            aria-keyshortcuts="n"
+            title={t('common.quickAddShortcut')}
             onClick={() => {
               setEditingOccurrence(undefined)
               setEditing('new')

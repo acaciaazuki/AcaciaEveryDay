@@ -83,8 +83,12 @@ interface Actions {
    * ids 指定只處理哪幾筆（null 表示全部逾期的）；回傳處理的筆數
    */
   rescheduleOverdue: (mode: 'today' | 'unscheduled', todayISO: string, ids?: readonly string[] | null) => number
-  addExpense: (input: ExpenseInput) => void
+  addExpense: (input: ExpenseInput) => string
   updateExpense: (id: string, patch: Partial<ExpenseInput>) => void
+  /** 直接修改已歸檔歷史帳本中的單筆記帳（若改了日期跨越週期，會自動移往對應週期或回當期清單） */
+  updateArchivedExpense: (periodStart: string, expenseId: string, patch: Partial<ExpenseInput>) => void
+  /** 直接刪除已歸檔歷史帳本中的單筆記帳（若為分期款會同步退回期數） */
+  removeArchivedExpense: (periodStart: string, expenseId: string) => void
   /** 打勾／取消打勾；對得到庫存用品時會自動補進（或扣回）庫存，回傳庫存變動 */
   toggleExpense: (id: string) => StockChange | undefined
   removeExpense: (id: string) => void
@@ -364,10 +368,73 @@ export const useAppStore = create<AppState>()(
         return after.filter((t, i) => t !== before[i]).length
       },
 
-      addExpense: (input) =>
-        setState((s) => ({ shopping: [{ id: newId(), done: false, ...input }, ...s.shopping], ...touch() })),
+      addExpense: (input) => {
+        const id = newId()
+        setState((s) => ({ shopping: [{ ...input, id, done: false }, ...s.shopping], ...touch() }))
+        return id
+      },
       updateExpense: (id, patch) =>
         setState((s) => ({ shopping: s.shopping.map((x) => (x.id === id ? { ...x, ...patch } : x)), ...touch() })),
+      updateArchivedExpense: (periodStart, expenseId, patch) =>
+        setState((s) => {
+          const arch = s.archives.find((a) => a.start === periodStart)
+          const existing = arch?.expenses.find((e) => e.id === expenseId)
+          if (!arch || !existing) return {}
+          const updated: Expense = { ...existing, ...patch, id: expenseId }
+          const cycleDay = cycleStartDayOf(s.settings)
+          const current = periodOf(toLocalISO(new Date()), cycleDay)
+
+          // 若日期改到本期或未來：移回當期 shopping 清單
+          if (!updated.date || updated.date >= current.start) {
+            const nextArchives = s.archives
+              .map((a) => (a.start === periodStart ? { ...a, expenses: a.expenses.filter((e) => e.id !== expenseId) } : a))
+              .filter((a) => a.expenses.length > 0)
+            return { shopping: [updated, ...s.shopping], archives: nextArchives, ...touch() }
+          }
+
+          const dest = periodOf(updated.date, cycleDay)
+          if (dest.start === periodStart) {
+            return {
+              archives: s.archives.map((a) =>
+                a.start === periodStart ? { ...a, expenses: a.expenses.map((e) => (e.id === expenseId ? updated : e)) } : a,
+              ),
+              ...touch(),
+            }
+          }
+
+          // 日期改到另一個歷史週期：從原歸檔移出並併入目標週期歸檔
+          const map = new Map(
+            s.archives
+              .map((a) => (a.start === periodStart ? { ...a, expenses: a.expenses.filter((e) => e.id !== expenseId) } : a))
+              .filter((a) => a.expenses.length > 0)
+              .map((a) => [a.start, a] as const),
+          )
+          const destArch = map.get(dest.start)
+          map.set(dest.start, {
+            start: dest.start,
+            end: dest.end,
+            archivedAt: destArch?.archivedAt ?? Date.now(),
+            expenses: [...(destArch?.expenses.filter((e) => e.id !== expenseId) ?? []), updated],
+          })
+          return {
+            archives: [...map.values()].sort((a, b) => b.start.localeCompare(a.start)),
+            ...touch(),
+          }
+        }),
+      removeArchivedExpense: (periodStart, expenseId) =>
+        setState((s) => {
+          const arch = s.archives.find((a) => a.start === periodStart)
+          const removed = arch?.expenses.find((e) => e.id === expenseId)
+          if (!arch || !removed) return {}
+          const nextArchives = s.archives
+            .map((a) => (a.start === periodStart ? { ...a, expenses: a.expenses.filter((e) => e.id !== expenseId) } : a))
+            .filter((a) => a.expenses.length > 0)
+          return {
+            archives: nextArchives,
+            ...(removed.recurringId ? { recurring: rollbackInstallment(s.recurring, removed) } : {}),
+            ...touch(),
+          }
+        }),
       toggleExpense: (id) => {
         const { shopping, inventory } = getState()
         const r = toggleShoppingStock(shopping, inventory, id)

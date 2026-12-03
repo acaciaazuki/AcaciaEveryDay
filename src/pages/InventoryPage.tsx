@@ -102,7 +102,7 @@ export function InventoryPage() {
 
   return (
     <>
-      <PageHead title={t('inv.title')} actions={<Button size="page" onClick={() => setEditing('new')}>{t('inv.add')}</Button>} />
+      <PageHead title={t('inv.title')} actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('inv.add')}</Button>} />
 
       {/* A. 狀態總覽 */}
       <section className="mb-5 rounded-(--radius-card) bg-linear-to-br from-mint to-sage-light p-6">
