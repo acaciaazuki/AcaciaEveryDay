@@ -176,7 +176,21 @@
       "coords": "座標（選填，依距離排序用）",
       "coordsPlaceholder": "例如：25.0330, 121.5654",
       "coordsHint": "可貼上 Google 地圖複製的座標，或網址中含 @緯度,經度 的地圖連結。沒有座標的地點在「距離遠近」排序時排在最後。",
-      "coordsInvalid": "看不懂這個座標，請貼上「緯度, 經度」或含座標的地圖連結"
+      "coordsInvalid": "看不懂這個座標，請貼上「緯度, 經度」或含座標的地圖連結",
+      "onlineToggle": "線上搜尋",
+      "localParseLabel": "貼上 Google 地圖網址或座標（純本機解析）",
+      "localParsePlaceholder": "貼上 Google 地圖連結或 25.0330, 121.5654",
+      "localParseBtn": "解析帶入",
+      "privacyHintOnline": "輸入關鍵字搜尋僅傳送字詞查詢公開店家資訊（不含定位與個人資料）；貼上 Google 地圖網址或直接填寫下方欄位則純本機處理、不連線。",
+      "privacyHintOffline": "已關閉線上搜尋：所有資料僅在本機處理、不發出任何查詢連線。可貼上 Google 地圖網址／座標自動拆解，或直接填寫下方欄位。",
+      "parsedLocal": "已在本機從地圖連結／座標帶入資訊（未連線外部服務）",
+      "shortUrlLocal": "已帶入地圖連結（未連線外部服務）；短網址不含店名與座標，請補上地點名稱即可儲存。",
+      "offlineOnlyHint": "目前為純本機模式（已關閉線上搜尋），請貼上 Google 地圖完整網址／座標，或直接填寫下方欄位。"
+    },
+    "settings": {
+      "title": "最愛地點線上搜尋",
+      "help": "新增地點時，輸入店名可查詢公開營業時間與地址（僅傳送關鍵字）；關閉後改為純本機解析 Google 地圖網址／座標與手動填寫，完全不連往地點搜尋服務。",
+      "toggleLabel": "啟用最愛地點線上關鍵字搜尋"
     },
     "note": {
       "closedDays": "公休時間：{{days}}",

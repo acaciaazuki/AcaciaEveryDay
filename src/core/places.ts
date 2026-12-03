@@ -1,4 +1,5 @@
 import { safeExternalUrl } from './safeUrl'
+import { parseCoords, type LatLng } from './reminders'
 import type { PlaceCategory } from './categories'
 
 /** 依名稱與 Google Places types 猜分類（沿用舊版規則） */
@@ -97,3 +98,109 @@ export function buildPlaceNote(p: PlaceResult, cat: PlaceCategory, l: PlaceNoteL
  */
 export const mapsUrl = (p: { url?: string; name: string; address?: string }) =>
   safeExternalUrl(p.url) ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.address ?? ''}`.trim())}`
+
+export type LocalPlaceParseResult =
+  | {
+      kind: 'parsed'
+      name?: string
+      coords?: LatLng
+      url?: string
+    }
+  | {
+      kind: 'shortUrl'
+      url: string
+    }
+
+function isGoogleMapsUrl(u: URL): boolean {
+  const h = u.hostname.toLowerCase()
+  if (h === 'maps.app.goo.gl') return true
+  if ((h === 'goo.gl' || h === 'www.goo.gl') && u.pathname.startsWith('/maps')) return true
+  if (/^(?:www\.|maps\.)?google\.[a-z.]{2,6}$/.test(h)) {
+    return h.startsWith('maps.') || u.pathname.startsWith('/maps')
+  }
+  return false
+}
+
+function decodeSegment(raw: string): string {
+  const plusReplaced = raw.replace(/\+/g, ' ')
+  try {
+    return decodeURIComponent(plusReplaced).trim()
+  } catch {
+    return plusReplaced.trim()
+  }
+}
+
+function cleanCandidateName(s: string | undefined): string | undefined {
+  if (!s) return undefined
+  const t = s.replace(/\s+/g, ' ').trim()
+  if (!t || parseCoords(t) !== null || /^\d+°\d+/.test(t)) return undefined
+  return t.slice(0, 120)
+}
+
+function extractExactCoords(text: string): LatLng | undefined {
+  let lastPin: LatLng | undefined
+  const pinRe = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/g
+  for (let m = pinRe.exec(text); m !== null; m = pinRe.exec(text)) {
+    const lat = Number(m[1])
+    const lng = Number(m[2])
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      lastPin = { lat, lng }
+    }
+  }
+  return lastPin ?? parseCoords(text) ?? undefined
+}
+
+/**
+ * 純本機解析使用者貼上的 Google 地圖網址、分享文字或經緯度座標（零網路連線）：
+ * - 完整 Google Maps 網址（/maps/place/店名/@... 或 ?query=...）：拆出店名、精確地標座標（優先取 !3d!4d）與連結
+ * - 手機 App「分享 → 複製」文字（例如「春水堂創始店 https://maps.app.goo.gl/xxx」）：拆出前綴店名與連結
+ * - 純短網址（maps.app.goo.gl/xxx）：保留連結並回傳 shortUrl，提示補填店名（不把網址當關鍵字送往外部搜尋）
+ * - 純經緯度座標（25.0330, 121.5654）：直接帶入座標
+ * 一般關鍵字（如「小日子」）回傳 null，交由線上搜尋或純本機提示處理。
+ */
+export function parseGoogleMapsInput(rawInput: string): LocalPlaceParseResult | null {
+  const trimmed = rawInput.trim()
+  if (!trimmed) return null
+
+  const urlMatch = /https?:\/\/[^\s<>"]+/.exec(trimmed)
+  if (urlMatch) {
+    const safe = safeExternalUrl(urlMatch[0])
+    if (safe) {
+      const u = new URL(safe)
+      if (isGoogleMapsUrl(u)) {
+        const coords = extractExactCoords(safe)
+        let name: string | undefined
+        const placeSeg = /\/maps\/place\/([^/?#]+)/.exec(u.pathname)
+        if (placeSeg?.[1]) name = cleanCandidateName(decodeSegment(placeSeg[1]))
+        if (!name) {
+          const searchSeg = /\/maps\/search\/([^/?#@]+)/.exec(u.pathname)
+          if (searchSeg?.[1]) name = cleanCandidateName(decodeSegment(searchSeg[1]))
+        }
+        if (!name) {
+          const qParam = u.searchParams.get('query') ?? u.searchParams.get('q')
+          if (qParam) name = cleanCandidateName(qParam.trim())
+        }
+        if (!name) {
+          const beforeUrl = trimmed
+            .slice(0, urlMatch.index)
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean)[0]
+          name = cleanCandidateName(beforeUrl)
+        }
+        if (name || coords) {
+          return { kind: 'parsed', ...(name && { name }), ...(coords && { coords }), url: safe }
+        }
+        return { kind: 'shortUrl', url: safe }
+      }
+    }
+  }
+
+  // 純經緯度字串（不含網址）：直接在本機解析座標，不送出外部搜尋
+  if (!trimmed.includes('://')) {
+    const coords = parseCoords(trimmed)
+    if (coords) return { kind: 'parsed', coords }
+  }
+
+  return null
+}

@@ -176,7 +176,21 @@
       "coords": "Coordinates (optional, for distance sorting)",
       "coordsPlaceholder": "e.g. 40.7580, -73.9855",
       "coordsHint": "Paste coordinates copied from Google Maps, or a map link containing @latitude,longitude. Places without coordinates are listed last when sorting by distance.",
-      "coordsInvalid": "Couldn’t read these coordinates. Paste “latitude, longitude” or a map link that contains them"
+      "coordsInvalid": "Couldn’t read these coordinates. Paste “latitude, longitude” or a map link that contains them",
+      "onlineToggle": "Online search",
+      "localParseLabel": "Paste a Google Maps link or coordinates (parsed locally)",
+      "localParsePlaceholder": "Paste a Google Maps URL or 40.7580, -73.9855",
+      "localParseBtn": "Parse locally",
+      "privacyHintOnline": "Keyword search sends only your query text to look up public business info (never your location or personal data). Pasting a Google Maps URL or filling in fields below runs 100% locally with zero network requests.",
+      "privacyHintOffline": "Online search is off: zero search requests are sent. Paste a Google Maps URL / coordinates for local parsing, or fill in the fields manually.",
+      "parsedLocal": "Filled from map link / coordinates locally on your device (no external request sent)",
+      "shortUrlLocal": "Saved map link locally (no external request sent). Short links don’t contain the place name or coordinates — please enter the name below.",
+      "offlineOnlyHint": "Online search is turned off (local-only mode). Paste a full Google Maps URL / coordinates, or fill in the fields below."
+    },
+    "settings": {
+      "title": "Online place search",
+      "help": "When on, typing a place name looks up public opening hours and addresses (only the search text is sent). Turn off to use 100% local Google Maps URL / coordinate parsing and manual entry with zero connections to the search proxy.",
+      "toggleLabel": "Enable online keyword search when adding places"
     },
     "note": {
       "closedDays": "Closed: {{days}}",

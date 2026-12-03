@@ -151,6 +151,8 @@ interface Actions {
   setMonthlyBudget: (budget: number | null) => void
   /** 預算進度是否只計算已打勾（已購／已結清）的項目 */
   setBudgetOnlyPaid: (onlyPaid: boolean) => void
+  /** 最愛地點新增表單是否啟用線上關鍵字搜尋（false 時退回純本機網址解析與手動輸入） */
+  setPlaceSearchOnline: (online: boolean) => void
   /** 側邊欄某個區塊的自訂順序；傳 null 恢復預設順序 */
   setNavOrder: (section: string, keys: string[] | null) => void
   /** 歸檔記帳：'ended' 把已結束週期的記帳收進年度記帳本，'current' 立即封存本期。回傳歸檔的筆數 */
@@ -526,6 +528,14 @@ export const useAppStore = create<AppState>()(
           const { budgetOnlyPaid: _prev, ...base } = s.settings
           void _prev
           return { settings: onlyPaid ? { ...base, budgetOnlyPaid: true } : base, ...touch() }
+        }),
+      setPlaceSearchOnline: (online) =>
+        setState((s) => {
+          const current = s.settings.placeSearchOnline !== false
+          if (current === online) return {}
+          const { placeSearchOnline: _prev, ...base } = s.settings
+          void _prev
+          return { settings: online ? base : { ...base, placeSearchOnline: false }, ...touch() }
         }),
       setRhythm: (rhythm) =>
         setState((s) => {
