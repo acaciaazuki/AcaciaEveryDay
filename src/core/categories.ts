@@ -70,18 +70,18 @@ export const LEGACY_PLACE_CATEGORY: Record<string, PlaceCategory> = {
  * 後 6 組是新增的低彩度粉彩色，文字色都與背景維持 4.5 以上的對比。
  */
 export const THEME_COLORS = [
-  { bg: '#ffffff', txt: '#263633' },
-  { bg: '#eaf6ef', txt: '#3d876c' },
-  { bg: '#fff8e8', txt: '#b48116' },
-  { bg: '#fff4f1', txt: '#c2583d' },
-  { bg: '#f0f4fb', txt: '#3f67b5' },
-  { bg: '#f3edfa', txt: '#764eba' },
-  { bg: '#f7f1e1', txt: '#7a6232' }, // 奶油米
-  { bg: '#ffe9dc', txt: '#9a4f30' }, // 蜜桃
-  { bg: '#e4f0f7', txt: '#3a6a8a' }, // 天空藍
-  { bg: '#ebe6f6', txt: '#66509a' }, // 薰衣草
-  { bg: '#e6eedc', txt: '#46703a' }, // 抹茶綠
-  { bg: '#f0e6d8', txt: '#7a5a38' }, // 暖沙
+  { key: 'white', bg: '#ffffff', txt: '#263633' },
+  { key: 'mint', bg: '#eaf6ef', txt: '#3d876c' },
+  { key: 'butter', bg: '#fff8e8', txt: '#b48116' },
+  { key: 'blush', bg: '#fff4f1', txt: '#c2583d' },
+  { key: 'mist', bg: '#f0f4fb', txt: '#3f67b5' },
+  { key: 'lilac', bg: '#f3edfa', txt: '#764eba' },
+  { key: 'cream', bg: '#f7f1e1', txt: '#7a6232' }, // 奶油米
+  { key: 'peach', bg: '#ffe9dc', txt: '#9a4f30' }, // 蜜桃
+  { key: 'sky', bg: '#e4f0f7', txt: '#3a6a8a' }, // 天空藍
+  { key: 'lavender', bg: '#ebe6f6', txt: '#66509a' }, // 薰衣草
+  { key: 'matcha', bg: '#e6eedc', txt: '#46703a' }, // 抹茶綠
+  { key: 'sand', bg: '#f0e6d8', txt: '#7a5a38' }, // 暖沙
 ] as const
 
 /** 文字顏色（十種）：中等偏深、低飽和的莫蘭迪色，疊在上面任何一個卡片背景都清楚（對比 ≥ 4.5，測試會檢查） */

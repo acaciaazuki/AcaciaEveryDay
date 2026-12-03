@@ -13,8 +13,8 @@
     "sectionCollect": "集めて整える",
     "mobile": {
       "places": "場所",
-      "tasks": "タスク",
-      "shopping": "家計簿"
+      "tasks": "あとで",
+      "shopping": "買い物"
     },
     "reminders": "忘れ物防止",
     "subscriptions": "サブスク・更新",
@@ -679,6 +679,20 @@
       "olive": "オリーブ",
       "teal": "ティール",
       "caramel": "キャラメル"
+    },
+    "bg": {
+      "white": "ホワイト",
+      "mint": "ミント",
+      "butter": "レモン",
+      "blush": "コーラル",
+      "mist": "ミストブルー",
+      "lilac": "ライラック",
+      "cream": "クリーム",
+      "peach": "ピーチ",
+      "sky": "スカイブルー",
+      "lavender": "ラベンダー",
+      "matcha": "抹茶",
+      "sand": "サンド"
     },
     "palette": {
       "sageMist": "セージの朝霧",

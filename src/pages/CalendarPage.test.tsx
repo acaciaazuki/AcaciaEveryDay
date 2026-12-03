@@ -106,7 +106,7 @@ describe('CalendarPage', () => {
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '看展' } })
     expect(within(dialog).getAllByRole('radio', { name: /^(深灰黑|森林綠|暖棕咖|磚紅|海軍藍|梅紫|灰藍|橄欖棕|青碧|焦糖棕)$/ })).toHaveLength(10)
-    fireEvent.click(within(dialog).getByRole('radio', { name: '#ebe6f6' }))
+    fireEvent.click(within(dialog).getByRole('radio', { name: '薰衣草' }))
     fireEvent.click(within(dialog).getByRole('radio', { name: '磚紅' }))
     expect(within(dialog).getByText('看展', { selector: 'div' })).toHaveStyle({ background: '#ebe6f6', color: '#8f3f3a' })
     fireEvent.click(within(dialog).getByText('儲存'))

@@ -13,8 +13,8 @@
     "sectionCollect": "모으고 정리하기",
     "mobile": {
       "places": "장소",
-      "tasks": "할 일",
-      "shopping": "가계부"
+      "tasks": "나중에",
+      "shopping": "쇼핑"
     },
     "reminders": "깜빡 방지 알림",
     "subscriptions": "구독 및 갱신",
@@ -679,6 +679,20 @@
       "olive": "올리브 브라운",
       "teal": "청록",
       "caramel": "캐러멜 브라운"
+    },
+    "bg": {
+      "white": "화이트",
+      "mint": "민트",
+      "butter": "버터",
+      "blush": "코랄",
+      "mist": "미스트 블루",
+      "lilac": "라일락",
+      "cream": "크림",
+      "peach": "피치",
+      "sky": "스카이 블루",
+      "lavender": "라벤더",
+      "matcha": "말차",
+      "sand": "샌드"
     },
     "palette": {
       "sageMist": "세이지 아침 안개",

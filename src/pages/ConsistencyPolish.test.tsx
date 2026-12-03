@@ -1,0 +1,71 @@
+import 'fake-indexeddb/auto'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { THEME_COLORS } from '../core/categories'
+import { emptyAppData } from '../core/schema'
+import i18n from '../i18n'
+import de from '../i18n/locales/de.json'
+import en from '../i18n/locales/en.json'
+import fr from '../i18n/locales/fr.json'
+import ja from '../i18n/locales/ja.json'
+import ko from '../i18n/locales/ko.json'
+import zhTW from '../i18n/locales/zh-TW.json'
+import { useAppStore } from '../store/useAppStore'
+import { ShoppingPage } from './ShoppingPage'
+
+const LOCALES = { 'zh-TW': zhTW, ja, en, ko, fr, de }
+
+describe('名稱一致與記帳清單細節', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-TW')
+    useAppStore.setState(emptyAppData())
+  })
+
+  it('手機底部導覽的名稱跟側邊欄是同一個詞（可以縮短，但不能換成別的說法）', () => {
+    for (const [lng, d] of Object.entries(LOCALES)) {
+      for (const key of ['places', 'tasks', 'shopping'] as const) {
+        const short = d.nav.mobile[key].toLowerCase()
+        const full = d.nav[key].toLowerCase()
+        expect(full.includes(short), `${lng} nav.mobile.${key}「${short}」應該是「${full}」的一部分`).toBe(true)
+      }
+    }
+  })
+
+  it('每個卡片背景色都有六語色名，不會用色碼當名稱', () => {
+    for (const [lng, d] of Object.entries(LOCALES)) {
+      for (const c of THEME_COLORS) {
+        const name = (d.colors.bg as Record<string, string>)[c.key]
+        expect(name, `${lng} colors.bg.${c.key}`).toBeTruthy()
+        expect(name).not.toMatch(/^#/)
+      }
+    }
+  })
+
+  it('有金額的已付款帳目不劃線；沒金額的打勾項目（購物清單買完）才劃線；沒填商店時不顯示「未指定商店」', () => {
+    const d = '2026-12-04'
+    useAppStore.setState({
+      shopping: [
+        { id: 'a', title: '晚餐', amt: 250, store: '', cat: 'food', date: d, time: '19:00', done: true },
+        { id: 'b', title: '牛奶', amt: 0, store: '全聯', cat: 'food', date: d, time: '', done: true },
+      ],
+    })
+    render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+    const list = screen.getByRole('list', { name: '記帳清單' })
+    expect(within(list).getByText('晚餐')).not.toHaveClass('line-through')
+    expect(within(list).getByText('牛奶')).toHaveClass('line-through')
+    expect(within(list).queryByText(/未指定商店/)).not.toBeInTheDocument()
+    expect(within(list).getByText(/全聯 ·/)).toBeInTheDocument()
+  })
+
+  it('選背景色存的仍是色碼，不會把色名存進資料', async () => {
+    render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
+    const dialog = await screen.findByRole('dialog', { name: '新增購物記帳' })
+    fireEvent.change(within(dialog).getByPlaceholderText('買了什麼？'), { target: { value: '咖啡' } })
+    fireEvent.click(within(dialog).getByRole('radio', { name: '蜜桃' }))
+    fireEvent.click(within(dialog).getByText('儲存'))
+    expect(useAppStore.getState().shopping[0]).toMatchObject({ title: '咖啡', bgColor: '#ffe9dc' })
+    expect(useAppStore.getState().shopping[0]).not.toHaveProperty('key')
+  })
+})
