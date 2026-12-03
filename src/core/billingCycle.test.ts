@@ -91,7 +91,7 @@ describe('任何結算日都成立的性質', () => {
 })
 
 describe('固定支出依自訂結算日帶入', () => {
-  const tpl = (day: number): Recurring => ({ id: 'r', name: '手機月費', cat: 'housing', amount: 499, currency: 'TWD', day, note: '', batchMonths: 3, done: false })
+  const tpl = (day: number): Recurring => ({ id: 'r', name: '手機月費', cat: 'housing', amount: 499, currency: 'TWD', day, note: '', batchMonths: 3, freq: 'monthly', done: false })
 
   it('扣款日一定落在週期內（包含結算日設在月底、2 月沒有那一天的情況）', () => {
     for (const cycle of [1, 10, 25, 29, 31]) {

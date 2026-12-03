@@ -1034,7 +1034,7 @@
     "back": "Retour à l’ajout",
     "dayLabel": "Le {{day}} de chaque mois",
     "done": "Terminé",
-    "searchMeta": "Le {{day}} de chaque mois · {{amount}}",
+    "searchMeta": "{{schedule}} · {{amount}}",
     "form": {
       "newTitle": "Nouveau frais fixe",
       "editTitle": "Modifier le frais fixe",
@@ -1053,23 +1053,45 @@
       "done": "Terminé (masqué lors de l’ajout)",
       "paid": "Payé jusqu’à l’échéance n°",
       "batchMonths": "Mois à ajouter à la fois",
-      "batchHint": "Lors de l’ajout des frais fixes, crée ce nombre de mois consécutifs à partir de cette période (1–{{max}}). Les mois déjà ajoutés sont ignorés.",
+      "batchHint": "Lors de l’ajout des frais fixes, couvre ce nombre de mois à partir de cette période (1–{{max}}) ; chaque paiement de cet intervalle crée une dépense. Les paiements déjà ajoutés sont ignorés.",
       "batchInvalid": "Le nombre de mois doit être un entier de 1 à {{max}}",
       "totalInvalid": "Le nombre total d’échéances doit être un entier d’au moins 1",
       "paidInvalid": "Les échéances payées doivent être comprises entre 0 et le total",
       "paidOffHint": "Entièrement payé. Sera marqué comme terminé à l’enregistrement",
-      "leftHint": "{{count}} restante(s)"
+      "leftHint": "{{count}} restante(s)",
+      "freq": "Fréquence de paiement",
+      "start": "Date du premier paiement",
+      "startHint": "Se répète à partir de cette date : même jour de la semaine pour les fréquences hebdomadaires, sinon même jour du mois (ou le dernier jour des mois plus courts).",
+      "startInvalid": "Choisissez la date du premier paiement"
     },
     "addedBatch": "Tous ces mois ont été ajoutés",
-    "dueMany": "{{count}} mois : échéances {{dates}}",
+    "dueMany": "{{count}} paiements : échéances {{dates}}",
     "progress": "Échéance {{paid}} / {{total}}",
     "batchPill": "{{count}} mois à la fois",
     "willAddOne": "Ajoute l’échéance {{n}}",
     "willAddRange": "Ajoute les échéances {{from}}–{{to}}",
     "willFinish": "Dernière échéance",
-    "amountEach": "Chaque mois",
+    "amountEach": "Par paiement",
     "paidOff": "Remboursé",
-    "completed": "« {{name}} » a atteint sa dernière échéance et est marqué comme terminé."
+    "completed": "« {{name}} » a atteint sa dernière échéance et est marqué comme terminé.",
+    "notDue": "Aucun paiement sur cet intervalle (prochain : {{date}})",
+    "freq": {
+      "weekly": "Chaque semaine",
+      "biweekly": "Toutes les 2 semaines",
+      "monthly": "Chaque mois",
+      "bimonthly": "Tous les 2 mois",
+      "quarterly": "Chaque trimestre",
+      "semiannual": "Tous les 6 mois",
+      "yearly": "Chaque année"
+    },
+    "schedule": {
+      "weekly": "Chaque {{weekday}}",
+      "biweekly": "Un {{weekday}} sur deux",
+      "bimonthly": "Tous les 2 mois, le {{day}}",
+      "quarterly": "Chaque trimestre, le {{day}}",
+      "semiannual": "Tous les 6 mois, le {{day}}",
+      "yearly": "Chaque année, le {{date}}"
+    }
   },
   "privacy": {
     "link": "Politique de confidentialité",

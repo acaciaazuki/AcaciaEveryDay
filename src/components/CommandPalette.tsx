@@ -12,6 +12,7 @@ import { SEARCH_SCOPES, excerpt, searchAll, splitHighlight, tokenize, type Searc
 import { invCatLabel } from '../hooks/useInvCategories'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
+import { scheduleText } from '../core/recurringText'
 
 const RECENT_KEY = 'acacia_recent_search'
 const RECENT_MAX = 8
@@ -95,7 +96,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
       subCat: (c) => t(`subs.cat.${c}`),
       invCat: (c) => invCatLabel(c, invCats, t),
       invMeta: (x) => t('inv.searchMeta', { count: x.stock, unit: x.unit || t('inv.defaultUnit') }),
-      recurringMeta: (x) => t('recurring.searchMeta', { day: x.day, amount: formatMoney(x.amount, lng, x.currency) }),
+      recurringMeta: (x) => t('recurring.searchMeta', { schedule: scheduleText(x, t, lng), amount: formatMoney(x.amount, lng, x.currency) }),
     }),
     // eslint 無法追 t 的穩定性；語系變了就重算
     [invCats, lng, currency, t],

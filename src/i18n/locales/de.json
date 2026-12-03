@@ -1034,7 +1034,7 @@
     "back": "Zurück zum Hinzufügen",
     "dayLabel": "Monatlich am {{day}}.",
     "done": "Fertig",
-    "searchMeta": "Monatlich am {{day}}. · {{amount}}",
+    "searchMeta": "{{schedule}} · {{amount}}",
     "form": {
       "newTitle": "Neue Fixkosten",
       "editTitle": "Fixkosten bearbeiten",
@@ -1053,23 +1053,45 @@
       "done": "Erledigt (beim Hinzufügen ausgeblendet)",
       "paid": "Bezahlt bis Rate Nr.",
       "batchMonths": "Monate pro Hinzufügen",
-      "batchHint": "Beim Hinzufügen von Fixkosten werden ab diesem Zeitraum so viele Monate am Stück angelegt (1–{{max}}). Bereits hinzugefügte Monate werden übersprungen.",
+      "batchHint": "Beim Hinzufügen von Fixkosten werden ab diesem Zeitraum so viele Monate abgedeckt (1–{{max}}); jede Zahlung darin wird ein Eintrag. Bereits hinzugefügte Zahlungen werden übersprungen.",
       "batchInvalid": "Monate müssen eine ganze Zahl von 1 bis {{max}} sein",
       "totalInvalid": "Die Anzahl Raten muss eine ganze Zahl von mindestens 1 sein",
       "paidInvalid": "Bezahlte Raten müssen zwischen 0 und der Gesamtzahl liegen",
       "paidOffHint": "Vollständig bezahlt. Wird beim Speichern als erledigt markiert",
-      "leftHint": "Noch offen: {{count}}"
+      "leftHint": "Noch offen: {{count}}",
+      "freq": "Zahlungsrhythmus",
+      "start": "Erste Zahlung am",
+      "startHint": "Wiederholt sich ab diesem Datum: wöchentlich bzw. alle 2 Wochen am gleichen Wochentag, sonst am gleichen Tag im Monat (in kürzeren Monaten am Monatsletzten).",
+      "startInvalid": "Bitte das Datum der ersten Zahlung wählen"
     },
     "addedBatch": "Alle diese Monate hinzugefügt",
-    "dueMany": "Monate: {{count}} · fällig am {{dates}}",
+    "dueMany": "Zahlungen: {{count}} · fällig am {{dates}}",
     "progress": "Rate {{paid}} / {{total}}",
     "batchPill": "{{count}} Mon. auf einmal",
     "willAddOne": "Fügt Rate {{n}} hinzu",
     "willAddRange": "Fügt Raten {{from}}–{{to}} hinzu",
     "willFinish": "Letzte Rate",
-    "amountEach": "Pro Monat",
+    "amountEach": "Pro Zahlung",
     "paidOff": "Abbezahlt",
-    "completed": "„{{name}}“ hat die letzte Rate erreicht und ist als erledigt markiert."
+    "completed": "„{{name}}“ hat die letzte Rate erreicht und ist als erledigt markiert.",
+    "notDue": "Keine Zahlung in diesem Zeitraum (nächste: {{date}})",
+    "freq": {
+      "weekly": "Wöchentlich",
+      "biweekly": "Alle 2 Wochen",
+      "monthly": "Monatlich",
+      "bimonthly": "Alle 2 Monate",
+      "quarterly": "Vierteljährlich",
+      "semiannual": "Halbjährlich",
+      "yearly": "Jährlich"
+    },
+    "schedule": {
+      "weekly": "Jeden {{weekday}}",
+      "biweekly": "Jeden zweiten {{weekday}}",
+      "bimonthly": "Alle 2 Monate am {{day}}.",
+      "quarterly": "Vierteljährlich am {{day}}.",
+      "semiannual": "Halbjährlich am {{day}}.",
+      "yearly": "Jährlich am {{date}}"
+    }
   },
   "privacy": {
     "link": "Datenschutzerklärung",

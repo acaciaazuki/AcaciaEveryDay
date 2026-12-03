@@ -1034,7 +1034,7 @@
     "back": "まとめて追加に戻る",
     "dayLabel": "毎月 {{day}} 日",
     "done": "完了",
-    "searchMeta": "毎月 {{day}} 日 · {{amount}}",
+    "searchMeta": "{{schedule}} · {{amount}}",
     "form": {
       "newTitle": "固定費を追加",
       "editTitle": "固定費を編集",
@@ -1053,23 +1053,45 @@
       "done": "完了（まとめて追加に表示しない）",
       "paid": "何回目まで支払い済み",
       "batchMonths": "一度に追加する月数",
-      "batchHint": "まとめて追加するとき、今期から何か月分を続けて作成するか（1–{{max}}）。追加済みの月はスキップします。",
+      "batchHint": "まとめて追加するとき、今期から何か月分をカバーするか（1–{{max}}）。その期間内の引き落としごとに1件ずつ作成します。追加済みのものはスキップします。",
       "batchInvalid": "月数は 1〜{{max}} の整数で入力してください",
       "totalInvalid": "支払回数は 1 以上の整数で入力してください",
       "paidInvalid": "支払済みの回数は 0〜支払回数の範囲で入力してください",
       "paidOffHint": "すべて支払い済みです。保存すると完了になります",
-      "leftHint": "残り {{count}} 回"
+      "leftHint": "残り {{count}} 回",
+      "freq": "引き落とし頻度",
+      "start": "初回引き落とし日",
+      "startHint": "この日から頻度に合わせて繰り返します。毎週・隔週は同じ曜日、月単位は毎回同じ日付で、その月にない日付は月末になります。",
+      "startInvalid": "初回引き落とし日を選んでください"
     },
     "addedBatch": "対象の月はすべて追加済み",
-    "dueMany": "{{count}} か月分：{{dates}} 引き落とし",
+    "dueMany": "{{count}} 件：{{dates}} 引き落とし",
     "progress": "{{paid}} / {{total}} 回目",
     "batchPill": "一度に {{count}} か月",
     "willAddOne": "今回 {{n}} 回目",
     "willAddRange": "今回 {{from}}–{{to}} 回目",
     "willFinish": "最終回まで支払い",
-    "amountEach": "毎月の金額",
+    "amountEach": "1回あたりの金額",
     "paidOff": "支払い完了",
-    "completed": "「{{name}}」は最終回まで支払ったため、完了にしました。"
+    "completed": "「{{name}}」は最終回まで支払ったため、完了にしました。",
+    "notDue": "今回の範囲に引き落としはありません（次回 {{date}}）",
+    "freq": {
+      "weekly": "毎週",
+      "biweekly": "隔週",
+      "monthly": "毎月",
+      "bimonthly": "2か月ごと",
+      "quarterly": "四半期ごと",
+      "semiannual": "半年ごと",
+      "yearly": "毎年"
+    },
+    "schedule": {
+      "weekly": "毎週{{weekday}}",
+      "biweekly": "隔週{{weekday}}",
+      "bimonthly": "2か月ごと {{day}} 日",
+      "quarterly": "四半期ごと {{day}} 日",
+      "semiannual": "半年ごと {{day}} 日",
+      "yearly": "毎年 {{date}}"
+    }
   },
   "privacy": {
     "link": "プライバシーポリシー",

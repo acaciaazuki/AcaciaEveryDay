@@ -1034,7 +1034,7 @@
     "back": "Back to adding",
     "dayLabel": "Day {{day}} monthly",
     "done": "Done",
-    "searchMeta": "Day {{day}} monthly · {{amount}}",
+    "searchMeta": "{{schedule}} · {{amount}}",
     "form": {
       "newTitle": "New fixed cost",
       "editTitle": "Edit fixed cost",
@@ -1053,23 +1053,45 @@
       "done": "Done (hidden from adding)",
       "paid": "Paid through payment #",
       "batchMonths": "Months to add at a time",
-      "batchHint": "When adding fixed costs, create this many months in a row starting this period (1–{{max}}). Months already added are skipped.",
+      "batchHint": "When adding fixed costs, cover this many months starting this period (1–{{max}}); each payment in that range becomes one entry. Payments already added are skipped.",
       "batchInvalid": "Months must be a whole number from 1 to {{max}}",
       "totalInvalid": "Total payments must be a whole number of at least 1",
       "paidInvalid": "Paid payments must be between 0 and the total",
       "paidOffHint": "Fully paid. It will be marked done when saved",
-      "leftHint": "{{count}} left"
+      "leftHint": "{{count}} left",
+      "freq": "Payment frequency",
+      "start": "First payment date",
+      "startHint": "Repeats from this date: weekly and every-2-weeks use the same weekday; month-based frequencies use the same day, or the last day of shorter months.",
+      "startInvalid": "Please choose the first payment date"
     },
     "addedBatch": "All those months added",
-    "dueMany": "{{count}} months: due {{dates}}",
+    "dueMany": "{{count}} payments: due {{dates}}",
     "progress": "Payment {{paid}} / {{total}}",
     "batchPill": "{{count}} months at a time",
     "willAddOne": "Adds payment {{n}}",
     "willAddRange": "Adds payments {{from}}–{{to}}",
     "willFinish": "Final payment",
-    "amountEach": "Each month",
+    "amountEach": "Per payment",
     "paidOff": "Paid off",
-    "completed": "“{{name}}” reached its final payment and is marked done."
+    "completed": "“{{name}}” reached its final payment and is marked done.",
+    "notDue": "No payment in this range (next: {{date}})",
+    "freq": {
+      "weekly": "Weekly",
+      "biweekly": "Every 2 weeks",
+      "monthly": "Monthly",
+      "bimonthly": "Every 2 months",
+      "quarterly": "Quarterly",
+      "semiannual": "Every 6 months",
+      "yearly": "Yearly"
+    },
+    "schedule": {
+      "weekly": "Every {{weekday}}",
+      "biweekly": "Every other {{weekday}}",
+      "bimonthly": "Every 2 months on day {{day}}",
+      "quarterly": "Quarterly on day {{day}}",
+      "semiannual": "Every 6 months on day {{day}}",
+      "yearly": "Yearly on {{date}}"
+    }
   },
   "privacy": {
     "link": "Privacy policy",

@@ -8,7 +8,7 @@ import { emptyAppData, SCHEMA_VERSION, type Recurring } from './schema'
 import { useAppStore } from '../store/useAppStore'
 
 const period = { start: '2026-11-10', end: '2026-12-09' }
-const tpl = (id: string, patch: Partial<Recurring> = {}): Recurring => ({ id, name: id, cat: 'housing', amount: 1000, currency: 'TWD', day: 10, batchMonths: 1, note: '', done: false, ...patch })
+const tpl = (id: string, patch: Partial<Recurring> = {}): Recurring => ({ id, name: id, cat: 'housing', amount: 1000, currency: 'TWD', day: 10, batchMonths: 1, freq: 'monthly', note: '', done: false, ...patch })
 
 describe('固定支出：扣款日落在本期', () => {
   it('10 日以後在週期開始的月份，1–9 日在下個月', () => {
@@ -88,7 +88,7 @@ describe('固定支出：資料', () => {
 
   it('store：帶入、防重複、匯出包含範本、刪除帶入的分期會退回期數', () => {
     const s = useAppStore.getState()
-    s.addRecurring({ name: '信貸', cat: 'loan', amount: 5000, currency: 'TWD', day: 15, note: '', installments: { total: 12, next: 1 }, batchMonths: 1, done: false })
+    s.addRecurring({ name: '信貸', cat: 'loan', amount: 5000, currency: 'TWD', day: 15, note: '', installments: { total: 12, next: 1 }, batchMonths: 1, freq: 'monthly', done: false })
     const id = useAppStore.getState().recurring[0]!.id
     expect(s.importRecurring([{ id, amount: 5000, note: '' }], '2026-11-22').count).toBe(1)
     expect(s.importRecurring([{ id, amount: 5000, note: '' }], '2026-11-22').count).toBe(0)
@@ -105,7 +105,7 @@ describe('固定支出：資料', () => {
   it('舊範本沒有 batchMonths 時補成 1 個月，分期資料不變', () => {
     const old = { ...emptyAppData(), recurring: [{ id: 'r', name: '舊分期', cat: 'loan', amount: 100, currency: 'TWD', day: 5, note: '', installments: { total: 6, next: 3 }, done: false }] } as Record<string, unknown>
     const d = migrate(old)
-    expect(d.recurring[0]).toMatchObject({ batchMonths: 1, installments: { total: 6, next: 3 } })
+    expect(d.recurring[0]).toMatchObject({ batchMonths: 1, freq: 'monthly', installments: { total: 6, next: 3 } })
     expect(progressOf(d.recurring[0]!)).toEqual({ paid: 2, total: 6 })
   })
 })
@@ -146,7 +146,7 @@ describe('固定支出：一次批次加好幾個月', () => {
   })
 
   it('分期：已付到第 2 期、一次加 3 個月 → 產生第 3、4、5 期，進度更新為第 5 / 6 期', () => {
-    const card = tpl('card', { batchMonths: 3, installments: { total: 6, next: 3 } })
+    const card = tpl('card', { batchMonths: 3, freq: 'monthly', installments: { total: 6, next: 3 } })
     expect(progressOf(card)).toEqual({ paid: 2, total: 6 })
     const r = buildImports([card], [{ id: 'card', amount: 1000, note: '' }], period, new Set())
     expect(r.expenses.map((e) => [e.title, e.installment])).toEqual([
@@ -160,7 +160,7 @@ describe('固定支出：一次批次加好幾個月', () => {
   })
 
   it('分期：超過總期數就不再產生，付完最後一期標記完成並回報', () => {
-    const card = tpl('card', { batchMonths: 3, installments: { total: 6, next: 5 } })
+    const card = tpl('card', { batchMonths: 3, freq: 'monthly', installments: { total: 6, next: 5 } })
     const r = buildImports([card], [{ id: 'card', amount: 1000, note: '' }], period, new Set())
     expect(r.expenses.map((e) => e.installment)).toEqual([5, 6])
     expect(r.templates[0]).toMatchObject({ installments: { next: 7 }, done: true })
@@ -171,7 +171,7 @@ describe('固定支出：一次批次加好幾個月', () => {
   })
 
   it('分期遇到已加入的月份：期數照順序接下去，不跳號', () => {
-    const card = tpl('card', { batchMonths: 3, installments: { total: 12, next: 4 } })
+    const card = tpl('card', { batchMonths: 3, freq: 'monthly', installments: { total: 12, next: 4 } })
     const r = buildImports([card], [{ id: 'card', amount: 1, note: '' }], period, new Set([importKey('card', period.start)]))
     expect(r.expenses.map((e) => [e.recurringPeriod, e.installment])).toEqual([
       ['2026-12-10', 4],
@@ -183,7 +183,7 @@ describe('固定支出：一次批次加好幾個月', () => {
   it('store：多月份帶入一次寫入，完成的名稱回傳給畫面提示', () => {
     useAppStore.setState(emptyAppData())
     const s = useAppStore.getState()
-    s.addRecurring({ name: '手機分期', cat: 'loan', amount: 500, currency: 'TWD', day: 15, note: '', batchMonths: 3, installments: { total: 3, next: 2 }, done: false })
+    s.addRecurring({ name: '手機分期', cat: 'loan', amount: 500, currency: 'TWD', day: 15, note: '', batchMonths: 3, freq: 'monthly', installments: { total: 3, next: 2 }, done: false })
     const id = useAppStore.getState().recurring[0]!.id
     expect(s.importRecurring([{ id, amount: 500, note: '' }], '2026-11-22')).toEqual({ count: 2, completed: ['手機分期'], later: 1 })
     const st = useAppStore.getState()
