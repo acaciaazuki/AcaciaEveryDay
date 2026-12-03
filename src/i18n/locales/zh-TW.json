@@ -1034,7 +1034,7 @@
     "back": "返回批次加入",
     "dayLabel": "每月 {{day}} 日",
     "done": "已完成",
-    "searchMeta": "每月 {{day}} 日 · {{amount}}",
+    "searchMeta": "{{schedule}} · {{amount}}",
     "form": {
       "newTitle": "新增固定支出",
       "editTitle": "編輯固定支出",
@@ -1053,23 +1053,45 @@
       "done": "已完成（不會出現在批次加入）",
       "paid": "已付到第幾期",
       "batchMonths": "一次批次加幾個月",
-      "batchHint": "批次加入時從本期起連續產生幾個月的紀錄（1–{{max}}）。已加入過的月份會略過。",
+      "batchHint": "批次加入時從本期起涵蓋幾個月（1–{{max}}），這段期間內的每一次扣款都會各產生一筆紀錄。已加入過的會略過。",
       "batchInvalid": "批次月數請填 1 到 {{max}} 的整數",
       "totalInvalid": "共分幾期請填 1 以上的整數",
       "paidInvalid": "已付到第幾期要介於 0 到共分幾期之間",
       "paidOffHint": "已全部付清，儲存後會標記為已完成",
-      "leftHint": "還有 {{count}} 期"
+      "leftHint": "還有 {{count}} 期",
+      "freq": "扣款頻率",
+      "start": "首次扣款日",
+      "startHint": "從這天起依頻率重複：每週、隔週是同一個星期幾；以月計算的每次同一天，該月沒有這一天時記在月底。",
+      "startInvalid": "請選擇首次扣款日"
     },
     "addedBatch": "這幾個月都已加入",
-    "dueMany": "加入 {{count}} 個月：{{dates}} 扣款",
+    "dueMany": "加入 {{count}} 筆：{{dates}} 扣款",
     "progress": "第 {{paid}} / {{total}} 期",
     "batchPill": "一次 {{count}} 個月",
     "willAddOne": "本次第 {{n}} 期",
     "willAddRange": "本次第 {{from}}–{{to}} 期",
     "willFinish": "付完最後一期",
-    "amountEach": "每月金額",
+    "amountEach": "每次金額",
     "paidOff": "已付清",
-    "completed": "「{{name}}」已付完最後一期，已標記完成。"
+    "completed": "「{{name}}」已付完最後一期，已標記完成。",
+    "notDue": "這次範圍內沒有扣款，下次 {{date}}",
+    "freq": {
+      "weekly": "每週",
+      "biweekly": "隔週",
+      "monthly": "每月",
+      "bimonthly": "每兩個月",
+      "quarterly": "每季",
+      "semiannual": "每半年",
+      "yearly": "每年"
+    },
+    "schedule": {
+      "weekly": "每{{weekday}}",
+      "biweekly": "隔週{{weekday}}",
+      "bimonthly": "每兩個月 {{day}} 日",
+      "quarterly": "每季 {{day}} 日",
+      "semiannual": "每半年 {{day}} 日",
+      "yearly": "每年 {{date}}"
+    }
   },
   "privacy": {
     "link": "隱私權政策",

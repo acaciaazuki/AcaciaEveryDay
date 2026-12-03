@@ -1,6 +1,7 @@
+import { periodOf } from './archive'
 import { toLocalISO } from './date'
 import { normalizeCycleDay, shiftPeriod, type BillingPeriod } from './expenses'
-import { newId, type Archive, type Expense, type Recurring } from './schema'
+import { newId, type Archive, type Expense, type Recurring, type RecurringFreq } from './schema'
 
 /** 一次批次最多加幾個月 */
 export const BATCH_MONTHS_MAX = 12
@@ -69,18 +70,90 @@ export interface PlannedMonth {
   installment?: number
 }
 
+/** 以月計算的頻率：隔幾個月扣一次 */
+const MONTH_STEP: Partial<Record<RecurringFreq, number>> = { bimonthly: 2, quarterly: 3, semiannual: 6, yearly: 12 }
+/** 以週計算的頻率：隔幾天扣一次 */
+const DAY_STEP: Partial<Record<RecurringFreq, number>> = { weekly: 7, biweekly: 14 }
+
+const parseISO = (iso: string) => new Date(`${iso}T00:00`)
+const addDaysISO = (iso: string, n: number) => {
+  const d = parseISO(iso)
+  d.setDate(d.getDate() + n)
+  return toLocalISO(d)
+}
+/** 某年某月（月份可超出 0–11）的第 day 天；那個月沒有這一天時用月底 */
+const monthDay = (y: number, m: number, day: number) => toLocalISO(new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate())))
+
+/** 實際使用的頻率：每月以外的頻率沒有有效的首次扣款日時，當作每月（用 day）計算 */
+export const freqOf = (r: Pick<Recurring, 'freq' | 'start'>): RecurringFreq => (r.freq && r.freq !== 'monthly' && r.start ? r.freq : 'monthly')
+
 /**
- * 這個範本這次批次會產生哪些月份：從 period 起連續 batchMonths 個週期，
- * 略過已加入的月份；分期款從 next 起依序編號，超過總期數就不再產生。
+ * 每月以外的頻率：從首次扣款日起，落在 from–to（含）之間的每一次扣款日。
+ * 每週／隔週同一個星期幾；以月計算的是同一天，該月沒有那天時用月底（下一次仍回到原本那一天）。
+ */
+export function occurrencesBetween(r: Pick<Recurring, 'freq' | 'start'>, from: string, to: string): string[] {
+  const freq = freqOf(r)
+  const start = r.start!
+  const out: string[] = []
+  const days = DAY_STEP[freq]
+  if (days) {
+    const gap = Math.round((parseISO(from).getTime() - parseISO(start).getTime()) / 86_400_000)
+    let date = addDaysISO(start, Math.max(0, Math.ceil(gap / days)) * days)
+    while (date <= to) {
+      if (date >= from) out.push(date)
+      date = addDaysISO(date, days)
+    }
+    return out
+  }
+  const months = MONTH_STEP[freq]
+  if (!months) return out
+  const [y, m, d] = start.split('-').map(Number) as [number, number, number]
+  // 最多算 100 年，避免首次扣款日填得很遠時跑不完
+  for (let k = 0; k < 1200; k++) {
+    const date = monthDay(y, m - 1 + k * months, d)
+    if (date > to) break
+    if (date >= from) out.push(date)
+  }
+  return out
+}
+
+/** after 之後（不含）的下一次扣款日；已完成或算不出來時回傳 null */
+export function nextDueAfter(r: Recurring, after: string, cycleStartDay: number): string | null {
+  if (r.done) return null
+  if (freqOf(r) === 'monthly') {
+    let p = periodOf(addDaysISO(after, 1), cycleStartDay)
+    for (let k = 0; k < 3; k++, p = shiftPeriod(p, 1)) {
+      const date = dueDateInPeriod(r.day, p)
+      if (date > after) return date
+    }
+    return null
+  }
+  const years = freqOf(r) === 'yearly' ? 2 : 1
+  return occurrencesBetween(r, addDaysISO(after, 1), addDaysISO(after, 366 * years))[0] ?? null
+}
+
+/** 這次批次涵蓋的日期範圍：從本期起連續 batchMonths 個週期 */
+export const batchWindow = (r: Pick<Recurring, 'batchMonths'>, period: BillingPeriod) => ({ from: period.start, to: shiftPeriod(period, batchMonthsOf(r) - 1).end })
+
+/** 這次批次範圍內的所有扣款（不管有沒有加入過）：每月是每個週期一次，其他頻率依首次扣款日推算 */
+export function dueInBatch(r: Recurring, period: BillingPeriod): { period: BillingPeriod; date: string }[] {
+  if (freqOf(r) === 'monthly') return Array.from({ length: batchMonthsOf(r) }, (_, k) => shiftPeriod(period, k)).map((p) => ({ period: p, date: dueDateInPeriod(r.day, p) }))
+  const { from, to } = batchWindow(r, period)
+  const cycleDay = normalizeCycleDay(period.day)
+  return occurrencesBetween(r, from, to).map((date) => ({ period: periodOf(date, cycleDay), date }))
+}
+
+/**
+ * 這個範本這次批次會產生哪些扣款：從本期起涵蓋 batchMonths 個週期，期間內的每一次扣款各一筆，
+ * 略過已加入的（每月：同一個週期或同一個扣款日；其他頻率：同一個扣款日）；分期款從 next 起依序編號，超過總期數就不再產生。
  */
 export function planImport(r: Recurring, period: BillingPeriod, already: Set<string>): PlannedMonth[] {
   if (r.done) return []
   const inst = r.installments
+  const monthly = freqOf(r) === 'monthly'
   const out: PlannedMonth[] = []
-  for (let k = 0; k < batchMonthsOf(r); k++) {
-    const p = shiftPeriod(period, k)
-    const date = dueDateInPeriod(r.day, p)
-    if (already.has(importKey(r.id, p.start)) || already.has(importDateKey(r.id, date))) continue
+  for (const { period: p, date } of dueInBatch(r, period)) {
+    if ((monthly && already.has(importKey(r.id, p.start))) || already.has(importDateKey(r.id, date))) continue
     const installment = inst ? inst.next + out.length : undefined
     if (inst && installment! > inst.total) break
     out.push({ period: p, date, installment })

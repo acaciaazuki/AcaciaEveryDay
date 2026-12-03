@@ -1034,7 +1034,7 @@
     "back": "일괄 추가로 돌아가기",
     "dayLabel": "매월 {{day}}일",
     "done": "완료",
-    "searchMeta": "매월 {{day}}일 · {{amount}}",
+    "searchMeta": "{{schedule}} · {{amount}}",
     "form": {
       "newTitle": "고정 지출 추가",
       "editTitle": "고정 지출 편집",
@@ -1053,23 +1053,45 @@
       "done": "완료 (일괄 추가에 표시되지 않음)",
       "paid": "납부한 회차",
       "batchMonths": "한 번에 추가할 개월 수",
-      "batchHint": "일괄 추가 시 이번 기간부터 연속으로 몇 개월치 기록을 생성할지 정해요 (1–{{max}}). 이미 추가된 달은 건너뛰어요.",
+      "batchHint": "일괄 추가 시 이번 기간부터 몇 개월을 포함할지 정해요 (1–{{max}}). 그 기간의 결제마다 기록이 하나씩 생성되고, 이미 추가된 결제는 건너뛰어요.",
       "batchInvalid": "개월 수는 1부터 {{max}} 사이의 정수로 입력해 주세요",
       "totalInvalid": "총 할부 횟수는 1 이상의 정수로 입력해 주세요",
       "paidInvalid": "납부한 회차는 0부터 총 할부 횟수 사이여야 해요",
       "paidOffHint": "모두 납부했어요. 저장하면 완료로 표시돼요",
-      "leftHint": "{{count}}회 남음"
+      "leftHint": "{{count}}회 남음",
+      "freq": "결제 주기",
+      "start": "첫 결제일",
+      "startHint": "이 날부터 주기에 따라 반복합니다. 매주·격주는 같은 요일, 월 단위는 매번 같은 날짜이며 그 달에 없는 날짜는 말일로 기록해요.",
+      "startInvalid": "첫 결제일을 선택해 주세요"
     },
     "addedBatch": "이 기간의 달은 모두 추가됨",
-    "dueMany": "{{count}}개월 추가: {{dates}} 결제",
+    "dueMany": "{{count}}건 추가: {{dates}} 결제",
     "progress": "{{paid}} / {{total}}회차",
     "batchPill": "한 번에 {{count}}개월",
     "willAddOne": "이번에 {{n}}회차",
     "willAddRange": "이번에 {{from}}–{{to}}회차",
     "willFinish": "마지막 회차 납부",
-    "amountEach": "월 금액",
+    "amountEach": "회당 금액",
     "paidOff": "완납",
-    "completed": "'{{name}}'의 마지막 회차를 납부해 완료로 표시했어요."
+    "completed": "'{{name}}'의 마지막 회차를 납부해 완료로 표시했어요.",
+    "notDue": "이번 범위에는 결제가 없어요 (다음 {{date}})",
+    "freq": {
+      "weekly": "매주",
+      "biweekly": "격주",
+      "monthly": "매월",
+      "bimonthly": "2개월마다",
+      "quarterly": "분기마다",
+      "semiannual": "6개월마다",
+      "yearly": "매년"
+    },
+    "schedule": {
+      "weekly": "매주 {{weekday}}",
+      "biweekly": "격주 {{weekday}}",
+      "bimonthly": "2개월마다 {{day}}일",
+      "quarterly": "분기마다 {{day}}일",
+      "semiannual": "6개월마다 {{day}}일",
+      "yearly": "매년 {{date}}"
+    }
   },
   "privacy": {
     "link": "개인정보 처리방침",

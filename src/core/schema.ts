@@ -141,6 +141,10 @@ export const expenseSchema = z.object({
  * 週期固定支出範本：每期都要付的款項（手機月費、信用卡分期、貸款、管理費、保險月繳…）。
  * 範本本身不算支出，在記帳本按「批次加入固定支出」才會寫成本期的記帳。
  */
+/** 固定支出的扣款頻率（順序就是表單選單的順序） */
+export const RECURRING_FREQS = ['weekly', 'biweekly', 'monthly', 'bimonthly', 'quarterly', 'semiannual', 'yearly'] as const
+export type RecurringFreq = (typeof RECURRING_FREQS)[number]
+
 export const recurringSchema = z.object({
   id,
   name: z.string(),
@@ -151,6 +155,16 @@ export const recurringSchema = z.object({
   currency: z.string().trim().min(1).max(8).default(DEFAULT_CURRENCY_CODE),
   /** 每月扣款／入帳日（1–31）。小於 10 的日期落在週期的下個月；該月沒有那一天時用月底 */
   day: z.number().int().min(1).max(31).default(10),
+  /**
+   * 扣款頻率：每週、隔週、每月、每兩個月、每季、每半年、每年。舊資料沒有這個欄位時是每月（用 day）；
+   * 值壞掉時也當每月，不會讓整份資料讀不進來
+   */
+  freq: z.enum(RECURRING_FREQS).default('monthly').catch('monthly'),
+  /**
+   * 首次扣款日（YYYY-MM-DD），每月以外的頻率從這天起重複：每週／隔週是同一個星期幾，以月計算的是同一天（該月沒有那天時用月底）。
+   * 每月不用這個欄位；格式壞掉時忽略（當作每月用 day 計算）
+   */
+  start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
   note: z.string().default(''),
   /** 批次加入時一次從本期起連續產生幾個月（1–12）。舊資料沒有這個欄位時當 1 個月 */
   batchMonths: z.number().int().min(1).max(12).default(1),
