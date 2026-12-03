@@ -46,7 +46,7 @@
 - **自訂結算週期**：每月結算起始日可以自己選（1–31 日，預設 10 日，也就是 10 日到次月 9 日），配合發薪日或信用卡結帳日；選 1 日就是自然月，選 29–31 日時沒有那一天的月份從月底開始，每一天都只屬於一期。在記帳頁本期區間旁的小按鈕或設定頁都能調整，選的時候即時預覽這一期的起訖日。統計當期分類小計、總支出與預算進度；已結束的週期可以歸檔成年度記帳本（改結算日不會變動已歸檔的記帳）。
 - **插畫分類圖示**：飲食、服飾、居住、交通、教育、休閒、股票、貸款、保險等，「其他」可以自訂類別名稱。
 - **購物清單**：待購／已購打勾、商店與金額、數量與單價、多幣別；買到的用品自動補進庫存。
-- **週期固定支出**：手機月費、分期付款等範本，每期一鍵批次帶入。
+- **週期固定支出**：手機月費、分期付款等範本，每期一鍵批次帶入；一次加入好幾個月時，記帳清單只顯示本期，之後各期收在清單下方（可展開查看各期小計與編輯），到了該期自動出現在清單並計入那一期總額。
 - **CSV 報表匯出**：當期或歷史歸檔週期的支出明細可匯出為 `.csv` 檔案（含 UTF-8 BOM，Excel 直接開啟不亂碼，並內建試算表公式注入防護）。
 
 ### 5. ⌖ 最愛地點（Saved Places）
@@ -179,7 +179,7 @@ VITE_SUPPORT_EMAIL=you@example.com
 ## 🔒 隱私權政策
 
 - 線上版：<https://acaciaeveryday.pages.dev/privacy>（完整支援繁中／日文／英文／韓文／法文／德文 6 種語言）
-- 全文：`src/pages/privacy/policy.ts` 與 `src/pages/privacy/policyExtra.ts`。改到儲存、同步或對外連線時要一起檢查，內容有變更時依 `src/core/consent.ts` 的說明更新 `PRIVACY_VERSION`
+- 全文：`src/pages/privacy/policy.zh-TW.ts`、`policy.ja.ts`、`policy.en.ts` 與 `policyExtra.ts`（韓法德），打開政策時只按需載入目前語言那一份；`policy.ts` 放型別、日期與載入函式。改到儲存、同步或對外連線時要一起檢查，內容有變更時依 `src/core/consent.ts` 的說明更新 `PRIVACY_VERSION`
 
 ## 授權
 
@@ -220,7 +220,7 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 
 ## 隱私權政策、自動備份與刪除資料
 
-- 隱私權政策（繁中／日文／英文／韓文／法文／德文 6 種語言）：側邊欄與設定頁底部的小連結點了跳出面板（`src/components/PrivacyDialog.tsx`）；公開網址 `/privacy` 打開時以今天頁為背景自動跳出同一個面板，全文在 `src/pages/privacy/policy.ts` 與 `src/pages/privacy/policyExtra.ts`。改到儲存、同步、定位或第三方服務時要一起更新，並改 `PRIVACY_VERSION`（見下方）；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。六種語言的章節與段落結構由測試檢查是否一致。支援信箱的正式地址是 **acacia.qiqi@gmail.com**（程式預設值，不設定環境變數也會使用它）；只有要換信箱時才需要設定 `VITE_SUPPORT_EMAIL`。
+- 隱私權政策（繁中／日文／英文／韓文／法文／德文 6 種語言）：側邊欄與設定頁底部的小連結點了跳出面板（`src/components/PrivacyDialog.tsx`）；公開網址 `/privacy` 打開時以今天頁為背景自動跳出同一個面板，全文依語言分檔在 `src/pages/privacy/`（`policy.zh-TW.ts`、`policy.ja.ts`、`policy.en.ts`、`policyExtra.ts`），打開時才按需載入。改到儲存、同步、定位或第三方服務時要一起更新，並改 `PRIVACY_VERSION`（見下方）；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。六種語言的章節與段落結構由測試檢查是否一致。支援信箱的正式地址是 **acacia.qiqi@gmail.com**（程式預設值，不設定環境變數也會使用它）；只有要換信箱時才需要設定 `VITE_SUPPORT_EMAIL`。
 - 使用前同意：第一次使用、或隱私權政策／第三方授權清單改版時，以全螢幕面板（`src/components/ConsentGate.tsx`）擋住整個 App，只能按「同意並開始使用」進入；沒有關閉鈕，Esc、點背景都關不掉，按「不同意」只會顯示說明、仍然擋住。同意前不啟動 Google 登入、定位、自動備份與同步。`/privacy` 網址在同意前一樣顯示政策全文。同意紀錄（版本、時間）存在本機 IndexedDB 的 `acacia-consent`，不跟 Drive 同步、不放進備份，清除瀏覽器資料或「刪除所有資料」後會再次詢問。
   - 隱私權政策改版：只要把 `src/core/consent.ts` 的 `PRIVACY_VERSION` 改成當天日期；政策頁的「最後更新」（`UPDATED_DATE`）直接沿用它，使用者也會被要求重新同意。
   - 第三方授權清單：套件升級不會自動要求重新同意；需要時把 `src/core/consent.ts` 的 `LICENSES_VERSION` 改成當天日期。

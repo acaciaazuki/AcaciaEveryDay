@@ -94,7 +94,7 @@ export function CustomCatEditor({ onAdded, onRemoved }: { onAdded?: (id: string)
                 type="button"
                 aria-label={t('inv.cats.deleteAria', { name: c.label })}
                 onClick={() => remove(c.key, c.label)}
-                className="grid size-7 place-items-center rounded-full hover:bg-paper/80"
+                className="tap-target grid size-7 place-items-center rounded-full hover:bg-paper/80"
               >
                 <Icon name="close" className="size-[1.1em]" />
               </button>

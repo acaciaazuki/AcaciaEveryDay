@@ -215,7 +215,7 @@ function TaskList({
               type="button"
               aria-label={task.done ? t('tasks.markUndone') : t('tasks.markDone')}
               onClick={() => onToggle(task)}
-              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-on-sage ${task.done ? 'border-sage bg-sage' : 'border-[color:var(--hc-line-cfd8d3)] bg-paper/60'}`}
+              className={`tap-target mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-on-sage ${task.done ? 'border-sage bg-sage' : 'border-[color:var(--hc-line-cfd8d3)] bg-paper/60'}`}
             >
               {task.done && <Icon name="check" className="size-[1.3em]" />}
             </button>
@@ -542,13 +542,16 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
             <ul className="grid gap-1.5">
               {subtasks.map((s, i) => (
                 <li key={s.id} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    aria-label={t('tasks.subtasks.toggle', { title: s.title })}
-                    checked={s.done}
-                    onChange={() => setSubtasks(subtasks.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))}
-                    className="size-4 accent-sage"
-                  />
+                  {/* 勾選框本身只有 16px：外面包一層 label，點周圍 44×44 的範圍也能勾選 */}
+                  <label className="tap-target grid size-6 shrink-0 cursor-pointer place-items-center">
+                    <input
+                      type="checkbox"
+                      aria-label={t('tasks.subtasks.toggle', { title: s.title })}
+                      checked={s.done}
+                      onChange={() => setSubtasks(subtasks.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))}
+                      className="size-4 accent-sage"
+                    />
+                  </label>
                   <input
                     aria-label={t('tasks.subtasks.item', { n: i + 1 })}
                     value={s.title}
@@ -559,7 +562,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
                     type="button"
                     aria-label={t('tasks.subtasks.remove', { title: s.title })}
                     onClick={() => setSubtasks(subtasks.filter((_, j) => j !== i))}
-                    className="grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-[color:var(--hc-bg-fff4f1)] hover:text-[color:var(--hc-text-c2583d)]"
+                    className="tap-target grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-[color:var(--hc-bg-fff4f1)] hover:text-[color:var(--hc-text-c2583d)]"
                   >
                     ×
                   </button>

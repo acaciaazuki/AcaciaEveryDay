@@ -128,7 +128,7 @@ export function BatchEventsDialog({
                 return (
                   <li key={iso} className="inline-flex items-center gap-1 rounded-full bg-sage-light py-0.5 pr-1 pl-2.5 text-[length:calc(11px*var(--fs))] font-semibold text-sage-dark">
                     {label}
-                    <button type="button" aria-label={t('calendar.batchForm.removeDate', { date: label })} onClick={() => toggle(iso)} className="grid size-5 place-items-center rounded-full hover:bg-mint">
+                    <button type="button" aria-label={t('calendar.batchForm.removeDate', { date: label })} onClick={() => toggle(iso)} className="tap-target grid size-5 place-items-center rounded-full hover:bg-mint">
                       ×
                     </button>
                   </li>

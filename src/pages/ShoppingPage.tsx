@@ -14,6 +14,7 @@ import { RecurringFormDialog, RecurringImportDialog, RecurringListDialog } from 
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { EXPENSE_CATEGORIES } from '../core/categories'
+import { splitUpcoming } from '../core/archive'
 import { toLocalISO } from '../core/date'
 import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
@@ -69,6 +70,10 @@ export function ShoppingPage() {
     archiveShopping('ended', todayISO)
   }, [shopping, todayISO, archiveShopping])
   const inPeriod = shopping.filter((e) => e.date >= period.start && e.date <= period.end).length
+  // 記帳清單只放本期（批次加入的之後各期先收在清單下方，到了那一期才出現）
+  const { visible, upcoming } = splitUpcoming(shopping, period)
+  const upcomingCount = upcoming.reduce((n, g) => n + g.expenses.length, 0)
+  const [showUpcoming, setShowUpcoming] = useState(false)
   // 不同幣別分開小計、不相加；預算只跟預設貨幣的合計比較
   const { total, totals, byCategory } = summarize(shopping, period, currency)
   const hasForeign = totals.some(([c]) => c !== currency)
@@ -144,14 +149,14 @@ export function ShoppingPage() {
       <section className="rounded-(--radius-card) bg-paper p-5 shadow-card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold">{t('shopping.list')}</h2>
-          <span className="text-xs text-muted">{t('shopping.count', { count: shopping.length })}</span>
+          <span className="text-xs text-muted">{t('shopping.count', { count: visible.length })}</span>
         </div>
-        {shopping.length === 0 ? (
+        {visible.length === 0 ? (
           <p className="py-4 text-center text-muted">{t('shopping.empty')}</p>
         ) : (
           // 跟「庫存與提醒」的用品清單共用網格：手機 1 欄、一般筆電 2 欄、寬螢幕 3 欄
           <ul className={CARD_GRID} aria-label={t('shopping.list')}>
-            {shopping.map((s) => {
+            {visible.map((s) => {
               const st = EXPENSE_STYLE[s.cat]
               const cur = expenseCurrency(s, currency)
               const custom = s.bgColor && s.bgColor !== '#ffffff'
@@ -174,7 +179,7 @@ export function ShoppingPage() {
                         const unit = c.item.unit || t('inv.defaultUnit')
                         setToast(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }))
                       }}
-                      className={`grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[color:var(--hc-line-888)] bg-[color:var(--hc-bg-888)] text-white' : 'border-current'}`}
+                      className={`tap-target grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[color:var(--hc-line-888)] bg-[color:var(--hc-bg-888)] text-white' : 'border-current'}`}
                     >
                       {s.done && <Icon name="check" className="size-[1.3em]" />}
                     </button>
@@ -201,6 +206,58 @@ export function ShoppingPage() {
               )
             })}
           </ul>
+        )}
+
+        {upcoming.length > 0 && (
+          <div data-upcoming className="mt-4 border-t border-line pt-3">
+            <button
+              type="button"
+              aria-expanded={showUpcoming}
+              aria-controls="shopping-upcoming"
+              onClick={() => setShowUpcoming((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-ink"
+            >
+              <span aria-hidden className={`inline-block transition-transform ${showUpcoming ? 'rotate-90' : ''}`}>
+                ›
+              </span>
+              <Icon name="recurring" className="size-[1.4em]" />
+              {t('shopping.upcoming.toggle', { count: upcomingCount })}
+            </button>
+            {showUpcoming && (
+              <div id="shopping-upcoming" className="mt-3 grid gap-3">
+                <p className="text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">{t('shopping.upcoming.hint')}</p>
+                {/* 每一期一張小卡：期間、該期小計，以及會出現的款項（點了可以先編輯或刪除） */}
+                <div className="grid gap-3 min-[900px]:grid-cols-2 min-[1400px]:grid-cols-3">
+                  {upcoming.map((g) => {
+                    const label = t('shopping.upcoming.period', { start: g.period.start.slice(5).replace('-', '/'), end: g.period.end.slice(5).replace('-', '/') })
+                    return (
+                      <section key={g.period.start} aria-label={label} data-upcoming-period={g.period.start} className="rounded-(--radius-control) border border-line bg-oat/60 px-3 py-2">
+                        <div className="flex items-baseline justify-between gap-2 text-xs font-bold text-[color:var(--hc-text-55645d)]">
+                          <h3 className="tabular-nums">{label}</h3>
+                          <span className="inline-flex flex-wrap justify-end gap-x-1 tabular-nums">
+                            <TotalsText totals={summarize(g.expenses, g.period, currency).totals} money={money} fallback={currency} />
+                          </span>
+                        </div>
+                        <ul className="mt-1 grid">
+                          {g.expenses.map((e) => (
+                            <li key={e.id}>
+                              <button type="button" onClick={() => setEditing(e)} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-1 text-left text-sm hover:bg-paper">
+                                <span className="min-w-0 truncate">
+                                  {e.title}
+                                  <small className="ml-2 text-[length:calc(11px*var(--fs))] text-muted tabular-nums">{e.date.slice(5).replace('-', '/')}</small>
+                                </span>
+                                <span className="shrink-0 font-semibold tabular-nums">{money(e.amt, expenseCurrency(e, currency))}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </section>
 
@@ -230,8 +287,9 @@ export function ShoppingPage() {
           onManage={() => setRecView('list')}
           onAdd={() => setRecView({ edit: null, back: 'import' })}
           onClose={() => setRecView(null)}
-          onImported={(count, completed) =>
-            count > 0 && setToast([t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' '))
+          onImported={(count, completed, later) =>
+            count > 0 &&
+            setToast([later > 0 ? t('recurring.importedLater', { count, later }) : t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' '))
           }
         />
       )}

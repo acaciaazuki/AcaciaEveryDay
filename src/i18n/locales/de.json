@@ -375,6 +375,11 @@
       "hint": "Standard ist der 10. (bis zum 9. des Folgemonats). Mit dem 1. entspricht jeder Zeitraum einem Kalendermonat. Beim 29.–31. beginnen Monate ohne diesen Tag am Monatsletzten, sodass jeder Tag genau zu einem Zeitraum gehört.",
       "edit": "Monatlichen Abrechnungstag ändern",
       "settingsHelp": "Richte den Beginn jedes Haushaltsbuch-Zeitraums nach deinem Zahltag oder dem Kreditkarten-Abrechnungstag. Nach einer Änderung werden die Summen dieses Zeitraums und künftige Archivierungen mit dem neuen Datum berechnet; bereits archivierte Einträge bleiben unverändert."
+    },
+    "upcoming": {
+      "toggle": "Für spätere Zeiträume geplant: {{count}}",
+      "hint": "Gesammelt hinzugefügte Fixkosten warten hier und erscheinen automatisch in der Ausgabenliste, sobald ihr Zeitraum beginnt – im Gesamtbetrag dieses Zeitraums.",
+      "period": "{{start}} – {{end}}"
     }
   },
   "settings": {
@@ -1023,6 +1028,7 @@
     "confirm": "Hinzufügen ({{count}})",
     "allAdded": "Alle Fixkosten sind bereits in diesem Zeitraum. Im nächsten Zeitraum kannst du sie wieder hinzufügen.",
     "imported": "Fixkosten hinzugefügt: {{count}}",
+    "importedLater": "Fixkosten hinzugefügt: {{count}} (davon {{later}} für spätere Zeiträume – sie erscheinen automatisch in der Liste, sobald diese beginnen)",
     "listTitle": "Fixkosten-Vorlagen",
     "add": "+ Neue Fixkosten",
     "back": "Zurück zum Hinzufügen",

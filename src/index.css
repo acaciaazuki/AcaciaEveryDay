@@ -71,6 +71,68 @@
   }
 }
 
+/*
+ * 系統開了「減少動態效果」：全站動畫與轉場幾乎瞬間完成（保留最終狀態，不會卡在半途），平滑捲動改成直接跳。
+ * 用極短時間而不是 none：依賴 animationend／transitionend 或 forwards 結束狀態的元件照常運作。
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * 小圖示按鈕的觸控範圍（WCAG 2.5.5／Apple HIG 建議至少 44×44px）：外觀尺寸不變，
+ * 用透明的偽元素把可點範圍往外擴到至少 44×44。只在觸控裝置（pointer: coarse）擴大，桌面滑鼠維持精準的原本範圍。
+ */
+@utility tap-target {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/*
+ * 置中對話框的最大高度：扣掉瀏海與 Home 指示條的安全區域，底部按鈕不會被擋住；
+ * 先寫 vh 當後備，認得 dvh 的瀏覽器（隨網址列伸縮的實際可視高度）用第二行。
+ */
+@utility dialog-max-h {
+  max-height: calc(90vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+/* 舊版瀏覽器（iOS 15.3 以前等）不認得 dvh：退回 vh，至少有高度，不會整個塌掉 */
+@supports not (height: 100dvh) {
+  .min-h-dvh {
+    min-height: 100vh;
+  }
+  .h-dvh {
+    height: 100vh;
+  }
+  .min-h-\[50dvh\] {
+    min-height: 50vh;
+  }
+  .top-\[12dvh\] {
+    top: 12vh;
+  }
+  .max-h-\[56dvh\] {
+    max-height: 56vh;
+  }
+}
+
 @layer base {
   :root {
     --fs: 1;
@@ -83,6 +145,16 @@
     /* 手機橫放時不要自動把文字放大，版面維持一致 */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+  /* 行動端：雙擊不會放大畫面、點擊沒有 300ms 延遲（仍可雙指縮放）；捲到底不會帶動整頁回彈或觸發下拉重新整理 */
+  html {
+    touch-action: manipulation;
+  }
+  body {
+    overscroll-behavior-y: contain;
+  }
+  :where(a, button, input, select, textarea, label, summary, [role='button'], [role='tab'], [role='radio'], [role='switch']) {
+    touch-action: manipulation;
   }
   button {
     cursor: pointer;

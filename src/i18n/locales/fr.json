@@ -375,6 +375,11 @@
       "hint": "Par défaut le 10 (jusqu’au 9 du mois suivant). Choisissez le 1 pour des mois civils. Du 29 au 31, les mois qui n’ont pas ce jour commencent leur dernier jour : chaque jour appartient à une seule période.",
       "edit": "Modifier le jour de clôture mensuel",
       "settingsHelp": "Alignez-vous sur votre jour de paie ou la clôture de votre carte pour choisir le jour où commence chaque période du registre. Après un changement, les totaux de la période et les futurs archivages utilisent la nouvelle date ; les entrées déjà archivées ne changent pas."
+    },
+    "upcoming": {
+      "toggle": "Prévu pour les périodes suivantes : {{count}}",
+      "hint": "Les frais fixes ajoutés en lot attendent ici et apparaissent automatiquement dans la liste des dépenses au début de leur période, en comptant dans le total de celle-ci.",
+      "period": "{{start}} – {{end}}"
     }
   },
   "settings": {
@@ -1023,6 +1028,7 @@
     "confirm": "Ajouter ({{count}})",
     "allAdded": "Tous les frais fixes sont déjà dans cette période. Vous pourrez les ajouter de nouveau à la période suivante.",
     "imported": "{{count}} frais fixe(s) ajouté(s)",
+    "importedLater": "{{count}} frais fixe(s) ajouté(s) ({{later}} pour des périodes suivantes, qui apparaîtront automatiquement dans la liste au début de celles-ci)",
     "listTitle": "Modèles de frais fixes",
     "add": "+ Nouveau frais fixe",
     "back": "Retour à l’ajout",

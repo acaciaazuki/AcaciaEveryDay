@@ -64,7 +64,7 @@ export function RemindersPage() {
                   aria-checked={r.enabled}
                   aria-label={`${t('reminders.card.enable')}：${r.place}`}
                   onClick={() => updateReminder(r.id, { enabled: !r.enabled })}
-                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${r.enabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
+                  className={`tap-target relative h-6 w-11 shrink-0 rounded-full transition-colors ${r.enabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
                 >
                   <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform ${r.enabled ? 'translate-x-5' : ''}`} />
                 </button>

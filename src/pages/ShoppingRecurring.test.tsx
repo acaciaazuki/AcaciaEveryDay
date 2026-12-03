@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../i18n'
-import { billingPeriod } from '../core/expenses'
+import { billingPeriod, shiftPeriod } from '../core/expenses'
 import { emptyAppData, type Recurring } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
 import { ShoppingPage } from './ShoppingPage'
@@ -99,7 +99,7 @@ describe('ShoppingPage：週期固定支出', () => {
     fireEvent.click(within(dialog).getByText('確認加入（3 筆）'))
     expect(useAppStore.getState().shopping.map((e) => e.installment).sort()).toEqual([3, 4, 5])
     expect(useAppStore.getState().recurring[0]!.installments).toEqual({ total: 6, next: 6 })
-    expect(screen.getByText('已加入 3 筆固定支出')).toBeInTheDocument()
+    expect(screen.getByText('已加入 3 筆固定支出（其中 2 筆屬於之後各期，到期時會自動出現在記帳清單）')).toBeInTheDocument()
   })
 
   it('編輯舊分期：已付到第幾期由下一期換算，付完最後一期時提示完成', () => {
@@ -114,5 +114,61 @@ describe('ShoppingPage：週期固定支出', () => {
     fireEvent.click(within(dialog).getByText('確認加入（2 筆）'))
     expect(useAppStore.getState().recurring[0]).toMatchObject({ done: true, installments: { next: 7 } })
     expect(screen.getByText(/「信用卡分期」已付完最後一期，已標記完成。/)).toBeInTheDocument()
+  })
+
+  describe('一次批次加入好幾個月：記帳清單每期只顯示該期的款項', () => {
+    afterEach(() => vi.useRealTimers())
+
+    it('加入 3 個月後清單只出現本期那一筆，其餘收在「之後各期」，展開可看各期小計並編輯', () => {
+      useAppStore.setState({ recurring: [tpl('房租', { amount: 12000, day: 15, batchMonths: 3 })] })
+      page()
+      fireEvent.click(screen.getByRole('button', { name: /批次加入固定支出/ }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByText('確認加入（3 筆）'))
+
+      // 資料照樣一次寫入 3 筆
+      expect(useAppStore.getState().shopping).toHaveLength(3)
+      expect(screen.getByText('已加入 3 筆固定支出（其中 2 筆屬於之後各期，到期時會自動出現在記帳清單）')).toBeInTheDocument()
+
+      // 清單與本期總額只有本期
+      const list = screen.getByRole('list', { name: '記帳清單' })
+      expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+      expect(screen.getByText('1 筆')).toBeInTheDocument()
+      expect(screen.getByTestId('period-total').textContent).toBe('NT$12,000')
+
+      // 之後各期預設收合
+      const toggle = screen.getByRole('button', { name: /之後各期已排定 2 筆/ })
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(document.querySelector('[data-upcoming-period]')).toBeNull()
+      fireEvent.click(toggle)
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+      const p = billingPeriod()
+      const fmt = (iso: string) => iso.slice(5).replace('-', '/')
+      for (const k of [1, 2]) {
+        const q = shiftPeriod(p, k)
+        const card = screen.getByRole('region', { name: `${fmt(q.start)} – ${fmt(q.end)}` })
+        expect(within(card).getByText('房租')).toBeInTheDocument()
+        expect(within(card).getAllByText('NT$12,000').length).toBeGreaterThan(0)
+      }
+      // 點之後某一期的款項可以先編輯（例如調整金額或刪除）
+      fireEvent.click(within(screen.getByRole('region', { name: `${fmt(shiftPeriod(p, 1).start)} – ${fmt(shiftPeriod(p, 1).end)}` })).getByRole('button', { name: /房租/ }))
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+    })
+
+    it('到了下一期，那一期的款項自動出現在記帳清單（上一期自動歸檔）', () => {
+      useAppStore.setState({ recurring: [tpl('房租', { amount: 12000, day: 15, batchMonths: 3 })] })
+      const p = billingPeriod()
+      useAppStore.getState().importRecurring([{ id: '房租', amount: 12000, note: '' }], p.start)
+      const next = shiftPeriod(p, 1)
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(`${next.start}T09:00`))
+      page()
+      const list = screen.getByRole('list', { name: '記帳清單' })
+      expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+      expect(within(list).getByText(new RegExp(shiftPeriod(p, 1).start.slice(0, 7)))).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /之後各期已排定 1 筆/ })).toBeInTheDocument()
+      // 上一期那筆已收進年度記帳本，不在清單上
+      expect(useAppStore.getState().archives.flatMap((a) => a.expenses)).toHaveLength(1)
+    })
   })
 })

@@ -28,6 +28,12 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
   const root = useRef<HTMLDivElement>(null)
   const hourRef = useRef<HTMLInputElement>(null)
   const minuteRef = useRef<HTMLInputElement>(null)
+  const pickRef = useRef<HTMLButtonElement>(null)
+  // 用鍵盤（Esc、完成）收起面板時，焦點回到時鐘按鈕，不會掉回頁首
+  const closePicker = () => {
+    setOpen(false)
+    pickRef.current?.focus()
+  }
 
   /** 依 value 重設格子內容（外部改值、或輸入不合法要還原時） */
   const resetFrom = (v: string) => {
@@ -192,18 +198,19 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
         />
         <span className="ml-auto flex shrink-0 items-center">
           {optional && value && (
-            <button type="button" onClick={clear} aria-label={t('time.clear', { label })} title={t('time.clear', { label })} className="grid size-7 place-items-center rounded-full text-muted hover:bg-sage-light">
+            <button type="button" onClick={clear} aria-label={t('time.clear', { label })} title={t('time.clear', { label })} className="tap-target grid size-7 place-items-center rounded-full text-muted hover:bg-sage-light">
               <Icon name="close" className="size-[1.3em]" />
             </button>
           )}
           <button
+            ref={pickRef}
             type="button"
             aria-label={t('time.pick', { label })}
             title={t('time.pick', { label })}
             aria-expanded={open}
             aria-controls={open ? pickerId : undefined}
             onClick={() => setOpen((o) => !o)}
-            className={`grid size-7 place-items-center rounded-full text-sage-dark hover:bg-sage-light ${open ? 'bg-sage-light' : ''}`}
+            className={`tap-target grid size-7 place-items-center rounded-full text-sage-dark hover:bg-sage-light ${open ? 'bg-sage-light' : ''}`}
           >
             <Icon name="clock" className="size-[1.5em]" />
           </button>
@@ -224,7 +231,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
             if (e.key === 'Escape') {
               e.preventDefault()
               e.stopPropagation()
-              setOpen(false)
+              closePicker()
             }
           }}
           className="absolute inset-x-0 top-full z-20 mt-1 grid gap-2.5 rounded-(--radius-control) border border-line bg-paper p-3 shadow-card"
@@ -257,7 +264,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setOpen(false)} className="justify-self-end rounded-full bg-sage px-4 py-1.5 text-[length:calc(13px*var(--fs))] font-bold text-on-sage">
+          <button type="button" onClick={closePicker} className="justify-self-end rounded-full bg-sage px-4 py-1.5 text-[length:calc(13px*var(--fs))] font-bold text-on-sage">
             {t('time.done')}
           </button>
         </div>

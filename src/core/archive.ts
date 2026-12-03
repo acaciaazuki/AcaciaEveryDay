@@ -61,6 +61,34 @@ export function restoreArchive(shopping: Expense[], archives: Archive[], start: 
   return { shopping: [...target.expenses, ...shopping], archives: archives.filter((a) => a.start !== start) }
 }
 
+export interface UpcomingPeriod {
+  period: BillingPeriod
+  /** 依日期排序 */
+  expenses: Expense[]
+}
+
+/**
+ * 記帳清單只顯示本期（以及還沒歸檔的更早記帳、沒有日期的舊資料）；
+ * 日期落在本期之後的（批次加入固定支出時一次產生的未來各期）依週期分組，到了那一期才出現在清單。
+ */
+export function splitUpcoming(shopping: Expense[], current: BillingPeriod): { visible: Expense[]; upcoming: UpcomingPeriod[] } {
+  const visible: Expense[] = []
+  const groups = new Map<string, UpcomingPeriod>()
+  for (const e of shopping) {
+    if (!e.date || e.date <= current.end) {
+      visible.push(e)
+      continue
+    }
+    const period = periodOf(e.date, current.day ?? DEFAULT_CYCLE_START_DAY)
+    const g = groups.get(period.start) ?? { period, expenses: [] }
+    g.expenses.push(e)
+    groups.set(period.start, g)
+  }
+  const upcoming = [...groups.values()].sort((a, b) => a.period.start.localeCompare(b.period.start))
+  for (const g of upcoming) g.expenses.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
+  return { visible, upcoming }
+}
+
 /** 年度記帳本：依週期開始日的年份分組，年份新到舊，每年內的週期也由新到舊 */
 export function ledgerYears(archives: Archive[]): { year: string; periods: Archive[] }[] {
   const byYear = new Map<string, Archive[]>()

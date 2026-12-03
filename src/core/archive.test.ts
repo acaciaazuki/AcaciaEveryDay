@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { archiveCurrent, archiveEnded, ledgerYears, periodOf, restoreArchive } from './archive'
+import { archiveCurrent, archiveEnded, ledgerYears, periodOf, restoreArchive, splitUpcoming } from './archive'
 import { migrate } from './migrate'
 import { emptyAppData, type Expense } from './schema'
 
@@ -75,5 +75,36 @@ describe('資料相容', () => {
   it('有歸檔的資料原樣保留', () => {
     const data = { ...emptyAppData(), archives: [{ start: '2026-11-10', end: '2026-12-09', archivedAt: 3, expenses: [ex('a', '2026-11-12')] }] }
     expect(migrate(JSON.parse(JSON.stringify(data))).archives).toEqual(data.archives)
+  })
+})
+
+describe('splitUpcoming：記帳清單只放本期，之後各期到期才出現', () => {
+  const current = periodOf('2026-11-21')
+
+  it('本期、更早還沒歸檔的與沒日期的留在清單；之後的依週期分組、由近到遠，組內依日期排序', () => {
+    const list = [ex('本期', '2026-11-15'), ex('三期後', '2027-02-11'), ex('舊的', '2026-10-01'), ex('沒日期', ''), ex('下期晚', '2026-12-28'), ex('下期早', '2026-12-10'), ex('本期最後一天', '2026-12-09')]
+    const { visible, upcoming } = splitUpcoming(list, current)
+    expect(visible.map((e) => e.id)).toEqual(['本期', '舊的', '沒日期', '本期最後一天'])
+    expect(upcoming.map((g) => [g.period.start, g.period.end, g.expenses.map((e) => e.id)])).toEqual([
+      ['2026-12-10', '2027-01-09', ['下期早', '下期晚']],
+      ['2027-02-10', '2027-03-09', ['三期後']],
+    ])
+  })
+
+  it('到了下一期，原本排定的那一期就整組回到清單', () => {
+    const list = [ex('本期', '2026-11-15'), ex('下期', '2026-12-15'), ex('下下期', '2027-01-15')]
+    const next = splitUpcoming(list, periodOf('2026-12-10'))
+    expect(next.visible.map((e) => e.id)).toEqual(['本期', '下期'])
+    expect(next.upcoming.map((g) => g.period.start)).toEqual(['2027-01-10'])
+  })
+
+  it('依設定的結算起始日分組（例如每月 1 日）', () => {
+    const p = periodOf('2026-11-21', 1)
+    const { visible, upcoming } = splitUpcoming([ex('a', '2026-11-30'), ex('b', '2026-12-01'), ex('c', '2027-01-31')], p)
+    expect(visible.map((e) => e.id)).toEqual(['a'])
+    expect(upcoming.map((g) => [g.period.start, g.period.end])).toEqual([
+      ['2026-12-01', '2026-12-31'],
+      ['2027-01-01', '2027-01-31'],
+    ])
   })
 })

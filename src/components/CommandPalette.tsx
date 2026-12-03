@@ -1,12 +1,13 @@
 import { Icon } from './AcaciaIcons'
 import { Command } from 'cmdk'
 import * as RD from '@radix-ui/react-dialog'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { PLACE_CATEGORIES, type PlaceCategory } from '../core/categories'
 import { formatCurrency, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
+import { useFocusReturn } from '../hooks/useFocusReturn'
 import { SEARCH_SCOPES, excerpt, searchAll, splitHighlight, tokenize, type SearchFormat, type SearchHit, type SearchKind, type SearchScope } from '../core/search'
 import { invCatLabel } from '../hooks/useInvCategories'
 import { useAppStore } from '../store/useAppStore'
@@ -51,25 +52,17 @@ function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
 /** ⌘K / Ctrl+K 全域搜尋：行程、待辦、記帳（含已歸檔）、地點、訂閱、庫存、固定支出範本 */
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t } = useTranslation()
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        onOpenChange(!open)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onOpenChange])
+  // ⌘K / Ctrl+K 快捷鍵在 CommandPaletteHost（首屏就載入）；這個檔案（含 cmdk）第一次打開時才下載
+  const focusReturn = useFocusReturn(open)
 
   return (
     <RD.Root open={open} onOpenChange={onOpenChange}>
       <RD.Portal>
         <RD.Overlay className="fixed inset-0 z-40 bg-[color:var(--hc-bg-26363355)] backdrop-blur-[2px]" />
         <RD.Content
+          {...focusReturn}
           aria-describedby={undefined}
-          className="fixed top-[12vh] left-1/2 z-50 w-[min(600px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-(--radius-card) bg-elevated shadow-card"
+          className="fixed top-[12dvh] left-1/2 z-50 w-[min(600px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-(--radius-card) bg-elevated shadow-card"
         >
           <RD.Title className="sr-only">{t('search.title')}</RD.Title>
           {/* 內容只在開啟時才存在，所以每次開啟都是乾淨的搜尋框 */}
@@ -156,7 +149,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
         <Icon name="search" className="text-sage" />
         <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder={t('search.placeholder')} className="h-12 min-w-0 flex-1 bg-transparent px-1 text-sm outline-none" />
         {query && (
-          <button type="button" aria-label={t('search.clear')} onClick={() => setQuery('')} className="grid size-7 place-items-center rounded-full text-muted hover:bg-oat">
+          <button type="button" aria-label={t('search.clear')} onClick={() => setQuery('')} className="tap-target grid size-7 place-items-center rounded-full text-muted hover:bg-oat">
             <Icon name="close" className="size-[1.4em]" />
           </button>
         )}
@@ -179,7 +172,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
         ))}
       </div>
 
-      <Command.List className="max-h-[56vh] overflow-y-auto p-2">
+      <Command.List className="max-h-[56dvh] overflow-y-auto p-2">
         {tokens.length === 0 ? (
           <div className="px-3 py-4">
             <p className="text-[length:calc(13px*var(--fs))] text-muted">{t('search.hint')}</p>
@@ -239,3 +232,5 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
     </Command>
   )
 }
+
+export default CommandPalette

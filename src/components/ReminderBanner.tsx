@@ -22,7 +22,7 @@ export function ReminderBanner() {
                 <Icon name="reminders" className="size-[68%]" />
               </span>
               <h2 className="flex-1 pt-1 text-sm font-bold">{t(`reminders.banner.${a.kind}`, { place: a.place })}</h2>
-              <button type="button" aria-label={t('reminders.banner.close')} onClick={() => dismiss(a.id)} className="grid size-7 place-items-center rounded-full text-muted hover:bg-oat">
+              <button type="button" aria-label={t('reminders.banner.close')} onClick={() => dismiss(a.id)} className="tap-target grid size-7 place-items-center rounded-full text-muted hover:bg-oat">
                 <Icon name="close" className="size-[1.4em]" />
               </button>
             </div>

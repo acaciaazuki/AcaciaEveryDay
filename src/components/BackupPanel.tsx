@@ -78,7 +78,7 @@ export function BackupPanel() {
           aria-label={t('backup.toggle')}
           disabled={!ready}
           onClick={() => void setEnabled(!enabled)}
-          className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${enabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
+          className={`tap-target relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${enabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
         >
           <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-5' : ''}`} />
         </button>
