@@ -36,6 +36,8 @@ export function SettingsPage() {
   const addEvents = useAppStore((s) => s.addEvents)
   const fontSize = useAppStore((s) => s.settings.fontSize)
   const setFontSize = useAppStore((s) => s.setFontSize)
+  const placeSearchOnline = useAppStore((s) => s.settings.placeSearchOnline !== false)
+  const setPlaceSearchOnline = useAppStore((s) => s.setPlaceSearchOnline)
   const currency = useCurrency()
   const setCurrency = useAppStore((s) => s.setCurrency)
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
@@ -168,6 +170,27 @@ export function SettingsPage() {
           <h2 className="mb-1 font-bold">{t('settings.navOrder.title')}</h2>
           <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.navOrder.help')}</p>
           <NavOrderPanel section="collect" title={t('nav.sectionCollect')} />
+        </section>
+        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="mb-1 flex items-center gap-1.5 font-bold">
+                <Icon name="pin" /> {t('places.settings.title')}
+              </h2>
+              <p className="text-xs leading-relaxed text-muted">{t('places.settings.help')}</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={placeSearchOnline}
+              aria-label={t('places.settings.toggleLabel')}
+              data-testid="settings-place-online-search"
+              onClick={() => setPlaceSearchOnline(!placeSearchOnline)}
+              className={`tap-target relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${placeSearchOnline ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
+            >
+              <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${placeSearchOnline ? 'translate-x-5' : ''}`} />
+            </button>
+          </div>
         </section>
         <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
           <h2 className="mb-1 flex items-center gap-1.5 font-bold">

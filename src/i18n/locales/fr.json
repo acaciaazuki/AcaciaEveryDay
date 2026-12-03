@@ -176,7 +176,21 @@
       "coords": "Coordonnées (facultatif, pour le tri par distance)",
       "coordsPlaceholder": "ex. 48.8584, 2.2945",
       "coordsHint": "Collez des coordonnées copiées depuis Google Maps, ou un lien de carte contenant @latitude,longitude. Les lieux sans coordonnées apparaissent en dernier lors du tri par distance.",
-      "coordsInvalid": "Impossible de lire ces coordonnées. Collez « latitude, longitude » ou un lien de carte qui les contient"
+      "coordsInvalid": "Impossible de lire ces coordonnées. Collez « latitude, longitude » ou un lien de carte qui les contient",
+      "onlineToggle": "Recherche en ligne",
+      "localParseLabel": "Coller un lien Google Maps ou des coordonnées (analyse locale)",
+      "localParsePlaceholder": "Lien Google Maps ou 48.8584, 2.2945",
+      "localParseBtn": "Analyser",
+      "privacyHintOnline": "La recherche par mot-clé n’envoie que le texte saisi pour consulter les infos publiques (sans position ni données personnelles). Coller un lien Google Maps ou remplir manuellement reste 100 % local sans connexion.",
+      "privacyHintOffline": "Recherche en ligne désactivée : aucune requête n’est envoyée. Collez un lien Google Maps / des coordonnées ou saisissez manuellement.",
+      "parsedLocal": "Infos extraites localement depuis le lien / les coordonnées (aucune requête externe)",
+      "shortUrlLocal": "Lien enregistré localement (aucune requête externe). Les liens courts ne contiennent ni nom ni coordonnées : saisissez le nom ci-dessous.",
+      "offlineOnlyHint": "Mode 100 % local (recherche en ligne désactivée). Collez une URL Google Maps complète / des coordonnées ou remplissez les champs ci-dessous."
+    },
+    "settings": {
+      "title": "Recherche en ligne des lieux favoris",
+      "help": "Permet de rechercher les horaires et adresses publics par nom (seul le texte recherché est envoyé). Désactivez pour utiliser uniquement l’analyse locale d’URL Google Maps et la saisie manuelle sans connexion externe.",
+      "toggleLabel": "Activer la recherche en ligne lors de l’ajout d’un lieu"
     },
     "note": {
       "closedDays": "Fermé : {{days}}",

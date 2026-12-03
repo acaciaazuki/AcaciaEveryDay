@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlacesSearchError, searchPlaces } from '../adapters/placesSearch'
 import { PLACE_CATEGORIES, PLACE_CATEGORY_KEYS, type PlaceCategory } from '../core/categories'
-import { buildPlaceNote, detectPlaceCategory, formatOpeningHours, placeName, resultCoords, type PlaceNoteLabels, type PlaceResult } from '../core/places'
+import { buildPlaceNote, detectPlaceCategory, formatOpeningHours, parseGoogleMapsInput, placeName, resultCoords, type PlaceNoteLabels, type PlaceResult } from '../core/places'
 import { parseCoords } from '../core/reminders'
 import type { Place } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
@@ -23,6 +23,8 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
   const addPlace = useAppStore((s) => s.addPlace)
   const updatePlace = useAppStore((s) => s.updatePlace)
   const removePlace = useAppStore((s) => s.removePlace)
+  const onlineEnabled = useAppStore((s) => s.settings.placeSearchOnline !== false)
+  const setPlaceSearchOnline = useAppStore((s) => s.setPlaceSearchOnline)
   const [draft, setDraft] = useState<Draft>(place ? { ...blank, ...place } : blank)
   const coordsOf = (d: Pick<Draft, 'lat' | 'lng'>) => (typeof d.lat === 'number' && typeof d.lng === 'number' ? `${d.lat}, ${d.lng}` : '')
   const [coordText, setCoordText] = useState(() => coordsOf(draft))
@@ -67,6 +69,38 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
     const query = q.trim()
     if (!query) return
     abortRef.current?.abort()
+
+    // 1. 若貼上的是 Google 地圖網址、手機地圖分享文字或純經緯度，直接在本機拆解帶入（零外部連線）
+    const local = parseGoogleMapsInput(query)
+    if (local) {
+      if (local.kind === 'shortUrl') {
+        set({ url: local.url })
+        setSearch({ kind: 'message', text: t('places.form.shortUrlLocal') })
+        return
+      }
+      if (local.coords) {
+        setCoordText(coordsOf(local.coords))
+        setCoordError('')
+      }
+      const nextCat = local.name ? detectPlaceCategory(local.name) : undefined
+      set({
+        ...(local.name ? { name: local.name } : {}),
+        ...(nextCat ? { cat: nextCat } : {}),
+        ...(local.coords ? { lat: local.coords.lat, lng: local.coords.lng } : {}),
+        ...(local.url ? { url: local.url } : {}),
+      })
+      if (local.name) setError('')
+      setSearch({ kind: 'message', text: t('places.form.parsedLocal') })
+      return
+    }
+
+    // 2. 使用者已關閉線上搜尋：不發出任何網路請求，溫和提示貼地圖網址或手填
+    if (!onlineEnabled) {
+      setSearch({ kind: 'message', text: t('places.form.offlineOnlyHint') })
+      return
+    }
+
+    // 3. 線上關鍵字查詢公開店家資訊
     const ac = new AbortController()
     abortRef.current = ac
     setSearch({ kind: 'loading' })
@@ -79,6 +113,13 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
       if (e instanceof DOMException && e.name === 'AbortError') return
       setSearch({ kind: 'message', text: e instanceof PlacesSearchError && e.message !== 'network' ? e.message : t('places.form.searchFailed') })
     }
+  }
+
+  const toggleOnline = () => {
+    const next = !onlineEnabled
+    if (!next) abortRef.current?.abort()
+    setPlaceSearchOnline(next)
+    setSearch({ kind: 'idle' })
   }
 
   const submit = (e: FormEvent) => {
@@ -98,14 +139,29 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
       <form onSubmit={submit} className="grid gap-4">
         {!place && (
           <div className="grid gap-1.5">
-            <label htmlFor="place-search" className="text-xs font-semibold text-muted">
-              {t('places.form.search')}
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="place-search" className="text-xs font-semibold text-muted">
+                {onlineEnabled ? t('places.form.search') : t('places.form.localParseLabel')}
+              </label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={onlineEnabled}
+                data-testid="toggle-place-online-search"
+                onClick={toggleOnline}
+                className="inline-flex items-center gap-1.5 text-[length:calc(11px*var(--fs))] font-semibold text-muted hover:text-ink"
+              >
+                <span>{t('places.form.onlineToggle')}</span>
+                <span aria-hidden className={`relative inline-block h-4 w-7 rounded-full transition-colors ${onlineEnabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}>
+                  <span className={`absolute top-0.5 left-0.5 size-3 rounded-full bg-white shadow transition-transform ${onlineEnabled ? 'translate-x-3' : ''}`} />
+                </span>
+              </button>
+            </div>
             <div className="flex gap-2">
               <input
                 id="place-search"
                 value={q}
-                placeholder={t('places.form.searchPlaceholder')}
+                placeholder={onlineEnabled ? t('places.form.searchPlaceholder') : t('places.form.localParsePlaceholder')}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -116,9 +172,12 @@ export function PlaceDialog({ place, onClose }: { place: Place | null; onClose: 
                 className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm outline-none focus:border-sage"
               />
               <Button onClick={() => void runSearch()} disabled={search.kind === 'loading'}>
-                {t('places.form.searchBtn')}
+                {onlineEnabled ? t('places.form.searchBtn') : t('places.form.localParseBtn')}
               </Button>
             </div>
+            <p data-testid="place-search-privacy-hint" className="text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">
+              {onlineEnabled ? t('places.form.privacyHintOnline') : t('places.form.privacyHintOffline')}
+            </p>
             <div aria-live="polite">
               {search.kind === 'loading' && <p className="text-[length:calc(11px*var(--fs))] text-muted">{t('places.form.searching', { q: q.trim() })}</p>}
               {search.kind === 'message' && <p className="text-[length:calc(11px*var(--fs))] text-sage-dark">{search.text}</p>}

@@ -248,6 +248,8 @@ export const settingsSchema = z.object({
   monthlyBudget: z.number().min(0).max(1_000_000_000).optional().catch(undefined),
   /** 為 true 時，預算進度條只計算已打勾（已購／已結清）的項目，未打勾的待買預估不計入預算進度 */
   budgetOnlyPaid: z.boolean().optional().catch(undefined),
+  /** 最愛地點新增表單是否啟用線上關鍵字搜尋（未設定預設為 true；設為 false 時僅使用本機解析地圖網址／座標與手動填寫，不發送任何地點搜尋請求） */
+  placeSearchOnline: z.boolean().optional().catch(undefined),
   /**
    * 今天頁「節奏」的起床與就寢時間（24 小時制 "HH:mm"）。沒有時用預設 07:00–23:00。
    * 就寢早於或等於起床代表睡到隔天（例如 01:00）。格式不對的值當作沒設定

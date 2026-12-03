@@ -176,7 +176,21 @@
       "coords": "Koordinaten (optional, zum Sortieren nach Entfernung)",
       "coordsPlaceholder": "z. B. 52.5163, 13.3777",
       "coordsHint": "Füge aus Google Maps kopierte Koordinaten ein oder einen Kartenlink mit @Breitengrad,Längengrad. Orte ohne Koordinaten stehen beim Sortieren nach Entfernung am Ende.",
-      "coordsInvalid": "Diese Koordinaten konnten nicht gelesen werden. Füge „Breitengrad, Längengrad“ oder einen Kartenlink ein, der sie enthält"
+      "coordsInvalid": "Diese Koordinaten konnten nicht gelesen werden. Füge „Breitengrad, Längengrad“ oder einen Kartenlink ein, der sie enthält",
+      "onlineToggle": "Online-Suche",
+      "localParseLabel": "Google-Maps-Link oder Koordinaten einfügen (lokale Auswertung)",
+      "localParsePlaceholder": "Google-Maps-URL oder 52.5163, 13.3777",
+      "localParseBtn": "Auswerten",
+      "privacyHintOnline": "Die Stichwortsuche sendet nur den Suchtext zur Abfrage öffentlicher Geschäftsdaten (ohne Standort oder persönliche Daten). Google-Maps-Links und manuelle Eingaben werden rein lokal ohne Verbindung verarbeitet.",
+      "privacyHintOffline": "Online-Suche ist deaktiviert: es werden keinerlei Suchanfragen gesendet. Nutze Google-Maps-Links / Koordinaten oder die manuelle Eingabe.",
+      "parsedLocal": "Daten lokal auf Ihrem Gerät aus Kartenlink / Koordinaten übernommen (keine externe Anfrage)",
+      "shortUrlLocal": "Kartenlink lokal gespeichert (keine externe Anfrage). Kurzlinks enthalten keinen Namen – bitte Namen unten eintragen.",
+      "offlineOnlyHint": "Reiner Lokalmodus (Online-Suche aus). Füge eine vollständige Google-Maps-URL / Koordinaten ein oder fülle die Felder unten aus."
+    },
+    "settings": {
+      "title": "Online-Suche für Lieblingsorte",
+      "help": "Sucht beim Hinzufügen öffentliche Öffnungszeiten und Adressen per Stichwort (nur der Suchtext wird gesendet). Deaktivieren für rein lokale Google-Maps-Link-Auswertung und manuelle Eingabe ohne Verbindung zum Such-Proxy.",
+      "toggleLabel": "Online-Stichwortsuche für Lieblingsorte aktivieren"
     },
     "note": {
       "closedDays": "Ruhetage: {{days}}",

@@ -112,7 +112,7 @@ const zhTW: PolicyDoc = {
             'Google Identity Services（accounts.google.com）：只在你按下「Google 登入同步」時載入，用於登入與授權。',
             'Google OAuth 使用者資訊 API：登入後取得帳號名稱與唯一識別碼，不載入外部頭像圖片（見 2.1）。',
             'Google Drive API：讀寫你 Drive 應用程式專用資料夾中的 ACACIA 檔案（見 3.2）。',
-            '地點搜尋：在新增最愛地點時使用搜尋功能，你輸入的搜尋字詞會從瀏覽器傳送到 App 設定的地點搜尋服務（架設在 Cloudflare Workers 上的網址 bold-cloud-4bb3.s3311453038.workers.dev，沿用自舊版 ACACIA），由它向 Google Places API 查詢地點名稱、地址與營業時間（服務有回傳時也包含座標）。會收到搜尋字詞的對象為：Cloudflare（Workers 平台）、該搜尋服務的營運者，以及 Google。傳送的只有搜尋字詞與一般連線資訊（例如 IP 位址），不包含你的位置或其他 ACACIA 資料。這些對象依各自的政策處理資料。若不使用搜尋、改為手動輸入地點，就不會傳送任何內容；搜尋服務無法使用時，搜尋會失敗，但仍可手動輸入',
+            '地點搜尋：在新增最愛地點且開啟「線上搜尋」時，輸入一般關鍵字按搜尋會將搜尋字詞從瀏覽器傳送到 App 設定的地點搜尋服務（架設在 Cloudflare Workers 上的網址 bold-cloud-4bb3.s3311453038.workers.dev，沿用自舊版 ACACIA），由它向 Google Places API 查詢地點名稱、地址與營業時間（服務有回傳時也包含座標）。會收到搜尋字詞的對象為：Cloudflare（Workers 平台）、該搜尋服務的營運者，以及 Google。傳送的只有搜尋字詞與一般連線資訊（例如 IP 位址），不包含你的位置或其他 ACACIA 資料。若貼上 Google 地圖網址或座標，App 會直接在你的裝置本機拆解店名與座標、不會連線；你也可以在新增地點視窗或設定頁隨時關閉「線上搜尋」，關閉後或改為手動輸入地點就不會傳送任何內容。',
             '字型（站內自託管與系統字型）：英數字型 DM Sans（SIL Open Font License 1.1）已打包在網站內自託管，中日韓文字優先使用裝置系統內建字體；開啟網頁時不會連線至 Google Fonts（fonts.googleapis.com、fonts.gstatic.com），不會因此向第三方傳送你的 IP 位址或瀏覽器資訊。字型授權列在「第三方授權清單」。',
             'Cloudflare Pages：網頁版的託管服務。如同一般網站，Cloudflare 可能為了安全與維運記錄連線資訊（例如 IP 位址、請求時間）。',
             'Google 地圖：只有在你點擊地點的地圖連結時，才會在新分頁開啟 Google 地圖。',
