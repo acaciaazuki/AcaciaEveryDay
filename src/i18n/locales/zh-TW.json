@@ -674,6 +674,11 @@
     "signOutClearConfirmUnsynced": "目前還有修改沒有同步到雲端，清除後這些修改會消失。確定要登出並清除這台電腦上的所有 ACACIA 資料嗎？",
     "signOutClearing": "正在清除…",
     "accountChoice": "換了帳號，請選擇這台裝置的資料要怎麼處理",
+    "resume": "保持登入中，按「繼續同步」就能接著同步",
+    "resumeHelp": "為了安全，Google 登入大約每小時要更新一次。這段期間的修改都已存在這台裝置，按「繼續同步」會接著上傳，已授權過的帳號不會再問一次權限。",
+    "resumeAction": "繼續同步",
+    "keepSignedIn": "保持登入",
+    "keepSignedInHint": "這台裝置會記得你登入過，重新打開網站時按一下就能繼續同步；登出後就不再保持。",
     "cloudManage": {
       "title": "管理雲端資料",
       "help": "可清理舊版遺留檔案，或將 Google Drive 應用程式專用資料夾內的 ACACIA 雲端副本全部刪除並退回純本機模式（這台裝置的本機資料與快照會保留）。",

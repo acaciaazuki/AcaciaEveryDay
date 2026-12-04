@@ -1,5 +1,5 @@
 import { Icon } from './AcaciaIcons'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -8,6 +8,7 @@ import { useSyncStore } from '../store/useSyncStore'
 import { accountInitial } from '../core/accountHash'
 import { TIME_24 } from '../core/time'
 import { isNativeApp } from '../adapters/kv'
+import { preloadGis } from '../adapters/googleAuth'
 
 /**
  * 側欄底部與設定頁的同步狀態與登入按鈕。
@@ -15,7 +16,7 @@ import { isNativeApp } from '../adapters/kv'
  */
 export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
   const { t, i18n } = useTranslation()
-  const { status, profile, token, lastSyncedAt, connect, reauthorize, disconnect, push } = useSyncStore()
+  const { status, profile, token, lastSyncedAt, connect, reauthorize, resume, disconnect, push } = useSyncStore()
   const signedIn = status !== 'signedOut' && status !== 'connecting'
   const hasCloudToken = token !== null
   const native = isNativeApp()
@@ -23,6 +24,13 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
   const [cloudBusy, setCloudBusy] = useState(false)
   const [cloudMsg, setCloudMsg] = useState('')
   const initial = signedIn ? accountInitial(profile?.name) : null
+  // 保持登入：有權杖或正等著按「繼續同步」時，名字旁顯示小標記
+  const keeping = !native && (hasCloudToken || status === 'resume')
+
+  // 保持登入中：先載入 Google 登入程式，按「繼續同步」時才能立刻開啟 Google 視窗（不會被當成彈出廣告擋下）
+  useEffect(() => {
+    if (status === 'resume') preloadGis()
+  }, [status])
 
   const statusText = {
     signedOut: native ? t('sync.nativeStatus') : t('sync.localOnly'),
@@ -32,6 +40,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
     error: t('sync.error'),
     needsPermission: t('sync.needsPermission'),
     accountChoice: t('sync.accountChoice'),
+    resume: t('sync.resume'),
   }[status]
 
   const onCleanLegacy = async () => {
@@ -76,7 +85,18 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
           )}
         </div>
         <div className="min-w-0">
-          <strong className="block truncate text-[length:calc(13px*var(--fs))]">{signedIn ? profile?.name || t('sync.user') : t('sync.guest')}</strong>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <strong className="block truncate text-[length:calc(13px*var(--fs))]">{signedIn ? profile?.name || t('sync.user') : t('sync.guest')}</strong>
+            {keeping && (
+              <span
+                data-keep-signed-in
+                title={t('sync.keepSignedInHint')}
+                className="shrink-0 rounded-full bg-sage-light px-1.5 py-px text-[length:calc(10px*var(--fs))] font-bold whitespace-nowrap text-sage-dark"
+              >
+                {t('sync.keepSignedIn')}
+              </span>
+            )}
+          </div>
           <small role="status" className="block text-[length:calc(11px*var(--fs))] text-muted">
             {statusText}
           </small>
@@ -86,6 +106,11 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
       {status === 'needsPermission' && (
         <p role="alert" className="rounded-(--radius-control) bg-sage-light px-3 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed text-sage-dark">
           {t('sync.needsPermissionHelp')}
+        </p>
+      )}
+      {status === 'resume' && showHelp && (
+        <p role="note" data-resume-help className="rounded-(--radius-control) bg-sage-light px-3 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed text-sage-dark">
+          {t('sync.resumeHelp')}
         </p>
       )}
       {native ? (
@@ -99,6 +124,11 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
               {status === 'needsPermission' && (
                 <button type="button" onClick={() => void reauthorize()} className="flex-1 rounded-(--radius-control) bg-sage px-3 py-2 text-xs font-bold text-on-sage">
                   {t('sync.grantPermission')}
+                </button>
+              )}
+              {status === 'resume' && (
+                <button type="button" data-resume-sync onClick={() => void resume()} className="flex-1 rounded-(--radius-control) bg-sage px-3 py-2 text-xs font-bold text-on-sage">
+                  {t('sync.resumeAction')}
                 </button>
               )}
               {status === 'error' && (

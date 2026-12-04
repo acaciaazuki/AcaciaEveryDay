@@ -3,6 +3,7 @@ import { isNativeApp } from '../adapters/kv'
 import * as driveApi from '../adapters/drive'
 import { deleteFile, download, DRIVE_FILE, findFile, isInsufficientPermission, LEGACY_DRIVE_FILE, upload } from '../adapters/drive'
 import { clearStoredToken, fetchProfile, MissingDriveScopeError, restoreToken, signIn, signOut, type GoogleProfile } from '../adapters/googleAuth'
+import { clearSessionToken, forgetKeepSignedIn, isFresh, rememberKeepSignedIn, saveSessionToken, wantsKeepSignedIn, type StoredToken } from '../adapters/authSession'
 import { migrate } from '../core/migrate'
 import { mergeAppData, mergeAppDataWithDiff, trackChanges } from '../core/appMerge'
 import { ACCOUNT_HASH_PREFIX, hashAccountId, normalizeStoredAccount } from '../core/accountHash'
@@ -11,13 +12,15 @@ import { purgeExpiredDeletedTasks } from '../core/tasks'
 import type { AppData } from '../core/schema'
 import { useAppStore } from './useAppStore'
 import { clearAccountData } from './clearLocalData'
-import { broadcast, onPeerMessage, pullIntoMemory, withLock } from './crossWindow'
+import { broadcast, canReachPeers, onPeerMessage, pullIntoMemory, withLock } from './crossWindow'
 
 /**
  * needsPermission：已登入 Google，但沒有授權 Google 雲端硬碟（drive.appdata），要重新跳出權限勾選畫面
  * accountChoice：登入的帳號跟這台裝置上次同步的帳號不同，而且本機有資料：暫停同步，等使用者選擇怎麼處理
+ * resume：保持登入中，但 Google 權杖已到期（或重新打開瀏覽器）：修改先存在本機，按一下「繼續同步」就接著同步，
+ *   已授權過的帳號不會再問一次權限（純前端的 Google 登入沒有 refresh token，彈出視窗又必須由使用者點擊開啟）
  */
-export type SyncStatus = 'signedOut' | 'connecting' | 'syncing' | 'synced' | 'error' | 'needsPermission' | 'accountChoice'
+export type SyncStatus = 'signedOut' | 'connecting' | 'syncing' | 'synced' | 'error' | 'needsPermission' | 'accountChoice' | 'resume'
 
 /** 換帳號時的選擇：改用新帳號的雲端資料（先清掉本機舊資料）、把本機資料合併進新帳號、取消登入 */
 export type AccountChoice = 'useCloud' | 'merge' | 'cancel'
@@ -72,12 +75,16 @@ interface SyncState {
   profile: GoogleProfile | null
   lastSyncedAt: number | null
   token: string | null
+  /** 目前權杖的到期時間（epoch ms）；快到期時先向其他分頁借新的，借不到就改成 resume */
+  expiresAt: number | null
   fileId: string | null
   /** 本機有還沒上傳到雲端的修改（離線編輯中、上傳失敗或等待上傳） */
   pending: boolean
   connect: (interactive: boolean) => Promise<void>
   /** 強制顯示 Google 權限勾選畫面（prompt: 'consent'）重新授權，再同步一次 */
   reauthorize: () => Promise<void>
+  /** 保持登入中按「繼續同步」：用同一個帳號重新取得權杖（不重問權限），把這段期間的修改合併上傳 */
+  resume: () => Promise<void>
   disconnect: () => Promise<void>
   push: () => Promise<void>
   /** 換帳號時使用者的選擇（status 為 accountChoice 時才有作用） */
@@ -97,7 +104,50 @@ let applyingRemote = false
  * 等使用者選擇怎麼處理換帳號時，新帳號的權杖先放在這裡，不放進 store：
  * 自動上傳只看 store 的 token，在使用者決定之前，本機的任何修改都不會被合併進新帳號
  */
-let pendingLogin: { token: string; profile: GoogleProfile } | null = null
+let pendingLogin: { token: StoredToken; profile: GoogleProfile } | null = null
+/** 權杖快到期的檢查 */
+let expiryTimer: ReturnType<typeof setTimeout> | undefined
+/** 用其他分頁分享的權杖登入（store 建立時指定） */
+let connectFromPeer: ((t: StoredToken) => Promise<void>) | null = null
+
+/** 權杖到期前多久開始向其他分頁借新的；以及別的分頁借出權杖時，至少要還剩多久 */
+export const REFRESH_AHEAD = 2 * 60_000
+/** 到期前多久就不再使用（避免同步到一半過期） */
+const EXPIRY_MARGIN = 30_000
+/** 等其他分頁回應的時間 */
+const PEER_WAIT = 400
+
+/** 帳號 sub 的單向雜湊（跨分頁比對用，不傳原始帳號 ID） */
+const accountHashOf = (p: GoogleProfile | null | undefined) => (p?.sub ? hashAccountId(p.sub) : undefined)
+
+/**
+ * 向同源其他分頁借還有效的權杖（新開的分頁、權杖快到期時）。
+ * mustMatch：這個分頁已知的帳號雜湊，只接受同一個帳號的權杖；minExpiry：只接受比這個時間更晚到期的權杖。
+ */
+function borrowPeerToken(mustMatch: string | undefined, minExpiry = 0): Promise<StoredToken | null> {
+  if (!canReachPeers()) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    let done = false
+    const finish = (v: StoredToken | null) => {
+      if (done) return
+      done = true
+      off()
+      clearTimeout(timer)
+      resolve(v)
+    }
+    const off = onPeerMessage((m) => {
+      if (m.type !== 'token-share') return
+      if (mustMatch && normalizeStoredAccount(m.account ?? null) !== mustMatch) return
+      const t = { token: m.token, expiresAt: m.expiresAt }
+      if (isFresh(t, REFRESH_AHEAD) && t.expiresAt > minExpiry) finish(t)
+    })
+    const timer = setTimeout(() => finish(null), PEER_WAIT)
+    broadcast({ type: 'token-request' })
+  })
+}
+
+/** Drive 回 401：權杖過期或被撤銷，要換新權杖（不是權限不足） */
+const isUnauthorized = (e: unknown) => e instanceof Error && (e as { status?: number }).status === 401
 
 /**
  * 跟雲端同步一次（登入與每次上傳都走這裡）：
@@ -209,49 +259,120 @@ export const useSyncStore = create<SyncState>()((set, get) => {
   /** 權限不足：丟掉沒用的 token（自動上傳也會停下），保留頭像與名字，畫面改提示重新授權 */
   const markNeedsPermission = () => {
     clearTimeout(pushTimer)
+    clearTimeout(expiryTimer)
     clearStoredToken()
-    set({ status: 'needsPermission', token: null, fileId: null })
+    set({ status: 'needsPermission', token: null, expiresAt: null, fileId: null })
+  }
+
+  /** 權杖到期且借不到新的：改成「保持登入中」，保留帳號名稱與待上傳的修改，等使用者按一下繼續 */
+  const markResume = () => {
+    clearTimeout(pushTimer)
+    clearTimeout(expiryTimer)
+    clearStoredToken()
+    set({ status: 'resume', token: null, expiresAt: null })
+  }
+
+  /** 改用新權杖（同一個帳號）：存進這個分頁，重新排到期檢查 */
+  const adoptToken = (t: StoredToken) => {
+    saveSessionToken(t)
+    set({ token: t.token, expiresAt: t.expiresAt })
+    scheduleExpiry(t.expiresAt)
+  }
+
+  const scheduleExpiry = (expiresAt: number) => {
+    clearTimeout(expiryTimer)
+    expiryTimer = setTimeout(() => void refreshOrResume(), Math.max(0, expiresAt - Date.now() - REFRESH_AHEAD))
   }
 
   /**
-   * 登入並同步。silent：只沿用這個分頁已有的 token；prompt：沒有 token 才跳出登入；
-   * consent：一律跳出 Google 權限勾選畫面（給漏勾 Google 雲端硬碟權限的使用者補勾）。
+   * 權杖快到期或被拒（401）：先向其他分頁借同帳號、較晚到期的權杖；借不到時，
+   * 若還沒真的到期就等到到期前再試一次，已到期就改成 resume。回傳是否換到了新權杖。
+   * 同一時間只跑一次，自動上傳、到期計時與 401 共用同一個結果。
    */
-  const connectWith = async (mode: 'silent' | 'prompt' | 'consent') => {
+  let refreshing: Promise<boolean> | null = null
+  const refreshOrResume = (rejected = false): Promise<boolean> => {
+    refreshing ??= (async () => {
+      const { token, expiresAt, profile } = get()
+      if (!token) return false
+      const fresh = await borrowPeerToken(accountHashOf(profile), rejected ? 0 : (expiresAt ?? 0))
+      if (get().token !== token) return get().token !== null
+      if (fresh && fresh.token !== token) {
+        adoptToken(fresh)
+        return true
+      }
+      const left = (expiresAt ?? 0) - Date.now()
+      if (!rejected && left > EXPIRY_MARGIN) {
+        clearTimeout(expiryTimer)
+        expiryTimer = setTimeout(() => void refreshOrResume(), left - EXPIRY_MARGIN)
+        return false
+      }
+      markResume()
+      return false
+    })().finally(() => {
+      refreshing = null
+    })
+    return refreshing
+  }
+
+  /**
+   * 登入並同步。silent：沿用這個分頁或其他分頁已有的權杖，都沒有時若之前有登入就顯示「保持登入中」；
+   * prompt：沒有權杖才跳出登入；consent：一律跳出 Google 權限勾選畫面（給漏勾 Google 雲端硬碟權限的使用者補勾）；
+   * resume：保持登入中按「繼續同步」，帶上已知的帳號跳過選帳號畫面，已授權過就不再問權限。
+   * given：其他分頁分享過來的權杖。
+   */
+  const connectWith = async (mode: 'silent' | 'prompt' | 'consent' | 'resume', given?: StoredToken) => {
     // iOS App 不支援 Google 登入（App 內嵌網頁不能做 OAuth），不嘗試連線，維持只存在本機
     if (isNativeApp()) return
-    const stored = mode === 'consent' ? null : restoreToken()
-    if (!stored && mode === 'silent') return
+    let stored = mode === 'consent' || mode === 'resume' ? null : (given ?? restoreToken())
+    if (!stored && mode === 'silent') {
+      // 新開的分頁：先問問已登入的其他分頁（不用再按一次登入）
+      stored = await borrowPeerToken(undefined)
+      if (get().status !== 'signedOut') return
+      if (!stored) {
+        if (wantsKeepSignedIn()) set({ status: 'resume' })
+        return
+      }
+    }
     const prevStatus = get().status
+    const hint = mode === 'resume' ? get().profile?.sub : undefined
     set({ status: 'connecting' })
     try {
       await hydrated()
-      const { token } = stored ?? (await signIn({ consent: mode === 'consent' }))
-      const profile = await fetchProfile(token)
+      const t = stored ?? (await signIn({ consent: mode === 'consent', hint }))
+      const profile = await fetchProfile(t.token)
       if (!profile) throw new Error('profile')
       // 換了一個帳號、本機又有資料：先暫停，請使用者選擇（AccountSwitchDialog）
       if (needsAccountChoice(profile.sub, lastAccount(), useAppStore.getState().exportData())) {
-        pendingLogin = { token, profile }
+        pendingLogin = { token: t, profile }
         return set({ status: 'accountChoice', profile })
       }
-      await finishLogin(token, profile)
+      await finishLogin(t, profile)
     } catch (e) {
       console.error('Drive 同步失敗', e)
       if (needsPermission(e)) return markNeedsPermission()
       // 重新授權時使用者關掉視窗：回到原本的「尚未授權」提示，不要變成未登入
       if (mode === 'consent' && prevStatus === 'needsPermission') return set({ status: 'needsPermission' })
-      set({ status: get().token ? 'error' : 'signedOut' })
+      // 保持登入中：關掉 Google 視窗、彈出視窗被擋或權杖已失效，都回到「保持登入中」，不顯示錯誤碼
+      set({ status: get().token ? 'error' : wantsKeepSignedIn() ? 'resume' : 'signedOut' })
     }
   }
 
-  /** 開始同步這個帳號；成功後記下這台裝置綁定的帳號，並通知其他視窗 */
-  const finishLogin = async (token: string, profile: GoogleProfile) => {
-    set({ token, profile, status: 'syncing' })
-    const fileId = await syncSafely(token, null)
+  connectFromPeer = (t) => connectWith('silent', t)
+
+  /** 開始同步這個帳號；成功後記下這台裝置綁定的帳號（保持登入），並通知其他視窗 */
+  const finishLogin = async (t: StoredToken, profile: GoogleProfile) => {
+    saveSessionToken(t)
+    set({ token: t.token, expiresAt: t.expiresAt, profile, status: 'syncing' })
+    scheduleExpiry(t.expiresAt)
+    rememberKeepSignedIn()
+    const fileId = await syncSafely(t.token, null)
     set({ fileId, status: 'synced', lastSyncedAt: Date.now(), pending: false })
     rememberAccount(profile.sub)
+    const account = accountHashOf(profile)
     // 通知其他視窗：登入的是哪個帳號（傳送單向雜湊；不同帳號的視窗會自動停止同步，避免混寫）
-    broadcast({ type: 'signed-in', account: profile.sub ? hashAccountId(profile.sub) : undefined })
+    broadcast({ type: 'signed-in', account })
+    // 同一個帳號、正在「保持登入中」的其他分頁一起恢復同步，不用每個分頁各按一次
+    broadcast({ type: 'token-share', token: t.token, expiresAt: t.expiresAt, account })
   }
 
   return {
@@ -259,22 +380,32 @@ export const useSyncStore = create<SyncState>()((set, get) => {
     profile: null,
     lastSyncedAt: null,
     token: null,
+    expiresAt: null,
     fileId: null,
     pending: false,
 
-    /** 登入（interactive=false 時只嘗試沿用這個分頁已有的 token） */
+    /** 登入（interactive=false 時只嘗試沿用這個分頁或其他分頁已有的 token） */
     connect: async (interactive) => connectWith(interactive ? 'prompt' : 'silent'),
 
     reauthorize: async () => connectWith('consent'),
 
+    resume: async () => {
+      if (get().status !== 'resume') return
+      await connectWith('resume')
+    },
+
     disconnect: async () => {
       clearTimeout(pushTimer)
+      clearTimeout(expiryTimer)
+      // 登出就不再保持登入：下次打開網站是訪客模式
+      forgetKeepSignedIn()
+      clearSessionToken()
       // 換帳號確認中就登出：撤銷暫存的新帳號權杖
       const waiting = pendingLogin
       pendingLogin = null
-      if (waiting) await signOut(waiting.token)
+      if (waiting) await signOut(waiting.token.token)
       await signOut(get().token)
-      set({ status: 'signedOut', profile: null, token: null, fileId: null, lastSyncedAt: null, pending: false })
+      set({ status: 'signedOut', profile: null, token: null, expiresAt: null, fileId: null, lastSyncedAt: null, pending: false })
       // 其他開著的視窗也停止同步（共用電腦登出後不會有視窗繼續用舊帳號上傳）
       broadcast({ type: 'signed-out' })
     },
@@ -284,8 +415,9 @@ export const useSyncStore = create<SyncState>()((set, get) => {
       if (!login || get().status !== 'accountChoice') return
       pendingLogin = null
       if (choice === 'cancel') {
-        await signOut(login.token)
-        return set({ status: 'signedOut', profile: null, token: null, fileId: null, lastSyncedAt: null, pending: false })
+        forgetKeepSignedIn()
+        await signOut(login.token.token)
+        return set({ status: 'signedOut', profile: null, token: null, expiresAt: null, fileId: null, lastSyncedAt: null, pending: false })
       }
       try {
         if (choice === 'useCloud') {
@@ -302,8 +434,14 @@ export const useSyncStore = create<SyncState>()((set, get) => {
 
     /** 上傳本機修改：先下載雲端合併（另一台裝置的修改不會被蓋掉），再上傳合併結果 */
     push: async () => {
-      const { token, fileId } = get()
+      const { token, fileId, expiresAt } = get()
       if (!token) return
+      // 權杖快到期：先換新的（向其他分頁借，借不到就改成「保持登入中」），不要用快過期的權杖開始同步
+      if (expiresAt !== null && !isFresh({ token, expiresAt }, EXPIRY_MARGIN)) {
+        await refreshOrResume(true)
+        if (get().token && get().token !== token) return get().push()
+        return
+      }
       if (pushing) {
         pushAgain = true
         return
@@ -322,7 +460,11 @@ export const useSyncStore = create<SyncState>()((set, get) => {
         applyingRemote = false
         console.error('Drive 同步失敗', e)
         if (needsPermission(e)) markNeedsPermission()
-        else set({ status: 'error' })
+        else if (isUnauthorized(e)) {
+          // 權杖被拒（過期或被撤銷）：換到新權杖就再同步一次，換不到就溫和地請使用者按「繼續同步」
+          pushing = false
+          if ((await refreshOrResume(true)) && get().token !== token) await get().push()
+        } else set({ status: 'error' })
       } finally {
         pushing = false
       }
@@ -333,6 +475,11 @@ export const useSyncStore = create<SyncState>()((set, get) => {
 /** 資料有變動時，1.2 秒後自動上傳（和舊版相同）；離線時先記成「待同步」，恢復連線後自動合併上傳 */
 useAppStore.subscribe((s, prev) => {
   if (applyingRemote || s.updatedAt === prev.updatedAt) return
+  // 保持登入中（權杖到期）：先記成待同步，按「繼續同步」時一起合併上傳
+  if (useSyncStore.getState().status === 'resume') {
+    if (!useSyncStore.getState().pending) useSyncStore.setState({ pending: true })
+    return
+  }
   if (!useSyncStore.getState().token) return
   if (!useSyncStore.getState().pending) useSyncStore.setState({ pending: true })
   clearTimeout(pushTimer)
@@ -345,13 +492,25 @@ useAppStore.subscribe((s, prev) => {
  */
 function stopForPeer() {
   clearTimeout(pushTimer)
+  clearTimeout(expiryTimer)
   clearStoredToken()
-  useSyncStore.setState({ status: 'signedOut', profile: null, token: null, fileId: null, lastSyncedAt: null, pending: false })
+  useSyncStore.setState({ status: 'signedOut', profile: null, token: null, expiresAt: null, fileId: null, lastSyncedAt: null, pending: false })
 }
 onPeerMessage((m) => {
-  const { token, profile } = useSyncStore.getState()
+  const { token, profile, status, expiresAt } = useSyncStore.getState()
   if (m.type === 'signed-out' || m.type === 'clearing') {
-    if (token || m.type === 'clearing') stopForPeer()
+    if (token || status === 'resume' || m.type === 'clearing') stopForPeer()
+  } else if (m.type === 'token-request') {
+    // 其他分頁沒有權杖：分享這個分頁還有效的權杖（帳號以雜湊標示，對方會自己比對）
+    if (token && expiresAt !== null && status !== 'accountChoice' && isFresh({ token, expiresAt }, REFRESH_AHEAD)) {
+      broadcast({ type: 'token-share', token, expiresAt, account: accountHashOf(profile) })
+    }
+  } else if (m.type === 'token-share') {
+    // 「保持登入中」的分頁收到同帳號的新權杖：直接恢復同步（還不知道帳號時走一般登入流程，會檢查是不是換了帳號）
+    if (status !== 'resume' || !isFresh({ token: m.token, expiresAt: m.expiresAt }, REFRESH_AHEAD)) return
+    const mine = accountHashOf(profile)
+    if (mine && normalizeStoredAccount(m.account ?? null) !== mine) return
+    void connectFromPeer?.({ token: m.token, expiresAt: m.expiresAt })
   } else if (m.type === 'signed-in') {
     // 兩個視窗登入不同帳號時停止這個視窗的同步，避免把 A 帳號的資料合併進 B 帳號的雲端
     if (token && m.account && profile?.sub && normalizeStoredAccount(m.account) !== hashAccountId(profile.sub)) stopForPeer()

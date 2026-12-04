@@ -34,7 +34,7 @@ export const ko: PolicyDoc = {
             'Google Drive 앱 전용 폴더(drive.appdata): ACACIA가 직접 생성한 파일만 읽고 쓸 수 있으며 Drive의 다른 파일에는 접근할 수 없습니다.',
           ],
         },
-        '본 서비스는 이메일 주소, 연락처, 캘린더 또는 기타 Drive 파일을 요청하지 않습니다. 액세스 토큰은 브라우저의 sessionStorage에 최대 약 1시간 동안 보관되며 탭을 닫거나 로그아웃하면 삭제되고 Google에서도 철회됩니다.',
+        '본 서비스는 이메일 주소, 연락처, 캘린더 또는 기타 Drive 파일을 요청하지 않습니다. 액세스 토큰은 브라우저의 sessionStorage에 최대 약 1시간 동안 보관되며 탭을 닫거나 로그아웃하면 삭제되고 Google에서도 철회됩니다. ‘로그인 유지’를 위해 localStorage에는 ‘이 기기에서 로그인했음’ 표시(고정값, 토큰·계정 ID·이름·이메일 미포함)만 저장해 사이트를 다시 열 때 한 번에 ‘동기화 계속’을 제공합니다. 여러 탭을 열어 두면 로그인된 탭이 유효한 토큰을 브라우저 내 BroadcastChannel로 본 사이트의 다른 탭에 전달합니다(서버를 거치지 않음). 로그아웃이나 전체 삭제 시 표시도 삭제됩니다.',
         { sub: '2.2 위치 정보(분실 방지 알림 생성 또는 거리순 정렬 시에만 해당)' },
         {
           list: [
@@ -216,7 +216,7 @@ export const fr: PolicyDoc = {
             'Dossier dédié Google Drive (drive.appdata) : permet uniquement de lire et d’écrire les fichiers créés par ACACIA, sans accès au reste de votre Drive.',
           ],
         },
-        'Nous ne demandons ni votre adresse e-mail, ni vos contacts, ni votre agenda Google. Le jeton d’accès est gardé dans sessionStorage pendant environ une heure au maximum et révoqué à la déconnexion.',
+        'Nous ne demandons ni votre adresse e-mail, ni vos contacts, ni votre agenda Google. Le jeton d’accès est gardé dans sessionStorage pendant environ une heure au maximum et révoqué à la déconnexion. Pour rester connecté, localStorage ne contient qu’un repère « connecté sur cet appareil » (valeur fixe, sans jeton, identifiant, nom ni e-mail) qui permet de proposer « Reprendre la synchro » en un geste à la réouverture. Si le site est ouvert dans plusieurs onglets, un onglet connecté transmet son jeton encore valide aux autres onglets du site via le BroadcastChannel du navigateur (aucun serveur). Le repère est supprimé à la déconnexion ou lors de l’effacement complet.',
         { sub: '2.2 Localisation (uniquement pour les rappels géolocalisés ou le tri par distance)' },
         {
           list: [
@@ -398,7 +398,7 @@ export const de: PolicyDoc = {
             'App-spezifischer Google-Drive-Ordner (drive.appdata): erlaubt nur das Lesen und Schreiben von Dateien, die ACACIA selbst erstellt hat, ohne Zugriff auf andere Drive-Dateien.',
           ],
         },
-        'Wir fragen weder E-Mail-Adresse noch Kontakte oder Google-Kalender ab. Das Zugriffstoken wird maximal etwa eine Stunde in sessionStorage gehalten und beim Abmelden bei Google widerrufen.',
+        'Wir fragen weder E-Mail-Adresse noch Kontakte oder Google-Kalender ab. Das Zugriffstoken wird maximal etwa eine Stunde in sessionStorage gehalten und beim Abmelden bei Google widerrufen. Für „Angemeldet bleiben“ speichert localStorage nur eine Markierung „auf diesem Gerät angemeldet“ (fester Wert, ohne Token, Konto-ID, Namen oder E-Mail), damit beim erneuten Öffnen ein Tippen auf „Synchronisierung fortsetzen“ genügt. Ist die Website in mehreren Tabs geöffnet, gibt ein angemeldeter Tab sein noch gültiges Token über den BroadcastChannel des Browsers an die anderen Tabs der Website weiter (ohne Server). Die Markierung wird beim Abmelden oder vollständigen Löschen entfernt.',
         { sub: '2.2 Standortdaten (nur bei Ortserinnerungen oder Entfernungssortierung)' },
         {
           list: [

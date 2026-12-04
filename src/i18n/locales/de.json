@@ -674,6 +674,11 @@
     "signOutClearConfirmUnsynced": "Einige Änderungen sind noch nicht synchronisiert und gehen verloren. Abmelden und alle ACACIA-Daten auf diesem Computer löschen?",
     "signOutClearing": "Wird gelöscht…",
     "accountChoice": "Anderes Konto – wähle, was mit den Daten auf diesem Gerät passieren soll",
+    "resume": "Angemeldet bleiben aktiv. Tippe auf „Synchronisierung fortsetzen“, um weiterzumachen",
+    "resumeHelp": "Aus Sicherheitsgründen muss die Google-Anmeldung etwa stündlich erneuert werden. Änderungen in der Zwischenzeit sind auf diesem Gerät gespeichert und werden hochgeladen, sobald du auf „Synchronisierung fortsetzen“ tippst. Berechtigungen werden nicht erneut abgefragt.",
+    "resumeAction": "Synchronisierung fortsetzen",
+    "keepSignedIn": "Angemeldet bleiben",
+    "keepSignedInHint": "Dieses Gerät merkt sich deine Anmeldung, sodass nach dem erneuten Öffnen ein Tippen genügt, um weiter zu synchronisieren. Beim Abmelden wird das beendet.",
     "cloudManage": {
       "title": "Cloud-Daten verwalten",
       "help": "Bereinige Altdateien früherer Versionen oder lösche alle ACACIA-Cloud-Kopien im App-Ordner von Google Drive und kehre in den reinen Lokalmodus zurück (lokale Daten und Snapshots auf diesem Gerät bleiben erhalten).",

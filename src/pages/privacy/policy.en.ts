@@ -39,7 +39,7 @@ const en: PolicyDoc = {
             'Google Drive app-specific folder (drive.appdata): ACACIA can read and write only the files it created itself and cannot see any other file in your Drive.',
           ],
         },
-        'The Service does not ask for your email address, contacts, calendar or any other Drive files. The access token from sign-in is stored in the browser’s sessionStorage, is valid for about one hour at most, and is deleted when you close the tab or sign out. Signing out also revokes the token with Google.',
+        'The Service does not ask for your email address, contacts, calendar or any other Drive files. The access token from sign-in is stored in the browser’s sessionStorage, is valid for about one hour at most, and is deleted when you close the tab or sign out. Signing out also revokes the token with Google. To keep you signed in, localStorage holds only a “signed in on this device” marker (a fixed value with no token, account ID, name or email), which lets the site offer a one-tap “Resume sync” when you reopen it. When the site is open in several tabs, a signed-in tab hands its still-valid token to the site’s other tabs through the browser’s BroadcastChannel (no server is involved). The marker is deleted when you sign out, use “Delete all data” or “Sign out and erase local data”.',
         { sub: '2.2 Location (only if you create Don’t-forget reminders or sort favorite places by distance)' },
         {
           list: [

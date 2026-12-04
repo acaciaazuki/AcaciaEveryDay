@@ -10,12 +10,14 @@ const PROFILE = 'https://www.googleapis.com/auth/userinfo.profile'
  */
 let response: { access_token?: string; expires_in?: number; scope?: string; error?: string } = {}
 const prompts: (string | undefined)[] = []
+const hints: (string | undefined)[] = []
 window.google = {
   accounts: {
     oauth2: {
       initTokenClient: (cfg) => ({
         requestAccessToken: (o) => {
           prompts.push(o?.prompt)
+          hints.push(o?.login_hint)
           cfg.callback(response)
         },
       }),
@@ -26,6 +28,7 @@ window.google = {
 function mockGis(r: typeof response) {
   response = r
   prompts.length = 0
+  hints.length = 0
   return prompts
 }
 
@@ -51,5 +54,13 @@ describe('Google 登入的權限檢查', () => {
     await signIn()
     await signIn({ consent: true })
     expect(prompts).toEqual(['', 'consent'])
+  })
+
+  it('保持登入的「繼續同步」帶上帳號提示（login_hint）略過選帳號；強制重新授權時不帶', async () => {
+    const prompts = mockGis({ access_token: 'ok', expires_in: 3600, scope: `${DRIVE} ${PROFILE}` })
+    await signIn({ hint: 'user-1' })
+    await signIn({ consent: true, hint: 'user-1' })
+    expect(prompts).toEqual(['', 'consent'])
+    expect(hints).toEqual(['user-1', undefined])
   })
 })
