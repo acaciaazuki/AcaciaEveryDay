@@ -511,6 +511,13 @@
       "currency": "통화",
       "done": "구매 완료",
       "note": "메모"
+    },
+    "groups": {
+      "label": "설정 분류",
+      "appearance": "화면과 언어",
+      "money": "가계부와 예산",
+      "features": "기능",
+      "data": "동기화와 데이터"
     }
   },
   "expenseCat": {

@@ -511,6 +511,13 @@
       "currency": "Währung",
       "done": "Gekauft",
       "note": "Notiz"
+    },
+    "groups": {
+      "label": "Einstellungsbereiche",
+      "appearance": "Darstellung & Sprache",
+      "money": "Ausgaben & Budget",
+      "features": "Funktionen",
+      "data": "Synchronisierung & Daten"
     }
   },
   "expenseCat": {

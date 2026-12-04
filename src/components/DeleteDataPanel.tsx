@@ -28,7 +28,7 @@ export function DeleteDataPanel() {
 
   return (
     <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-      <h2 className="mb-1 font-bold">{t('deleteData.title')}</h2>
+      <h3 className="mb-1 font-bold">{t('deleteData.title')}</h3>
       <p className="mb-2 text-xs leading-relaxed text-muted">{t('deleteData.help')}</p>
       <p className="mb-4 text-xs leading-relaxed text-muted">{signedIn ? t('deleteData.cloudOn') : t('deleteData.cloudOff')}</p>
       <div className="flex flex-wrap items-center gap-3">

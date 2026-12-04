@@ -28,6 +28,8 @@ import { useAppStore } from '../store/useAppStore'
 
 /** 畫面顯示用的大小上限（MB） */
 const MAX_IMPORT_MB = MAX_IMPORT_BYTES / 1024 / 1024
+/** 設定頁的分組，頁首的目錄依這個順序列出，點了捲到該組 */
+const SETTINGS_GROUPS = ['appearance', 'money', 'features', 'data'] as const
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation()
@@ -115,190 +117,222 @@ export function SettingsPage() {
     <>
       <PageHead title={t('settings.title')} />
       <div className="grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4">
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-3 font-bold">{t('settings.language')}</h2>
-          <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-2">
-            {LANGUAGES.map((l) => (
-              <Button key={l.code} role="radio" aria-checked={i18n.resolvedLanguage === l.code} variant={i18n.resolvedLanguage === l.code ? 'primary' : 'ghost'} onClick={() => void i18n.changeLanguage(l.code)}>
-                {l.label}
-              </Button>
-            ))}
-          </div>
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-1 font-bold">{t('shopping.cycle.title')}</h2>
-          <p className="mb-3 text-xs leading-relaxed text-muted">{t('shopping.cycle.settingsHelp')}</p>
-          <CycleDayPicker value={cycleDay} onChange={setCycleStartDay} />
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-3 font-bold">{t('shopping.budgetConfig.title')}</h2>
-          <BudgetSettingsPanel />
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-1 font-bold">{t('settings.currency.title')}</h2>
-          <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.currency.help')}</p>
-          <div role="radiogroup" aria-label={t('settings.currency.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
-            {CURRENCIES.map((code) => {
-              const on = currency === code
-              const name = currencyName(code, lng)
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  aria-label={`${code} ${name}`}
-                  onClick={() => setCurrency(code)}
-                  className={`relative grid justify-items-center gap-0.5 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
-                >
-                  {on && (
-                    <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
-                      <Icon name="check" className="size-[85%]" />
-                    </span>
-                  )}
-                  <span aria-hidden className="text-lg leading-tight font-extrabold">
-                    {currencySymbol(code, lng)}
-                  </span>
-                  <span className="text-xs font-bold">{code}</span>
-                  <span className="text-center text-[length:calc(11px*var(--fs))] leading-tight text-muted">{name}</span>
-                </button>
-              )
-            })}
-          </div>
-        </section>
-        <section id="nav-order" ref={navOrderRef} className="scroll-mt-4 rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-1 font-bold">{t('settings.navOrder.title')}</h2>
-          <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.navOrder.help')}</p>
-          <NavOrderPanel section="collect" title={t('nav.sectionCollect')} />
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="mb-1 flex items-center gap-1.5 font-bold">
-                <Icon name="pin" /> {t('places.settings.title')}
-              </h2>
-              <p className="text-xs leading-relaxed text-muted">{t('places.settings.help')}</p>
-            </div>
+        <nav aria-label={t('settings.groups.label')} data-settings-toc className="sticky top-0 z-[5] -mx-1 flex gap-2 overflow-x-auto bg-oat/95 px-1 py-2 backdrop-blur-sm">
+          {SETTINGS_GROUPS.map((g) => (
             <button
+              key={g}
               type="button"
-              role="switch"
-              aria-checked={placeSearchOnline}
-              aria-label={t('places.settings.toggleLabel')}
-              data-testid="settings-place-online-search"
-              onClick={() => setPlaceSearchOnline(!placeSearchOnline)}
-              className={`tap-target relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${placeSearchOnline ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
+              onClick={() => document.getElementById(`settings-${g}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })}
+              className="shrink-0 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-bold text-muted hover:border-sage hover:text-sage-dark"
             >
-              <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${placeSearchOnline ? 'translate-x-5' : ''}`} />
+              {t(`settings.groups.${g}`)}
             </button>
-          </div>
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-1 flex items-center gap-1.5 font-bold">
-            <Icon name="reminders" /> {t('nav.reminders')}
+          ))}
+        </nav>
+        <section id="settings-appearance" aria-labelledby="settings-appearance-title" className="grid scroll-mt-14 gap-4">
+          <h2 id="settings-appearance-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+            {t('settings.groups.appearance')}
           </h2>
-          <p className="mb-3 text-xs text-muted">{t('reminders.settingsHelp')}</p>
-          <Link to="/reminders" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
-            {t('reminders.openPage')}
-          </Link>
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-1 flex items-center gap-1.5 font-bold">
-            <Icon name="subscription" /> {t('nav.subscriptions')}
-          </h2>
-          <p className="mb-3 text-xs text-muted">{t('subs.settingsHelp')}</p>
-          <Link to="/subscriptions" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
-            {t('subs.openPage')}
-          </Link>
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-1 flex items-center gap-1.5 font-bold">
-            <Icon name="inventory" /> {t('nav.inventory')}
-          </h2>
-          <p className="mb-3 text-xs text-muted">{t('inv.settingsHelp')}</p>
-          <Link to="/inventory" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
-            {t('inv.openPage')}
-          </Link>
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-3 font-bold">{t('sync.title')}</h2>
-          <SyncPanel showHelp />
-        </section>
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-2 font-bold">{t('settings.data')}</h2>
-          <p className="mb-2 text-xs leading-relaxed text-muted">{t('settings.dataHelp')}</p>
-          <p className="mb-4 text-xs leading-relaxed text-muted">{t('settings.exportHelp')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={download}>{t('settings.export')}</Button>
-            <Button variant="ghost" onClick={downloadIcs}>
-              {t('settings.exportIcs')}
-            </Button>
-            <Button variant="ghost" onClick={downloadCsv}>
-              {t('settings.exportCsv')}
-            </Button>
-            <Button variant="ghost" onClick={() => fileRef.current?.click()}>
-              {t('settings.import')}
-            </Button>
-            <Button variant="ghost" onClick={() => icsFileRef.current?.click()}>
-              {t('settings.importIcs')}
-            </Button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (f) void upload(f)
-                e.target.value = ''
-              }}
-            />
-            <input
-              ref={icsFileRef}
-              type="file"
-              accept="text/calendar,.ics"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (f) void uploadIcs(f)
-                e.target.value = ''
-              }}
-            />
-          </div>
-          {msg && <p role="status" className="mt-3 text-xs text-sage-dark">{msg}</p>}
-          <BackupPanel />
-        </section>
-        <InstallAppCard />
-        <ThemePicker />
-        <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-          <h2 className="mb-1 font-bold">{t('settings.fontSize.title')}</h2>
-          <p className="mb-3 text-xs text-muted">{t('settings.fontSize.help')}</p>
-          <div role="radiogroup" aria-label={t('settings.fontSize.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
-            {FONT_SIZES.map((size) => {
-              const on = fontSize === size
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setFontSize(size)}
-                  className={`relative grid justify-items-center gap-1 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
-                >
-                  {on && (
-                    <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
-                      <Icon name="check" className="size-[85%]" />
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-3 font-bold">{t('settings.language')}</h3>
+            <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-2">
+              {LANGUAGES.map((l) => (
+                <Button key={l.code} role="radio" aria-checked={i18n.resolvedLanguage === l.code} variant={i18n.resolvedLanguage === l.code ? 'primary' : 'ghost'} onClick={() => void i18n.changeLanguage(l.code)}>
+                  {l.label}
+                </Button>
+              ))}
+            </div>
+          </section>
+          <ThemePicker />
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-1 font-bold">{t('settings.fontSize.title')}</h3>
+            <p className="mb-3 text-xs text-muted">{t('settings.fontSize.help')}</p>
+            <div role="radiogroup" aria-label={t('settings.fontSize.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
+              {FONT_SIZES.map((size) => {
+                const on = fontSize === size
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setFontSize(size)}
+                    className={`relative grid justify-items-center gap-1 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
+                  >
+                    {on && (
+                      <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
+                        <Icon name="check" className="size-[85%]" />
+                      </span>
+                    )}
+                    <span aria-hidden className="font-bold" style={{ fontSize: `${16 * FONT_SCALE[size]}px` }}>
+                      Aa
                     </span>
-                  )}
-                  <span aria-hidden className="font-bold" style={{ fontSize: `${16 * FONT_SCALE[size]}px` }}>
-                    Aa
-                  </span>
-                  <span className="text-xs font-bold">{t(`settings.fontSize.${size}`)}</span>
-                </button>
-              )
-            })}
-          </div>
+                    <span className="text-xs font-bold">{t(`settings.fontSize.${size}`)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+          <section id="nav-order" ref={navOrderRef} className="scroll-mt-4 rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-1 font-bold">{t('settings.navOrder.title')}</h3>
+            <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.navOrder.help')}</p>
+            <NavOrderPanel section="collect" title={t('nav.sectionCollect')} />
+          </section>
         </section>
-        <DeleteDataPanel />
+        <section id="settings-money" aria-labelledby="settings-money-title" className="grid scroll-mt-14 gap-4">
+          <h2 id="settings-money-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+            {t('settings.groups.money')}
+          </h2>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-1 font-bold">{t('shopping.cycle.title')}</h3>
+            <p className="mb-3 text-xs leading-relaxed text-muted">{t('shopping.cycle.settingsHelp')}</p>
+            <CycleDayPicker value={cycleDay} onChange={setCycleStartDay} />
+          </section>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-3 font-bold">{t('shopping.budgetConfig.title')}</h3>
+            <BudgetSettingsPanel />
+          </section>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-1 font-bold">{t('settings.currency.title')}</h3>
+            <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.currency.help')}</p>
+            <div role="radiogroup" aria-label={t('settings.currency.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
+              {CURRENCIES.map((code) => {
+                const on = currency === code
+                const name = currencyName(code, lng)
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    aria-label={`${code} ${name}`}
+                    onClick={() => setCurrency(code)}
+                    className={`relative grid justify-items-center gap-0.5 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
+                  >
+                    {on && (
+                      <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
+                        <Icon name="check" className="size-[85%]" />
+                      </span>
+                    )}
+                    <span aria-hidden className="text-lg leading-tight font-extrabold">
+                      {currencySymbol(code, lng)}
+                    </span>
+                    <span className="text-xs font-bold">{code}</span>
+                    <span className="text-center text-[length:calc(11px*var(--fs))] leading-tight text-muted">{name}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        </section>
+        <section id="settings-features" aria-labelledby="settings-features-title" className="grid scroll-mt-14 gap-4">
+          <h2 id="settings-features-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+            {t('settings.groups.features')}
+          </h2>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="mb-1 flex items-center gap-1.5 font-bold">
+                  <Icon name="pin" /> {t('places.settings.title')}
+                </h3>
+                <p className="text-xs leading-relaxed text-muted">{t('places.settings.help')}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={placeSearchOnline}
+                aria-label={t('places.settings.toggleLabel')}
+                data-testid="settings-place-online-search"
+                onClick={() => setPlaceSearchOnline(!placeSearchOnline)}
+                className={`tap-target relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${placeSearchOnline ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
+              >
+                <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${placeSearchOnline ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+          </section>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-1 flex items-center gap-1.5 font-bold">
+              <Icon name="reminders" /> {t('nav.reminders')}
+            </h3>
+            <p className="mb-3 text-xs text-muted">{t('reminders.settingsHelp')}</p>
+            <Link to="/reminders" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
+              {t('reminders.openPage')}
+            </Link>
+          </section>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-1 flex items-center gap-1.5 font-bold">
+              <Icon name="subscription" /> {t('nav.subscriptions')}
+            </h3>
+            <p className="mb-3 text-xs text-muted">{t('subs.settingsHelp')}</p>
+            <Link to="/subscriptions" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
+              {t('subs.openPage')}
+            </Link>
+          </section>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-1 flex items-center gap-1.5 font-bold">
+              <Icon name="inventory" /> {t('nav.inventory')}
+            </h3>
+            <p className="mb-3 text-xs text-muted">{t('inv.settingsHelp')}</p>
+            <Link to="/inventory" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
+              {t('inv.openPage')}
+            </Link>
+          </section>
+        </section>
+        <section id="settings-data" aria-labelledby="settings-data-title" className="grid scroll-mt-14 gap-4">
+          <h2 id="settings-data-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+            {t('settings.groups.data')}
+          </h2>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-3 font-bold">{t('sync.title')}</h3>
+            <SyncPanel showHelp />
+          </section>
+          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+            <h3 className="mb-2 font-bold">{t('settings.data')}</h3>
+            <p className="mb-2 text-xs leading-relaxed text-muted">{t('settings.dataHelp')}</p>
+            <p className="mb-4 text-xs leading-relaxed text-muted">{t('settings.exportHelp')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={download}>{t('settings.export')}</Button>
+              <Button variant="ghost" onClick={downloadIcs}>
+                {t('settings.exportIcs')}
+              </Button>
+              <Button variant="ghost" onClick={downloadCsv}>
+                {t('settings.exportCsv')}
+              </Button>
+              <Button variant="ghost" onClick={() => fileRef.current?.click()}>
+                {t('settings.import')}
+              </Button>
+              <Button variant="ghost" onClick={() => icsFileRef.current?.click()}>
+                {t('settings.importIcs')}
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  if (f) void upload(f)
+                  e.target.value = ''
+                }}
+              />
+              <input
+                ref={icsFileRef}
+                type="file"
+                accept="text/calendar,.ics"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  if (f) void uploadIcs(f)
+                  e.target.value = ''
+                }}
+              />
+            </div>
+            {msg && <p role="status" className="mt-3 text-xs text-sage-dark">{msg}</p>}
+            <BackupPanel />
+          </section>
+          <InstallAppCard />
+          <DeleteDataPanel />
+        </section>
         {/* 手機沒有側邊欄，隱私權政策與第三方授權清單的入口放在設定頁最底部 */}
         <div className="flex justify-center gap-4 py-2">
           <PrivacyLink />

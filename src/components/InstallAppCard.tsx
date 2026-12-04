@@ -21,7 +21,7 @@ export function InstallAppCard() {
       <div className="flex items-start gap-3">
         <BrandMark className="mt-0.5 size-9 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h2 className="font-bold">{t('install.title')}</h2>
+          <h3 className="font-bold">{t('install.title')}</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted">{t(state === 'installed' ? 'install.installed' : 'install.intro')}</p>
         </div>
       </div>
