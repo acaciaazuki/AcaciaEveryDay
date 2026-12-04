@@ -194,7 +194,11 @@
       "shortUrlLocal": "지도 링크를 저장했어요(외부 연결 없음). 단축 URL에는 장소명·좌표가 없으므로 아래에 이름을 입력해 주세요.",
       "offlineOnlyHint": "현재 로컬 전용 모드(온라인 검색 꺼짐)입니다. 전체 Google 지도 URL·좌표를 붙여 넣거나 아래 항목을 직접 입력해 주세요.",
       "duplicateHint": "이미 저장된 장소일 수 있어요: 「{{name}}」({{cat}})",
-      "editExisting": "기존 카드 편집"
+      "editExisting": "기존 카드 편집",
+      "dupConfirmTitle": "이미 저장된 장소예요",
+      "dupConfirmBody": "즐겨찾는 장소에 「{{name}}」({{cat}})이(가) 이미 있어요. 하나 더 추가할까요?",
+      "dupConfirmBack": "돌아가서 수정",
+      "dupConfirmAdd": "그래도 추가"
     },
     "settings": {
       "title": "즐겨찾는 장소 온라인 검색",

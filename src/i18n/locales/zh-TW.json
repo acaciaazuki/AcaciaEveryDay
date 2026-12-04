@@ -194,7 +194,11 @@
       "shortUrlLocal": "已帶入地圖連結（未連線外部服務）；短網址不含店名與座標，請補上地點名稱即可儲存。",
       "offlineOnlyHint": "目前為純本機模式（已關閉線上搜尋），請貼上 Google 地圖完整網址／座標，或直接填寫下方欄位。",
       "duplicateHint": "這個地點可能已經收藏過囉：「{{name}}」（{{cat}}）",
-      "editExisting": "直接編輯舊卡片"
+      "editExisting": "直接編輯舊卡片",
+      "dupConfirmTitle": "這個地點已經收藏過了",
+      "dupConfirmBody": "最愛地點裡已經有「{{name}}」（{{cat}}），要再新增一筆嗎？",
+      "dupConfirmBack": "返回修改",
+      "dupConfirmAdd": "仍要新增"
     },
     "settings": {
       "title": "最愛地點線上搜尋",
