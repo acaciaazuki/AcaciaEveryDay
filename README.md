@@ -145,6 +145,7 @@ VITE_SUPPORT_EMAIL=you@example.com
 
 - **前端不需要 API 金鑰：**Drive 同步只用 OAuth 用戶端 ID 登入；導航直接開 Google 地圖連結，沒有內嵌地圖。所以不需要 `VITE_GOOGLE_API_KEY`、`VITE_GOOGLE_APP_ID`、`VITE_GOOGLE_MAPS_API_KEY` 這類變數，程式也不會讀取。
 - **Google Places API 金鑰只放在 Cloudflare Worker 端：**請在 Worker 的設定裡用 Secret 保存（例如 `wrangler secret put`），由 Worker 代為查詢。**切勿放進任何 `VITE_*` 變數**，否則金鑰會被打包進前端，任何人都能取得並盜用你的額度。
+- **用每日上限控制費用：**Worker 網址是公開的，任何人都能呼叫，所以請在 Google Cloud Console →「API 和服務」→ Places API (New) →「配額與系統限制」，把 Text Search 的「每日要求數」設成一個小數字（例如 30）。超過上限時 Google 回 `429`，App 會顯示「今天的地點搜尋次數已經用完了」，使用者仍可手動填寫，帳單不會超過上限。也建議到「帳單」→「預算與快訊」設一個小額預算提醒。
 - `VITE_*` 會被打包進前端程式碼，任何人都看得到，**只能放公開設定，不可以放任何密鑰**。
 - 部署到 Cloudflare Pages 時另外要設 `NODE_VERSION` = `22`（見下方「部署」）。
 
