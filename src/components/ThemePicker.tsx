@@ -16,7 +16,7 @@ export function ThemePicker() {
   const theme = useTheme()
   return (
     <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-      <h2 className="mb-1 font-bold">{t('settings.theme.title')}</h2>
+      <h3 className="mb-1 font-bold">{t('settings.theme.title')}</h3>
       <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.theme.help')}</p>
       <div role="radiogroup" aria-label={t('settings.theme.title')} className="grid grid-cols-3 gap-2">
         {THEME_PREFS.map((p) => {

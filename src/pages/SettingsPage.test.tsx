@@ -112,9 +112,12 @@ describe('設定頁區塊順序', () => {
     useAppStore.setState(emptyAppData())
   })
 
-  it('沒有共享空間區塊；資料備份與搬家在雲端同步正下方，字體大小在刪除所有資料正上方', () => {
+  it('沒有共享空間區塊；分成四組並有目錄；資料備份與搬家在雲端同步正下方，字體大小跟語言、外觀放在一起', () => {
     render(<MemoryRouter><SettingsPage /></MemoryRouter>)
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim() ?? '')
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())).toEqual(['外觀與語言', '記帳與預算', '功能', '同步與資料'])
+    const toc = screen.getByRole('navigation', { name: '設定分類' })
+    expect(within(toc).getAllByRole('button').map((b) => b.textContent)).toEqual(['外觀與語言', '記帳與預算', '功能', '同步與資料'])
+    const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim() ?? '')
     const at = (name: string) => {
       const i = titles.findIndex((x) => x.endsWith(name))
       expect(i, name).toBeGreaterThanOrEqual(0)
@@ -122,6 +125,9 @@ describe('設定頁區塊順序', () => {
     }
     expect(titles.some((x) => x.endsWith('共享空間'))).toBe(false)
     expect(at('資料備份與搬家')).toBe(at('雲端同步') + 1)
-    expect(at('字體大小')).toBe(at('刪除所有資料') - 1)
+    const group = (name: string) => screen.getByRole('region', { name })
+    expect(within(group('外觀與語言')).getByRole('heading', { name: '字體大小' })).toBeInTheDocument()
+    expect(within(group('記帳與預算')).getByRole('heading', { name: '預設貨幣' })).toBeInTheDocument()
+    expect(within(group('同步與資料')).getByRole('heading', { name: '刪除所有資料' })).toBeInTheDocument()
   })
 })

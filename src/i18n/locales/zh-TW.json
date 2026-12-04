@@ -511,6 +511,13 @@
       "currency": "幣別",
       "done": "已購買",
       "note": "備註"
+    },
+    "groups": {
+      "label": "設定分類",
+      "appearance": "外觀與語言",
+      "money": "記帳與預算",
+      "features": "功能",
+      "data": "同步與資料"
     }
   },
   "expenseCat": {

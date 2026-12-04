@@ -511,6 +511,13 @@
       "currency": "通貨",
       "done": "購入済み",
       "note": "メモ"
+    },
+    "groups": {
+      "label": "設定の分類",
+      "appearance": "表示と言語",
+      "money": "家計簿と予算",
+      "features": "機能",
+      "data": "同期とデータ"
     }
   },
   "expenseCat": {
