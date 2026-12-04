@@ -183,7 +183,9 @@ export function TodayPage() {
         rhythm={
           view === 'day'
             ? {
-                range: `${formatTime(wake)} – ${formatTime(sleep)}`,
+                // 有行程早於起床或晚於就寢時，區間跟著行程延伸，並註明原本設定的作息
+                range: `${formatTime(rhythm.start)} – ${formatTime(rhythm.end)}`,
+                note: rhythm.extended ? t('today.rhythmExtended', { wake: formatTime(wake), sleep: formatTime(sleep) }) : undefined,
                 busyMinutes: rhythm.busyMinutes,
                 totalMinutes: rhythm.totalMinutes,
                 busyText: t('today.busy', { h: hours(rhythm.busyMinutes) }),

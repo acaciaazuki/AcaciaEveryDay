@@ -90,7 +90,8 @@
     },
     "statFreeHint": "{{h}} Std. freie Zeit – tippen, um Rhythmus und Arbeitszeit anzupassen",
     "allDay": "Ganztägige Termine",
-    "workBand": "Arbeitszeit"
+    "workBand": "Arbeitszeit",
+    "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})"
   },
   "calendar": {
     "title": "Kalender",
@@ -151,7 +152,9 @@
       "iconDialogTitle": "Symbol ändern ({{count}} ausgewählt)",
       "applyIcon": "Übernehmen",
       "iconUpdated": "Symbol für {{count}} Termine aktualisiert"
-    }
+    },
+    "batchMenu": "Stapel",
+    "moreMenu": "Weitere Aktionen"
   },
   "places": {
     "title": "Lieblingsorte",
@@ -254,7 +257,12 @@
         "consent": "Der Standort kann genutzt werden, nachdem du der Datenschutzerklärung zugestimmt hast. Es wird deine Reihenfolge angezeigt."
       }
     },
-    "quickPick": "Aus Lieblingsorten wählen"
+    "quickPick": "Aus Lieblingsorten wählen",
+    "hours": {
+      "today": "Heute {{text}}",
+      "showWeek": "Ganze Woche",
+      "hideWeek": "Ausblenden"
+    }
   },
   "tasks": {
     "title": "Später",
@@ -743,8 +751,6 @@
     "title": "Nicht-vergessen-Erinnerungen",
     "add": "+ Neu",
     "empty": "Noch keine Erinnerungen. Erstelle eine, damit du beim Verlassen der Arbeit oder bei der Ankunft zu Hause an das Wichtigste denkst.",
-    "settingsHelp": "Lass dich beim Ankommen oder Verlassen eines Orts daran erinnern, Geldbörse, Schlüssel und anderes Wichtige zu prüfen.",
-    "openPage": "Erinnerungen öffnen",
     "itemSep": ", ",
     "status": {
       "idle": "Standort wird nicht überwacht (mindestens eine aktive Erinnerung mit Koordinaten nötig)",
@@ -852,8 +858,6 @@
   "subs": {
     "title": "Abos & Verlängerungen",
     "add": "+ Abo hinzufügen",
-    "openPage": "Abos öffnen",
-    "settingsHelp": "Behalte monatliche, vierteljährliche und jährliche Abbuchungen im Blick und sieh, was demnächst fällig ist.",
     "board": {
       "title": "Rechnungen diesen Monat",
       "text": "Jetzt ein bisschen Ordnung, später keine überraschenden Abbuchungen.",
@@ -941,8 +945,6 @@
   "inv": {
     "title": "Vorräte & Erinnerungen",
     "add": "+ Artikel hinzufügen",
-    "openPage": "Vorräte & Erinnerungen öffnen",
-    "settingsHelp": "Behalte Wechselintervalle, Bestand und Haltbarkeit deiner Alltagsartikel im Blick und setze Knappes mit einem Tipp auf die Einkaufsliste.",
     "navBadge": "Zu beachten: {{count}}",
     "defaultUnit": "Stk.",
     "unitSuggest": "Stk.|Packung|Flasche|Schachtel|Rolle|Tube|Set",
@@ -958,14 +960,14 @@
     "list": {
       "title": "Vorräte",
       "count": "Gesamt: {{count}}",
-      "filter": "Artikel filtern",
       "search": "Artikel suchen",
       "searchPlaceholder": "Nach Name, Kategorie oder Notiz suchen…",
       "empty": "Noch keine Artikel. Füge einen hinzu oder lade die Beispiele zum Ansehen.",
       "loadSamples": "Beispieldaten laden",
       "noMatch": "Keine passenden Artikel",
       "catFilter": "Nach Kategorie filtern",
-      "allCats": "Alle Kategorien"
+      "allCats": "Alle Kategorien",
+      "clearFilter": "Filter aufheben"
     },
     "filter": {
       "all": "Alle",
