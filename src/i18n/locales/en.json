@@ -214,8 +214,7 @@
       "phone": "Phone: {{phone}}",
       "clinicTip": "Reminder: bring your health insurance card and check clinic hours first.",
       "intro": "About: {{text}}",
-      "highlights": "Highlights: {{text}}",
-      "reviews": "From reviews:"
+      "highlights": "Highlights: {{text}}"
     },
     "sort": {
       "label": "Sort",

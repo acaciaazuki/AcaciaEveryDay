@@ -35,7 +35,6 @@ export interface PlaceResult {
   userRatingCount?: number
   nationalPhoneNumber?: string
   editorialSummary?: string | { text?: string }
-  reviews?: { rating?: number; text?: string | { text?: string } }[]
   /** 座標：搜尋服務有回傳時才有（取決於服務端要求的欄位） */
   location?: { latitude?: number; longitude?: number }
 }
@@ -61,7 +60,6 @@ export interface PlaceNoteLabels {
   clinicTip: string
   intro: (s: string) => string
   highlights: (s: string) => string
-  reviews: (quotes: string[]) => string
 }
 
 export function formatOpeningHours(lines: string[], l: PlaceNoteLabels): string {
@@ -82,15 +80,45 @@ export function buildPlaceNote(p: PlaceResult, cat: PlaceCategory, l: PlaceNoteL
     if (editorial) out.push(l.intro(editorial))
   } else if (FOOD.includes(cat)) {
     if (editorial) out.push(l.highlights(editorial))
-    const quotes = (p.reviews ?? [])
-      .filter((r) => (r.rating ?? 5) >= 4)
-      .map((r) => text(r.text).replace(/\s+/g, ' ').trim())
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((s) => (s.length > 55 ? `${s.slice(0, 55)}…` : s))
-    if (quotes.length) out.push(l.reviews(quotes))
   } else if (editorial) out.push(l.intro(editorial))
   return out.join('\n')
+}
+
+/**
+ * 舊版筆記裡「網友推薦」段落的標題（六種語言，舊版開頭可能還有 Emoji）。
+ * 新版已不再抓網友評論，這些段落只在顯示時濾掉（見 cleanPlaceText）。
+ */
+export const LEGACY_REVIEW_LABELS = ['網友推薦', '口コミより', 'From reviews', '방문자 추천', 'D’après les avis', 'Aus Bewertungen'] as const
+
+/** 行首的 Emoji（含變體選擇字元、零寬連接字元）與後面的空白 */
+const LEADING_EMOJI = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D)+\s*/u
+/** 舊版自動產生的「標籤：內容」格式：標籤最多 20 個字，後面接全形或半形冒號 */
+const LABEL_LINE = /^[^\n:：]{1,20}\s?[:：]/
+const QUOTE_LINE = /^「.*」$/
+
+/**
+ * 顯示最愛地點的筆記、營業時間前先整理舊資料（不改動存檔）：
+ * - 拿掉「網友推薦：」標題行，以及緊接在後面、用「」括起來的評論行
+ * - 舊版自動產生的「Emoji 標籤：內容」去掉開頭的 Emoji（例如舊版的評價、電話、公休時間）
+ * - 其他內容（使用者自己寫的備註、Google 評價、聯絡電話、簡介、看診提醒）原樣保留
+ */
+export function cleanPlaceText(value: string): string {
+  if (!value) return value
+  const out: string[] = []
+  let inReviews = false
+  for (const raw of value.split('\n')) {
+    const stripped = raw.replace(LEADING_EMOJI, '')
+    const line = stripped !== raw && LABEL_LINE.test(stripped) ? stripped : raw
+    const trimmed = line.trim()
+    if (LEGACY_REVIEW_LABELS.some((label) => new RegExp(`^${label}\\s?[:：]\\s*$`).test(stripped.trim()))) {
+      inReviews = true
+      continue
+    }
+    if (inReviews && QUOTE_LINE.test(trimmed)) continue
+    inReviews = false
+    out.push(line)
+  }
+  return out.join('\n').trim()
 }
 
 /**
