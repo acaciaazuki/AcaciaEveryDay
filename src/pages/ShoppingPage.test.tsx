@@ -63,7 +63,7 @@ describe('ShoppingPage', () => {
     fireEvent.change(screen.getByLabelText('購買項目'), { target: { value: '拿鐵' } })
     fireEvent.change(screen.getByLabelText('總金額（NT$）'), { target: { value: '120' } })
     const dialog = screen.getByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('radio', { name: '#e6eedc' }))
+    fireEvent.click(within(dialog).getByRole('radio', { name: '抹茶綠' }))
     fireEvent.click(within(dialog).getByRole('radio', { name: '橄欖棕' }))
     fireEvent.click(screen.getByText('儲存'))
     const saved = useAppStore.getState().shopping[0]

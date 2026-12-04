@@ -13,8 +13,8 @@
     "sectionCollect": "Sammeln & ordnen",
     "mobile": {
       "places": "Orte",
-      "tasks": "Aufgaben",
-      "shopping": "Budget"
+      "tasks": "Später",
+      "shopping": "Einkäufe"
     },
     "reminders": "Nicht vergessen",
     "subscriptions": "Abos",
@@ -679,6 +679,20 @@
       "olive": "Olivbraun",
       "teal": "Petrol",
       "caramel": "Karamell"
+    },
+    "bg": {
+      "white": "Weiß",
+      "mint": "Minze",
+      "butter": "Butter",
+      "blush": "Zartkoralle",
+      "mist": "Nebelblau",
+      "lilac": "Flieder",
+      "cream": "Creme",
+      "peach": "Pfirsich",
+      "sky": "Himmelblau",
+      "lavender": "Lavendel",
+      "matcha": "Matcha",
+      "sand": "Sand"
     },
     "palette": {
       "sageMist": "Salbei-Morgennebel",

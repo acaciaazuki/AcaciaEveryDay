@@ -13,8 +13,8 @@
     "sectionCollect": "收集與整理",
     "mobile": {
       "places": "地點",
-      "tasks": "待辦",
-      "shopping": "記帳"
+      "tasks": "稍後辦",
+      "shopping": "購物"
     },
     "reminders": "防遺漏提醒",
     "subscriptions": "訂閱與續費",
@@ -679,6 +679,20 @@
       "olive": "橄欖棕",
       "teal": "青碧",
       "caramel": "焦糖棕"
+    },
+    "bg": {
+      "white": "純白",
+      "mint": "薄荷綠",
+      "butter": "鵝黃",
+      "blush": "淡珊瑚",
+      "mist": "霧藍",
+      "lilac": "淡紫",
+      "cream": "奶油米",
+      "peach": "蜜桃",
+      "sky": "天空藍",
+      "lavender": "薰衣草",
+      "matcha": "抹茶綠",
+      "sand": "暖沙"
     },
     "palette": {
       "sageMist": "鼠尾草晨霧",

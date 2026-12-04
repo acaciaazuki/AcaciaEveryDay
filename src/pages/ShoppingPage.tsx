@@ -267,10 +267,12 @@ export function ShoppingPage() {
               const custom = s.bgColor && s.bgColor !== '#ffffff'
               // 舊資料預設的 #263633 視為沒設定，維持原本的分類配色
               const textColor = s.titleColor && s.titleColor !== '#263633' ? s.titleColor : st.fg
+              // 沒金額的打勾＝購物清單買完了，變灰劃掉；有金額的已付款是帳目，只淡一點、不劃線，免得看起來像作廢
+              const crossed = s.done && s.amt === 0
               return (
                 <li
                   key={s.id}
-                  className={`flex items-center justify-between gap-3 ${CARD_FRAME} ${s.done ? 'opacity-60 grayscale' : ''}`}
+                  className={`flex items-center justify-between gap-3 ${CARD_FRAME} ${crossed ? 'opacity-60 grayscale' : s.done ? 'opacity-80' : ''}`}
                   style={{ ...(({ bg, text }) => ({ background: bg, color: text }))(tc.card(custom ? s.bgColor : st.bg, textColor)), borderLeftColor: tc.fg(st.fg) }}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -307,11 +309,11 @@ export function ShoppingPage() {
                       {s.done && <Icon name="check" className="size-[1.3em]" />}
                     </button>
                     <button type="button" className="min-w-0 text-left" onClick={() => setEditing({ kind: 'live', expense: s })}>
-                      <strong className={`text-sm ${s.done ? 'line-through' : ''}`}>
+                      <strong className={`text-sm ${crossed ? 'line-through' : ''}`}>
                         {s.title}
                       </strong>
                       <small className="mt-1 block text-[length:calc(11px*var(--fs))] opacity-80">
-                        {s.store || t('shopping.noStore')} · <Icon name={st.icon} className="size-[1.5em]" /> {catLabel(s)} · {s.date} {formatTime(s.time)}
+                        {s.store && `${s.store} · `}<Icon name={st.icon} className="size-[1.5em]" /> {catLabel(s)} · {s.date} {formatTime(s.time)}
                         {s.unitPrice != null && ` · ${formatQty(s.quantity)} × ${money(s.unitPrice, cur)}`}
                         {s.unitPrice == null && s.quantity != null && s.quantity !== 1 && ` · ${t('shopping.qtyOnly', { count: s.quantity })}`}
                         {s.recurringId && (

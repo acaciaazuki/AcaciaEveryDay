@@ -13,8 +13,8 @@
     "sectionCollect": "Collect & organize",
     "mobile": {
       "places": "Places",
-      "tasks": "Tasks",
-      "shopping": "Budget"
+      "tasks": "Later",
+      "shopping": "Shopping"
     },
     "reminders": "Don’t forget",
     "subscriptions": "Subscriptions",
@@ -679,6 +679,20 @@
       "olive": "Olive brown",
       "teal": "Teal",
       "caramel": "Caramel"
+    },
+    "bg": {
+      "white": "White",
+      "mint": "Mint",
+      "butter": "Butter",
+      "blush": "Blush",
+      "mist": "Mist blue",
+      "lilac": "Lilac",
+      "cream": "Cream",
+      "peach": "Peach",
+      "sky": "Sky blue",
+      "lavender": "Lavender",
+      "matcha": "Matcha",
+      "sand": "Sand"
     },
     "palette": {
       "sageMist": "Sage Mist",
