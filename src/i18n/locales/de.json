@@ -209,8 +209,7 @@
       "phone": "Telefon: {{phone}}",
       "clinicTip": "Hinweis: Versichertenkarte mitnehmen und vorher die Sprechzeiten prüfen.",
       "intro": "Info: {{text}}",
-      "highlights": "Highlights: {{text}}",
-      "reviews": "Aus Bewertungen:"
+      "highlights": "Highlights: {{text}}"
     },
     "sort": {
       "label": "Sortieren",

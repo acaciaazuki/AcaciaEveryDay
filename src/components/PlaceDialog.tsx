@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlacesSearchError, searchPlaces } from '../adapters/placesSearch'
 import { PLACE_CATEGORIES, PLACE_CATEGORY_KEYS, type PlaceCategory } from '../core/categories'
-import { buildPlaceNote, detectPlaceCategory, findSimilarPlaces, formatOpeningHours, parseGoogleMapsInput, placeName, resultCoords, type PlaceNoteLabels, type PlaceResult } from '../core/places'
+import { buildPlaceNote, cleanPlaceText, detectPlaceCategory, findSimilarPlaces, formatOpeningHours, parseGoogleMapsInput, placeName, resultCoords, type PlaceNoteLabels, type PlaceResult } from '../core/places'
 import { parseCoords } from '../core/reminders'
 import type { Place } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
@@ -34,7 +34,8 @@ export function PlaceDialog({
   const removePlace = useAppStore((s) => s.removePlace)
   const onlineEnabled = useAppStore((s) => s.settings.placeSearchOnline !== false)
   const setPlaceSearchOnline = useAppStore((s) => s.setPlaceSearchOnline)
-  const [draft, setDraft] = useState<Draft>(place ? { ...blank, ...place } : blank)
+  // 編輯舊地點時先整理舊版筆記（拿掉網友推薦段落與開頭 Emoji），儲存後就是整理過的內容
+  const [draft, setDraft] = useState<Draft>(place ? { ...blank, ...place, note: cleanPlaceText(place.note), hours: cleanPlaceText(place.hours) } : blank)
   const coordsOf = (d: Pick<Draft, 'lat' | 'lng'>) => (typeof d.lat === 'number' && typeof d.lng === 'number' ? `${d.lat}, ${d.lng}` : '')
   const [coordText, setCoordText] = useState(() => coordsOf(draft))
   const [q, setQ] = useState('')
@@ -66,7 +67,6 @@ export function PlaceDialog({
     clinicTip: t('places.note.clinicTip'),
     intro: (text) => t('places.note.intro', { text }),
     highlights: (text) => t('places.note.highlights', { text }),
-    reviews: (quotes) => `${t('places.note.reviews')}\n${quotes.map((x) => `「${x}」`).join('\n')}`,
   }
 
   const fill = (p: PlaceResult) => {

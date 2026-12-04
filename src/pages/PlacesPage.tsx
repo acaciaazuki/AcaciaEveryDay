@@ -11,7 +11,7 @@ import { SortableList } from '../components/SortableList'
 import { PLACE_CATEGORIES, PLACE_CATEGORY_KEYS, type PlaceCategory } from '../core/categories'
 import { toLocalISO } from '../core/date'
 import { formatDistance, PLACE_SORTS, sortByCategory, sortByDistance, sortByOpen, type OpenStatus, type PlaceSort } from '../core/placeSort'
-import { mapsUrl } from '../core/places'
+import { cleanPlaceText, mapsUrl } from '../core/places'
 import type { LatLng } from '../core/reminders'
 import type { Place } from '../core/schema'
 import { formatTime } from '../core/time'
@@ -257,8 +257,8 @@ export function PlacesPage() {
                     {p.address}
                   </p>
                 )}
-                {p.hours && <p className="mt-2 max-h-24 overflow-y-auto rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-55645d)]">{p.hours}</p>}
-                {p.note && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-66766e)]">{p.note}</p>}
+                {cleanPlaceText(p.hours) && <p className="mt-2 max-h-24 overflow-y-auto rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-55645d)]">{cleanPlaceText(p.hours)}</p>}
+                {cleanPlaceText(p.note) && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-66766e)]">{cleanPlaceText(p.note)}</p>}
                 <Button
                   variant="ghost"
                   data-schedule-place={p.id}

@@ -209,8 +209,7 @@
       "phone": "Téléphone : {{phone}}",
       "clinicTip": "Rappel : pensez à votre carte d’assurance maladie et vérifiez d’abord les horaires de la clinique.",
       "intro": "Présentation : {{text}}",
-      "highlights": "Points forts : {{text}}",
-      "reviews": "D’après les avis :"
+      "highlights": "Points forts : {{text}}"
     },
     "sort": {
       "label": "Trier",
