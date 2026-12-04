@@ -23,6 +23,7 @@ import { billingPeriod, categoryKey, expenseCurrency, formatQty, lineTotal, EXPE
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
 import type { Expense, Recurring } from '../core/schema'
+import type { StockChange } from '../core/inventory'
 import { formatTime } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
@@ -181,6 +182,12 @@ export function ShoppingPage() {
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
                     <div className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-ef4444)]' : 'bg-sage'}`} style={{ width: `${percent}%` }} />
                   </div>
+                  {/* 還沒自己設定過預算時，說清楚百分比是跟預設值比，免得不知道 0.6% 從哪來 */}
+                  {settings.monthlyBudget === undefined && (
+                    <p data-budget-default-hint className="mt-1 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">
+                      {t('shopping.budgetDefaultHint', { amount: money(monthlyBudget, currency) })}
+                    </p>
+                  )}
                   {hasForeign && <p className="mt-1 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">{t('shopping.budgetOnly', { sym: currencySymbol(currency, lng) })}</p>}
                 </div>
               ) : (
@@ -439,6 +446,10 @@ export function ShoppingPage() {
               }),
             )
           }}
+          onStockChange={(c) => {
+            const unit = c.item.unit || t('inv.defaultUnit')
+            showMsg(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }))
+          }}
           onClose={() => setEditing(null)}
         />
       )}
@@ -453,6 +464,7 @@ function ExpenseDialog({
   currentPeriod,
   cycleDay,
   onSavedPast,
+  onStockChange,
   onClose,
 }: {
   expense: Expense | null
@@ -461,6 +473,8 @@ function ExpenseDialog({
   currentPeriod: BillingPeriod
   cycleDay: number
   onSavedPast: (id: string, period: BillingPeriod) => void
+  /** 存檔時切換了已付款／待買，且連動到庫存用品時，回報庫存變動讓頁面顯示提示 */
+  onStockChange: (change: StockChange) => void
   onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -484,6 +498,7 @@ function ExpenseDialog({
   const removeExpense = useAppStore((s) => s.removeExpense)
   const updateArchivedExpense = useAppStore((s) => s.updateArchivedExpense)
   const removeArchivedExpense = useAppStore((s) => s.removeArchivedExpense)
+  const toggleExpense = useAppStore((s) => s.toggleExpense)
   const [draft, setDraft] = useState<Draft>(() => {
     if (!expense) return { title: '', amt: 0, store: '', cat: 'food', customCat: '', date: toLocalISO(), time: '12:00', bgColor: '#ffffff' }
     const { id: _id, done: _done, ...rest } = expense
@@ -502,6 +517,9 @@ function ExpenseDialog({
     const total = lineTotal(nextQty, nextUnit)
     if (total != null) setAmt(String(total))
   }
+  // 已付款／待買：新增時還沒手動選過，就跟著金額自動判斷（填了金額＝已經花掉了，沒填＝當購物清單用）；編輯時沿用原本的狀態
+  const [paidChoice, setPaidChoice] = useState<boolean | null>(expense ? expense.done : null)
+  const paid = paidChoice ?? Number(amt) > 0
   const [error, setError] = useState('')
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
@@ -526,13 +544,21 @@ function ExpenseDialog({
       unitPrice: unitPrice != null && Number.isFinite(unitPrice) ? unitPrice : undefined,
       quantity: unitPrice != null && Number.isFinite(unitPrice) && quantity > 0 ? quantity : undefined,
     }
+    // 狀態跟原本不同時走打勾流程，連動庫存用品的補進／扣回跟在清單上打勾完全一樣
+    const syncPaid = (id: string, wasDone: boolean) => {
+      if (paid === wasDone) return
+      const change = toggleExpense(id)
+      if (change) onStockChange(change)
+    }
     if (archivedPeriodStart && expense) {
       updateArchivedExpense(archivedPeriodStart, expense.id, data)
     } else if (expense) {
       updateExpense(expense.id, data)
+      syncPaid(expense.id, expense.done)
       if (data.date && data.date < currentPeriod.start) onSavedPast(expense.id, periodOf(data.date, cycleDay))
     } else {
       const createdId = addExpense(data)
+      syncPaid(createdId, false)
       if (data.date && data.date < currentPeriod.start) onSavedPast(createdId, periodOf(data.date, cycleDay))
     }
     onClose()
@@ -566,6 +592,30 @@ function ExpenseDialog({
           <CurrencyPicker value={curChoice} custom={customSym} options={options} onChange={setCurChoice} onCustomChange={setCustomSym} />
           <p className="col-span-full -mt-1.5 text-[length:calc(11px*var(--fs))] text-muted">{t('shopping.form.amtHint')}</p>
         </div>
+        {!archivedPeriodStart && (
+          <div className="grid gap-1.5 text-xs font-semibold text-muted">
+            {t('shopping.form.status')}
+            <div role="radiogroup" aria-label={t('shopping.form.status')} className="flex flex-wrap gap-1.5">
+              {([true, false] as const).map((v) => {
+                const on = paid === v
+                return (
+                  <button
+                    key={String(v)}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    data-paid-choice={v ? 'paid' : 'todo'}
+                    onClick={() => setPaidChoice(v)}
+                    className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
+                  >
+                    {t(v ? 'shopping.form.statusPaid' : 'shopping.form.statusTodo')}
+                  </button>
+                )
+              })}
+            </div>
+            {paidChoice === null && <p className="font-normal text-[length:calc(11px*var(--fs))]">{t('shopping.form.statusAuto')}</p>}
+          </div>
+        )}
         <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} value={draft.store} onChange={(e) => set({ store: e.target.value })} />
         <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
         <IconSelect

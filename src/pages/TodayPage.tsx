@@ -97,7 +97,8 @@ export function TodayPage() {
     let viewRhythm = dayRhythm([], wake, sleep)
     for (const d of days) {
       const dayAgenda = agendaByDate.get(d) ?? agendaOn(allEvents, shopByDate, d)
-      count += dayAgenda.length
+      // 「個行程」只算真正的行程；購物記帳只是順便顯示在時間軸上，不算進行程數
+      for (const item of dayAgenda) if (item.kind === 'event') count++
       const dayTasks = scheduledTasksOn(tasks, d)
       const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end }))]
       const r = dayRhythm(busy, wake, sleep)
@@ -150,6 +151,8 @@ export function TodayPage() {
         onPrev={() => setOffset(offset - span)}
         onNext={() => setOffset(offset + span)}
         onBackToToday={offset !== 0 ? () => setOffset(0) : undefined}
+        // 鼓勵文字依安排多寡換句：完全空白、排得很滿（平均每天空檔不到 2 小時）、一般
+        mood={rangeCount === 0 && openTasks.length === 0 ? 'empty' : freeMinutes < 120 * span ? 'busy' : 'normal'}
         stats={[
           { value: rangeCount, label: t('today.statEvents') },
           { value: openTasks.length, label: t('today.statTasks') },

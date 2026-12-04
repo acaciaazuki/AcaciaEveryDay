@@ -36,6 +36,7 @@ export function TodayHero({
   onNext,
   onBackToToday,
   stats,
+  mood = 'normal',
   actions,
 }: {
   dateLabel: string
@@ -47,6 +48,8 @@ export function TodayHero({
   /** 不在今天時才傳，顯示「回到今天」 */
   onBackToToday?: () => void
   stats: TodayStat[]
+  /** 鼓勵文字的語氣：empty 沒有任何安排、busy 排得很滿、normal 一般 */
+  mood?: 'empty' | 'busy' | 'normal'
   actions: ReactNode
 }) {
   const { t } = useTranslation()
@@ -91,7 +94,7 @@ export function TodayHero({
       {/* 2. 鼓勵文字 */}
       <div data-hero-message className={`-mt-2 text-[length:calc(15px*var(--fs))] leading-[1.8] text-[color:var(--hc-text-4c5b54)] min-[681px]:col-[1] min-[681px]:row-[2] min-[1280px]:col-[3] min-[1280px]:row-[1] min-[1280px]:mt-0 min-[1280px]:text-[length:calc(16px*var(--fs))]`}>
         <h2 className="font-semibold text-[color:var(--hc-text-36443e)]">{t('today.bannerTitle')}</h2>
-        <p>{t('today.bannerText')}</p>
+        <p>{t(mood === 'empty' ? 'today.bannerTextEmpty' : mood === 'busy' ? 'today.bannerTextBusy' : 'today.bannerText')}</p>
       </div>
 
       {/* 3. 摘要數字：手機與中屏是一條淡白底、細線分隔的三欄；桌機是三張白色小卡 */}
