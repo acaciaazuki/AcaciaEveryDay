@@ -88,6 +88,9 @@
       "title": "近期訂閱續費提醒",
       "manage": "管理 →"
     },
+    "statFreeHint": "自由時間 {{h}} 小時，點擊調整作息與上班時段",
+    "allDay": "整天行程",
+    "workBand": "上班時段",
     "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）"
   },
   "calendar": {
@@ -702,7 +705,9 @@
       "merge": "將這台裝置目前的資料合併進新帳號",
       "mergeHint": "適合原本離線使用，或想把資料搬到這個帳號。",
       "cancel": "取消登入"
-    }
+    },
+    "syncNow": "立即同步",
+    "syncNowHint": "點擊立即與雲端同步"
   },
   "colors": {
     "text": {
@@ -1402,7 +1407,13 @@
     "overnight": "就寢在隔天凌晨",
     "reset": "恢復預設（{{range}}）",
     "required": "請填寫起床與就寢時間",
-    "same": "起床與就寢時間不能相同"
+    "same": "起床與就寢時間不能相同",
+    "workTitle": "平日固定上班時段",
+    "workToggle": "週一到週五有固定上班或日常忙碌時段",
+    "workStart": "開始",
+    "workEnd": "結束",
+    "workHelp": "開啟後，這段時間不算自由時間，時間軸會用淡色區段標示，不會標成空檔。",
+    "workInvalid": "上班時段的開始時間要早於結束時間"
   },
   "errorScreen": {
     "title": "畫面發生問題",

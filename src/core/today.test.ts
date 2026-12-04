@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent } from './schema'
 import { settingsSchema } from './schema'
-import { dayRhythm, greetingKey, rhythmLength, rhythmTimes } from './today'
+import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, workHoursOn } from './today'
 
 const ev = (start: string, end: string): CalendarEvent => ({ id: start, title: '', dateISO: '2026-11-21', start, end, note: '' })
 
@@ -60,5 +60,37 @@ describe('greetingKey', () => {
     expect(greetingKey(14)).toBe('afternoon')
     expect(greetingKey(19)).toBe('evening')
     expect(greetingKey(2)).toBe('night')
+  })
+})
+
+describe('平日固定上班時段', () => {
+  it('只在週一到週五生效，沒設定時回傳 null', () => {
+    const settings = { workHours: { start: '09:00', end: '18:00' } }
+    expect(workHoursOn(settings, '2026-12-07')).toEqual({ start: '09:00', end: '18:00' })
+    expect(workHoursOn(settings, '2026-12-05')).toBeNull()
+    expect(workHoursOn(settings, '2026-12-06')).toBeNull()
+    expect(workHoursOn({}, '2026-12-07')).toBeNull()
+  })
+
+  it('空檔扣掉跟上班時段重疊的部分', () => {
+    const work = { start: '09:00', end: '18:00' }
+    expect(freeGap('08:00', '10:00', work)).toBe(60)
+    expect(freeGap('12:00', '14:00', work)).toBe(0)
+    expect(freeGap('17:00', '19:00', work)).toBe(60)
+    expect(freeGap('08:00', '19:00', null)).toBe(660)
+  })
+
+  it('上班時段跟行程重疊只算一次', () => {
+    const r = dayRhythm([{ start: '09:00', end: '18:00' }, { start: '12:00', end: '13:00' }, { start: '17:30', end: '19:00' }], '07:00', '23:00')
+    expect(r.busyMinutes).toBe(600)
+    expect(r.freeMinutes).toBe(360)
+  })
+
+  it('設定格式不對或開始不早於結束時當作沒設定，舊資料不會出錯', () => {
+    const parse = (workHours: unknown) => settingsSchema.parse({ workHours }).workHours
+    expect(parse({ start: '18:00', end: '09:00' })).toBeUndefined()
+    expect(parse({ start: '9:00', end: '18:00' })).toBeUndefined()
+    expect(parse('壞掉')).toBeUndefined()
+    expect(parse({ start: '08:30', end: '17:30' })).toEqual({ start: '08:30', end: '17:30' })
   })
 })

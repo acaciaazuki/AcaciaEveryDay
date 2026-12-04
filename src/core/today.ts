@@ -11,6 +11,24 @@ export const rhythmTimes = (settings: Pick<Settings, 'rhythm'>) => ({
   sleep: settings.rhythm?.sleep ?? DEFAULT_SLEEP,
 })
 
+/** 平日固定上班時段：只在週一到週五回傳，沒設定或週末回傳 null */
+export function workHoursOn(settings: Pick<Settings, 'workHours'>, iso: string): { start: string; end: string } | null {
+  const w = settings.workHours
+  if (!w) return null
+  const day = new Date(`${iso}T00:00`).getDay()
+  return day === 0 || day === 6 ? null : w
+}
+
+/** 兩個時間（"HH:mm"）之間、扣掉上班時段之後真正空出來的分鐘數 */
+export function freeGap(from: string, to: string, work: { start: string; end: string } | null) {
+  const a = toMin(from)
+  const b = toMin(to)
+  if (b <= a) return 0
+  if (!work) return b - a
+  const overlap = Math.max(0, Math.min(b, toMin(work.end)) - Math.max(a, toMin(work.start)))
+  return b - a - overlap
+}
+
 /** 作息總長（分鐘）；就寢早於或等於起床時當作睡到隔天 */
 export function rhythmLength(wake: string, sleep: string) {
   const d = toMin(sleep) - toMin(wake)

@@ -88,6 +88,9 @@
       "title": "Bevorstehende Abo-Verlängerungen",
       "manage": "Verwalten →"
     },
+    "statFreeHint": "{{h}} Std. freie Zeit – tippen, um Rhythmus und Arbeitszeit anzupassen",
+    "allDay": "Ganztägige Termine",
+    "workBand": "Arbeitszeit",
     "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})"
   },
   "calendar": {
@@ -702,7 +705,9 @@
       "merge": "Aktuelle Daten dieses Geräts in das neue Konto übernehmen",
       "mergeHint": "Wenn du die App bisher offline genutzt hast oder deine Daten in dieses Konto umziehen möchtest.",
       "cancel": "Anmeldung abbrechen"
-    }
+    },
+    "syncNow": "Jetzt synchronisieren",
+    "syncNowHint": "Klicken, um jetzt mit der Cloud zu synchronisieren"
   },
   "colors": {
     "text": {
@@ -1402,7 +1407,13 @@
     "overnight": "Schlafenszeit nach Mitternacht",
     "reset": "Standard ({{range}})",
     "required": "Gib Aufsteh- und Schlafenszeit ein",
-    "same": "Aufsteh- und Schlafenszeit dürfen nicht gleich sein"
+    "same": "Aufsteh- und Schlafenszeit dürfen nicht gleich sein",
+    "workTitle": "Feste Arbeitszeit an Werktagen",
+    "workToggle": "Ich habe montags bis freitags feste Arbeits- oder Pflichtzeiten",
+    "workStart": "Beginn",
+    "workEnd": "Ende",
+    "workHelp": "Wenn aktiviert, zählt diese Zeit nicht als freie Zeit und erscheint als heller Streifen in der Zeitleiste, nicht als Lücke.",
+    "workInvalid": "Die Arbeitszeit muss vor ihrem Ende beginnen"
   },
   "errorScreen": {
     "title": "Etwas ist schiefgelaufen",

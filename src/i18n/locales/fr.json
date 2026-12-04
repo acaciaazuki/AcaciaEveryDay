@@ -88,6 +88,9 @@
       "title": "Renouvellements d’abonnement proches",
       "manage": "Gérer →"
     },
+    "statFreeHint": "{{h}} h de temps libre — touchez pour ajuster votre rythme et vos heures de travail",
+    "allDay": "Événements sur la journée",
+    "workBand": "Heures de travail",
     "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})"
   },
   "calendar": {
@@ -702,7 +705,9 @@
       "merge": "Fusionner les données actuelles de cet appareil dans le nouveau compte",
       "mergeHint": "Si vous utilisiez l’application hors ligne, ou pour déplacer vos données vers ce compte.",
       "cancel": "Annuler la connexion"
-    }
+    },
+    "syncNow": "Synchroniser",
+    "syncNowHint": "Cliquez pour synchroniser avec le cloud maintenant"
   },
   "colors": {
     "text": {
@@ -1402,7 +1407,13 @@
     "overnight": "coucher après minuit",
     "reset": "Rétablir par défaut ({{range}})",
     "required": "Saisissez l’heure de lever et l’heure de coucher",
-    "same": "Le lever et le coucher ne peuvent pas être à la même heure"
+    "same": "Le lever et le coucher ne peuvent pas être à la même heure",
+    "workTitle": "Heures de travail en semaine",
+    "workToggle": "J’ai des heures de travail ou d’occupation fixes du lundi au vendredi",
+    "workStart": "Début",
+    "workEnd": "Fin",
+    "workHelp": "Activé, ce créneau n’est pas compté comme temps libre et apparaît en bande claire sur la chronologie, pas comme un moment libre.",
+    "workInvalid": "Le début des heures de travail doit précéder la fin"
   },
   "errorScreen": {
     "title": "Un problème est survenu",
