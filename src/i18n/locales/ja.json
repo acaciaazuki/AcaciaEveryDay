@@ -14,7 +14,9 @@
     "mobile": {
       "places": "場所",
       "tasks": "あとで",
-      "shopping": "買い物"
+      "shopping": "買い物",
+      "more": "その他",
+      "moreTitle": "その他の機能"
     },
     "reminders": "忘れ物防止",
     "subscriptions": "サブスク・更新",

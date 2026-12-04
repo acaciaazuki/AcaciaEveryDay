@@ -14,7 +14,9 @@
     "mobile": {
       "places": "장소",
       "tasks": "나중에",
-      "shopping": "쇼핑"
+      "shopping": "쇼핑",
+      "more": "더보기",
+      "moreTitle": "더 많은 기능"
     },
     "reminders": "깜빡 방지 알림",
     "subscriptions": "구독 및 갱신",

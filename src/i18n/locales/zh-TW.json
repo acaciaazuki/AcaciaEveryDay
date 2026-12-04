@@ -14,7 +14,9 @@
     "mobile": {
       "places": "地點",
       "tasks": "稍後辦",
-      "shopping": "購物"
+      "shopping": "購物",
+      "more": "更多",
+      "moreTitle": "更多功能"
     },
     "reminders": "防遺漏提醒",
     "subscriptions": "訂閱與續費",

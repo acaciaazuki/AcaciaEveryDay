@@ -14,7 +14,9 @@
     "mobile": {
       "places": "Orte",
       "tasks": "Später",
-      "shopping": "Einkäufe"
+      "shopping": "Einkäufe",
+      "more": "Mehr",
+      "moreTitle": "Weitere Funktionen"
     },
     "reminders": "Nicht vergessen",
     "subscriptions": "Abos",
