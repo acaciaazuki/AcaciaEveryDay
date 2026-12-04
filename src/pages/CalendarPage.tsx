@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'reac
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/AcaciaIcons'
 import { BatchEventsDialog } from '../components/BatchEventsDialog'
+import { MenuButton } from '../components/MenuButton'
 import { Toast } from '../components/Toast'
 import { TrashDialog } from '../components/TrashDialog'
 import { spanChipClass } from '../components/spanChip'
@@ -157,18 +158,31 @@ export function CalendarPage() {
         title={t('calendar.title')}
         actions={
           <>
-              <Button variant="ghost" size="page" onClick={() => setHolidayOpen(true)}>
-                {t('holidays.open')}
-              </Button>
-              <Button variant="ghost" size="page" onClick={() => setBatchOpen(true)}>
-                {t('calendar.batch')}
-              </Button>
-              <Button variant="ghost" size="page" aria-pressed={managing} onClick={() => (managing ? stopManaging() : setManaging(true))} className={managing ? 'border-sage! bg-sage-light! text-sage-dark' : ''}>
-                {managing ? t('calendar.manage.done') : t('calendar.manage.start')}
-              </Button>
-              <Button variant="ghost" size="page" onClick={() => setTrashOpen(true)}>
-                {t('trash.open')}
-              </Button>
+              {/* 批次新增與批次管理合成一顆「批次」；批次管理進行中時換成「完成」 */}
+              {managing ? (
+                <Button variant="ghost" size="page" aria-pressed onClick={stopManaging} className="border-sage! bg-sage-light! text-sage-dark">
+                  {t('calendar.manage.done')}
+                </Button>
+              ) : (
+                <MenuButton
+                  caret
+                  label={t('calendar.batchMenu')}
+                  items={[
+                    { key: 'add', label: t('calendar.batch'), onSelect: () => setBatchOpen(true) },
+                    { key: 'manage', label: t('calendar.manage.start'), onSelect: () => setManaging(true) },
+                  ]}
+                />
+              )}
+              {/* 不常用的國定假日匯入與最近刪除收進「⋯ 更多」 */}
+              <MenuButton
+                label={<Icon name="more" className="size-[1.5em]" />}
+                ariaLabel={t('calendar.moreMenu')}
+                className="px-4!"
+                items={[
+                  { key: 'holidays', label: t('holidays.open'), onSelect: () => setHolidayOpen(true) },
+                  { key: 'trash', label: t('trash.open'), onSelect: () => setTrashOpen(true) },
+                ]}
+              />
               <Button
                 size="page"
                 data-quick-add

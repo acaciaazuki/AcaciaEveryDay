@@ -12,6 +12,8 @@ import { preloadGis } from '../adapters/googleAuth'
 
 /**
  * 側欄底部與設定頁的同步狀態與登入按鈕。
+ * 側欄（showHelp 為 false）精簡顯示：同步狀態本身就是「立即同步」按鈕，沒有登出按鈕（避免誤按）；
+ * 登出與雲端資料管理只放在設定頁的帳號區（showHelp）。
  * iOS App 目前不支援 Google 登入（Google 不允許在 App 內嵌的網頁做 OAuth）：不顯示登入按鈕，改成說明只有本機與 iCloud 備份有效。
  */
 export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
@@ -31,6 +33,9 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
   useEffect(() => {
     if (status === 'resume') preloadGis()
   }, [status])
+  // 側欄：已登入且可正常同步時，狀態文字可以點擊立即同步
+  const canSyncNow = !showHelp && !native && hasCloudToken && (status === 'synced' || status === 'syncing')
+  const syncingNow = status === 'syncing'
 
   const statusText = {
     signedOut: native ? t('sync.nativeStatus') : t('sync.localOnly'),
@@ -97,9 +102,26 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
               </span>
             )}
           </div>
-          <small role="status" className="block text-[length:calc(11px*var(--fs))] text-muted">
-            {statusText}
-          </small>
+          {canSyncNow ? (
+            <button
+              type="button"
+              data-sync-now
+              disabled={syncingNow}
+              onClick={() => void push()}
+              title={t('sync.syncNowHint')}
+              className="group flex max-w-full items-center gap-1 rounded text-left text-[length:calc(11px*var(--fs))] text-muted hover:text-sage-dark disabled:cursor-wait"
+            >
+              <Icon name="recurring" className={`size-[1.2em] shrink-0 ${syncingNow ? 'animate-spin text-sage' : ''}`} />
+              <span role="status" className="truncate">
+                {statusText}
+              </span>
+              {!syncingNow && <span className="shrink-0 font-bold text-sage group-hover:text-sage-dark">· {t('sync.syncNow')}</span>}
+            </button>
+          ) : (
+            <small role="status" className="block text-[length:calc(11px*var(--fs))] text-muted">
+              {statusText}
+            </small>
+          )}
         </div>
       </div>
       {showHelp && !native && <p className="text-xs leading-relaxed text-muted">{t('sync.help')}</p>}
@@ -118,7 +140,8 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
           {t('sync.nativeNotice')}
         </p>
       ) : (
-        <div className="flex gap-2">
+        // 側欄已同步時沒有任何按鈕：empty:hidden 讓空的這一列不佔間距
+        <div className="flex gap-2 empty:hidden">
           {signedIn ? (
             <>
               {status === 'needsPermission' && (
@@ -136,14 +159,17 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
                   {t('sync.retry')}
                 </button>
               )}
-              <button
-                type="button"
-                disabled={cloudBusy}
-                onClick={() => setAskSignOut(true)}
-                className="flex-1 rounded-(--radius-control) border border-line bg-paper px-3 py-2 text-xs font-bold text-muted hover:bg-oat disabled:opacity-60"
-              >
-                {t('sync.signOut')}
-              </button>
+              {/* 登出只放在設定頁帳號區，側欄不放，避免誤按 */}
+              {showHelp && (
+                <button
+                  type="button"
+                  disabled={cloudBusy}
+                  onClick={() => setAskSignOut(true)}
+                  className="flex-1 rounded-(--radius-control) border border-line bg-paper px-3 py-2 text-xs font-bold text-muted hover:bg-oat disabled:opacity-60"
+                >
+                  {t('sync.signOut')}
+                </button>
+              )}
             </>
           ) : (
             <button

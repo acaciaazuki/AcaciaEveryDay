@@ -22,7 +22,8 @@ describe('批次新增：日期預覽與復原', () => {
 
   it('跨月份選的日期依序列成清單，可以單獨移除；送出的就是清單上的日期', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('批次新增'))
+    fireEvent.click(screen.getByRole('button', { name: '批次' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '批次新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('行程名稱'), { target: { value: '值班' } })
     pick(dialog, '2026-11-28')
@@ -43,7 +44,8 @@ describe('批次新增：日期預覽與復原', () => {
   it('建立後顯示提示與「復原」：按下就刪掉剛建立的行程，其他行程不受影響', () => {
     useAppStore.getState().addEvent({ title: '原本的行程', dateISO: '2026-11-10', start: '09:00', end: '10:00', note: '' })
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('批次新增'))
+    fireEvent.click(screen.getByRole('button', { name: '批次' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '批次新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('行程名稱'), { target: { value: '值班' } })
     pick(dialog, '2026-11-12')
@@ -61,7 +63,8 @@ describe('批次新增：日期預覽與復原', () => {
 
   it('不按復原：提示約 8 秒後自動消失，行程保留', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('批次新增'))
+    fireEvent.click(screen.getByRole('button', { name: '批次' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '批次新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('行程名稱'), { target: { value: '值班' } })
     pick(dialog, '2026-11-12')

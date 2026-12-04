@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../i18n'
 import { addDays, toLocalISO } from '../core/date'
 import { emptyAppData } from '../core/schema'
@@ -202,7 +202,7 @@ describe('TodayPage', () => {
     const t14 = 'text-[length:calc(14px*var(--fs))]'
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-[length:calc(30px*var(--fs))]', 'min-[1280px]:text-[length:calc(36px*var(--fs))]')
     expect(screen.getByRole('heading', { name: '慢慢來，一切都會剛剛好。' }).parentElement).toHaveClass('text-[length:calc(15px*var(--fs))]')
-    for (const name of ['今天的時間軸', '今天的節奏', '順手完成']) expect(screen.getByRole('heading', { level: 2, name })).toHaveClass('text-[length:calc(17px*var(--fs))]')
+    for (const name of ['今天的時間軸', '順手完成']) expect(screen.getByRole('heading', { level: 2, name })).toHaveClass('text-[length:calc(17px*var(--fs))]')
     expect(screen.getByRole('group', { name: '切換日期' })).toHaveClass(t14)
     // 橫幅不放「查看月曆」：手機從底部導覽列、平板以上從側邊欄進入行事曆
     expect(screen.queryByRole('link', { name: /查看月曆/ })).not.toBeInTheDocument()
@@ -212,14 +212,99 @@ describe('TodayPage', () => {
     expect(stat.querySelector('b')).toHaveClass('text-[length:calc(24px*var(--fs))]')
     for (const b of within(screen.getByRole('group', { name: '檢視範圍' })).getAllByRole('button')) expect(b).toHaveClass(t14)
     for (const name of ['查看完整日程 →', '全部 →']) expect(screen.getByRole('link', { name })).toHaveClass(t14)
-    for (const name of ['調整起床與就寢時間', '＋ 新增待辦', '＋ 加一個行程']) expect(screen.getByRole('button', { name })).toHaveClass(t14)
+    for (const name of ['＋ 新增待辦', '＋ 加一個行程']) expect(screen.getByRole('button', { name })).toHaveClass(t14)
   })
 
-  it('卡片順序：手機與中屏先看時間軸，再看節奏與順手完成；1280px 以上時間軸在左欄', () => {
+  it('卡片順序：節奏整合進橫幅，右欄第一張是順手完成；1280px 以上時間軸在左欄', () => {
     renderPage()
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).filter((x) => ['今天的時間軸', '今天的節奏', '順手完成'].includes(x ?? ''))
-    expect(titles).toEqual(['今天的時間軸', '今天的節奏', '順手完成'])
+    expect(screen.queryByRole('heading', { name: '今天的節奏' })).toBeNull()
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).filter((x) => ['今天的時間軸', '順手完成'].includes(x ?? ''))
+    expect(titles).toEqual(['今天的時間軸', '順手完成'])
     const timeline = screen.getByRole('heading', { name: '今天的時間軸' }).closest('section')!
-    expect(timeline).toHaveClass('min-[1280px]:col-[1]', 'min-[1280px]:row-[1/3]')
+    expect(timeline).toHaveClass('min-[1280px]:col-[1]', 'min-[1280px]:row-[1]')
+    // 橫幅裡有起床到就寢的範圍、細進度條與「調整」
+    const hero = document.querySelector('[data-page-head]') as HTMLElement
+    expect(within(hero).getByText('起床到就寢')).toBeInTheDocument()
+    expect(within(hero).getByRole('meter')).toBeInTheDocument()
+    expect(within(hero).getByRole('button', { name: '調整起床與就寢時間' })).toBeInTheDocument()
+  })
+
+  it('點橫幅的「自由時間」開啟作息設定', async () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /自由時間 16 小時/ }))
+    expect(await screen.findByRole('dialog', { name: '調整今天的節奏' })).toBeInTheDocument()
+  })
+
+  it('整天行程變成標題下方的膠囊，點了可以編輯；15 分鐘以內的行程畫成單行小節點', async () => {
+    const d = toLocalISO()
+    useAppStore.setState({
+      events: [
+        { id: 'all', title: '媽媽生日', dateISO: d, start: '', end: '', note: '' },
+        { id: 'pill', title: '吃藥', dateISO: d, start: '08:00', end: '08:10', note: '' },
+        { id: 'meet', title: '開會', dateISO: d, start: '10:00', end: '11:00', note: '' },
+      ],
+    })
+    renderPage()
+    const pills = screen.getByRole('list', { name: '整天行程' })
+    expect(within(pills).getByText('媽媽生日')).toBeInTheDocument()
+    expect(screen.getByText('吃藥').closest('[data-today-milestone]')).not.toBeNull()
+    expect(screen.getByText('開會').closest('[data-today-milestone]')).toBeNull()
+    fireEvent.click(within(pills).getByRole('button', { name: /媽媽生日/ }))
+    expect(await screen.findByRole('dialog', { name: '編輯行程' })).toBeInTheDocument()
+  })
+
+  describe('平日固定上班時段', () => {
+    // 2026-12-07 是星期一
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-07T07:30:00'))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('時間軸顯示淡色上班區段，上班時間不算自由時間、也不標成空檔', () => {
+      useAppStore.setState((s) => ({
+        settings: { ...s.settings, workHours: { start: '09:00', end: '18:00' } },
+        events: [
+          { id: 'a', title: '早餐', dateISO: '2026-12-07', start: '07:30', end: '08:00', note: '' },
+          { id: 'b', title: '午會', dateISO: '2026-12-07', start: '12:00', end: '13:00', note: '' },
+          { id: 'c', title: '晚餐', dateISO: '2026-12-07', start: '19:00', end: '20:00', note: '' },
+        ],
+      }))
+      renderPage()
+      expect(document.querySelector('[data-today-work]')).toHaveTextContent('上班時段')
+      // 07:00–23:00 共 16 小時：早餐 0.5 + 上班 9（午會在上班時間內只算一次）+ 晚餐 1 = 10.5
+      expect(screen.getByText('已安排 10.5 小時')).toBeInTheDocument()
+      expect(screen.getByText('還有 5.5 小時空檔')).toBeInTheDocument()
+      // 早餐到上班之間 1 小時、上班後到晚餐 1 小時算空檔；午會前後都在上班時間內，不算
+      expect(screen.getAllByText(/留給自己的空檔/).map((x) => x.textContent)).toEqual(['留給自己的空檔 · 1h', '留給自己的空檔 · 1h'])
+    })
+
+    it('在作息設定開啟或關閉上班時段', async () => {
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
+      const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
+      fireEvent.click(within(dialog).getByLabelText(/週一到週五/))
+      fireEvent.change(within(dialog).getByLabelText('開始 小時'), { target: { value: '08' } })
+      fireEvent.click(within(dialog).getByText('儲存'))
+      expect(useAppStore.getState().settings.workHours).toEqual({ start: '08:00', end: '18:00' })
+      expect(screen.getByText('還有 6 小時空檔')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
+      const again = await screen.findByRole('dialog', { name: '調整今天的節奏' })
+      fireEvent.click(within(again).getByLabelText(/週一到週五/))
+      fireEvent.click(within(again).getByText('儲存'))
+      expect(useAppStore.getState().settings.workHours).toBeUndefined()
+    })
+
+    it('開始時間不早於結束時間時不能儲存', async () => {
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
+      const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
+      fireEvent.click(within(dialog).getByLabelText(/週一到週五/))
+      fireEvent.change(within(dialog).getByLabelText('開始 小時'), { target: { value: '19' } })
+      fireEvent.click(within(dialog).getByText('儲存'))
+      expect(within(dialog).getByRole('alert')).toHaveTextContent('上班時段的開始時間要早於結束時間')
+      expect(useAppStore.getState().settings.workHours).toBeUndefined()
+    })
   })
 })
