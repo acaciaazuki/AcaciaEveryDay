@@ -12,6 +12,7 @@ import { LicensesLink } from '../components/LicensesLink'
 import { PrivacyLink } from '../components/PrivacyLink'
 import { SyncPanel } from '../components/SyncPanel'
 import { useReminderMonitor } from '../hooks/useReminderMonitor'
+import { useEventReminderMonitor } from '../hooks/useEventReminderMonitor'
 import { useNow } from '../hooks/useNow'
 import { toLocalISO } from '../core/date'
 import { isDue, isLow } from '../core/inventory'
@@ -73,6 +74,7 @@ function AppShell() {
   const [adding, setAdding] = useState(false)
   useFontScale()
   useReminderMonitor()
+  useEventReminderMonitor()
   // 畫面顯示後，閒置時先下載其他頁面的程式，之後切換頁面不用等
   useEffect(() => prefetchPages(), [])
   // 全站單鍵快捷鍵 N：未聚焦輸入框且沒有開啟對話框時，直接觸發當頁右上角的主新增按鈕（例如記帳頁開「＋ 新增記帳」、最愛地點開「＋ 新增地點」）；設定頁等無當頁新增鈕時開「新增安排」

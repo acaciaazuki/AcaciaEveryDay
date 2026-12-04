@@ -582,7 +582,24 @@
     "duplicatedTitle": "予定を追加（複製）",
     "skipDate": "{{date}} のみスキップ",
     "skippedToast": "{{date}} の「{{title}}」をスキップしました",
-    "deleteSeries": "シリーズ全体を削除"
+    "deleteSeries": "シリーズ全体を削除",
+    "remind": {
+      "label": "通知",
+      "none": "通知しない",
+      "atStart": "開始時",
+      "minutesBefore": "{{count}} 分前",
+      "hoursBefore": "{{count}} 時間前",
+      "dayBefore": "1 日前",
+      "hint": "アプリを開いている間（バックグラウンドのタブを含む）に通知します。アプリを完全に閉じていると通知されません。",
+      "hintAsk": "ブラウザが通知の許可を確認します。許可しない場合はアプリ画面内でのみお知らせします。",
+      "hintNoNotify": "通知がオフのため、時間になるとアプリ画面内でのみお知らせします。ブラウザやシステムの設定で ACACIA の通知を許可できます。",
+      "now": "まもなく開始",
+      "tomorrow": "明日",
+      "inMinutes": "{{count}} 分後に開始",
+      "inHours": "{{count}} 時間後に開始",
+      "message": "{{when}}：{{title}}（{{time}}）",
+      "notifyTitle": "予定の通知"
+    }
   },
   "search": {
     "title": "検索",

@@ -55,7 +55,7 @@ const en: PolicyDoc = {
         { sub: '2.4 Small preferences on your device' },
         'So that your preferences apply as soon as the app opens, your language, text size, appearance theme, completed-tasks fold state, and recent searches (which can be cleared in one tap inside ⌘K search) are stored in the browser’s localStorage. If you click “Decline” on the initial consent screen, temporary localStorage entries are cleared immediately. They never leave your device.',
         { sub: '2.5 Notifications' },
-        'Don’t-forget reminders can use local browser (or iOS) notifications. They are shown directly by your device and do not go through any push server.',
+        'Don’t-forget reminders and event reminders can use local browser (or iOS) notifications. They are shown directly by your device and do not go through any push server. Event reminders are timed by your device only while the app is open; the reminder setting is stored with the event on your device (and in your Google Drive if cloud sync is on) and is never sent to any other service.',
         { sub: '2.6 Country / region and public holidays' },
         {
           list: [

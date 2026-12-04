@@ -26,12 +26,13 @@ export function sanitizeEvents<T>(events: T): T {
     const badEnd = 'endDateISO' in e && e.endDateISO !== undefined && !validEndDate(e.endDateISO)
     const badRec = 'recurrence' in e && e.recurrence !== undefined && !EVENT_RECURRENCE_SET.has(e.recurrence)
     const badIcon = 'icon' in e && e.icon !== undefined && !isValidEventIcon(e.icon)
+    const badRemind = 'remindMinutes' in e && e.remindMinutes !== undefined && !(Number.isInteger(e.remindMinutes) && (e.remindMinutes as number) >= 0 && (e.remindMinutes as number) <= 1440)
     const badWeek = 'weekDays' in e && e.weekDays !== undefined && !validWeekDays(e.weekDays)
     const rawEx = 'excludedDates' in e ? e.excludedDates : undefined
     const badEx =
       rawEx !== undefined &&
       (!Array.isArray(rawEx) || rawEx.length === 0 || rawEx.some((d) => typeof d !== 'string' || !ISO_DATE.test(d)))
-    if (!badDeleted && !badEnd && !badRec && !badIcon && !badEx && !badWeek) return e
+    if (!badDeleted && !badEnd && !badRec && !badIcon && !badEx && !badWeek && !badRemind) return e
     changed = true
     const copy = { ...e }
     if (badDeleted) delete copy.deletedAt
@@ -39,6 +40,7 @@ export function sanitizeEvents<T>(events: T): T {
     if (badRec) delete copy.recurrence
     if (badIcon) delete copy.icon
     if (badWeek) delete copy.weekDays
+    if (badRemind) delete copy.remindMinutes
     if (badEx) {
       if (Array.isArray(rawEx)) {
         const valid = rawEx.filter((d): d is string => typeof d === 'string' && ISO_DATE.test(d))

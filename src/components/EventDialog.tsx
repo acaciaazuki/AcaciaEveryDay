@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toLocalISO } from '../core/date'
 import { EVENT_RECURRENCES, type CalendarEvent } from '../core/schema'
 import { WEEKDAYS_MON_FRI, isMonFri, weekDaysToSave } from '../core/weekDays'
+import { REMIND_OPTIONS } from '../core/eventReminders'
+import { notifyState, requestNotify } from '../adapters/notify'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
 import { checkEnd, shiftEndDate } from '../core/span'
@@ -58,6 +60,8 @@ export function EventDialog({
   const [allDay, setAllDay] = useState(() => !!initialTimes && isAllDay(initialTimes))
   const [times, setTimes] = useState(() => (initialTimes && !isAllDay(initialTimes) ? { start: initialTimes.start, end: initialTimes.end } : { start: '09:00', end: '10:00' }))
   const [error, setError] = useState('')
+  const [notify, setNotify] = useState(notifyState)
+  const remindId = useId()
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   // 同一天、結束時間早於開始時間：提示會跨過午夜，結束在隔天（儲存時自動處理，不擋下）
   const endCheck = checkEnd({ dateISO: draft.dateISO, endDateISO: draft.endDateISO ?? '', start: allDay ? '' : times.start, end: allDay ? '' : times.end })
@@ -74,7 +78,9 @@ export function EventDialog({
     const recurrence = draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined
     const icon = draft.icon?.trim() || undefined
     const weekDays = weekDaysToSave(recurrence, draft.weekDays, draft.dateISO)
-    const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, weekDays, icon, note: draft.note.trim() }
+    // 整天行程沒有開始時間，不存提醒
+    const remindMinutes = start ? draft.remindMinutes : undefined
+    const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, weekDays, remindMinutes, icon, note: draft.note.trim() }
     if (activeEvent) updateEvent(activeEvent.id, data)
     else addEvent(data)
     onClose()
@@ -114,6 +120,37 @@ export function EventDialog({
             <div className="grid gap-3 min-[30rem]:grid-cols-2">
               <TimeField label={t('event.start')} value={times.start} onChange={(start) => setTimes((x) => ({ ...x, start }))} />
               <TimeField label={t('event.end')} value={times.end} onChange={(end) => setTimes((x) => ({ ...x, end }))} />
+            </div>
+          )}
+          {!allDay && (
+            <div className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+              <label htmlFor={remindId}>{t('event.remind.label')}</label>
+              <select
+                id={remindId}
+                data-event-remind
+                className="h-10 rounded-(--radius-control) border border-line bg-oat px-3 text-sm font-normal text-ink outline-none focus:border-sage"
+                value={draft.remindMinutes ?? ''}
+                onChange={(e) => {
+                  const v = e.target.value === '' ? undefined : Number(e.target.value)
+                  set({ remindMinutes: v })
+                  // 第一次設定提醒時才請瀏覽器詢問通知權限（必須在使用者操作時呼叫）
+                  if (v !== undefined && notifyState() === 'default') void requestNotify().then(setNotify)
+                }}
+              >
+                <option value="">{t('event.remind.none')}</option>
+                {[...new Set([...REMIND_OPTIONS, ...(draft.remindMinutes !== undefined ? [draft.remindMinutes] : [])])]
+                  .sort((a, b) => a - b)
+                  .map((m) => (
+                    <option key={m} value={m}>
+                      {m === 0 ? t('event.remind.atStart') : m === 1440 ? t('event.remind.dayBefore') : m % 60 === 0 ? t('event.remind.hoursBefore', { count: m / 60 }) : t('event.remind.minutesBefore', { count: m })}
+                    </option>
+                  ))}
+              </select>
+              {draft.remindMinutes !== undefined && (
+                <span data-remind-hint className="font-normal text-[length:calc(11px*var(--fs))]">
+                  {t(notify === 'granted' ? 'event.remind.hint' : notify === 'default' ? 'event.remind.hintAsk' : 'event.remind.hintNoNotify')}
+                </span>
+              )}
             </div>
           )}
           {overnight && (

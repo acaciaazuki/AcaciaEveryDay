@@ -45,6 +45,8 @@ export const eventSchema = z.object({
   recurrence: z.enum(EVENT_RECURRENCES).optional().catch(undefined),
   /** 每週重複時在哪幾天（0 = 星期日 … 6 = 星期六，見 core/weekDays.ts）；沒有時跟開始日同一天 */
   weekDays: weekDaysField,
+  /** 開始前幾分鐘提醒（0 = 準時，最多 1440 = 一天前，見 core/eventReminders.ts）；沒有表示不提醒 */
+  remindMinutes: z.number().int().min(0).max(1440).optional().catch(undefined),
   /** 週期重複行程單次請假／略過的日期（YYYY-MM-DD）；舊資料沒有時視為無略過日期 */
   excludedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().catch(undefined),
   /**
