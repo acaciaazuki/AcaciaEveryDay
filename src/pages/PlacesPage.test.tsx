@@ -51,6 +51,46 @@ describe('PlacesPage', () => {
     expect(useAppStore.getState().places[0]).toMatchObject({ name: '小日子手沖咖啡', cat: 'cafe', note: 'Google 評價：4.6 顆星（120 則評論）' })
   })
 
+  it('新增已經收藏過的地點：按儲存先跳確認視窗，可返回、改編輯舊卡片或仍要新增', () => {
+    useAppStore.setState({ places: [{ id: 'old', name: '春水堂 創始店（四維店）', cat: 'restaurant', address: '台中市西區四維街30號', hours: '', note: '', url: '' }] })
+    render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+    const addDuplicate = () => {
+      fireEvent.click(screen.getByText('＋ 新增地點'))
+      fireEvent.change(screen.getByLabelText('地點名稱'), { target: { value: '春水堂 創始店（四維店）' } })
+      fireEvent.click(screen.getByText('儲存'))
+    }
+
+    // 返回修改：不存，回到表單
+    addDuplicate()
+    const confirm = () => screen.getByRole('dialog', { name: '這個地點已經收藏過了' })
+    expect(within(confirm()).getByText('最愛地點裡已經有「春水堂 創始店（四維店）」（餐廳），要再新增一筆嗎？')).toBeInTheDocument()
+    fireEvent.click(within(confirm()).getByRole('button', { name: '返回修改' }))
+    expect(screen.queryByRole('dialog', { name: '這個地點已經收藏過了' })).toBeNull()
+    expect(useAppStore.getState().places).toHaveLength(1)
+
+    // 直接編輯舊卡片：切換成編輯原本那筆，不新增
+    fireEvent.click(screen.getByText('儲存'))
+    fireEvent.click(within(confirm()).getByRole('button', { name: '直接編輯舊卡片' }))
+    expect(screen.getByRole('dialog', { name: '編輯地點' })).toBeInTheDocument()
+    expect(useAppStore.getState().places).toHaveLength(1)
+    fireEvent.click(screen.getByText('取消'))
+
+    // 仍要新增：存成第二筆
+    addDuplicate()
+    fireEvent.click(within(confirm()).getByRole('button', { name: '仍要新增' }))
+    expect(useAppStore.getState().places).toHaveLength(2)
+  })
+
+  it('新增不重複的地點：直接儲存，不跳確認視窗', () => {
+    useAppStore.setState({ places: [{ id: 'old', name: '春水堂', cat: 'restaurant', address: '', hours: '', note: '', url: '' }] })
+    render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.change(screen.getByLabelText('地點名稱'), { target: { value: '東市羊肉' } })
+    fireEvent.click(screen.getByText('儲存'))
+    expect(screen.queryByRole('dialog', { name: '這個地點已經收藏過了' })).toBeNull()
+    expect(useAppStore.getState().places).toHaveLength(2)
+  })
+
   it('搜尋額度用完（429）：顯示明天再試或手動填寫的說明', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Quota exceeded for quota metric' }, { status: 429 })))
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
