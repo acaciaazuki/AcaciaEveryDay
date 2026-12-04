@@ -69,6 +69,33 @@ describe('Drive 同步', () => {
     expect((files['acacia_data_v2.json'] as { tasks: { title: string }[] }).tasks.map((x) => x.title)).toEqual(['本機', '雲端'])
   })
 
+  it('訪客模式先寫了資料、雲端已有檔案：第一次登入不會蓋掉訪客寫的內容，自動帶入的範例也不會重複', async () => {
+    const sample = { plan: '', cat: 'tools' as const, cycle: 'monthly' as const, amount: 100, currency: 'TWD', nextDate: '2026-12-10', payment: '', status: 'active' as const, note: '' }
+    files['acacia_data_v2.json'] = {
+      ...emptyAppData(),
+      updatedAt: 100,
+      events: [{ id: 'cloud-e', title: '雲端行程', dateISO: '2026-12-01', start: '09:00', end: '10:00', note: '' }],
+      tasks: [{ id: 'cloud-t', title: '雲端待辦', loc: '', date: '', time: '', done: false }],
+      subscriptions: [{ id: 'old-sample', name: '舊版範例', ...sample }],
+      subscriptionsSeeded: true,
+    }
+    // 訪客模式：打開訂閱頁自動帶入範例，再自己寫一筆行程與待辦
+    const app = useAppStore.getState()
+    app.seedSubscriptions([{ name: '範例 A', ...sample }])
+    app.addEvent({ title: '訪客行程', dateISO: '2026-12-05', start: '14:00', end: '15:00', note: '' })
+    app.addTask({ title: '訪客待辦', loc: '', date: '', time: '' })
+
+    await useSyncStore.getState().connect(true)
+
+    const s = useAppStore.getState()
+    expect(s.events.map((x) => x.title).sort()).toEqual(['訪客行程', '雲端行程'])
+    expect(s.tasks.map((x) => x.title).sort()).toEqual(['訪客待辦', '雲端待辦'])
+    expect(s.subscriptions.map((x) => x.name)).toEqual(['舊版範例'])
+    const cloud = files['acacia_data_v2.json'] as { events: { title: string }[]; subscriptions: { name: string }[] }
+    expect(cloud.events.map((x) => x.title).sort()).toEqual(['訪客行程', '雲端行程'])
+    expect(cloud.subscriptions.map((x) => x.name)).toEqual(['舊版範例'])
+  })
+
   it('登入後修改資料會自動上傳', async () => {
     vi.useFakeTimers()
     await useSyncStore.getState().connect(true)
