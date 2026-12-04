@@ -87,7 +87,8 @@
     "subsSoon": {
       "title": "Upcoming subscription renewals",
       "manage": "Manage →"
-    }
+    },
+    "rhythmExtended": "Extended to fit your events (routine {{wake}}–{{sleep}})"
   },
   "calendar": {
     "title": "Calendar",
@@ -148,7 +149,9 @@
       "iconDialogTitle": "Change icon ({{count}} selected)",
       "applyIcon": "Apply icon",
       "iconUpdated": "Updated icon on {{count}} events"
-    }
+    },
+    "batchMenu": "Batch",
+    "moreMenu": "More actions"
   },
   "places": {
     "title": "Favorite places",
@@ -251,7 +254,12 @@
         "consent": "Location can be used after you accept the privacy policy. Showing your order instead."
       }
     },
-    "quickPick": "Pick from Saved Places"
+    "quickPick": "Pick from Saved Places",
+    "hours": {
+      "today": "Today {{text}}",
+      "showWeek": "Show week",
+      "hideWeek": "Hide"
+    }
   },
   "tasks": {
     "title": "Later",
@@ -738,8 +746,6 @@
     "title": "Don’t-forget reminders",
     "add": "+ New",
     "empty": "No reminders yet. Create one to be reminded of your essentials when you leave work or arrive home.",
-    "settingsHelp": "Get reminded to check your wallet, keys and other essentials when you arrive at or leave a place.",
-    "openPage": "Open reminders",
     "itemSep": ",",
     "status": {
       "idle": "Location isn’t being watched (needs at least one enabled reminder with coordinates)",
@@ -847,8 +853,6 @@
   "subs": {
     "title": "Subscriptions & renewals",
     "add": "+ Add subscription",
-    "openPage": "Open subscriptions",
-    "settingsHelp": "Keep track of monthly, quarterly and yearly charges, and see what's coming up.",
     "board": {
       "title": "This month's bills",
       "text": "A little tidying now means no surprise charges later.",
@@ -936,8 +940,6 @@
   "inv": {
     "title": "Supplies & reminders",
     "add": "+ Add item",
-    "openPage": "Open supplies & reminders",
-    "settingsHelp": "Track replacement cycles, stock and expiry dates for everyday supplies, and add what's running low to your shopping list in one tap.",
     "navBadge": "{{count}} need attention",
     "defaultUnit": "pcs",
     "unitSuggest": "pcs|pack|bottle|box|roll|tube|set",
@@ -953,14 +955,14 @@
     "list": {
       "title": "Supplies",
       "count": "{{count}} total",
-      "filter": "Filter items",
       "search": "Search items",
       "searchPlaceholder": "Search by name, category or note…",
       "empty": "No items yet. Add one, or load the samples to take a look.",
       "loadSamples": "Load sample data",
       "noMatch": "No items match",
       "catFilter": "Filter by category",
-      "allCats": "All categories"
+      "allCats": "All categories",
+      "clearFilter": "Clear filter"
     },
     "filter": {
       "all": "All",

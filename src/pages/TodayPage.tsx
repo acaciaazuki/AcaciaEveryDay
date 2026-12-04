@@ -323,9 +323,12 @@ export function TodayPage() {
           <div className="mb-5 flex items-center justify-between gap-4">
             <div>
               <strong className="text-[length:calc(20px*var(--fs))] font-semibold tracking-wide tabular-nums">
-                {formatTime(wake)} <span className="font-normal text-[color:var(--hc-text-a8b1ac)]">–</span> {formatTime(sleep)}
+                {formatTime(rhythm.start)} <span className="font-normal text-[color:var(--hc-text-a8b1ac)]">–</span> {formatTime(rhythm.end)}
               </strong>
-              <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted">{t('today.rhythmRange')}</small>
+              {/* 有行程早於起床或晚於就寢時，區間跟著行程延伸，並註明原本設定的作息 */}
+              <small data-rhythm-range className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted">
+                {rhythm.extended ? t('today.rhythmExtended', { wake: formatTime(wake), sleep: formatTime(sleep) }) : t('today.rhythmRange')}
+              </small>
             </div>
             <WeatherArt variant="night" cloud={false} className="w-[calc(52px*var(--fs))] shrink-0" />
           </div>

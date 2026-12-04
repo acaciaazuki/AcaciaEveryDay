@@ -87,7 +87,8 @@
     "subsSoon": {
       "title": "Renouvellements d’abonnement proches",
       "manage": "Gérer →"
-    }
+    },
+    "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})"
   },
   "calendar": {
     "title": "Calendrier",
@@ -148,7 +149,9 @@
       "iconDialogTitle": "Modifier l’icône ({{count}} sélectionnés)",
       "applyIcon": "Appliquer",
       "iconUpdated": "Icône mise à jour pour {{count}} événements"
-    }
+    },
+    "batchMenu": "Par lot",
+    "moreMenu": "Plus d’actions"
   },
   "places": {
     "title": "Lieux favoris",
@@ -251,7 +254,12 @@
         "consent": "La localisation est utilisable après acceptation de la politique de confidentialité. Votre ordre est affiché à la place."
       }
     },
-    "quickPick": "Choisir parmi les lieux favoris"
+    "quickPick": "Choisir parmi les lieux favoris",
+    "hours": {
+      "today": "Aujourd’hui {{text}}",
+      "showWeek": "Voir la semaine",
+      "hideWeek": "Masquer"
+    }
   },
   "tasks": {
     "title": "Plus tard",
@@ -738,8 +746,6 @@
     "title": "Rappels à ne pas oublier",
     "add": "+ Nouveau",
     "empty": "Aucun rappel pour l’instant. Créez-en un pour penser à vos essentiels en quittant le travail ou en rentrant chez vous.",
-    "settingsHelp": "Pensez à vérifier portefeuille, clés et autres essentiels en arrivant dans un lieu ou en le quittant.",
-    "openPage": "Ouvrir les rappels",
     "itemSep": ", ",
     "status": {
       "idle": "La position n’est pas surveillée (au moins un rappel activé avec des coordonnées est nécessaire)",
@@ -847,8 +853,6 @@
   "subs": {
     "title": "Abonnements et renouvellements",
     "add": "+ Ajouter un abonnement",
-    "openPage": "Ouvrir les abonnements",
-    "settingsHelp": "Suivez vos prélèvements mensuels, trimestriels et annuels, et voyez ceux qui arrivent.",
     "board": {
       "title": "Les factures du mois",
       "text": "Un peu de rangement maintenant, et plus de prélèvements surprises.",
@@ -936,8 +940,6 @@
   "inv": {
     "title": "Fournitures et rappels",
     "add": "+ Ajouter un article",
-    "openPage": "Ouvrir les fournitures et rappels",
-    "settingsHelp": "Suivez les cycles de remplacement, le stock et les dates de péremption de vos fournitures du quotidien, et ajoutez ce qui manque à votre liste d’achats en un geste.",
     "navBadge": "{{count}} à surveiller",
     "defaultUnit": "pce",
     "unitSuggest": "pce|paquet|bouteille|boîte|rouleau|tube|lot",
@@ -953,14 +955,14 @@
     "list": {
       "title": "Fournitures",
       "count": "{{count}} au total",
-      "filter": "Filtrer les articles",
       "search": "Rechercher des articles",
       "searchPlaceholder": "Rechercher par nom, catégorie ou note…",
       "empty": "Aucun article pour l’instant. Ajoutez-en un, ou chargez les exemples pour jeter un œil.",
       "loadSamples": "Charger des exemples",
       "noMatch": "Aucun article ne correspond",
       "catFilter": "Filtrer par catégorie",
-      "allCats": "Toutes les catégories"
+      "allCats": "Toutes les catégories",
+      "clearFilter": "Effacer le filtre"
     },
     "filter": {
       "all": "Tous",

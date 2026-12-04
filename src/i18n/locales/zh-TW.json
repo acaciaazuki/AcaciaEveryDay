@@ -87,7 +87,8 @@
     "subsSoon": {
       "title": "近期訂閱續費提醒",
       "manage": "管理 →"
-    }
+    },
+    "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）"
   },
   "calendar": {
     "title": "行事曆",
@@ -148,7 +149,9 @@
       "iconDialogTitle": "批次修改圖示（已選 {{count}} 項）",
       "applyIcon": "套用圖示",
       "iconUpdated": "已更新 {{count}} 項行程的圖示"
-    }
+    },
+    "batchMenu": "批次",
+    "moreMenu": "更多操作"
   },
   "places": {
     "title": "最愛地點",
@@ -251,7 +254,12 @@
         "consent": "同意隱私權政策後才能使用定位，先以自訂順序顯示。"
       }
     },
-    "quickPick": "從最愛地點帶入"
+    "quickPick": "從最愛地點帶入",
+    "hours": {
+      "today": "今日 {{text}}",
+      "showWeek": "看七天",
+      "hideWeek": "收合"
+    }
   },
   "tasks": {
     "title": "稍後辦",
@@ -738,8 +746,6 @@
     "title": "防遺漏提醒",
     "add": "＋ 新增",
     "empty": "還沒有提醒。建立一個，離開公司或抵達家裡時，提醒你帶齊隨身物品。",
-    "settingsHelp": "到達或離開某個地點時，提醒你確認錢包、鑰匙等隨身物品。",
-    "openPage": "前往防遺漏提醒",
     "itemSep": "、",
     "status": {
       "idle": "還沒開始定位（需要至少一個已啟用、已設定座標的提醒）",
@@ -847,8 +853,6 @@
   "subs": {
     "title": "訂閱與續費",
     "add": "＋ 新增訂閱",
-    "openPage": "前往訂閱與續費",
-    "settingsHelp": "整理每月、每季、每年的固定扣款，到期前提醒你。",
     "board": {
       "title": "本月帳單控制台",
       "text": "慢慢整理，就不會被突然的扣款嚇到。",
@@ -936,8 +940,6 @@
   "inv": {
     "title": "庫存與提醒",
     "add": "＋ 新增用品",
-    "openPage": "前往庫存與提醒",
-    "settingsHelp": "追蹤牙刷、衛生紙等耗材的更換週期、庫存與有效期限，不夠時一鍵加入購物清單。",
     "navBadge": "{{count}} 項需要注意",
     "defaultUnit": "個",
     "unitSuggest": "個|支|包|瓶|盒|捲|條|片|組",
@@ -953,14 +955,14 @@
     "list": {
       "title": "用品清單",
       "count": "共 {{count}} 項",
-      "filter": "篩選用品",
       "search": "搜尋用品",
       "searchPlaceholder": "搜尋名稱、分類或備註…",
       "empty": "還沒有用品。新增一項，或先載入範例看看。",
       "loadSamples": "載入範例資料",
       "noMatch": "沒有符合條件的用品",
       "catFilter": "依分類篩選",
-      "allCats": "所有分類"
+      "allCats": "所有分類",
+      "clearFilter": "清除篩選"
     },
     "filter": {
       "all": "全部",

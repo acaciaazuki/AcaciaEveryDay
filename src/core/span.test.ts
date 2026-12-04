@@ -39,9 +39,9 @@ describe('跨日與跨午夜：每一天顯示的那一段', () => {
     expect(busyTimesOn(night, '2026-12-10')).toEqual({ start: '22:30', end: '24:00' })
     expect(busyTimesOn(night, '2026-12-11')).toEqual({ start: '00:00', end: '02:00' })
     expect(busyTimesOn(trip, '2026-12-21')).toBeNull()
-    // 作息 07:00–23:00：12/10 只算 22:30–23:00 半小時，隔天凌晨不在作息內
-    expect(dayRhythm(busyTimesOnDay([night], '2026-12-10')).busyMinutes).toBe(30)
-    expect(dayRhythm(busyTimesOnDay([night], '2026-12-11')).busyMinutes).toBe(0)
+    // 作息 07:00–23:00：12/10 算 22:30–24:00（區間延伸到 24:00），12/11 算 00:00–02:00（區間從 00:00 起算）
+    expect(dayRhythm(busyTimesOnDay([night], '2026-12-10'))).toMatchObject({ busyMinutes: 90, end: '24:00', extended: true })
+    expect(dayRhythm(busyTimesOnDay([night], '2026-12-11'))).toMatchObject({ busyMinutes: 120, start: '00:00', extended: true })
   })
 })
 

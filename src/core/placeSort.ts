@@ -187,3 +187,9 @@ export function formatDistance(m: number): { value: string; unit: 'm' | 'km' } {
   if (m < 1000) return { value: String(Math.max(10, Math.round(m / 10) * 10)), unit: 'm' }
   return { value: m < 10_000 ? (m / 1000).toFixed(1) : String(Math.round(m / 1000)), unit: 'km' }
 }
+
+/** 今天那一行的時段文字（例如「08:30–22:00」「24 小時營業」「休息」）；沒有逐日格式時回傳 null */
+export function todayHoursText(hours: string, now: Date): string | null {
+  const text = dayLines(hours).get(now.getDay())
+  return text ? text : null
+}
