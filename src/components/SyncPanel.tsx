@@ -27,14 +27,16 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
   const [cloudMsg, setCloudMsg] = useState('')
   const initial = signedIn ? accountInitial(profile?.name) : null
   // 保持登入：有權杖或正等著按「繼續同步」時，名字旁顯示小標記
-  const keeping = !native && (hasCloudToken || status === 'resume')
+  const asleep = status === 'standby' || status === 'resume'
+  const keeping = !native && (hasCloudToken || asleep)
 
   // 保持登入中：先載入 Google 登入程式，按「繼續同步」時才能立刻開啟 Google 視窗（不會被當成彈出廣告擋下）
   useEffect(() => {
-    if (status === 'resume') preloadGis()
-  }, [status])
+    if (asleep) preloadGis()
+  }, [asleep])
   // 側欄：已登入且可正常同步時，狀態文字可以點擊立即同步
-  const canSyncNow = !showHelp && !native && hasCloudToken && (status === 'synced' || status === 'syncing')
+  // 保持登入待命中（沒有權杖、也沒有待上傳的修改）也一樣：點一下就重新取得權杖並同步
+  const canSyncNow = !showHelp && !native && ((hasCloudToken && (status === 'synced' || status === 'syncing')) || status === 'standby')
   const syncingNow = status === 'syncing'
 
   const statusText = {
@@ -45,6 +47,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
     error: t('sync.error'),
     needsPermission: t('sync.needsPermission'),
     accountChoice: t('sync.accountChoice'),
+    standby: lastSyncedAt ? t('sync.synced', { time: new Intl.DateTimeFormat(i18n.resolvedLanguage, TIME_24).format(lastSyncedAt) }) : t('sync.standby'),
     resume: t('sync.resume'),
   }[status]
 
@@ -107,7 +110,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
               type="button"
               data-sync-now
               disabled={syncingNow}
-              onClick={() => void push()}
+              onClick={() => void (status === 'standby' ? resume() : push())}
               title={t('sync.syncNowHint')}
               className="group flex max-w-full items-center gap-1 rounded text-left text-[length:calc(11px*var(--fs))] text-muted hover:text-sage-dark disabled:cursor-wait"
             >
@@ -149,7 +152,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
                   {t('sync.grantPermission')}
                 </button>
               )}
-              {status === 'resume' && (
+              {(status === 'resume' || (status === 'standby' && showHelp)) && (
                 <button type="button" data-resume-sync onClick={() => void resume()} className="flex-1 rounded-(--radius-control) bg-sage px-3 py-2 text-xs font-bold text-on-sage">
                   {t('sync.resumeAction')}
                 </button>

@@ -41,7 +41,7 @@ vi.mock('../adapters/drive', () => ({
 }))
 
 const { useAppStore } = await import('./useAppStore')
-const { useSyncStore } = await import('./useSyncStore')
+const { useSyncStore, resetResumeSnoozeForTest } = await import('./useSyncStore')
 const cw = await import('./crossWindow')
 
 const addTask = (title: string) => useAppStore.getState().addTask({ title, loc: '', date: '', time: '' })
@@ -56,8 +56,9 @@ describe('保持登入', () => {
     cloud.unauthorized = false
     auth.signIn.mockClear()
     auth.signOut.mockClear()
+    resetResumeSnoozeForTest()
     useAppStore.setState(emptyAppData())
-    useSyncStore.setState({ status: 'signedOut', token: null, expiresAt: null, fileId: null, profile: null, pending: false })
+    useSyncStore.setState({ status: 'signedOut', token: null, expiresAt: null, fileId: null, profile: null, pending: false, askResume: false })
   })
   afterEach(() => {
     cw.setCrossWindowForTest(false)
@@ -71,11 +72,37 @@ describe('保持登入', () => {
     expect(sessionStorage.getItem(TOKEN_KEY)).toContain('tok')
   })
 
-  it('重新打開瀏覽器（沒有權杖、有記號）：顯示保持登入中，不會自己跳出 Google 視窗', async () => {
+  it('重新打開瀏覽器（沒有權杖、有記號）：安靜待命，不跳提示也不會自己跳出 Google 視窗', async () => {
     localStorage.setItem(KEEP_SIGNED_IN_KEY, '1')
     await useSyncStore.getState().connect(false)
-    expect(useSyncStore.getState().status).toBe('resume')
+    expect(useSyncStore.getState()).toMatchObject({ status: 'standby', askResume: false })
     expect(auth.signIn).not.toHaveBeenCalled()
+  })
+
+  it('待命中修改資料：這時才跳出一鍵「繼續同步」，修改先存在本機', async () => {
+    localStorage.setItem(KEEP_SIGNED_IN_KEY, '1')
+    await useSyncStore.getState().connect(false)
+    addTask('剛剛新增')
+    expect(useSyncStore.getState()).toMatchObject({ status: 'resume', pending: true, askResume: true })
+    expect(useAppStore.getState().tasks.map((t) => t.title)).toContain('剛剛新增')
+    expect(cloud.uploads).toBe(0)
+  })
+
+  it('按「稍後」：提示關掉，10 分鐘內再修改也不再跳出，之後才再問', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      localStorage.setItem(KEEP_SIGNED_IN_KEY, '1')
+      await useSyncStore.getState().connect(false)
+      addTask('第一筆')
+      useSyncStore.getState().dismissResume()
+      addTask('第二筆')
+      expect(useSyncStore.getState()).toMatchObject({ status: 'resume', askResume: false, pending: true })
+      vi.setSystemTime(Date.now() + 11 * 60_000)
+      addTask('第三筆')
+      expect(useSyncStore.getState().askResume).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('從沒登入過（沒有記號）：維持訪客模式', async () => {
@@ -85,7 +112,7 @@ describe('保持登入', () => {
 
   it('保持登入中的修改先記成待同步，按「繼續同步」帶上帳號提示，合併上傳', async () => {
     await useSyncStore.getState().connect(true)
-    useSyncStore.setState({ status: 'resume', token: null, expiresAt: null })
+    useSyncStore.setState({ status: 'standby', token: null, expiresAt: null })
     addTask('離線新增')
     expect(useSyncStore.getState().pending).toBe(true)
     expect(cloud.uploads).toBe(1)
@@ -101,26 +128,43 @@ describe('保持登入', () => {
     useSyncStore.setState({ status: 'resume', token: null, expiresAt: null })
     auth.signIn.mockRejectedValueOnce(new Error('popup_failed_to_open'))
     await useSyncStore.getState().resume()
-    expect(useSyncStore.getState().status).toBe('resume')
+    expect(useSyncStore.getState()).toMatchObject({ status: 'standby', askResume: false })
     expect(useSyncStore.getState().profile?.name).toBe('QQ')
   })
 
-  it('權杖快到期時要上傳：不拿快過期的權杖呼叫 Drive，改成保持登入中並保留待同步', async () => {
+  it('權杖到期後修改資料：不拿過期的權杖呼叫 Drive，保留待同步並跳出一鍵恢復', async () => {
     await useSyncStore.getState().connect(true)
     const finds = cloud.finds
     useSyncStore.setState({ expiresAt: Date.now() + 5_000, pending: true })
     await useSyncStore.getState().push()
     expect(cloud.finds).toBe(finds)
-    expect(useSyncStore.getState().status).toBe('resume')
-    expect(useSyncStore.getState().pending).toBe(true)
+    expect(useSyncStore.getState()).toMatchObject({ status: 'resume', pending: true, askResume: true })
     expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+  })
+
+  it('權杖到期時只是切回視窗（沒有修改）：安靜待命，不跳提示', async () => {
+    await useSyncStore.getState().connect(true)
+    useSyncStore.setState({ expiresAt: Date.now() + 5_000, pending: false })
+    await useSyncStore.getState().push()
+    expect(useSyncStore.getState()).toMatchObject({ status: 'standby', askResume: false })
   })
 
   it('Drive 回 401（權杖被撤銷或過期）：溫和地改成保持登入中，而不是同步失敗', async () => {
     await useSyncStore.getState().connect(true)
     cloud.unauthorized = true
+    useSyncStore.setState({ pending: true })
     await useSyncStore.getState().push()
     expect(useSyncStore.getState().status).toBe('resume')
+  })
+
+  it('登入後不設定時器：權杖還有效時什麼都不做，不會整點自己跳提示', async () => {
+    vi.useFakeTimers()
+    try {
+      await useSyncStore.getState().connect(true)
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('登出：清掉保持登入記號與權杖，並撤銷權杖', async () => {
@@ -155,10 +199,10 @@ describe('保持登入', () => {
 
     it('其他分頁分享的是不同帳號的權杖：不採用', async () => {
       await useSyncStore.getState().connect(true)
-      useSyncStore.setState({ status: 'resume', token: null, expiresAt: null })
+      useSyncStore.setState({ status: 'standby', token: null, expiresAt: null })
       peer.postMessage({ type: 'token-share', from: 'other', token: 'stranger', expiresAt: Date.now() + 3000_000, account: hashAccountId('user-2') })
       await new Promise((r) => setTimeout(r, 50))
-      expect(useSyncStore.getState().status).toBe('resume')
+      expect(useSyncStore.getState().status).toBe('standby')
       expect(useSyncStore.getState().token).toBeNull()
     })
 

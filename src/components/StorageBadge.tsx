@@ -14,6 +14,7 @@ const KEY: Record<SyncStatus, 'local' | 'cloud' | 'paused'> = {
   error: 'paused',
   needsPermission: 'paused',
   accountChoice: 'paused',
+  standby: 'cloud',
   resume: 'paused',
 }
 
