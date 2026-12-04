@@ -26,6 +26,7 @@
     "delete": "삭제",
     "add": "추가",
     "withCurrency": "{{label}} ({{sym}})",
+    "quickAddShortcut": "단축키: N 키로 빠른 추가",
     "clear": "지우기"
   },
   "today": {
@@ -152,6 +153,7 @@
     "all": "전체",
     "empty": "이 분류에는 아직 저장한 장소가 없어요",
     "openMaps": "↗ Google Maps",
+    "scheduleEvent": "＋ 일정에 추가",
     "edit": "편집",
     "form": {
       "newTitle": "장소 저장",
@@ -185,7 +187,9 @@
       "privacyHintOffline": "온라인 검색이 꺼져 있습니다. 외부 요청 없이 Google 지도 URL·좌표의 기기 내 분석 또는 직접 입력만 사용합니다.",
       "parsedLocal": "기기 내에서 지도 링크·좌표 정보를 가져왔어요(외부 연결 없음)",
       "shortUrlLocal": "지도 링크를 저장했어요(외부 연결 없음). 단축 URL에는 장소명·좌표가 없으므로 아래에 이름을 입력해 주세요.",
-      "offlineOnlyHint": "현재 로컬 전용 모드(온라인 검색 꺼짐)입니다. 전체 Google 지도 URL·좌표를 붙여 넣거나 아래 항목을 직접 입력해 주세요."
+      "offlineOnlyHint": "현재 로컬 전용 모드(온라인 검색 꺼짐)입니다. 전체 Google 지도 URL·좌표를 붙여 넣거나 아래 항목을 직접 입력해 주세요.",
+      "duplicateHint": "이미 저장된 장소일 수 있어요: 「{{name}}」({{cat}})",
+      "editExisting": "기존 카드 편집"
     },
     "settings": {
       "title": "즐겨찾는 장소 온라인 검색",
@@ -366,8 +370,12 @@
       "unit": "단가",
       "amtHint": "금액은 선택 사항이라 입력하지 않으면 일반 쇼핑 목록으로 쓸 수 있어요. 항목마다 다른 통화를 선택할 수 있고, 통화별로 따로 소계를 내요.",
       "note": "메모",
-      "notePlaceholder": "선택"
+      "notePlaceholder": "선택",
+      "pastPeriodHint": "이번 기간보다 이전 날짜이므로 저장 시 아래 연간 가계부의 「{{start}} – {{end}}」 기간으로 자동 분류되며 언제든 눌러서 수정할 수 있어요.",
+      "archivedToPastToast": "지난 가계부({{start}} – {{end}})에 저장되어 아래에 펼쳤어요"
     },
+    "promptAmountToast": "「{{title}}」 구매 완료 — 실제 지출 금액도 입력할까요?",
+    "promptAmountAction": "금액 입력",
     "archive": {
       "button": "이번 기간 보관",
       "nothing": "이번 기간에 보관할 기록이 없어요",
@@ -382,7 +390,10 @@
       "yearBook": "{{year}}년 가계부",
       "yearSummary": "총 {{periods}}개 기간 ·",
       "range": "{{start}} – {{end}}",
-      "restore": "기록 목록으로 복원"
+      "restore": "기록 목록으로 복원",
+      "searchPlaceholder": "보관된 품목, 매장, 분류, 메모 검색…",
+      "searchEmpty": "검색어와 일치하는 보관 기록이 없어요",
+      "searchResultTitle": "검색 결과({{count}}건) ·"
     },
     "qtyOnly": "수량 {{count}}",
     "budgetOnly": "예산 진행률은 {{sym}} 지출만 계산해요. 다른 통화는 따로 표시하며 환율로 환산하지 않아요.",
@@ -865,7 +876,12 @@
     "samplePayment": "신용카드",
     "recordExpense": "가계부에 기록",
     "recordedBadge": "기록됨",
-    "recordedToast": "\"{{name}}\" 항목을 가계부에 기록했습니다 ({{date}})"
+    "recordedToast": "\"{{name}}\" 항목을 가계부에 기록했습니다 ({{date}})",
+    "missed": {
+      "title": "최근 결제됨 · 미기록 ({{count}})",
+      "hint": "앱을 열지 않은 동안 결제일이 지난 구독 내역을 한 번에 해당 기간 가계부에 기록할 수 있어요.",
+      "logBtn": "보충 기록"
+    }
   },
   "inv": {
     "title": "재고 및 알림",

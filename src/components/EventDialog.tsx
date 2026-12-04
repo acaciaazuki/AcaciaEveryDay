@@ -23,11 +23,13 @@ export function EventDialog({
   event,
   date,
   occurrenceDate,
+  initialDraft,
   onClose,
 }: {
   event: CalendarEvent | null
   date?: string
   occurrenceDate?: string
+  initialDraft?: Partial<Draft>
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -41,7 +43,7 @@ export function EventDialog({
   const activeEvent = duplicated ? null : event
   const editing = !!activeEvent
   const [draft, setDraft] = useState<Draft>(() => {
-    if (!event) return { title: '', dateISO: date ?? toLocalISO(), start: '09:00', end: '10:00', note: '', titleColor: '#3d876c', bgColor: '#eaf6ef' }
+    if (!event) return { title: '', dateISO: date ?? toLocalISO(), start: '09:00', end: '10:00', note: '', titleColor: '#3d876c', bgColor: '#eaf6ef', ...initialDraft }
     const { id: _id, ...rest } = event
     void _id
     return rest

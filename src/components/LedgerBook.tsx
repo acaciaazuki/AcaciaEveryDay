@@ -11,74 +11,133 @@ import { Button } from './Button'
 import { useThemedColors } from '../theme/useThemedColors'
 import { scrollBehavior } from '../core/motion'
 
-/** 年度記帳本：依年份切換，底下列出每個已結算週期的總額、分類與明細 */
-export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, currentStart, onRestore, focusId }: { archives: Archive[]; lng: string; currency?: string; currentStart: string; onRestore: (start: string) => void; focusId?: string | null }) {
+/** 年度記帳本：依年份切換、支援關鍵字跨期搜尋，底下列出每個已結算週期的總額、分類與可點擊修改的明細 */
+export function LedgerBook({
+  archives,
+  lng,
+  currency = DEFAULT_CURRENCY,
+  currentStart,
+  onRestore,
+  onEditExpense,
+  focusId,
+}: {
+  archives: Archive[]
+  lng: string
+  currency?: string
+  currentStart: string
+  onRestore: (start: string) => void
+  onEditExpense?: (periodStart: string, expense: Expense) => void
+  focusId?: string | null
+}) {
   const { t } = useTranslation()
   const years = ledgerYears(archives)
   const [picked, setPicked] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
   const target = focusId ? archives.find((a) => a.expenses.some((e) => e.id === focusId)) : undefined
   const targetYear = target?.start.slice(0, 4)
   const active = years.find((y) => y.year === (targetYear ?? picked)) ?? years[0]
   const root = useRef<HTMLElement>(null)
 
-  // 從搜尋結果跳進來：展開那一期、捲到那一筆
+  // 從搜尋結果或補記上期帳跳進來：展開那一期、捲到那一筆
   useEffect(() => {
     if (!focusId) return
     const row = root.current?.querySelector<HTMLElement>(`[data-expense="${CSS.escape(focusId)}"]`)
     const details = row?.closest('details')
     if (details) details.open = true
     row?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() })
-  }, [focusId, active?.year])
+  }, [focusId, active?.year, archives])
 
   const catLabel = (e: Pick<Expense, 'cat' | 'customCat'>) => (e.cat === 'other' && e.customCat ? e.customCat : t(`expenseCat.${e.cat}`))
   const keyLabel = (k: string) => (k.startsWith('custom:') ? k.slice(7) : t(`expenseCat.${k}`))
   // 每一筆用自己的幣別；舊資料沒有幣別時用預設貨幣（跟以前顯示的一樣）
   const money = (n: number, cur: string) => formatMoney(n, lng, cur)
   const tc = useThemedColors()
+
+  const searchTokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+  const isSearching = searchTokens.length > 0
+
+  const displayedPeriods: Archive[] = !isSearching
+    ? (active?.periods ?? [])
+    : archives.flatMap((a) => {
+        const matched = a.expenses.filter((e) => {
+          const hay = `${e.title} ${e.store} ${catLabel(e)} ${e.note ?? ''} ${e.date}`.toLowerCase()
+          return searchTokens.every((tk) => hay.includes(tk))
+        })
+        return matched.length > 0 ? [{ ...a, expenses: matched }] : []
+      })
+
   const yearTotals = active ? mergeTotals(active.periods.map((p) => summarize(p.expenses, p, currency).totals), currency) : []
+  const searchTotals = isSearching ? mergeTotals(displayedPeriods.map((p) => summarize(p.expenses, p, currency).totals), currency) : []
 
   return (
     <section ref={root} className="mt-4 rounded-(--radius-card) bg-paper p-5 shadow-card" aria-labelledby="ledger-title">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
         <h2 id="ledger-title" className="font-bold">
           {t('shopping.ledger.title')}
         </h2>
-        {years.length > 0 && (
-          <div role="group" aria-label={t('shopping.ledger.year')} className="flex flex-wrap rounded-full bg-oat p-0.5">
-            {years.map((y) => (
-              <button
-                key={y.year}
-                type="button"
-                aria-pressed={active?.year === y.year}
-                onClick={() => setPicked(y.year)}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${active?.year === y.year ? 'bg-paper text-sage-dark shadow-soft' : 'text-muted hover:text-ink'}`}
-              >
-                {y.year}
-              </button>
-            ))}
+        {archives.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 rounded-full border border-line bg-oat px-3 py-1 text-xs focus-within:border-sage">
+              <Icon name="search" className="size-[1.3em] text-muted" />
+              <input
+                type="search"
+                data-testid="ledger-search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('shopping.ledger.searchPlaceholder')}
+                aria-label={t('shopping.ledger.searchPlaceholder')}
+                className="w-40 bg-transparent text-xs outline-none sm:w-52"
+              />
+            </label>
+            {!isSearching && years.length > 0 && (
+              <div role="group" aria-label={t('shopping.ledger.year')} className="flex flex-wrap rounded-full bg-oat p-0.5">
+                {years.map((y) => (
+                  <button
+                    key={y.year}
+                    type="button"
+                    aria-pressed={active?.year === y.year}
+                    onClick={() => setPicked(y.year)}
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition ${active?.year === y.year ? 'bg-paper text-sage-dark shadow-soft' : 'text-muted hover:text-ink'}`}
+                  >
+                    {y.year}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
 
       {!active ? (
         <p className="py-4 text-center text-muted">{t('shopping.ledger.empty')}</p>
+      ) : isSearching && displayedPeriods.length === 0 ? (
+        <p className="py-4 text-center text-muted">{t('shopping.ledger.searchEmpty')}</p>
       ) : (
         <>
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-bold">{t('shopping.ledger.yearBook', { year: active.year })}</h3>
+            <h3 className="text-sm font-bold">
+              {isSearching
+                ? t('shopping.ledger.searchResultTitle', { count: displayedPeriods.reduce((n, p) => n + p.expenses.length, 0) })
+                : t('shopping.ledger.yearBook', { year: active.year })}
+            </h3>
             <span className="text-xs text-muted">
-              {t('shopping.ledger.yearSummary', { periods: active.periods.length })}{' '}
+              {!isSearching && `${t('shopping.ledger.yearSummary', { periods: active.periods.length })} `}
               <b className="inline-flex flex-wrap gap-x-1 text-ink">
-                <TotalsText totals={yearTotals} money={money} fallback={currency} />
+                <TotalsText totals={isSearching ? searchTotals : yearTotals} money={money} fallback={currency} />
               </b>
             </span>
           </div>
           <ul className="grid gap-2.5">
-            {active.periods.map((p) => {
+            {displayedPeriods.map((p) => {
               const { totals, byCategory } = summarize(p.expenses, p, currency)
+              const openByFocus = Boolean(focusId && p.expenses.some((e) => e.id === focusId))
               return (
                 <li key={p.start} className="rounded-xl border border-line">
-                  <details>
+                  <details open={isSearching || openByFocus || undefined}>
                     <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 p-3">
                       <span className="text-[length:calc(13px*var(--fs))] font-bold">{t('shopping.ledger.range', { start: p.start, end: p.end })}</span>
                       <span className="flex items-center gap-3 text-xs text-muted">
@@ -102,20 +161,48 @@ export function LedgerBook({ archives, lng, currency = DEFAULT_CURRENCY, current
                       <ul className="grid gap-1.5">
                         {[...p.expenses]
                           .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
-                          .map((e) => (
-                            <li key={e.id} data-expense={e.id} className={`flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-[length:calc(13px*var(--fs))] ${e.id === focusId ? 'ring-2 ring-sage' : ''}`} style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(e.bgColor && e.bgColor !== '#ffffff' ? e.bgColor : EXPENSE_STYLE[e.cat].bg, e.titleColor && e.titleColor !== '#263633' ? e.titleColor : EXPENSE_STYLE[e.cat].fg))}>
-                              <span className="min-w-0">
-                                <strong>{e.title}</strong>
-                                <small className="block text-[length:calc(11px*var(--fs))] opacity-80">
-                                  {e.date} · <Icon name={EXPENSE_STYLE[e.cat].icon} className="size-[1.5em]" /> {catLabel(e)}
-                                  {e.unitPrice != null && ` · ${e.quantity ?? 1} × ${money(e.unitPrice, expenseCurrency(e, currency))}`}
-                                </small>
-                              </span>
-                              <span className="shrink-0 font-bold">{money(e.amt, expenseCurrency(e, currency))}</span>
-                            </li>
-                          ))}
+                          .map((e) => {
+                            const rowColors = tc.card(
+                              e.bgColor && e.bgColor !== '#ffffff' ? e.bgColor : EXPENSE_STYLE[e.cat].bg,
+                              e.titleColor && e.titleColor !== '#263633' ? e.titleColor : EXPENSE_STYLE[e.cat].fg,
+                            )
+                            const content = (
+                              <>
+                                <span className="min-w-0">
+                                  <strong>{e.title}</strong>
+                                  <small className="block text-[length:calc(11px*var(--fs))] opacity-80">
+                                    {e.date} · <Icon name={EXPENSE_STYLE[e.cat].icon} className="size-[1.5em]" /> {catLabel(e)}
+                                    {e.store && ` · ${e.store}`}
+                                    {e.unitPrice != null && ` · ${e.quantity ?? 1} × ${money(e.unitPrice, expenseCurrency(e, currency))}`}
+                                    {e.note && ` · ${e.note}`}
+                                  </small>
+                                </span>
+                                <span className="shrink-0 font-bold">{money(e.amt, expenseCurrency(e, currency))}</span>
+                              </>
+                            )
+                            return (
+                              <li
+                                key={e.id}
+                                data-expense={e.id}
+                                className={`rounded-lg text-[length:calc(13px*var(--fs))] ${e.id === focusId ? 'ring-2 ring-sage' : ''}`}
+                                style={{ background: rowColors.bg, color: rowColors.text }}
+                              >
+                                {onEditExpense ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => onEditExpense(p.start, e)}
+                                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left transition hover:opacity-90"
+                                  >
+                                    {content}
+                                  </button>
+                                ) : (
+                                  <div className="flex items-center justify-between gap-3 px-2 py-1.5">{content}</div>
+                                )}
+                              </li>
+                            )
+                          })}
                       </ul>
-                      {p.start === currentStart && (
+                      {p.start === currentStart && !isSearching && (
                         <Button variant="ghost" className="mt-3" onClick={() => onRestore(p.start)}>
                           {t('shopping.ledger.restore')}
                         </Button>

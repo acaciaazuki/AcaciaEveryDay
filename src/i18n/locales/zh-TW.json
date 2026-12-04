@@ -26,6 +26,7 @@
     "delete": "刪除",
     "add": "新增",
     "withCurrency": "{{label}}（{{sym}}）",
+    "quickAddShortcut": "快捷鍵：按 N 快速新增",
     "clear": "清除"
   },
   "today": {
@@ -152,6 +153,7 @@
     "all": "全部",
     "empty": "此分類尚未收藏地點",
     "openMaps": "↗ Google Maps",
+    "scheduleEvent": "＋ 排入行程",
     "edit": "編輯",
     "form": {
       "newTitle": "收藏地點",
@@ -185,7 +187,9 @@
       "privacyHintOffline": "已關閉線上搜尋：所有資料僅在本機處理、不發出任何查詢連線。可貼上 Google 地圖網址／座標自動拆解，或直接填寫下方欄位。",
       "parsedLocal": "已在本機從地圖連結／座標帶入資訊（未連線外部服務）",
       "shortUrlLocal": "已帶入地圖連結（未連線外部服務）；短網址不含店名與座標，請補上地點名稱即可儲存。",
-      "offlineOnlyHint": "目前為純本機模式（已關閉線上搜尋），請貼上 Google 地圖完整網址／座標，或直接填寫下方欄位。"
+      "offlineOnlyHint": "目前為純本機模式（已關閉線上搜尋），請貼上 Google 地圖完整網址／座標，或直接填寫下方欄位。",
+      "duplicateHint": "這個地點可能已經收藏過囉：「{{name}}」（{{cat}}）",
+      "editExisting": "直接編輯舊卡片"
     },
     "settings": {
       "title": "最愛地點線上搜尋",
@@ -366,8 +370,12 @@
       "unit": "單價",
       "amtHint": "金額選填，不填也能當一般購物清單用。每一筆可以選不同幣別，不同幣別會分開小計。",
       "note": "備註",
-      "notePlaceholder": "選填"
+      "notePlaceholder": "選填",
+      "pastPeriodHint": "此日期早於本期，儲存後會自動歸入下方年度記帳本的「{{start}} – {{end}}」週期，可直接點擊修改。",
+      "archivedToPastToast": "已歸入歷史帳本（{{start}} – {{end}}），已在下方為你展開"
     },
+    "promptAmountToast": "已買完「{{title}}」— 要順手記下實際花費金額嗎？",
+    "promptAmountAction": "填寫金額",
     "archive": {
       "button": "歸檔本期",
       "nothing": "本期還沒有記帳可以歸檔",
@@ -382,7 +390,10 @@
       "yearBook": "{{year}} 年記帳本",
       "yearSummary": "共 {{periods}} 期 ·",
       "range": "{{start}} – {{end}}",
-      "restore": "還原到記帳清單"
+      "restore": "還原到記帳清單",
+      "searchPlaceholder": "搜尋歷史品名、商店、分類或備註…",
+      "searchEmpty": "歷史帳本中沒有符合搜尋條件的紀錄",
+      "searchResultTitle": "歷史搜尋結果（{{count}} 筆） ·"
     },
     "qtyOnly": "數量 {{count}}",
     "budgetOnly": "預算進度只計算 {{sym}} 的支出；其他幣別分開列出，不換算匯率。",
@@ -865,7 +876,12 @@
     "samplePayment": "信用卡",
     "recordExpense": "記進帳本",
     "recordedBadge": "已記帳",
-    "recordedToast": "已將「{{name}}」記進記帳本（{{date}}）"
+    "recordedToast": "已將「{{name}}」記進記帳本（{{date}}）",
+    "missed": {
+      "title": "近期已扣款、尚未記進帳本（{{count}}）",
+      "hint": "前陣子沒開 App 時已經過了扣款日的訂閱，可一鍵補記進對應週期的帳本。",
+      "logBtn": "補記帳本"
+    }
   },
   "inv": {
     "title": "庫存與提醒",

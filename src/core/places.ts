@@ -1,6 +1,7 @@
 import { safeExternalUrl } from './safeUrl'
-import { parseCoords, type LatLng } from './reminders'
+import { distanceMeters, parseCoords, type LatLng } from './reminders'
 import type { PlaceCategory } from './categories'
+import type { Place } from './schema'
 
 /** 依名稱與 Google Places types 猜分類（沿用舊版規則） */
 export function detectPlaceCategory(name = '', types: string[] = []): PlaceCategory {
@@ -203,4 +204,52 @@ export function parseGoogleMapsInput(rawInput: string): LocalPlaceParseResult | 
   }
 
   return null
+}
+
+const normCompact = (s: string) =>
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s\-_·・,，.。/／|｜'"「」『』]+/g, '')
+
+const stripBranchParens = (s: string) =>
+  normCompact(s.replace(/[（(【[][^）)】\]]*[）)】\]]/g, ''))
+
+const normAddress = (s: string) =>
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/^(\d{3,6})/, '')
+    .replace(/台/g, '臺')
+    .replace(/[\s,，.。\-之號樓fF]+/g, '')
+
+/**
+ * 新增最愛地點時的「重複收藏防呆」：比對名稱（含忽略括號分店補充文字）、正規化地址或 40 公尺內極近座標，
+ * 找出已經收藏過的高度相似地點，供表單溫和提示並一鍵切換成編輯舊卡片。
+ */
+export function findSimilarPlaces(
+  draft: { name?: string; address?: string; lat?: number; lng?: number },
+  places: readonly Place[],
+  excludeId?: string,
+): Place[] {
+  const full = normCompact(draft.name ?? '')
+  const base = stripBranchParens(draft.name ?? '')
+  const addr = normAddress(draft.address ?? '')
+  const hasDraftCoords = typeof draft.lat === 'number' && typeof draft.lng === 'number'
+  if (full.length < 2 && addr.length < 6 && !hasDraftCoords) return []
+
+  return places.filter((p) => {
+    if (excludeId && p.id === excludeId) return false
+    const pFull = normCompact(p.name)
+    const pBase = stripBranchParens(p.name)
+    if (full.length >= 2 && pFull && (full === pFull || (base.length >= 2 && pBase.length >= 2 && base === pBase))) {
+      return true
+    }
+    const pAddr = normAddress(p.address)
+    if (addr.length >= 6 && pAddr.length >= 6 && addr === pAddr) return true
+    if (hasDraftCoords && typeof p.lat === 'number' && typeof p.lng === 'number') {
+      if (distanceMeters({ lat: draft.lat!, lng: draft.lng! }, { lat: p.lat, lng: p.lng }) <= 35) return true
+    }
+    return false
+  })
 }

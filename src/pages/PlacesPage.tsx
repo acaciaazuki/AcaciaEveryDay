@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getLocationAdapter, type LocationError } from '../adapters/geofence'
 import { Button } from '../components/Button'
+import { EventDialog } from '../components/LazyDialogs'
 import { PageHead } from '../components/PageHead'
 import { PlaceDialog } from '../components/PlaceDialog'
 import { SortableList } from '../components/SortableList'
 import { PLACE_CATEGORIES, PLACE_CATEGORY_KEYS, type PlaceCategory } from '../core/categories'
+import { toLocalISO } from '../core/date'
 import { formatDistance, PLACE_SORTS, sortByCategory, sortByDistance, sortByOpen, type OpenStatus, type PlaceSort } from '../core/placeSort'
 import { mapsUrl } from '../core/places'
 import type { LatLng } from '../core/reminders'
@@ -44,6 +46,7 @@ export function PlacesPage() {
   const [cat, setCat] = useState<PlaceCategory | 'all'>('all')
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Place | 'new' | null>(null)
+  const [scheduling, setScheduling] = useState<Place | null>(null)
   const [reordering, setReordering] = useState(false)
   const [loc, setLoc] = useState<Loc>({ kind: 'idle' })
   const now = useNow()
@@ -143,7 +146,7 @@ export function PlacesPage() {
             </label>
           )
         }
-        actions={<Button size="page" onClick={() => setEditing('new')}>{t('places.add')}</Button>}
+        actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('places.add')}</Button>}
       />
 
       {reordering ? (
@@ -256,8 +259,19 @@ export function PlacesPage() {
                 )}
                 {p.hours && <p className="mt-2 max-h-24 overflow-y-auto rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-55645d)]">{p.hours}</p>}
                 {p.note && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-66766e)]">{p.note}</p>}
+                <Button
+                  variant="ghost"
+                  data-schedule-place={p.id}
+                  className="mt-3 w-full"
+                  onClick={() => setScheduling(p)}
+                >
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <Icon name="calendar" className="size-[1.4em]" />
+                    {t('places.scheduleEvent')}
+                  </span>
+                </Button>
                 {/* 「編輯」移到上方後，Google Maps 滿版 */}
-                <a href={mapsUrl(p)} {...externalLinkProps} className="mt-4 block w-full rounded-(--radius-control) bg-sage px-3 py-2.5 text-center text-xs font-bold text-on-sage hover:bg-sage-dark">
+                <a href={mapsUrl(p)} {...externalLinkProps} className="mt-2 block w-full rounded-(--radius-control) bg-sage px-3 py-2.5 text-center text-xs font-bold text-on-sage hover:bg-sage-dark">
                   {t('places.openMaps')}
                 </a>
               </li>
@@ -268,7 +282,26 @@ export function PlacesPage() {
         </>
       )}
 
-      {editing && <PlaceDialog key={editing === 'new' ? 'new' : editing.id} place={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <PlaceDialog
+          key={editing === 'new' ? 'new' : editing.id}
+          place={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onSwitchToEdit={(existing) => setEditing(existing)}
+        />
+      )}
+      {scheduling && (
+        <EventDialog
+          key={`schedule-${scheduling.id}`}
+          event={null}
+          date={toLocalISO(now)}
+          initialDraft={{
+            title: scheduling.name,
+            note: [scheduling.address, scheduling.hours.split('\n')[0]].map((x) => (x ?? '').trim()).filter(Boolean).join(' · '),
+          }}
+          onClose={() => setScheduling(null)}
+        />
+      )}
     </>
   )
 }

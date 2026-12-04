@@ -26,6 +26,7 @@
     "delete": "Supprimer",
     "add": "Ajouter",
     "withCurrency": "{{label}} ({{sym}})",
+    "quickAddShortcut": "Raccourci : touche N pour ajouter",
     "clear": "Effacer"
   },
   "today": {
@@ -152,6 +153,7 @@
     "all": "Tous",
     "empty": "Aucun lieu enregistré dans cette catégorie",
     "openMaps": "↗ Google Maps",
+    "scheduleEvent": "＋ Planifier",
     "edit": "Modifier",
     "form": {
       "newTitle": "Enregistrer un lieu",
@@ -185,7 +187,9 @@
       "privacyHintOffline": "Recherche en ligne désactivée : aucune requête n’est envoyée. Collez un lien Google Maps / des coordonnées ou saisissez manuellement.",
       "parsedLocal": "Infos extraites localement depuis le lien / les coordonnées (aucune requête externe)",
       "shortUrlLocal": "Lien enregistré localement (aucune requête externe). Les liens courts ne contiennent ni nom ni coordonnées : saisissez le nom ci-dessous.",
-      "offlineOnlyHint": "Mode 100 % local (recherche en ligne désactivée). Collez une URL Google Maps complète / des coordonnées ou remplissez les champs ci-dessous."
+      "offlineOnlyHint": "Mode 100 % local (recherche en ligne désactivée). Collez une URL Google Maps complète / des coordonnées ou remplissez les champs ci-dessous.",
+      "duplicateHint": "Ce lieu semble déjà enregistré : « {{name}} » ({{cat}})",
+      "editExisting": "Modifier la fiche existante"
     },
     "settings": {
       "title": "Recherche en ligne des lieux favoris",
@@ -366,8 +370,12 @@
       "unit": "Prix unitaire",
       "amtHint": "Le montant est facultatif : vous pouvez aussi l’utiliser comme simple liste de courses. Chaque article peut avoir sa propre devise ; les devises sont totalisées séparément.",
       "note": "Note",
-      "notePlaceholder": "Facultatif"
+      "notePlaceholder": "Facultatif",
+      "pastPeriodHint": "Cette date précède la période actuelle : elle sera classée automatiquement dans « {{start}} – {{end}} » du livre annuel ci-dessous, où vous pourrez la modifier en un clic.",
+      "archivedToPastToast": "Classé dans l’archive ({{start}} – {{end}}) et déplié ci-dessous"
     },
+    "promptAmountToast": "« {{title}} » coché — souhaitez-vous saisir le montant payé ?",
+    "promptAmountAction": "Saisir le montant",
     "archive": {
       "button": "Archiver cette période",
       "nothing": "Rien à archiver pour cette période",
@@ -382,7 +390,10 @@
       "yearBook": "Registre {{year}}",
       "yearSummary": "{{periods}} période(s) ·",
       "range": "{{start}} – {{end}}",
-      "restore": "Restaurer dans la liste"
+      "restore": "Restaurer dans la liste",
+      "searchPlaceholder": "Rechercher dans les archives (article, magasin, note)…",
+      "searchEmpty": "Aucune dépense archivée ne correspond",
+      "searchResultTitle": "Résultats archivés ({{count}}) ·"
     },
     "qtyOnly": "Qté {{count}}",
     "budgetOnly": "La progression du budget ne compte que les dépenses en {{sym}} ; les autres devises sont listées à part, sans conversion.",
@@ -865,7 +876,12 @@
     "samplePayment": "Carte bancaire",
     "recordExpense": "Noter la dépense",
     "recordedBadge": "Enregistré",
-    "recordedToast": "« {{name}} » ajouté au livre de comptes ({{date}})"
+    "recordedToast": "« {{name}} » ajouté au livre de comptes ({{date}})",
+    "missed": {
+      "title": "Échéances récentes non notées ({{count}})",
+      "hint": "Abonnements débités récemment pendant votre absence — ajoutez-les en un clic au livre de comptes correspondant.",
+      "logBtn": "Rattraper"
+    }
   },
   "inv": {
     "title": "Fournitures et rappels",

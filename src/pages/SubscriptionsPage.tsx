@@ -16,6 +16,7 @@ import { SUB_CATEGORIES, SUB_CURRENCIES, SUB_CYCLES, SUB_STATUSES, type SubStatu
 import {
   CYCLE_MONTHS,
   isSubscriptionLogged,
+  missedCharges,
   monthTotals,
   nextCharge,
   sampleSubscriptions,
@@ -76,6 +77,7 @@ export function SubscriptionsPage() {
 
   const money = (n: number, cur: string) => formatCurrency(n, cur, lng)
   const soon = upcoming(subs, todayISO, windowDays)
+  const missed = missedCharges(subs, todayISO, shopping, archives)
   const active = subs.filter((s) => s.status === 'active')
   const sorted = [...subs].sort(
     (a, b) =>
@@ -94,7 +96,7 @@ export function SubscriptionsPage() {
 
   return (
     <>
-      <PageHead title={t('subs.title')} actions={<Button size="page" onClick={() => setEditing('new')}>{t('subs.add')}</Button>} />
+      <PageHead title={t('subs.title')} actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('subs.add')}</Button>} />
 
       {/* A. 本月帳單控制台 */}
       <section className="mb-5 rounded-(--radius-card) bg-linear-to-br from-mint to-sage-light p-6">
@@ -109,6 +111,7 @@ export function SubscriptionsPage() {
       </section>
 
       <div className="grid gap-5 min-[1001px]:grid-cols-[360px_1fr]">
+        <div className="grid content-start gap-5">
         {/* B. 即將扣款提醒 */}
         <section className={`${card} content-start`}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -172,6 +175,37 @@ export function SubscriptionsPage() {
             </ul>
           )}
         </section>
+
+        {missed.length > 0 && (
+          <section data-missed-subs className={`${card} content-start`}>
+            <h2 className="mb-1 flex items-center gap-1.5 text-sm font-bold">
+              <Icon name="clock" className="text-[color:var(--hc-text-9a6a17)]" />
+              {t('subs.missed.title', { count: missed.length })}
+            </h2>
+            <p className="mb-3 text-xs leading-relaxed text-muted">{t('subs.missed.hint')}</p>
+            <ul className="grid gap-2">
+              {missed.slice(0, 6).map(({ sub, date }) => (
+                <li key={`${sub.id}:${date}`} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-oat px-3 py-2">
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-xs">{sub.name}</strong>
+                    <small className="block text-[length:calc(11px*var(--fs))] text-muted tabular-nums">{date}</small>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <b className="text-xs tabular-nums">{money(sub.amount, sub.currency)}</b>
+                    <button
+                      type="button"
+                      onClick={() => logSubExpense(sub, date)}
+                      className="rounded-full border border-sage/40 bg-paper px-2.5 py-0.5 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark transition hover:border-sage hover:bg-sage-light"
+                    >
+                      {t('subs.missed.logBtn')}
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        </div>
 
         {/* C. 訂閱清單 */}
         <section className={card}>

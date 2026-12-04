@@ -57,7 +57,7 @@ function rememberAccount(sub: string | undefined) {
 /** 本機是否有使用者自己的資料（範例資料不更新 updatedAt，只有範例時不算） */
 export function hasLocalData(d: AppData): boolean {
   if (!d.updatedAt) return false
-  return [d.events, d.tasks, d.shopping, d.places, d.reminders, d.archives, d.subscriptions, d.inventory, d.recurring].some((list) => list.length > 0)
+  return [d.events, d.tasks, d.shopping, d.places, d.reminders, d.archives, d.subscriptions, d.inventory, d.recurring, d.holidays].some((list) => list.length > 0)
 }
 
 /** 是否要先問使用者：上次同步的是另一個帳號，而且本機有資料。第一次登入（沒有紀錄）或同一個帳號都不打擾 */

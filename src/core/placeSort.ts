@@ -159,9 +159,9 @@ export function openStatus(hours: string, now: Date): OpenStatus {
   const day = now.getDay()
   const minutes = now.getHours() * 60 + now.getMinutes()
 
-  // 昨天跨夜營業（例如 18:00–02:00）的尾段
+  // 昨天跨夜營業（例如 18:00–02:00，或「11:30–14:00 休息 18:00–02:00」含午休字眼）的尾段：先解析時段，不因行內有「休息」而整行略過
   const yesterday = lines.get((day + 6) % 7)
-  if (yesterday && !CLOSED_RE.test(yesterday) && !ALL_DAY_RE.test(yesterday)) {
+  if (yesterday && !ALL_DAY_RE.test(yesterday)) {
     if (parseRanges(yesterday).some(([, end]) => end > 1440 && minutes < end - 1440)) return { state: 'open' }
   }
 
