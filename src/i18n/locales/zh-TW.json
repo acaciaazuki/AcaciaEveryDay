@@ -582,7 +582,24 @@
     "duplicatedTitle": "新增行程（複製）",
     "skipDate": "只略過 {{date}}",
     "skippedToast": "已略過 {{date}} 的「{{title}}」",
-    "deleteSeries": "刪除整個系列"
+    "deleteSeries": "刪除整個系列",
+    "remind": {
+      "label": "提醒",
+      "none": "不提醒",
+      "atStart": "開始時",
+      "minutesBefore": "{{count}} 分鐘前",
+      "hoursBefore": "{{count}} 小時前",
+      "dayBefore": "1 天前",
+      "hint": "App 開著時（包括放在背景的分頁）會跳出通知；完全關掉 App 時不會提醒。",
+      "hintAsk": "瀏覽器會詢問是否允許通知；不允許的話，只會在 App 畫面上提示。",
+      "hintNoNotify": "通知沒有開啟，到時間只會在 App 畫面上提示。可以到瀏覽器或系統設定允許 ACACIA 的通知。",
+      "now": "現在開始",
+      "tomorrow": "明天",
+      "inMinutes": "{{count}} 分鐘後開始",
+      "inHours": "{{count}} 小時後開始",
+      "message": "{{when}}：{{title}}（{{time}}）",
+      "notifyTitle": "行程提醒"
+    }
   },
   "search": {
     "title": "搜尋",

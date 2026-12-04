@@ -582,7 +582,24 @@
     "duplicatedTitle": "Neuer Termin (Kopie)",
     "skipDate": "Nur {{date}} überspringen",
     "skippedToast": "„{{title}}“ am {{date}} übersprungen",
-    "deleteSeries": "Gesamte Serie löschen"
+    "deleteSeries": "Gesamte Serie löschen",
+    "remind": {
+      "label": "Erinnerung",
+      "none": "Keine",
+      "atStart": "Zu Beginn",
+      "minutesBefore": "{{count}} Min. vorher",
+      "hoursBefore": "{{count}} Std. vorher",
+      "dayBefore": "1 Tag vorher",
+      "hint": "Solange die App geöffnet ist (auch in einem Hintergrund-Tab), erhältst du eine Benachrichtigung. Ist die App ganz geschlossen, gibt es keine Erinnerung.",
+      "hintAsk": "Dein Browser fragt, ob Benachrichtigungen erlaubt sind. Wenn nicht, erscheint die Erinnerung nur in der App.",
+      "hintNoNotify": "Benachrichtigungen sind aus, daher erscheint die Erinnerung nur in der App. Du kannst ACACIA-Benachrichtigungen in den Browser- oder Systemeinstellungen erlauben.",
+      "now": "Beginnt jetzt",
+      "tomorrow": "Morgen",
+      "inMinutes": "Beginnt in {{count}} Min.",
+      "inHours": "Beginnt in {{count}} Std.",
+      "message": "{{when}}: {{title}} ({{time}})",
+      "notifyTitle": "Terminerinnerung"
+    }
   },
   "search": {
     "title": "Suche",

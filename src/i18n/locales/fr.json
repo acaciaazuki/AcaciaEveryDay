@@ -582,7 +582,24 @@
     "duplicatedTitle": "Nouvel événement (copie)",
     "skipDate": "Ignorer le {{date}} uniquement",
     "skippedToast": "« {{title}} » ignoré le {{date}}",
-    "deleteSeries": "Supprimer toute la série"
+    "deleteSeries": "Supprimer toute la série",
+    "remind": {
+      "label": "Rappel",
+      "none": "Aucun",
+      "atStart": "À l’heure de début",
+      "minutesBefore": "{{count}} min avant",
+      "hoursBefore": "{{count}} h avant",
+      "dayBefore": "1 jour avant",
+      "hint": "Vous recevez une notification tant que l’app est ouverte (même dans un onglet en arrière-plan). Rien n’est envoyé si l’app est complètement fermée.",
+      "hintAsk": "Votre navigateur va demander l’autorisation d’afficher des notifications. Sinon, le rappel s’affiche seulement dans l’app.",
+      "hintNoNotify": "Les notifications sont désactivées : le rappel s’affichera seulement dans l’app. Vous pouvez autoriser les notifications d’ACACIA dans les réglages du navigateur ou du système.",
+      "now": "Commence maintenant",
+      "tomorrow": "Demain",
+      "inMinutes": "Commence dans {{count}} min",
+      "inHours": "Commence dans {{count}} h",
+      "message": "{{when}} : {{title}} ({{time}})",
+      "notifyTitle": "Rappel d’événement"
+    }
   },
   "search": {
     "title": "Recherche",

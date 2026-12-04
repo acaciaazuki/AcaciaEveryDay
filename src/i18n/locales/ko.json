@@ -582,7 +582,24 @@
     "duplicatedTitle": "일정 추가 (복제)",
     "skipDate": "{{date}} 하루만 건너뛰기",
     "skippedToast": "{{date}} \"{{title}}\" 일정을 건너뛰었습니다",
-    "deleteSeries": "전체 반복 일정 삭제"
+    "deleteSeries": "전체 반복 일정 삭제",
+    "remind": {
+      "label": "알림",
+      "none": "알림 없음",
+      "atStart": "시작할 때",
+      "minutesBefore": "{{count}}분 전",
+      "hoursBefore": "{{count}}시간 전",
+      "dayBefore": "1일 전",
+      "hint": "앱이 열려 있는 동안(백그라운드 탭 포함) 알림을 보내요. 앱을 완전히 닫으면 알리지 않아요.",
+      "hintAsk": "브라우저에서 알림 허용 여부를 물어봐요. 허용하지 않으면 앱 화면에서만 알려 드려요.",
+      "hintNoNotify": "알림이 꺼져 있어서 시간이 되면 앱 화면에서만 알려 드려요. 브라우저나 시스템 설정에서 ACACIA 알림을 허용할 수 있어요.",
+      "now": "지금 시작",
+      "tomorrow": "내일",
+      "inMinutes": "{{count}}분 후 시작",
+      "inHours": "{{count}}시간 후 시작",
+      "message": "{{when}}: {{title}} ({{time}})",
+      "notifyTitle": "일정 알림"
+    }
   },
   "search": {
     "title": "검색",

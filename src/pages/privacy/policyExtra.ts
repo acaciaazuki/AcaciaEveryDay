@@ -50,7 +50,7 @@ export const ko: PolicyDoc = {
         { sub: '2.4 기기 내 소규모 환경설정' },
         '앱을 열자마자 설정을 반영하기 위해 언어, 글자 크기, 테마, 완료된 할 일 접기 상태 및 최근 검색어(⌘K 검색창에서 즉시 삭제 가능)를 브라우저의 localStorage에 저장하며(최초 동의 화면에서 거부 시 즉시 삭제), 기기 외부로 전송되지 않습니다.',
         { sub: '2.5 알림' },
-        '분실 방지 알림은 푸시 서버를 거치지 않고 기기 브라우저(또는 iOS)의 로컬 알림으로 직접 표시됩니다.',
+        '분실 방지 알림과 일정 알림은 푸시 서버를 거치지 않고 기기 브라우저(또는 iOS)의 로컬 알림으로 직접 표시됩니다. 일정 알림은 앱이 열려 있는 동안 기기가 직접 시간을 계산하며, 알림 설정은 일정과 함께 기기(클라우드 동기화를 켠 경우 Google Drive에도)에 저장되고 다른 서비스로 전송되지 않습니다.',
         { sub: '2.6 국가/지역 및 공휴일' },
         {
           list: [
@@ -232,7 +232,7 @@ export const fr: PolicyDoc = {
         { sub: '2.4 Petites préférences locales' },
         'La langue, la taille du texte, le thème, l’état replié des tâches terminées et les recherches récentes (effaçables en un clic dans ⌘K) sont enregistrés dans localStorage (et effacés immédiatement en cas de refus initial) sans jamais quitter votre appareil.',
         { sub: '2.5 Notifications' },
-        'Les rappels utilisent les notifications locales du navigateur (ou d’iOS), affichées directement par votre appareil sans serveur push.',
+        'Les rappels anti-oubli et les rappels d’événements utilisent les notifications locales du navigateur (ou d’iOS), affichées directement par votre appareil sans serveur push. Les rappels d’événements sont calculés par votre appareil uniquement lorsque l’app est ouverte ; le réglage est enregistré avec l’événement sur votre appareil (et dans votre Google Drive si la synchronisation est activée) et n’est envoyé à aucun autre service.',
         { sub: '2.6 Pays / région et jours fériés' },
         {
           list: [
@@ -414,7 +414,7 @@ export const de: PolicyDoc = {
         { sub: '2.4 Kleine Geräteeinstellungen' },
         'Sprache, Schriftgröße, Designmodus, Einklappstatus erledigter Aufgaben und letzte Suchbegriffe (in ⌘K per Klick löschbar) werden im localStorage gespeichert (und bei Ablehnung sofort gelöscht) und verlassen Ihr Gerät nicht.',
         { sub: '2.5 Benachrichtigungen' },
-        'Erinnerungen nutzen lokale Browser- bzw. iOS-Mitteilungen direkt auf Ihrem Gerät ohne Push-Server.',
+        'Ortserinnerungen und Terminerinnerungen nutzen lokale Browser- bzw. iOS-Mitteilungen direkt auf Ihrem Gerät ohne Push-Server. Terminerinnerungen werden nur bei geöffneter App von Ihrem Gerät berechnet; die Einstellung wird mit dem Termin auf Ihrem Gerät (und bei aktivierter Cloud-Synchronisierung in Ihrem Google Drive) gespeichert und an keinen anderen Dienst gesendet.',
         { sub: '2.6 Land / Region und gesetzliche Feiertage' },
         {
           list: [

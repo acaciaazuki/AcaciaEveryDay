@@ -582,7 +582,24 @@
     "duplicatedTitle": "New event (copy)",
     "skipDate": "Skip {{date}} only",
     "skippedToast": "Skipped \"{{title}}\" on {{date}}",
-    "deleteSeries": "Delete entire series"
+    "deleteSeries": "Delete entire series",
+    "remind": {
+      "label": "Reminder",
+      "none": "None",
+      "atStart": "At start time",
+      "minutesBefore": "{{count}} min before",
+      "hoursBefore": "{{count}} hr before",
+      "dayBefore": "1 day before",
+      "hint": "You’ll get a notification while the app is open (including in a background tab). Reminders don’t fire when the app is fully closed.",
+      "hintAsk": "Your browser will ask to allow notifications. If you don’t, reminders only appear inside the app.",
+      "hintNoNotify": "Notifications are off, so reminders only appear inside the app. You can allow ACACIA’s notifications in your browser or system settings.",
+      "now": "Starting now",
+      "tomorrow": "Tomorrow",
+      "inMinutes": "Starts in {{count}} min",
+      "inHours": "Starts in {{count}} hr",
+      "message": "{{when}}: {{title}} ({{time}})",
+      "notifyTitle": "Event reminder"
+    }
   },
   "search": {
     "title": "Search",
