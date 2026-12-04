@@ -14,8 +14,6 @@ const l: PlaceNoteLabels = {
   rating: (r, c) => `評價 ${r}（${c}）`,
   phone: (p) => `電話 ${p}`,
   clinicTip: '帶健保卡',
-  intro: (s) => `簡介 ${s}`,
-  highlights: (s) => `特色 ${s}`,
 }
 
 describe('detectPlaceCategory', () => {
@@ -35,11 +33,14 @@ describe('formatOpeningHours', () => {
 })
 
 describe('buildPlaceNote', () => {
-  it('餐飲類只帶入評價、電話與簡介，不再寫入網友推薦評論', () => {
+  it('只帶入評價與電話，不再寫入簡介與網友推薦評論', () => {
     const result = { rating: 4.5, userRatingCount: 10, nationalPhoneNumber: '04-2229-7991', editorialSummary: { text: '珍珠奶茶創始店' }, reviews: [{ rating: 5, text: { text: '好喝' } }] }
-    const note = buildPlaceNote(result, 'cafe', l)
-    expect(note).toBe('評價 4.5（10）\n電話 04-2229-7991\n特色 珍珠奶茶創始店')
-    expect(note).not.toContain('好喝')
+    for (const cat of ['cafe', 'park'] as const) {
+      const note = buildPlaceNote(result, cat, l)
+      expect(note).toBe('評價 4.5（10）\n電話 04-2229-7991')
+      expect(note).not.toContain('珍珠奶茶創始店')
+      expect(note).not.toContain('好喝')
+    }
   })
   it('診所帶入提醒', () => {
     expect(buildPlaceNote({ nationalPhoneNumber: '02-1234' }, 'clinic', l)).toBe('電話 02-1234\n帶健保卡')

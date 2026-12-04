@@ -212,9 +212,7 @@
       "rating": "Google 評價：{{rating}} 顆星",
       "ratingCount": "Google 評價：{{rating}} 顆星（{{count}} 則評論）",
       "phone": "聯絡電話：{{phone}}",
-      "clinicTip": "看診提醒：請攜帶健保卡，建議先查看上方門診與休診時間。",
-      "intro": "簡介：{{text}}",
-      "highlights": "特色與推薦：{{text}}"
+      "clinicTip": "看診提醒：請攜帶健保卡，建議先查看上方門診與休診時間。"
     },
     "sort": {
       "label": "排序",

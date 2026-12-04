@@ -212,9 +212,7 @@
       "rating": "Google の評価：{{rating}}",
       "ratingCount": "Google の評価：{{rating}}（{{count}} 件のレビュー）",
       "phone": "電話：{{phone}}",
-      "clinicTip": "受診メモ：保険証を忘れずに。診療時間と休診日を事前に確認しましょう。",
-      "intro": "紹介：{{text}}",
-      "highlights": "特徴とおすすめ：{{text}}"
+      "clinicTip": "受診メモ：保険証を忘れずに。診療時間と休診日を事前に確認しましょう。"
     },
     "sort": {
       "label": "並び順",
