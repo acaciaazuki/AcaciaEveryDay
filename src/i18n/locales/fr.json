@@ -212,9 +212,7 @@
       "rating": "Note Google : {{rating}}",
       "ratingCount": "Note Google : {{rating}} ({{count}} avis)",
       "phone": "Téléphone : {{phone}}",
-      "clinicTip": "Rappel : pensez à votre carte d’assurance maladie et vérifiez d’abord les horaires de la clinique.",
-      "intro": "Présentation : {{text}}",
-      "highlights": "Points forts : {{text}}"
+      "clinicTip": "Rappel : pensez à votre carte d’assurance maladie et vérifiez d’abord les horaires de la clinique."
     },
     "sort": {
       "label": "Trier",

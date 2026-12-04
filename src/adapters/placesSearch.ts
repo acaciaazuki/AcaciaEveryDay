@@ -30,7 +30,6 @@ const placeResultSchema = z
     rating: z.number().min(0).max(5).optional().catch(undefined),
     userRatingCount: z.number().int().min(0).optional().catch(undefined),
     nationalPhoneNumber: z.string().max(60).optional().catch(undefined),
-    editorialSummary: localizedTextSchema.optional().catch(undefined),
     location: z
       .object({
         latitude: z.number().min(-90).max(90).optional().catch(undefined),

@@ -67,8 +67,6 @@ export function PlaceDialog({
     rating: (rating, count) => (count ? t('places.note.ratingCount', { rating, count }) : t('places.note.rating', { rating })),
     phone: (phone) => t('places.note.phone', { phone }),
     clinicTip: t('places.note.clinicTip'),
-    intro: (text) => t('places.note.intro', { text }),
-    highlights: (text) => t('places.note.highlights', { text }),
   }
 
   const fill = (p: PlaceResult) => {

@@ -212,9 +212,7 @@
       "rating": "Google rating: {{rating}}",
       "ratingCount": "Google rating: {{rating}} ({{count}} reviews)",
       "phone": "Phone: {{phone}}",
-      "clinicTip": "Reminder: bring your health insurance card and check clinic hours first.",
-      "intro": "About: {{text}}",
-      "highlights": "Highlights: {{text}}"
+      "clinicTip": "Reminder: bring your health insurance card and check clinic hours first."
     },
     "sort": {
       "label": "Sort",

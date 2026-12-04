@@ -34,7 +34,6 @@ export interface PlaceResult {
   rating?: number
   userRatingCount?: number
   nationalPhoneNumber?: string
-  editorialSummary?: string | { text?: string }
   /** 座標：搜尋服務有回傳時才有（取決於服務端要求的欄位） */
   location?: { latitude?: number; longitude?: number }
 }
@@ -58,8 +57,6 @@ export interface PlaceNoteLabels {
   rating: (rating: number, count?: number) => string
   phone: (phone: string) => string
   clinicTip: string
-  intro: (s: string) => string
-  highlights: (s: string) => string
 }
 
 export function formatOpeningHours(lines: string[], l: PlaceNoteLabels): string {
@@ -68,19 +65,13 @@ export function formatOpeningHours(lines: string[], l: PlaceNoteLabels): string 
   return [closed.length ? l.closedDays(closed.join('、')) : l.noClosedDays, ...lines].join('\n')
 }
 
-const FOOD: PlaceCategory[] = ['restaurant', 'dessert', 'cafe', 'drinks', 'market']
 
 export function buildPlaceNote(p: PlaceResult, cat: PlaceCategory, l: PlaceNoteLabels): string {
+  // 只帶入 Google 評價與聯絡電話（不抓簡介與網友評論：那些欄位屬於 Google 最貴的計費等級）
   const out: string[] = []
-  const editorial = text(p.editorialSummary)
   if (p.rating) out.push(l.rating(p.rating, p.userRatingCount))
   if (p.nationalPhoneNumber) out.push(l.phone(p.nationalPhoneNumber))
-  if (cat === 'clinic') {
-    out.push(l.clinicTip)
-    if (editorial) out.push(l.intro(editorial))
-  } else if (FOOD.includes(cat)) {
-    if (editorial) out.push(l.highlights(editorial))
-  } else if (editorial) out.push(l.intro(editorial))
+  if (cat === 'clinic') out.push(l.clinicTip)
   return out.join('\n')
 }
 

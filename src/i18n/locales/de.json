@@ -212,9 +212,7 @@
       "rating": "Google-Bewertung: {{rating}}",
       "ratingCount": "Google-Bewertung: {{rating}} ({{count}} Bewertungen)",
       "phone": "Telefon: {{phone}}",
-      "clinicTip": "Hinweis: Versichertenkarte mitnehmen und vorher die Sprechzeiten prüfen.",
-      "intro": "Info: {{text}}",
-      "highlights": "Highlights: {{text}}"
+      "clinicTip": "Hinweis: Versichertenkarte mitnehmen und vorher die Sprechzeiten prüfen."
     },
     "sort": {
       "label": "Sortieren",

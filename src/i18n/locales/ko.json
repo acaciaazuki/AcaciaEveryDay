@@ -212,9 +212,7 @@
       "rating": "Google 평점: 별 {{rating}}개",
       "ratingCount": "Google 평점: 별 {{rating}}개 (리뷰 {{count}}개)",
       "phone": "전화번호: {{phone}}",
-      "clinicTip": "진료 안내: 건강보험증을 지참하시고, 위의 진료 및 휴진 시간을 먼저 확인하세요.",
-      "intro": "소개: {{text}}",
-      "highlights": "특징 및 추천: {{text}}"
+      "clinicTip": "진료 안내: 건강보험증을 지참하시고, 위의 진료 및 휴진 시간을 먼저 확인하세요."
     },
     "sort": {
       "label": "정렬",
