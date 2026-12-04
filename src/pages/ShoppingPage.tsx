@@ -523,7 +523,13 @@ function ExpenseDialog({
   const [paidChoice, setPaidChoice] = useState<boolean | null>(expense ? expense.done : null)
   const paid = paidChoice ?? Number(amt) > 0
   const [error, setError] = useState('')
+  // 「更多選項」：編輯時填過數量單價、商店、備註或改過顏色就預設展開，新增時收起來
+  const [moreOpen, setMoreOpen] = useState(
+    () => !!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor),
+  )
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  // 收起時在標題旁簡短列出已填的內容，不用展開也知道有填
+  const moreSummary = [draft.store.trim(), draft.note?.trim()].filter(Boolean).join(' · ')
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
   const submit = (e: FormEvent) => {
@@ -572,10 +578,6 @@ function ExpenseDialog({
         <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount} />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t('shopping.form.qty')} type="number" inputMode="decimal" min={0} step="any" value={qty} onChange={(e) => onQtyUnit(e.target.value, unit)} />
-          <Field label={t('common.withCurrency', { label: t('shopping.form.unit'), sym })} type="number" inputMode="decimal" min={0} step="any" placeholder="0" value={unit} onChange={(e) => onQtyUnit(qty, e.target.value)} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
           <Field
             label={t('common.withCurrency', { label: t('shopping.form.amt'), sym })}
             type="number"
@@ -618,8 +620,6 @@ function ExpenseDialog({
             {paidChoice === null && <p className="font-normal text-[length:calc(11px*var(--fs))]">{t('shopping.form.statusAuto')}</p>}
           </div>
         )}
-        <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} value={draft.store} onChange={(e) => set({ store: e.target.value })} />
-        <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
         <IconSelect
           label={t('shopping.form.cat')}
           value={draft.cat}
@@ -638,17 +638,33 @@ function ExpenseDialog({
             {t('shopping.form.pastPeriodHint', { start: pastPeriod.start, end: pastPeriod.end })}
           </p>
         )}
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('shopping.form.color')}
-          <ColorSwatches label={t('shopping.form.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
-        </div>
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('shopping.form.textColor')}
-          <TextColorSwatches label={t('shopping.form.textColor')} value={draft.titleColor} onChange={(c) => set({ titleColor: c })} />
-        </div>
-        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(draft.bgColor || '#fff', draft.titleColor || undefined))}>
-          {draft.title.trim() || t('shopping.form.preview')}
-        </div>
+        {/* 不常用的欄位收在「更多選項」：一般記一筆只要品名和金額；編輯時有填過這些欄位就自動展開 */}
+        <details open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} data-expense-more className="group rounded-(--radius-control) border border-line">
+          <summary className="cursor-pointer list-none px-4 py-2.5 text-xs font-bold text-muted select-none hover:text-sage-dark [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="mr-1 inline-block transition-transform group-open:rotate-90">›</span>
+            {t('shopping.form.more')}
+            {!moreOpen && moreSummary && <span className="ml-1.5 font-normal">{moreSummary}</span>}
+          </summary>
+          <div className="grid gap-4 border-t border-line px-4 pt-3 pb-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t('shopping.form.qty')} type="number" inputMode="decimal" min={0} step="any" value={qty} onChange={(e) => onQtyUnit(e.target.value, unit)} />
+            <Field label={t('common.withCurrency', { label: t('shopping.form.unit'), sym })} type="number" inputMode="decimal" min={0} step="any" placeholder="0" value={unit} onChange={(e) => onQtyUnit(qty, e.target.value)} />
+          </div>
+          <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} value={draft.store} onChange={(e) => set({ store: e.target.value })} />
+          <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
+          <div className="grid gap-1.5 text-xs font-semibold text-muted">
+            {t('shopping.form.color')}
+            <ColorSwatches label={t('shopping.form.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
+          </div>
+          <div className="grid gap-1.5 text-xs font-semibold text-muted">
+            {t('shopping.form.textColor')}
+            <TextColorSwatches label={t('shopping.form.textColor')} value={draft.titleColor} onChange={(c) => set({ titleColor: c })} />
+          </div>
+          <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(draft.bgColor || '#fff', draft.titleColor || undefined))}>
+            {draft.title.trim() || t('shopping.form.preview')}
+          </div>
+          </div>
+        </details>
         <div className="mt-2 flex gap-2">
           {expense && (
             <Button
