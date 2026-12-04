@@ -1407,5 +1407,10 @@
       "ios": "在 Safari 點選「分享」按鈕 → 選「加入主畫面」。",
       "unsupported": "目前的瀏覽器不支援安裝。可以改用 Chrome 或 Microsoft Edge 開啟本站，再回到這裡安裝。"
     }
+  },
+  "repeat": {
+    "weekdays": "平日（一到五）",
+    "daysLabel": "在星期幾重複",
+    "weeklyOn": "每週 {{days}}"
   }
 }

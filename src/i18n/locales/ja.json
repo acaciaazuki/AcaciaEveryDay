@@ -1407,5 +1407,10 @@
       "ios": "Safari の「共有」ボタン →「ホーム画面に追加」を選んでください。",
       "unsupported": "このブラウザはインストールに対応していません。Chrome または Microsoft Edge で開いてから、ここでインストールしてください。"
     }
+  },
+  "repeat": {
+    "weekdays": "平日（月〜金）",
+    "daysLabel": "繰り返す曜日",
+    "weeklyOn": "毎週 {{days}}"
   }
 }

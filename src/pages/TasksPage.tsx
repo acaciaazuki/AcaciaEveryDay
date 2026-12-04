@@ -7,6 +7,9 @@ import { ColorSwatches, TextColorSwatches } from '../components/ColorSwatches'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { TimeField } from '../components/TimeField'
+import { WeekDayPicker } from '../components/WeekDayPicker'
+import { useWeekDaysText } from '../hooks/useWeekDaysText'
+import { WEEKDAYS_MON_FRI, isMonFri, weekDaysToSave } from '../core/weekDays'
 import { PageHead } from '../components/PageHead'
 import { SavedPlaceChips } from '../components/SavedPlaceChips'
 import { StorageBadge } from '../components/StorageBadge'
@@ -200,6 +203,7 @@ function TaskList({
 }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
+  const weekDaysText = useWeekDaysText()
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
       {list.map((task) => {
@@ -240,7 +244,7 @@ function TaskList({
                   )}
                   {repeat && (
                     <span className="inline-flex items-center gap-1">
-                      <Icon name="recurring" className="size-[1.5em]" /> {t(`tasks.recurrence.${repeat}`)}
+                      <Icon name="recurring" className="size-[1.5em]" /> {(repeat === 'weekly' && weekDaysText(task.weekDays)) || t(`tasks.recurrence.${repeat}`)}
                     </span>
                   )}
                   {progress && (
@@ -502,6 +506,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
       note: trimmedNote ? trimmedNote : undefined,
       subtasks: cleanSubtasks(draft.subtasks),
       recurrence: draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined,
+      weekDays: weekDaysToSave(draft.recurrence, draft.weekDays, draft.date || toLocalISO()),
       durationMinutes: draft.durationMinutes || undefined,
     }
     if (task) updateTask(task.id, data)
@@ -548,15 +553,29 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
           </label>
           <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
             {t('tasks.form.recurrence')}
-            <select className={selectClass} value={draft.recurrence ?? 'none'} onChange={(e) => set({ recurrence: e.target.value as TaskRecurrence })}>
+            <select
+              className={selectClass}
+              value={draft.recurrence === 'weekly' && isMonFri(draft.weekDays) ? 'weekdays' : (draft.recurrence ?? 'none')}
+              onChange={(e) => {
+                const v = e.target.value as TaskRecurrence | 'weekdays'
+                set(v === 'weekdays' ? { recurrence: 'weekly', weekDays: [...WEEKDAYS_MON_FRI] } : { recurrence: v, weekDays: undefined })
+              }}
+            >
               {TASK_RECURRENCES.map((r) => (
                 <option key={r} value={r}>
                   {t(`tasks.recurrence.${r}`)}
                 </option>
               ))}
+              <option value="weekdays">{t('repeat.weekdays')}</option>
             </select>
           </label>
         </div>
+        {draft.recurrence === 'weekly' && (
+          <div className="-mt-2 grid gap-1.5 text-xs font-semibold text-muted">
+            {t('repeat.daysLabel')}
+            <WeekDayPicker baseISO={draft.date || toLocalISO()} value={draft.weekDays} onChange={(weekDays) => set({ weekDays })} />
+          </div>
+        )}
         {draft.time && !draft.durationMinutes && <p className="-mt-2 text-[length:calc(11px*var(--fs))] text-muted">{t('tasks.form.durationHint')}</p>}
 
         <fieldset className="grid gap-2">

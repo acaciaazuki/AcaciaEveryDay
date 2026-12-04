@@ -1,5 +1,6 @@
 import { isValidEventIcon } from './eventIcons'
 import type { CalendarEvent } from './schema'
+import { normalizeWeekDays } from './weekDays'
 
 /**
  * 本機資料讀回時的保守清理（zustand persist 讀 IndexedDB／iOS 檔案時不經過 Zod）。
@@ -12,6 +13,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const validDeletedAt = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0
 const validEndDate = (v: unknown) => v === '' || (typeof v === 'string' && ISO_DATE.test(v))
+/** weekDays 必須是 0–6 整數組成、沒有重複的非空陣列 */
+const validWeekDays = (v: unknown) => Array.isArray(v) && normalizeWeekDays(v)?.length === v.length
 const EVENT_RECURRENCE_SET: ReadonlySet<unknown> = new Set(['none', 'daily', 'weekly', 'monthly', 'yearly'])
 
 export function sanitizeEvents<T>(events: T): T {
@@ -23,17 +26,19 @@ export function sanitizeEvents<T>(events: T): T {
     const badEnd = 'endDateISO' in e && e.endDateISO !== undefined && !validEndDate(e.endDateISO)
     const badRec = 'recurrence' in e && e.recurrence !== undefined && !EVENT_RECURRENCE_SET.has(e.recurrence)
     const badIcon = 'icon' in e && e.icon !== undefined && !isValidEventIcon(e.icon)
+    const badWeek = 'weekDays' in e && e.weekDays !== undefined && !validWeekDays(e.weekDays)
     const rawEx = 'excludedDates' in e ? e.excludedDates : undefined
     const badEx =
       rawEx !== undefined &&
       (!Array.isArray(rawEx) || rawEx.length === 0 || rawEx.some((d) => typeof d !== 'string' || !ISO_DATE.test(d)))
-    if (!badDeleted && !badEnd && !badRec && !badIcon && !badEx) return e
+    if (!badDeleted && !badEnd && !badRec && !badIcon && !badEx && !badWeek) return e
     changed = true
     const copy = { ...e }
     if (badDeleted) delete copy.deletedAt
     if (badEnd) delete copy.endDateISO
     if (badRec) delete copy.recurrence
     if (badIcon) delete copy.icon
+    if (badWeek) delete copy.weekDays
     if (badEx) {
       if (Array.isArray(rawEx)) {
         const valid = rawEx.filter((d): d is string => typeof d === 'string' && ISO_DATE.test(d))
@@ -77,6 +82,7 @@ export function sanitizeTasks<T>(tasks: T): T {
     if (copy.durationMinutes !== undefined && !validDuration(copy.durationMinutes)) drop('durationMinutes')
     if (copy.recurrence !== undefined && !TASK_RECURRENCE_SET.has(copy.recurrence)) drop('recurrence')
     if (copy.nextId !== undefined && typeof copy.nextId !== 'string') drop('nextId')
+    if (copy.weekDays !== undefined && !validWeekDays(copy.weekDays)) drop('weekDays')
     if (copy.removedSubtasks !== undefined && !(Array.isArray(copy.removedSubtasks) && copy.removedSubtasks.every((x) => typeof x === 'string'))) drop('removedSubtasks')
     if (copy.subtasks !== undefined) {
       if (!Array.isArray(copy.subtasks)) drop('subtasks')

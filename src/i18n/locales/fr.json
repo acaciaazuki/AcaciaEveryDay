@@ -1407,5 +1407,10 @@
       "ios": "Dans Safari, touchez le bouton Partager → Sur l’écran d’accueil.",
       "unsupported": "Ce navigateur ne permet pas d’installer des applications. Ouvrez ce site dans Chrome ou Microsoft Edge, puis installez-le depuis ici."
     }
+  },
+  "repeat": {
+    "weekdays": "En semaine (lun.–ven.)",
+    "daysLabel": "Répéter le",
+    "weeklyOn": "Chaque semaine : {{days}}"
   }
 }

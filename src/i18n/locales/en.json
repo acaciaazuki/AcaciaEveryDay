@@ -1407,5 +1407,10 @@
       "ios": "In Safari, tap the Share button → Add to Home Screen.",
       "unsupported": "This browser doesn’t support installing apps. Open this site in Chrome or Microsoft Edge, then install it from here."
     }
+  },
+  "repeat": {
+    "weekdays": "Weekdays (Mon–Fri)",
+    "daysLabel": "Repeat on",
+    "weeklyOn": "Weekly on {{days}}"
   }
 }

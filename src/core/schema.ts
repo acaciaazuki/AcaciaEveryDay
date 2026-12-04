@@ -16,6 +16,8 @@ const id = z.string().min(1)
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal(''))
 const hhmm = z.string().regex(/^\d{2}:\d{2}$/).or(z.literal(''))
 const color = z.string().optional()
+/** 每週重複的星期清單：格式不對時當作沒有（跟開始日同一天） */
+const weekDaysField = z.array(z.number().int().min(0).max(6)).min(1).max(7).optional().catch(undefined)
 /** 跟下面的 DEFAULT_CURRENCY 相同；範本 schema 定義在前面，先用這個常數 */
 const DEFAULT_CURRENCY_CODE = 'TWD'
 
@@ -41,6 +43,8 @@ export const eventSchema = z.object({
   icon: z.string().trim().refine(isValidEventIcon).optional().catch(undefined),
   /** 重複週期（每天／每週／每月／每年）；舊資料沒有時當作單次行程 */
   recurrence: z.enum(EVENT_RECURRENCES).optional().catch(undefined),
+  /** 每週重複時在哪幾天（0 = 星期日 … 6 = 星期六，見 core/weekDays.ts）；沒有時跟開始日同一天 */
+  weekDays: weekDaysField,
   /** 週期重複行程單次請假／略過的日期（YYYY-MM-DD）；舊資料沒有時視為無略過日期 */
   excludedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().catch(undefined),
   /**
@@ -89,6 +93,8 @@ export const taskSchema = z.object({
   subtasks: z.array(subtaskSchema).optional().catch(undefined),
   /** 重複週期：完成時自動建立下一期 */
   recurrence: z.enum(TASK_RECURRENCES).optional().catch(undefined),
+  /** 每週重複時在哪幾天（同行程的 weekDays）；沒有時跟原本的日期同一天 */
+  weekDays: weekDaysField,
   /**
    * 刪掉的細項 id（最多保留最近 100 個）。合併兩台裝置的細項時，用來分辨「對方刪掉了」與「這邊新增的」，
    * 刪掉的細項不會因為另一台裝置還留著而復活。

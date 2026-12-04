@@ -2,6 +2,7 @@ import { toLocalISO } from './date'
 import { assertImportSize, ImportGuardError, MAX_LIST_ITEMS } from './importGuard'
 import type { CalendarEvent, EventRecurrence } from './schema'
 import { checkEnd } from './span'
+import { normalizeWeekDays, weekDaysToSave } from './weekDays'
 
 /**
  * 匯出標準 iCalendar（.ics，RFC 5545）：其他行事曆 App（Apple 行事曆、Google 日曆、Outlook…）都能匯入。
@@ -29,6 +30,8 @@ export interface IcsEvent {
   category?: string
   /** 重複週期（輸出為標準 RRULE） */
   recurrence?: EventRecurrence
+  /** 每週重複的星期（輸出為 RRULE 的 BYDAY） */
+  weekDays?: readonly number[]
   /** 單次略過的日期（輸出為標準 EXDATE） */
   excludedDates?: readonly string[]
 }
@@ -96,7 +99,10 @@ function eventLines(e: IcsEvent, stamp: string): string[] {
     else if (lastDay === e.dateISO && endTime < e.start) endDate = addDays(lastDay, 1)
     lines.push(`DTSTART:${ymd(e.dateISO)}T${hms(e.start)}`, `DTEND:${ymd(endDate)}T${hms(endTime)}`)
   }
-  if (e.recurrence && e.recurrence !== 'none') lines.push(`RRULE:FREQ=${RRULE_FREQ[e.recurrence]}`)
+  if (e.recurrence && e.recurrence !== 'none') {
+    const byDay = e.recurrence === 'weekly' && e.weekDays?.length ? `;BYDAY=${e.weekDays.map((d) => ICS_DAYS[d]).join(',')}` : ''
+    lines.push(`RRULE:FREQ=${RRULE_FREQ[e.recurrence]}${byDay}`)
+  }
   if (e.excludedDates?.length) lines.push(`EXDATE;VALUE=DATE:${e.excludedDates.map(ymd).join(',')}`)
   lines.push(`SUMMARY:${escapeText(e.title)}`)
   if (e.location) lines.push(`LOCATION:${escapeText(e.location)}`)
@@ -138,6 +144,7 @@ export const personalIcsEvents = (events: readonly CalendarEvent[]): IcsEvent[] 
       end: e.end,
       note: e.note,
       recurrence: e.recurrence,
+      ...(e.recurrence === 'weekly' && e.weekDays?.length ? { weekDays: e.weekDays } : {}),
       ...(e.excludedDates?.length ? { excludedDates: e.excludedDates } : {}),
     }))
     .sort((a, b) => (a.dateISO + a.start).localeCompare(b.dateISO + b.start))
@@ -166,6 +173,22 @@ function parseIcsDateTime(rawVal: string, params: string): { dateISO: string; ti
     }
   }
   return { dateISO: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}`, allDay: false }
+}
+
+/** RFC 5545 的星期代碼，索引跟 Date.getDay() 一樣（0 = 星期日） */
+const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const
+
+/** 每週重複的 BYDAY（例如 MO,WE,FR）；有「第幾個星期幾」這種寫法或看不懂時不採用，維持跟開始日同一天 */
+function parseByDay(rrule: string): number[] | undefined {
+  const m = /(?:^|;)BYDAY=([^;]+)/i.exec(rrule)
+  if (!m) return undefined
+  const out: number[] = []
+  for (const code of m[1].split(',')) {
+    const i = ICS_DAYS.indexOf(code.trim().toUpperCase() as (typeof ICS_DAYS)[number])
+    if (i < 0) return undefined
+    out.push(i)
+  }
+  return normalizeWeekDays(out)
 }
 
 function parseRrule(rrule: string): EventRecurrence | undefined {
@@ -228,6 +251,7 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
             const note = [loc, desc].filter(Boolean).join('\n')
             const rrule = fields.get('RRULE')?.value
             const recurrence = rrule ? parseRrule(rrule) : undefined
+            const weekDays = rrule && recurrence === 'weekly' ? weekDaysToSave('weekly', parseByDay(rrule), startParsed.dateISO) : undefined
             const excludedDates = [...new Set(exdates)].sort()
             if (out.length >= MAX_LIST_ITEMS) throw new ImportGuardError('tooManyItems', String(out.length + 1))
             out.push({
@@ -240,6 +264,7 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
               titleColor: '#3d876c',
               bgColor: '#eaf6ef',
               ...(recurrence && { recurrence }),
+              ...(weekDays && { weekDays }),
               ...(excludedDates.length > 0 && { excludedDates }),
             })
           }

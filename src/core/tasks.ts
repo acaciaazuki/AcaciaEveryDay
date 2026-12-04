@@ -1,5 +1,6 @@
 import { addDays } from './date'
 import { isTrashExpired } from './trash'
+import { weekdayOf } from './weekDays'
 import type { Subtask, Task, TaskRecurrence } from './schema'
 
 /**
@@ -80,9 +81,18 @@ export function addMonthsClamped(baseISO: string, n: number): string {
  * 下一期的日期：從原本的預定日期依週期往後推，推到「今天或之後」為止（逾期很久才完成時不會一次補出好幾期）。
  * 原本沒有日期時從今天開始推。不重複時回傳 null。
  */
-export function nextOccurrence(baseISO: string, recurrence: TaskRecurrence | undefined, todayISO: string): string | null {
+export function nextOccurrence(baseISO: string, recurrence: TaskRecurrence | undefined, todayISO: string, weekDays?: readonly number[]): string | null {
   if (!isRepeating(recurrence)) return null
   const base = baseISO || todayISO
+  if (recurrence === 'weekly' && weekDays?.length) {
+    // 指定了星期幾：從原本日期的隔天和今天之中較晚的那天起，找第一個符合的星期（一週內一定找得到）
+    const from = addDays(base, 1) > todayISO ? addDays(base, 1) : todayISO
+    for (let k = 0; k < 7; k++) {
+      const date = addDays(from, k)
+      if (weekDays.includes(weekdayOf(date))) return date
+    }
+    return null
+  }
   const step = (k: number) => (recurrence === 'daily' ? addDays(base, k) : recurrence === 'weekly' ? addDays(base, 7 * k) : addMonthsClamped(base, k))
   let k = 1
   let next = step(k)
@@ -93,7 +103,7 @@ export function nextOccurrence(baseISO: string, recurrence: TaskRecurrence | und
 
 /** 建立下一期：複製標題、地點、時間、時長、顏色、週期與細項（細項全部改回未完成） */
 export function nextTaskOf(task: Task, todayISO: string, makeId: () => string): Task | null {
-  const date = nextOccurrence(task.date, task.recurrence, todayISO)
+  const date = nextOccurrence(task.date, task.recurrence, todayISO, task.weekDays)
   if (!date) return null
   const { id: _id, nextId: _next, deletedAt: _del, removedSubtasks: _removed, ...rest } = task
   void _id
