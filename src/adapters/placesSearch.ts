@@ -88,6 +88,8 @@ export async function searchPlaces(textQuery: string, signal?: AbortSignal): Pro
       /* 非 JSON 回應維持空物件 */
     }
   }
+  // 429：Google 端設定的每日搜尋上限用完了（保護費用用的上限，見 README「地點搜尋」）
+  if (res.status === 429) throw new PlacesSearchError('quota')
   if (!res.ok) throw new PlacesSearchError(typeof data.error === 'string' && data.error ? data.error.slice(0, 200) : `HTTP ${res.status}`)
   if (!Array.isArray(data.places)) return []
 
