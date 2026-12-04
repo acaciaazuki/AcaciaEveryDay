@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { trackChanges } from '../core/appMerge'
+import { sampleId, trackChanges } from '../core/appMerge'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { bindMemory, mergingStorage } from './crossWindow'
 import { archiveCurrent, archiveEnded, periodOf, restoreArchive as restoreArchiveData } from '../core/archive'
@@ -182,6 +182,11 @@ export const monthlyBudgetOf = (settings: Pick<AppData['settings'], 'monthlyBudg
  * 只在 purgeTrash 執行的那一次 setState 期間有值。
  */
 let weakRemovals: ReadonlySet<string> | null = null
+/**
+ * 自動帶入範例時要記成「沒改過的範例」的紀錄 key（見 core/appMerge.ts 的 SAMPLE_ID_PREFIX）。
+ * 只在 seedSubscriptions／seedInventory 執行的那一次 setState 期間有值。
+ */
+let sampleKeys: ReadonlySet<string> | null = null
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -194,7 +199,10 @@ export const useAppStore = create<AppState>()(
         rawSet((s) => {
           const patch = typeof partial === 'function' ? partial(s) : partial
           const next = { ...s, ...patch }
-          const syncMeta = trackChanges(s, next, Date.now(), weakRemovals ? { weakRemoval: (k) => weakRemovals!.has(k) } : {})
+          const syncMeta = trackChanges(s, next, Date.now(), {
+            ...(weakRemovals && { weakRemoval: (k: string) => weakRemovals!.has(k) }),
+            ...(sampleKeys && { sample: (k: string) => sampleKeys!.has(k) }),
+          })
           // 資料沒變（例如只改了畫面狀態）時沿用原本的修改紀錄，不重建
           return syncMeta === s.syncMeta ? patch : { ...patch, syncMeta }
         })
@@ -490,10 +498,15 @@ export const useAppStore = create<AppState>()(
         setState((s) => ({ shopping: [created, ...s.shopping], ...touch() }))
         return created
       },
-      seedSubscriptions: (inputs) =>
-        setState((s) =>
-          s.subscriptionsSeeded ? {} : { subscriptions: [...s.subscriptions, ...inputs.map((i) => ({ id: newId(), ...i }))], subscriptionsSeeded: true },
-        ),
+      seedSubscriptions: (inputs) => {
+        const samples = inputs.map((i, n) => ({ id: sampleId('sub', n), ...i }))
+        sampleKeys = new Set(samples.map((x) => `subscriptions:${x.id}`))
+        try {
+          setState((s) => (s.subscriptionsSeeded ? {} : { subscriptions: [...s.subscriptions, ...samples], subscriptionsSeeded: true }))
+        } finally {
+          sampleKeys = null
+        }
+      },
 
       addInventory: (input) =>
         setState((s) => ({ inventory: [{ id: newId(), ...input }, ...s.inventory], inventorySeeded: true, ...touch() })),
@@ -546,8 +559,15 @@ export const useAppStore = create<AppState>()(
         }))
         return qty
       },
-      seedInventory: (inputs) =>
-        setState((s) => (s.inventorySeeded ? {} : { inventory: [...s.inventory, ...inputs.map((i) => ({ id: newId(), ...i }))], inventorySeeded: true })),
+      seedInventory: (inputs) => {
+        const samples = inputs.map((i, n) => ({ id: sampleId('inv', n), ...i }))
+        sampleKeys = new Set(samples.map((x) => `inventory:${x.id}`))
+        try {
+          setState((s) => (s.inventorySeeded ? {} : { inventory: [...s.inventory, ...samples], inventorySeeded: true }))
+        } finally {
+          sampleKeys = null
+        }
+      },
       addInvCategory: (name) => {
         const id = `c_${newId()}`
         setState((s) => ({ invCats: addCustomCat(s.invCats, name, id), ...touch() }))

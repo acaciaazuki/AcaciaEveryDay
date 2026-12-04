@@ -168,6 +168,7 @@
       "searching": "Searching “{{q}}”…",
       "noResults": "Nothing found for “{{q}}”. Try adding a city or street",
       "searchFailed": "Couldn't reach the search service. You can fill it in by hand",
+      "searchQuota": "Today's place search limit has been reached. Try again tomorrow, or fill it in by hand",
       "filled": "Filled in hours and details for “{{cat}}”",
       "name": "Name",
       "namePlaceholder": "e.g. Chun Shui Tang",

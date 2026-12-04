@@ -91,6 +91,25 @@ describe('PlacesPage', () => {
     expect(useAppStore.getState().places).toHaveLength(2)
   })
 
+  it('搜尋額度用完（429）：顯示明天再試或手動填寫的說明', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Quota exceeded for quota metric' }, { status: 429 })))
+    render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
+    fireEvent.click(screen.getByText('搜尋'))
+    expect(await screen.findByText('今天的地點搜尋次數已經用完了，明天再試，或先手動填寫')).toBeInTheDocument()
+  })
+
+  it('搜尋服務出錯：顯示翻譯好的通用訊息，不直接顯示伺服器回傳的英文原文', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'API key not valid' }, { status: 500 })))
+    render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
+    fireEvent.click(screen.getByText('搜尋'))
+    expect(await screen.findByText('搜尋服務連線失敗，可以手動填寫')).toBeInTheDocument()
+    expect(screen.queryByText('API key not valid')).toBeNull()
+  })
+
   it('分類篩選', () => {
     useAppStore.setState({
       places: [

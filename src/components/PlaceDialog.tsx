@@ -135,7 +135,8 @@ export function PlaceDialog({
       else setSearch({ kind: 'results', items })
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return
-      setSearch({ kind: 'message', text: e instanceof PlacesSearchError && e.message !== 'network' ? e.message : t('places.form.searchFailed') })
+      // 額度用完顯示專屬說明；其他失敗（連線、逾時、伺服器錯誤）一律用翻譯好的通用訊息，不直接顯示伺服器回傳的原文
+      setSearch({ kind: 'message', text: e instanceof PlacesSearchError && e.message === 'quota' ? t('places.form.searchQuota') : t('places.form.searchFailed') })
     }
   }
 
