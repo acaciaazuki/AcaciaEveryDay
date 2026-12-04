@@ -78,10 +78,10 @@ describe('設定頁：自動備份與刪除資料', () => {
     expect(useAppStore.getState().tasks).toEqual([])
   })
 
-  it('刪除所有資料（未登入只清本機），並有隱私權政策連結', async () => {
+  it('刪除所有資料（未登入只清本機）；隱私權政策只放側邊欄與手機「更多」選單，設定頁不重複', async () => {
     useAppStore.getState().addTask({ title: 'A', loc: '', date: '', time: '' })
     renderPage()
-    expect(screen.getAllByRole('link', { name: '隱私權政策' })[0]).toHaveAttribute('href', '/privacy')
+    expect(screen.queryByRole('link', { name: '隱私權政策' })).toBeNull()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.click(screen.getByRole('button', { name: '刪除所有資料' }))
     await screen.findByText('已刪除這台裝置上的所有資料')

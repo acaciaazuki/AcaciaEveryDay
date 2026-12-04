@@ -17,6 +17,7 @@ export interface TodayStat {
 export interface TodayRhythm {
   /** 例如「07:00 – 23:00」 */
   range: string
+  rangeHint?: string
   busyMinutes: number
   totalMinutes: number
   busyText: string
@@ -157,6 +158,7 @@ export function TodayHero({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-4c5b54)]">
             <span className="tabular-nums">
               <b className="font-semibold text-[color:var(--hc-text-36443e)]">{rhythm.range}</b> {t('today.rhythmRange')}
+              {rhythm.rangeHint && <small className="ml-2 text-[length:calc(11px*var(--fs))]">{rhythm.rangeHint}</small>}
             </span>
             <span className="flex items-center gap-3">
               <span className="text-[length:calc(12px*var(--fs))]">

@@ -5,7 +5,7 @@ import { csvFileName, expensesToCsv } from '../core/csv'
 import { toLocalISO } from '../core/date'
 import { buildIcs, icsFileName, parseIcs, personalIcsEvents } from '../core/ics'
 import { Icon } from '../components/AcaciaIcons'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { BackupPanel } from '../components/BackupPanel'
 import { InstallAppCard } from '../components/InstallAppCard'
@@ -16,9 +16,7 @@ import { useCycleStartDay } from '../hooks/useCycleStartDay'
 import { Button } from '../components/Button'
 import { DeleteDataPanel } from '../components/DeleteDataPanel'
 import { NavOrderPanel } from '../components/NavOrderPanel'
-import { LicensesLink } from '../components/LicensesLink'
 import { PageHead } from '../components/PageHead'
-import { PrivacyLink } from '../components/PrivacyLink'
 import { SyncPanel } from '../components/SyncPanel'
 import { LANGUAGES } from '../i18n'
 import { currencyName, currencySymbol } from '../core/format'
@@ -250,33 +248,6 @@ export function SettingsPage() {
               </button>
             </div>
           </section>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-            <h3 className="mb-1 flex items-center gap-1.5 font-bold">
-              <Icon name="reminders" /> {t('nav.reminders')}
-            </h3>
-            <p className="mb-3 text-xs text-muted">{t('reminders.settingsHelp')}</p>
-            <Link to="/reminders" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
-              {t('reminders.openPage')}
-            </Link>
-          </section>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-            <h3 className="mb-1 flex items-center gap-1.5 font-bold">
-              <Icon name="subscription" /> {t('nav.subscriptions')}
-            </h3>
-            <p className="mb-3 text-xs text-muted">{t('subs.settingsHelp')}</p>
-            <Link to="/subscriptions" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
-              {t('subs.openPage')}
-            </Link>
-          </section>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-            <h3 className="mb-1 flex items-center gap-1.5 font-bold">
-              <Icon name="inventory" /> {t('nav.inventory')}
-            </h3>
-            <p className="mb-3 text-xs text-muted">{t('inv.settingsHelp')}</p>
-            <Link to="/inventory" className="inline-block rounded-(--radius-control) border border-line bg-paper px-4 py-2.5 text-xs font-bold hover:bg-sage-light">
-              {t('inv.openPage')}
-            </Link>
-          </section>
         </section>
         <section id="settings-data" aria-labelledby="settings-data-title" className="grid scroll-mt-14 gap-4">
           <h2 id="settings-data-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
@@ -333,11 +304,6 @@ export function SettingsPage() {
           <InstallAppCard />
           <DeleteDataPanel />
         </section>
-        {/* 手機沒有側邊欄，隱私權政策與第三方授權清單的入口放在設定頁最底部 */}
-        <div className="flex justify-center gap-4 py-2">
-          <PrivacyLink />
-          <LicensesLink />
-        </div>
       </div>
     </>
   )

@@ -10,7 +10,7 @@ import { PlaceDialog } from '../components/PlaceDialog'
 import { SortableList } from '../components/SortableList'
 import { PLACE_CATEGORIES, PLACE_CATEGORY_KEYS, type PlaceCategory } from '../core/categories'
 import { toLocalISO } from '../core/date'
-import { formatDistance, PLACE_SORTS, sortByCategory, sortByDistance, sortByOpen, type OpenStatus, type PlaceSort } from '../core/placeSort'
+import { formatDistance, openStatus, PLACE_SORTS, sortByCategory, sortByDistance, sortByOpen, todayHoursText, type OpenStatus, type PlaceSort } from '../core/placeSort'
 import { cleanPlaceText, mapsUrl } from '../core/places'
 import type { LatLng } from '../core/reminders'
 import type { Place } from '../core/schema'
@@ -49,6 +49,15 @@ export function PlacesPage() {
   const [scheduling, setScheduling] = useState<Place | null>(null)
   const [reordering, setReordering] = useState(false)
   const [loc, setLoc] = useState<Loc>({ kind: 'idle' })
+  // 展開「七天營業時間」的地點（只在這次瀏覽有效，不儲存）
+  const [expandedHours, setExpandedHours] = useState<ReadonlySet<string>>(() => new Set())
+  const toggleHours = (id: string) =>
+    setExpandedHours((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   const now = useNow()
   useOpenFromUrl(places, setEditing)
 
@@ -257,7 +266,18 @@ export function PlacesPage() {
                     {p.address}
                   </p>
                 )}
-                {cleanPlaceText(p.hours) && <p className="mt-2 max-h-24 overflow-y-auto rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 text-[length:calc(11px*var(--fs))] leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-55645d)]">{cleanPlaceText(p.hours)}</p>}
+                {cleanPlaceText(p.hours) && (
+                  <PlaceHours
+                    id={p.id}
+                    hours={cleanPlaceText(p.hours)}
+                    // 依今日營業排序時，狀態已經顯示在上方那列，這裡就不重複
+                    status={statuses ? null : openStatus(p.hours, now)}
+                    todayText={todayHoursText(p.hours, now)}
+                    expanded={expandedHours.has(p.id)}
+                    onToggle={() => toggleHours(p.id)}
+                    openText={openText}
+                  />
+                )}
                 {cleanPlaceText(p.note) && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-66766e)]">{cleanPlaceText(p.note)}</p>}
                 <Button
                   variant="ghost"
@@ -303,5 +323,57 @@ export function PlacesPage() {
         />
       )}
     </>
+  )
+}
+
+/**
+ * 卡片上的營業時間：預設只顯示一行「營業中 · 今日 08:30–22:00」，
+ * 按「七天」才展開完整的每週營業時間（避免每張卡片都印七行，甚至七次「24 小時營業」）。
+ * 不是逐日格式的自由文字只有一行時直接顯示，多行時先顯示第一行。
+ */
+function PlaceHours({
+  id,
+  hours,
+  status,
+  todayText,
+  expanded,
+  onToggle,
+  openText,
+}: {
+  id: string
+  hours: string
+  status: OpenStatus | null
+  todayText: string | null
+  expanded: boolean
+  onToggle: () => void
+  openText: (s: OpenStatus) => string
+}) {
+  const { t } = useTranslation()
+  const lines = hours.split('\n').filter((l) => l.trim())
+  const summary = todayText ? t('places.hours.today', { text: todayText }) : lines[0]
+  // 七天時段都一樣（例如每天「24 小時營業」）時，展開也看不到更多資訊，不顯示按鈕
+  const sameEveryDay = todayText !== null && lines.length === 7 && lines.every((l) => l.endsWith(`: ${todayText}`) || l.endsWith(`：${todayText}`))
+  const canExpand = lines.length > 1 && !sameEveryDay
+  const panelId = `place-hours-${id}`
+  return (
+    <div data-place-hours className="mt-2 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Icon name="clock" className="text-[color:var(--hc-text-8aa096)]" />
+        {status && status.state !== 'unknown' && <span className={`rounded-full px-2 py-0.5 font-bold ${OPEN_BADGE[status.state]}`}>{openText(status)}</span>}
+        <span data-place-hours-summary className="min-w-0 flex-1 truncate">
+          {summary}
+        </span>
+        {canExpand && (
+          <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={onToggle} className="shrink-0 rounded-full px-2 py-0.5 font-bold text-sage-dark underline-offset-2 hover:underline">
+            {expanded ? t('places.hours.hideWeek') : t('places.hours.showWeek')}
+          </button>
+        )}
+      </div>
+      {canExpand && expanded && (
+        <p id={panelId} className="mt-1.5 rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 leading-relaxed whitespace-pre-wrap">
+          {hours}
+        </p>
+      )}
+    </div>
   )
 }

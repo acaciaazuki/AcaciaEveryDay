@@ -53,7 +53,8 @@ describe('行事曆的國定假日', () => {
 
   it('選國家匯入、重複匯入不會重複，並可一鍵清除', async () => {
     renderPage(<CalendarPage />)
-    fireEvent.click(screen.getByRole('button', { name: '國定假日' }))
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '國定假日' }))
     const dialog = screen.getByRole('dialog', { name: '匯入國定假日' })
     fireEvent.change(within(dialog).getByLabelText('國家／地區'), { target: { value: 'JP' } })
     await waitFor(() => expect(within(dialog).getByRole('button', { name: '匯入國定假日' })).toBeEnabled())

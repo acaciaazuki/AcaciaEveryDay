@@ -183,7 +183,8 @@ export function TodayPage() {
         rhythm={
           view === 'day'
             ? {
-                range: `${formatTime(wake)} – ${formatTime(sleep)}`,
+                range: `${formatTime(rhythm.start)} – ${formatTime(rhythm.end)}`,
+                rangeHint: rhythm.extended ? t('today.rhythmExtended', { wake: formatTime(wake), sleep: formatTime(sleep) }) : undefined,
                 busyMinutes: rhythm.busyMinutes,
                 totalMinutes: rhythm.totalMinutes,
                 busyText: t('today.busy', { h: hours(rhythm.busyMinutes) }),
