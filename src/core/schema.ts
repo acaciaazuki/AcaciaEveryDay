@@ -267,6 +267,15 @@ export const settingsSchema = z.object({
     .refine((r) => r.wake !== r.sleep)
     .optional()
     .catch(undefined),
+  /**
+   * 平日（週一到週五）固定上班／日常忙碌時段（24 小時制 "HH:mm"，開始要早於結束）。
+   * 沒有這個欄位代表沒開啟；格式不對或開始不早於結束時也當作沒設定（舊資料不受影響）
+   */
+  workHours: z
+    .object({ start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) })
+    .refine((w) => w.start < w.end)
+    .optional()
+    .catch(undefined),
 })
 
 export const REMINDER_RADII = [100, 300, 500] as const

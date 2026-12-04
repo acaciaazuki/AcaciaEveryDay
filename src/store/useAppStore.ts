@@ -149,6 +149,8 @@ interface Actions {
   setCurrency: (currency: string) => void
   /** 今天頁節奏的起床與就寢時間；null 回到預設 07:00–23:00 */
   setRhythm: (rhythm: { wake: string; sleep: string } | null) => void
+  /** 平日固定上班時段；傳 null 代表關閉 */
+  setWorkHours: (workHours: { start: string; end: string } | null) => void
   /** 每月記帳結算起始日（1–31）；預設的 10 日不另外存，資料跟加這個設定之前完全一樣 */
   setCycleStartDay: (day: number) => void
   /** 每月記帳預算（0 代表隱藏預算進度條；null 代表恢復預設 20,000） */
@@ -629,6 +631,12 @@ export const useAppStore = create<AppState>()(
           const { rhythm: _prev, ...base } = s.settings
           void _prev
           return { settings: rhythm ? { ...base, rhythm } : base, ...touch() }
+        }),
+      setWorkHours: (workHours) =>
+        setState((s) => {
+          const { workHours: _prev, ...base } = s.settings
+          void _prev
+          return { settings: workHours ? { ...base, workHours } : base, ...touch() }
         }),
       setNavOrder: (section, keys) =>
         setState((s) => {

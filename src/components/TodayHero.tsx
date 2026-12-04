@@ -7,6 +7,21 @@ const stepBtn = 'grid size-[calc(28px*var(--fs))] place-items-center rounded-ful
 export interface TodayStat {
   value: ReactNode
   label: string
+  /** 有傳時整格變成按鈕（例如「自由時間」點了開啟作息設定） */
+  onClick?: () => void
+  /** 按鈕的完整說明（螢幕閱讀器與滑鼠提示） */
+  hint?: string
+}
+
+/** 橫幅底部的作息列：起床到就寢的範圍、已安排／空檔的細進度條與「調整」 */
+export interface TodayRhythm {
+  /** 例如「07:00 – 23:00」 */
+  range: string
+  busyMinutes: number
+  totalMinutes: number
+  busyText: string
+  freeText: string
+  onEdit: () => void
 }
 
 /*
@@ -19,6 +34,7 @@ export interface TodayStat {
  *
  * 桌機（1280px 以上）一列三區：
  *   [日期切換／天氣插畫＋大問候] │ [鼓勵文字] [三格白色數字卡]
+ *   下面一整列是作息列（起床到就寢、細進度條、調整）
  *   跟中屏一樣不放按鈕，新增由側邊欄的主按鈕負責，月曆從側邊欄進入。
  * 中屏（681–1279px）單欄：
  *   日期切換 → [天氣插畫＋問候] → 鼓勵文字 → 三欄數字（中間細線分隔）
@@ -37,6 +53,7 @@ export function TodayHero({
   onBackToToday,
   stats,
   mood = 'normal',
+  rhythm,
   actions,
 }: {
   dateLabel: string
@@ -50,6 +67,8 @@ export function TodayHero({
   stats: TodayStat[]
   /** 鼓勵文字的語氣：empty 沒有任何安排、busy 排得很滿、normal 一般 */
   mood?: 'empty' | 'busy' | 'normal'
+  /** 單日檢視時才傳，顯示作息列 */
+  rhythm?: TodayRhythm
   actions: ReactNode
 }) {
   const { t } = useTranslation()
@@ -102,13 +121,64 @@ export function TodayHero({
         aria-label={t('today.summary')}
         className={`grid grid-cols-3 divide-x divide-[color:var(--hc-line-c3d1c7)] rounded-2xl bg-paper/45 py-3.5 min-[681px]:col-[1/-1] min-[681px]:row-[3] min-[1280px]:col-[4] min-[1280px]:row-[1] min-[1280px]:gap-3 min-[1280px]:divide-x-0 min-[1280px]:bg-transparent min-[1280px]:py-0`}
       >
-        {stats.map((s) => (
-          <li key={s.label} className={`grid justify-items-center gap-1.5 px-2 text-center min-[1280px]:min-w-[calc(104px*var(--fs))] min-[1280px]:rounded-2xl min-[1280px]:bg-paper/80 min-[1280px]:px-5 min-[1280px]:py-4 min-[1280px]:shadow-soft`}>
-            <b className="text-[length:calc(24px*var(--fs))] leading-none font-semibold text-ink tabular-nums">{s.value}</b>
-            <span className="text-[length:calc(13px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-5f6e67)]">{s.label}</span>
-          </li>
-        ))}
+        {stats.map((s) => {
+          const body = (
+            <>
+              <b className="text-[length:calc(24px*var(--fs))] leading-none font-semibold text-ink tabular-nums">{s.value}</b>
+              <span className="text-[length:calc(13px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-5f6e67)]">
+                {s.label}
+                {s.onClick && <span aria-hidden className="ml-0.5 text-sage-dark">›</span>}
+              </span>
+            </>
+          )
+          return (
+            <li key={s.label} className={`grid px-2 text-center min-[1280px]:min-w-[calc(104px*var(--fs))] min-[1280px]:rounded-2xl min-[1280px]:bg-paper/80 min-[1280px]:shadow-soft`}>
+              {s.onClick ? (
+                <button
+                  type="button"
+                  onClick={s.onClick}
+                  aria-label={s.hint}
+                  title={s.hint}
+                  className="grid justify-items-center gap-1.5 rounded-xl py-0.5 transition-colors hover:bg-paper/60 min-[1280px]:rounded-2xl min-[1280px]:px-5 min-[1280px]:py-4 min-[1280px]:hover:bg-paper"
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className="grid justify-items-center gap-1.5 py-0.5 min-[1280px]:px-5 min-[1280px]:py-4">{body}</div>
+              )}
+            </li>
+          )
+        })}
       </ul>
+
+      {/* 作息列：起床到就寢的範圍＋已安排／空檔的細進度條，「調整」開啟作息設定（原本右欄的「今天的節奏」卡片） */}
+      {rhythm && (
+        <div data-hero-rhythm className={`-mt-2 grid gap-2 min-[681px]:col-[1/-1] min-[681px]:row-[4] min-[1280px]:row-[2] min-[1280px]:mt-0`}>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-4c5b54)]">
+            <span className="tabular-nums">
+              <b className="font-semibold text-[color:var(--hc-text-36443e)]">{rhythm.range}</b> {t('today.rhythmRange')}
+            </span>
+            <span className="flex items-center gap-3">
+              <span className="text-[length:calc(12px*var(--fs))]">
+                <span>{rhythm.busyText}</span> · <b className="font-semibold text-sage-dark">{rhythm.freeText}</b>
+              </span>
+              <button type="button" onClick={rhythm.onEdit} aria-label={t('rhythm.edit')} className="rounded-full bg-paper/85 px-3 py-1 text-[length:calc(12px*var(--fs))] font-bold text-sage-dark hover:bg-paper">
+                {t('rhythm.editShort')}
+              </button>
+            </span>
+          </div>
+          <div
+            role="meter"
+            aria-label={rhythm.busyText}
+            aria-valuemin={0}
+            aria-valuemax={rhythm.totalMinutes}
+            aria-valuenow={rhythm.busyMinutes}
+            className="h-1.5 overflow-hidden rounded-full bg-paper/55"
+          >
+            <div className="h-full rounded-full bg-sage-dark/70 transition-[width] duration-500" style={{ width: `${Math.min(100, (rhythm.busyMinutes / rhythm.totalMinutes) * 100)}%` }} />
+          </div>
+        </div>
+      )}
 
       {/* 4. 操作按鈕：只在手機（沒有側邊欄）顯示，全寬直向排列；681px 以上改用側邊欄 */}
       <div data-hero-actions className={`grid gap-3 [&>*]:w-full [&>*]:justify-center min-[681px]:hidden`}>

@@ -25,7 +25,7 @@ describe('登出確認：共用電腦可以一併清除本機資料', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('兩個選項都清楚列出；「僅中斷雲端連結」只登出、不清本機資料', () => {
-    render(<SyncPanel />)
+    render(<SyncPanel showHelp />)
     fireEvent.click(screen.getByText('登出雲端帳號'))
     const dialog = screen.getByRole('dialog', { name: '登出 Google 帳號' })
     expect(within(dialog).getByText('登出並清除這台電腦上的所有本機資料')).toBeInTheDocument()
@@ -38,7 +38,7 @@ describe('登出確認：共用電腦可以一併清除本機資料', () => {
   it('「登出並清除」再確認一次才執行；還有未同步的修改時提醒會消失', async () => {
     useSyncStore.setState({ status: 'error' })
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
-    render(<SyncPanel />)
+    render(<SyncPanel showHelp />)
     fireEvent.click(screen.getByText('登出雲端帳號'))
     const clear = () => within(screen.getByRole('dialog')).getByText('登出並清除這台電腦上的所有本機資料')
     fireEvent.click(clear())
@@ -47,6 +47,34 @@ describe('登出確認：共用電腦可以一併清除本機資料', () => {
     await act(async () => fireEvent.click(clear()))
     expect(clearDevice).toHaveBeenCalledTimes(1)
     expect(disconnect).not.toHaveBeenCalled()
+  })
+})
+
+describe('側欄帳號卡片：立即同步，沒有登出按鈕', () => {
+  const push = vi.fn(async () => {})
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-TW')
+    push.mockClear()
+    useSyncStore.setState({ status: 'synced', token: 'tok', profile: { name: 'QQ' }, lastSyncedAt: new Date('2026-12-04T15:25:00').getTime(), push })
+  })
+
+  it('側欄不放登出；同步狀態可以點擊立即同步，同步中顯示轉圈並停用', () => {
+    const { rerender } = render(<SyncPanel />)
+    expect(screen.queryByText('登出雲端帳號')).toBeNull()
+    const btn = screen.getByRole('button', { name: /已同步.*15:25.*立即同步/ })
+    fireEvent.click(btn)
+    expect(push).toHaveBeenCalledTimes(1)
+    act(() => useSyncStore.setState({ status: 'syncing' }))
+    rerender(<SyncPanel />)
+    const busy = document.querySelector('[data-sync-now]')!
+    expect(busy).toBeDisabled()
+    expect(busy.querySelector('svg')).toHaveClass('animate-spin')
+  })
+
+  it('設定頁帳號區保留登出', () => {
+    render(<SyncPanel showHelp />)
+    expect(screen.getByText('登出雲端帳號')).toBeInTheDocument()
+    expect(document.querySelector('[data-sync-now]')).toBeNull()
   })
 })
 

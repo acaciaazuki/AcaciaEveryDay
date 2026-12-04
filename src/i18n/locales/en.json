@@ -87,7 +87,10 @@
     "subsSoon": {
       "title": "Upcoming subscription renewals",
       "manage": "Manage →"
-    }
+    },
+    "statFreeHint": "{{h}} h of free time — tap to adjust your rhythm and work hours",
+    "allDay": "All-day events",
+    "workBand": "Work hours"
   },
   "calendar": {
     "title": "Calendar",
@@ -694,7 +697,9 @@
       "merge": "Merge this device’s current data into the new account",
       "mergeHint": "If you used the app offline before, or want to move your data to this account.",
       "cancel": "Cancel sign-in"
-    }
+    },
+    "syncNow": "Sync now",
+    "syncNowHint": "Click to sync with the cloud now"
   },
   "colors": {
     "text": {
@@ -1400,7 +1405,13 @@
     "overnight": "bedtime is after midnight",
     "reset": "Reset to default ({{range}})",
     "required": "Enter both wake and bedtime",
-    "same": "Wake and bedtime can't be the same"
+    "same": "Wake and bedtime can't be the same",
+    "workTitle": "Weekday work hours",
+    "workToggle": "I have fixed work or busy hours Monday to Friday",
+    "workStart": "Start",
+    "workEnd": "End",
+    "workHelp": "When on, this time isn't counted as free time and shows as a light band on the timeline, not as a gap.",
+    "workInvalid": "Work hours must start before they end"
   },
   "errorScreen": {
     "title": "Something went wrong",

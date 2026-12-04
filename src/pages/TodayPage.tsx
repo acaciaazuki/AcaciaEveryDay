@@ -9,17 +9,16 @@ import { EventDialog, RhythmDialog } from '../components/LazyDialogs'
 import { HolidayCard } from '../components/HolidayAgenda'
 import { Toast } from '../components/Toast'
 import { TodayHero } from '../components/TodayHero'
-import { WeatherArt } from '../components/WeatherArt'
 import { ShoppingBadge, ShoppingCard, ShoppingDetailDialog } from '../components/ShoppingAgenda'
 import { addDays, dateRange, toLocalISO } from '../core/date'
 import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
-import { busyTimesOnDay, dayRhythm, greetingKey, hours, rhythmTimes } from '../core/today'
+import { busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, rhythmTimes, workHoursOn } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isLow } from '../core/inventory'
-import { formatTime } from '../core/time'
+import { formatTime, formatTimeRange } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useShoppingByDate } from '../hooks/useShoppingAgenda'
 import { useHolidaysByDate } from '../hooks/useHolidays'
@@ -32,6 +31,23 @@ import { useThemedColors } from '../theme/useThemedColors'
 type View = 'day' | 'week' | 'two'
 /** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往稍後辦） */
 type TimelineItem = AgendaItem | { kind: 'task'; id: string; start: string; entry: ScheduledTask }
+/** 單日時間軸的一列：再加上平日固定上班時段（淡色區段） */
+type FlowItem = TimelineItem | { kind: 'work'; id: 'work'; start: string; end: string }
+/** 整天行程（沒有時間，或跨日行程中間的日子）：不放進時間軸，改成標題下方的小膠囊 */
+const isAllDayItem = (it: TimelineItem) => it.kind === 'event' && !it.span.start && !it.span.end
+/** 15 分鐘以內（或只有開始時間）的同日行程：畫成單行的小節點，跟一般卡片區分 */
+const isShortItem = (it: TimelineItem) =>
+  it.kind === 'event' && it.span.pos === 'single' && !!it.span.start && (!it.span.end || diffMin(it.span.start, it.span.end) <= 15)
+/** 把上班區段插進時間軸：排在同一時間開始的項目前面；跨日行程（排在最前面、沒有開始時間）維持在最上方 */
+function withWorkBand(rest: FlowItem[], work: { start: string; end: string } | null): FlowItem[] {
+  if (!work) return rest
+  const at = rest.findIndex((it) => it.start && it.start >= work.start)
+  const band: FlowItem = { kind: 'work', id: 'work', start: work.start, end: work.end }
+  return at < 0 ? [...rest, band] : [...rest.slice(0, at), band, ...rest.slice(at)]
+}
+/** 時間軸的垂直連接線位置（第二欄中央） */
+const LINE_X = 'left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)]'
+const ROW = 'relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] gap-x-3'
 const VIEW_DAYS: Record<View, number> = { day: 1, week: 7, two: 14 }
 const VIEWS: View[] = ['day', 'week', 'two']
 // 相對今天的天數 → 翻譯 key（昨天、明天、後天、大後天）
@@ -88,8 +104,10 @@ export function TodayPage() {
   const days = useMemo(() => dateRange(viewISO, span), [viewISO, span])
   // 一次建好當期所有日期（1／7／14 天）的行程與購物索引，避免統計與時間軸重複掃描全部行程
   const agendaByDate = useMemo(() => indexAgendaByDays(allEvents, shopByDate, days), [allEvents, shopByDate, days])
-  // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）計算
-  // 跨日（含跨午夜）的行程只算這一天那一段；待辦跟行程重疊的時段只算一次（dayRhythm 會合併重疊），不會重複扣除
+  // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）與平日固定上班時段計算
+  // 自由時間＝起床到就寢 − 行程 − 上班時段；跨日（含跨午夜）的行程只算這一天那一段，
+  // 行程、待辦、上班時段彼此重疊的部分只算一次（dayRhythm 會合併重疊），不會重複扣除
+  const workSetting = settings.workHours
   const { timelineByDate, rangeCount, rhythm, freeMinutes } = useMemo(() => {
     const tlMap = new Map<string, TimelineItem[]>()
     let count = 0
@@ -100,7 +118,8 @@ export function TodayPage() {
       // 「個行程」只算真正的行程；購物記帳只是順便顯示在時間軸上，不算進行程數
       for (const item of dayAgenda) if (item.kind === 'event') count++
       const dayTasks = scheduledTasksOn(tasks, d)
-      const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end }))]
+      const work = workHoursOn({ workHours: workSetting }, d)
+      const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end })), ...(work ? [work] : [])]
       const r = dayRhythm(busy, wake, sleep)
       free += r.freeMinutes
       if (d === viewISO) viewRhythm = r
@@ -120,17 +139,20 @@ export function TodayPage() {
       }
     }
     return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free }
-  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO])
+  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO, workSetting])
 
   const timeline = (d: string): TimelineItem[] => timelineByDate.get(d) ?? []
   const items = timeline(viewISO)
+  // 單日檢視：整天行程拿出來做成膠囊；其餘依時間排，平日再插入固定上班時段
+  const work = workHoursOn({ workHours: workSetting }, viewISO)
+  const allDayItems = items.filter(isAllDayItem)
+  const flow = withWorkBand(items.filter((it) => !isAllDayItem(it)), work)
   const openTasks = useMemo(() => tasks.filter((x) => !x.done), [tasks])
   const lng = i18n.resolvedLanguage
-  const { dateLabel, shortDate, weekdayDateLabel } = useMemo(() => {
+  const { dateLabel, weekdayDateLabel } = useMemo(() => {
     const d = new Date(`${viewISO}T00:00`)
     return {
       dateLabel: new Intl.DateTimeFormat(lng, { dateStyle: 'full' }).format(d),
-      shortDate: new Intl.DateTimeFormat(lng, { month: 'long', day: 'numeric' }).format(d),
       weekdayDateLabel: new Intl.DateTimeFormat(lng, { month: 'long', day: 'numeric', weekday: 'long' }).format(d),
     }
   }, [lng, viewISO])
@@ -156,8 +178,20 @@ export function TodayPage() {
         stats={[
           { value: rangeCount, label: t('today.statEvents') },
           { value: openTasks.length, label: t('today.statTasks') },
-          { value: `${hours(freeMinutes)}h`, label: t('today.statFree') },
+          { value: `${hours(freeMinutes)}h`, label: t('today.statFree'), onClick: () => setEditingRhythm(true), hint: t('today.statFreeHint', { h: hours(freeMinutes) }) },
         ]}
+        rhythm={
+          view === 'day'
+            ? {
+                range: `${formatTime(wake)} – ${formatTime(sleep)}`,
+                busyMinutes: rhythm.busyMinutes,
+                totalMinutes: rhythm.totalMinutes,
+                busyText: t('today.busy', { h: hours(rhythm.busyMinutes) }),
+                freeText: t('today.free', { h: hours(rhythm.freeMinutes) }),
+                onEdit: () => setEditingRhythm(true),
+              }
+            : undefined
+        }
         // 只在手機顯示（681px 以上改用側邊欄）；行事曆從底部導覽列進入，不另放「查看月曆」
         actions={
           <Button
@@ -176,13 +210,13 @@ export function TodayPage() {
       />
 
       {/*
-        三張卡片的排法：
-        - 手機與中屏：時間軸 → 今天的節奏 → 順手完成，先看當下的行程，節奏與待辦在下方輔助
-        - 1001–1279px：時間軸在上方橫跨整列，節奏、順手完成在下方並排
-        - 1280px 以上：時間軸在左（約 70%），節奏與順手完成疊在右欄（340px）
+        卡片的排法（作息已經整合進上方橫幅）：
+        - 手機與中屏：時間軸 → 順手完成 → 即將扣款的訂閱
+        - 1001–1279px：時間軸在上方橫跨整列，順手完成與訂閱在下方並排
+        - 1280px 以上：時間軸在左（約 70%），順手完成與訂閱疊在右欄（340px）
       */}
-      <div className="grid gap-6 min-[1001px]:grid-cols-2 min-[1280px]:grid-cols-[minmax(0,1fr)_340px] min-[1280px]:grid-rows-[auto_1fr] min-[1280px]:gap-7">
-        <section className={`${card} min-[1001px]:col-[1/-1] min-[1280px]:col-[1] min-[1280px]:row-[1/3] min-[1280px]:self-start`}>
+      <div className="grid gap-6 min-[1280px]:grid-cols-[minmax(0,1fr)_340px] min-[1280px]:gap-7">
+        <section className={`${card} min-[1280px]:col-[1] min-[1280px]:row-[1] min-[1280px]:self-start`}>
           <div className="mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             <h2 className={cardTitle}>{offset === 0 && view === 'day' ? t('today.timeline') : t('today.timelineOther')}</h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
@@ -239,65 +273,139 @@ export function TodayPage() {
               {offset === 0 ? t('today.timelineEmpty') : t('today.timelineEmptyOther')}
             </button>
           ) : (
-            <ol className="grid gap-4">
-              {items.map((it, i) => {
-                const next = items.at(i + 1)
-                if (it.kind === 'task')
-                  return (
-                    <li key={it.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
-                      <TimelineTime hhmm={it.start} />
-                      <span aria-hidden className="relative z-10 grid size-[calc(36px*var(--fs))] place-items-center rounded-full bg-[color:var(--hc-bg-eef6f0)] text-sage-dark ring-4 ring-paper">
-                        <Icon name="tasks" className="size-[1.4em]" />
-                      </span>
-                      {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
-                      <TimelineTaskCard entry={it.entry} onToggle={handleToggleTimelineTask} />
-                    </li>
-                  )
-                if (it.kind === 'shopping')
-                  return (
-                    <li key={it.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
-                      <TimelineTime hhmm={it.start} />
-                      <ShoppingBadge className="relative z-10 ring-4 ring-paper" />
-                      {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
-                      <ShoppingCard entry={it.entry} onOpen={setViewingShop} />
-                    </li>
-                  )
-                const e = it.event
-                // 跨日行程用這一天那一段的結束時間（第一天到午夜，不算空檔）
-                const endHere = it.span.end
-                const gap = next && endHere && next.start > endHere ? diffMin(endHere, next.start) : 0
-                return (
-                  <li key={e.id} className="relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] items-start gap-x-3">
-                    <TimelineTime hhmm={it.span.start} />
-                    <EventIconBadge event={e} className="relative z-10 ring-4 ring-paper" />
-                    {/* 垂直時間軸線：從這顆徽章連到下一顆 */}
-                    {next && <span aria-hidden className="absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)] w-0.5 bg-[color:var(--hc-bg-e1eae5)]" />}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingOccurrence(viewISO)
-                        setEditing(e)
-                      }}
-                      className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
-                      style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
-                    >
-                      <h3 className="text-[length:calc(15px*var(--fs))] font-bold" style={{ color: tc.card(e.bgColor || '#f1f5f1', e.titleColor).text || 'var(--color-ink)' }}>
-                        {e.title}
-                      </h3>
-                      <small className="mt-1.5 block text-[length:calc(12.5px*var(--fs))] text-muted tabular-nums">
-                        {range(e)} {shownNote(e.note) && `· ${e.note}`}
-                      </small>
-                    </button>
-                    {gap >= 30 && (
-                      <p className="col-start-3 flex items-center gap-1.5 py-1.5 pl-1 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-939b96)]">
-                        <Icon name="cloud" className="size-[1.8em]" />
-                        {t('today.gap')} · {hours(gap)}h
-                      </p>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
+            <>
+              {allDayItems.length > 0 && (
+                <ul aria-label={t('today.allDay')} data-today-allday className="mb-5 flex flex-wrap gap-2">
+                  {allDayItems.map((it) => {
+                    if (it.kind !== 'event') return null
+                    const e = it.event
+                    const c = tc.card(e.bgColor || '#f1f5f1', e.titleColor)
+                    return (
+                      <li key={e.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingOccurrence(viewISO)
+                            setEditing(e)
+                          }}
+                          className="inline-flex max-w-full items-center gap-2 rounded-full border border-line/70 px-3.5 py-1.5 text-left text-[length:calc(13px*var(--fs))] font-semibold transition hover:-translate-y-px"
+                          style={{ background: c.bg, color: c.text || 'var(--color-ink)' }}
+                        >
+                          <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: tc.fg(e.titleColor || '#93b8a4') }} />
+                          <span className="truncate">{e.title}</span>
+                          <small className="shrink-0 text-[length:calc(11px*var(--fs))] font-normal text-muted">{t('calendar.shopping.allDay')}</small>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {flow.length > 0 && (
+                <ol className="grid gap-4">
+                  {flow.map((it, i) => {
+                    const next = flow.at(i + 1)
+                    const line = next && <span aria-hidden className={`absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${LINE_X}`} />
+                    // 跟下一項之間真正空出來的時間（扣掉上班時段，上班時間不算「留給自己的空檔」）
+                    const gapAfter = (endHere: string) => {
+                      const gap = next && endHere && next.start > endHere ? freeGap(endHere, next.start, work) : 0
+                      return (
+                        gap >= 30 && (
+                          <p className="col-start-3 flex items-center gap-1.5 py-1.5 pl-1 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-939b96)]">
+                            <Icon name="cloud" className="size-[1.8em]" />
+                            {t('today.gap')} · {hours(gap)}h
+                          </p>
+                        )
+                      )
+                    }
+                    if (it.kind === 'work')
+                      return (
+                        <li key="work" data-today-work className={`${ROW} items-start`}>
+                          <TimelineTime hhmm={it.start} />
+                          <span aria-hidden className="relative z-10 grid size-[calc(36px*var(--fs))] place-items-center rounded-full bg-[color:var(--hc-bg-f1efe9)] text-[color:var(--hc-text-939b96)] ring-4 ring-paper">
+                            <Icon name="work" className="size-[1.3em]" />
+                          </span>
+                          {line}
+                          <button
+                            type="button"
+                            onClick={() => setEditingRhythm(true)}
+                            title={t('rhythm.workTitle')}
+                            className="flex flex-wrap items-baseline gap-x-2 rounded-xl border border-dashed border-[color:var(--hc-line-d9d5ca)] bg-[color:var(--hc-bg-f1efe9)]/55 px-4 py-2.5 text-left text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-939b96)] hover:bg-[color:var(--hc-bg-f1efe9)]"
+                          >
+                            <b className="font-semibold text-[color:var(--hc-text-66726c)]">{t('today.workBand')}</b>
+                            <span className="tabular-nums">{formatTimeRange(it.start, it.end)}</span>
+                          </button>
+                          {gapAfter(it.end)}
+                        </li>
+                      )
+                    if (it.kind === 'task')
+                      return (
+                        <li key={it.id} className={`${ROW} items-start`}>
+                          <TimelineTime hhmm={it.start} />
+                          <span aria-hidden className="relative z-10 grid size-[calc(36px*var(--fs))] place-items-center rounded-full bg-[color:var(--hc-bg-eef6f0)] text-sage-dark ring-4 ring-paper">
+                            <Icon name="tasks" className="size-[1.4em]" />
+                          </span>
+                          {line}
+                          <TimelineTaskCard entry={it.entry} onToggle={handleToggleTimelineTask} />
+                        </li>
+                      )
+                    if (it.kind === 'shopping')
+                      return (
+                        <li key={it.id} className={`${ROW} items-start`}>
+                          <TimelineTime hhmm={it.start} />
+                          <ShoppingBadge className="relative z-10 ring-4 ring-paper" />
+                          {line}
+                          <ShoppingCard entry={it.entry} onOpen={setViewingShop} />
+                        </li>
+                      )
+                    const e = it.event
+                    const open = () => {
+                      setEditingOccurrence(viewISO)
+                      setEditing(e)
+                    }
+                    // 跨日行程用這一天那一段的結束時間（第一天到午夜，不算空檔）
+                    const endHere = it.span.end
+                    if (isShortItem(it))
+                      return (
+                        <li key={e.id} data-today-milestone className={`${ROW} items-center`}>
+                          <TimelineTime hhmm={it.span.start} compact />
+                          {/* 小節點：一顆實心圓點，連接線從上方穿過 */}
+                          <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${next ? '-bottom-2' : 'bottom-1/2'} ${LINE_X}`} />
+                          <span aria-hidden className="relative z-10 mx-auto size-[calc(12px*var(--fs))] rounded-full ring-4 ring-paper" style={{ background: tc.fg(e.titleColor || '#93b8a4') }} />
+                          <button type="button" onClick={open} className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-lg px-2 py-1 text-left hover:bg-oat">
+                            <span className="text-[length:calc(14px*var(--fs))] font-semibold">{e.title}</span>
+                            <small className="text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
+                              {range(e)} {shownNote(e.note) && `· ${e.note}`}
+                            </small>
+                          </button>
+                          {gapAfter(endHere || it.span.start)}
+                        </li>
+                      )
+                    return (
+                      <li key={e.id} className={`${ROW} items-start`}>
+                        <TimelineTime hhmm={it.span.start} />
+                        <EventIconBadge event={e} className="relative z-10 ring-4 ring-paper" />
+                        {/* 垂直時間軸線：從這顆徽章連到下一顆 */}
+                        {line}
+                        <button
+                          type="button"
+                          onClick={open}
+                          className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
+                          style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
+                        >
+                          <h3 className="text-[length:calc(15px*var(--fs))] font-bold" style={{ color: tc.card(e.bgColor || '#f1f5f1', e.titleColor).text || 'var(--color-ink)' }}>
+                            {e.title}
+                          </h3>
+                          <small className="mt-1.5 block text-[length:calc(12.5px*var(--fs))] text-muted tabular-nums">
+                            {range(e)} {shownNote(e.note) && `· ${e.note}`}
+                          </small>
+                        </button>
+                        {gapAfter(endHere)}
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
+            </>
           )}
           {(view !== 'day' || items.length > 0) && (
             <button
@@ -313,46 +421,7 @@ export function TodayPage() {
           )}
         </section>
 
-        <section className={`${card} min-[1280px]:col-[2] min-[1280px]:row-[1]`}>
-          <div className="mb-5 flex items-center justify-between gap-2">
-            <h2 className={cardTitle}>{offset === 0 ? t('today.rhythm') : t('today.rhythmOn', { date: shortDate })}</h2>
-            <button type="button" onClick={() => setEditingRhythm(true)} aria-label={t('rhythm.edit')} className={linkBtn}>
-              {t('rhythm.editShort')}
-            </button>
-          </div>
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <strong className="text-[length:calc(20px*var(--fs))] font-semibold tracking-wide tabular-nums">
-                {formatTime(wake)} <span className="font-normal text-[color:var(--hc-text-a8b1ac)]">–</span> {formatTime(sleep)}
-              </strong>
-              <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted">{t('today.rhythmRange')}</small>
-            </div>
-            <WeatherArt variant="night" cloud={false} className="w-[calc(52px*var(--fs))] shrink-0" />
-          </div>
-          <div
-            role="meter"
-            aria-label={t('today.busy', { h: hours(rhythm.busyMinutes) })}
-            aria-valuemin={0}
-            aria-valuemax={rhythm.totalMinutes}
-            aria-valuenow={rhythm.busyMinutes}
-            className="mb-4 h-2.5 overflow-hidden rounded-full bg-[color:var(--hc-bg-ebe8e0)]"
-          >
-            <div className="h-full rounded-full bg-sage transition-[width] duration-500" style={{ width: `${(rhythm.busyMinutes / rhythm.totalMinutes) * 100}%` }} />
-          </div>
-          {/* 圖例：深綠＝已安排、淺色＝空檔 */}
-          <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-66726c)]">
-            <span className="inline-flex items-center gap-2">
-              <i aria-hidden className="size-2.5 rounded-full bg-sage" />
-              {t('today.busy', { h: hours(rhythm.busyMinutes) })}
-            </span>
-            <span className="inline-flex items-center gap-2 font-semibold text-sage-dark">
-              <i aria-hidden className="size-2.5 rounded-full bg-[color:var(--hc-bg-ebe8e0)] ring-1 ring-[color:var(--hc-line-d9d5ca)]" />
-              {t('today.free', { h: hours(rhythm.freeMinutes) })}
-            </span>
-          </div>
-        </section>
-
-        <div className="grid content-start gap-6 min-[1280px]:col-[2] min-[1280px]:row-[2] min-[1280px]:gap-7">
+        <div className="grid content-start gap-6 min-[1001px]:grid-cols-2 min-[1001px]:items-start min-[1280px]:col-[2] min-[1280px]:row-[1] min-[1280px]:grid-cols-1 min-[1280px]:gap-7">
           <QuickTasks />
           <UpcomingSubscriptionsCard todayISO={todayISO} lng={lng} onToast={setToast} />
         </div>
@@ -379,12 +448,12 @@ export function TodayPage() {
 }
 
 /** 時間軸左側的時間（24 小時制） */
-function TimelineTime({ hhmm }: { hhmm: string }) {
+function TimelineTime({ hhmm, compact = false }: { hhmm: string; compact?: boolean }) {
   const { t } = useTranslation()
   // 沒有時間的購物記帳當作整天
   if (!hhmm) return <span className="pt-1.5 text-xs leading-tight font-bold text-muted">{t('calendar.shopping.allDay')}</span>
   return (
-    <time dateTime={hhmm} className="pt-2 text-[length:calc(13px*var(--fs))] leading-tight font-semibold text-[color:var(--hc-text-6f7a74)] tabular-nums">
+    <time dateTime={hhmm} className={`${compact ? '' : 'pt-2'} text-[length:calc(13px*var(--fs))] leading-tight font-semibold text-[color:var(--hc-text-6f7a74)] tabular-nums`}>
       {formatTime(hhmm)}
     </time>
   )
