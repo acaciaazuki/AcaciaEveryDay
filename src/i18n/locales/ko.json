@@ -379,7 +379,8 @@
       "note": "메모",
       "notePlaceholder": "선택",
       "pastPeriodHint": "이번 기간보다 이전 날짜이므로 저장 시 아래 연간 가계부의 「{{start}} – {{end}}」 기간으로 자동 분류되며 언제든 눌러서 수정할 수 있어요.",
-      "archivedToPastToast": "지난 가계부({{start}} – {{end}})에 저장되어 아래에 펼쳤어요"
+      "archivedToPastToast": "지난 가계부({{start}} – {{end}})에 저장되어 아래에 펼쳤어요",
+      "more": "더 많은 옵션(수량·단가, 매장, 메모, 색상)"
     },
     "promptAmountToast": "「{{title}}」 구매 완료 — 실제 지출 금액도 입력할까요?",
     "promptAmountAction": "금액 입력",

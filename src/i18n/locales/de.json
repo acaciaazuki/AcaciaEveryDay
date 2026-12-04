@@ -379,7 +379,8 @@
       "note": "Notiz",
       "notePlaceholder": "Optional",
       "pastPeriodHint": "Dieses Datum liegt vor dem aktuellen Zeitraum – beim Speichern wird es automatisch unter „{{start}} – {{end}}“ im Jahres-Haushaltsbuch unten eingeordnet und bleibt dort anklickbar bearbeitbar.",
-      "archivedToPastToast": "Im Archiv ({{start}} – {{end}}) gespeichert und unten aufgeklappt"
+      "archivedToPastToast": "Im Archiv ({{start}} – {{end}}) gespeichert und unten aufgeklappt",
+      "more": "Weitere Optionen (Menge, Geschäft, Notiz, Farben)"
     },
     "promptAmountToast": "„{{title}}“ abgehakt – möchtest du gleich den Betrag eintragen?",
     "promptAmountAction": "Betrag eingeben",

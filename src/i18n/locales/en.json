@@ -379,7 +379,8 @@
       "note": "Note",
       "notePlaceholder": "Optional",
       "pastPeriodHint": "This date is earlier than the current period — saving will automatically file it into “{{start}} – {{end}}” in the Yearly Ledger below, where you can tap it anytime to edit.",
-      "archivedToPastToast": "Filed into past ledger ({{start}} – {{end}}) and expanded below"
+      "archivedToPastToast": "Filed into past ledger ({{start}} – {{end}}) and expanded below",
+      "more": "More options (quantity, store, note, colors)"
     },
     "promptAmountToast": "Marked “{{title}}” bought — want to enter the amount spent?",
     "promptAmountAction": "Enter amount",

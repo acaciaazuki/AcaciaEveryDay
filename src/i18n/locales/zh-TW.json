@@ -379,7 +379,8 @@
       "note": "備註",
       "notePlaceholder": "選填",
       "pastPeriodHint": "此日期早於本期，儲存後會自動歸入下方年度記帳本的「{{start}} – {{end}}」週期，可直接點擊修改。",
-      "archivedToPastToast": "已歸入歷史帳本（{{start}} – {{end}}），已在下方為你展開"
+      "archivedToPastToast": "已歸入歷史帳本（{{start}} – {{end}}），已在下方為你展開",
+      "more": "更多選項（數量單價、商店、備註、顏色）"
     },
     "promptAmountToast": "已買完「{{title}}」— 要順手記下實際花費金額嗎？",
     "promptAmountAction": "填寫金額",

@@ -379,7 +379,8 @@
       "note": "Note",
       "notePlaceholder": "Facultatif",
       "pastPeriodHint": "Cette date précède la période actuelle : elle sera classée automatiquement dans « {{start}} – {{end}} » du livre annuel ci-dessous, où vous pourrez la modifier en un clic.",
-      "archivedToPastToast": "Classé dans l’archive ({{start}} – {{end}}) et déplié ci-dessous"
+      "archivedToPastToast": "Classé dans l’archive ({{start}} – {{end}}) et déplié ci-dessous",
+      "more": "Plus d’options (quantité, magasin, note, couleurs)"
     },
     "promptAmountToast": "« {{title}} » coché — souhaitez-vous saisir le montant payé ?",
     "promptAmountAction": "Saisir le montant",

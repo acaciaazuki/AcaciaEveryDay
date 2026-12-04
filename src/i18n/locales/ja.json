@@ -379,7 +379,8 @@
       "note": "メモ",
       "notePlaceholder": "任意",
       "pastPeriodHint": "今期より前の日付のため、保存すると下の年間家計簿「{{start}} – {{end}}」に自動で分類されます（タップしていつでも編集可能）。",
-      "archivedToPastToast": "過去の家計簿（{{start}} – {{end}}）に記録し、下に展開しました"
+      "archivedToPastToast": "過去の家計簿（{{start}} – {{end}}）に記録し、下に展開しました",
+      "more": "その他のオプション（数量・単価、店舗、メモ、色）"
     },
     "promptAmountToast": "「{{title}}」を購入済みにしました — 実際の金額も記録しますか？",
     "promptAmountAction": "金額を入力",
