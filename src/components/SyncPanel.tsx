@@ -47,7 +47,7 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
     error: t('sync.error'),
     needsPermission: t('sync.needsPermission'),
     accountChoice: t('sync.accountChoice'),
-    standby: lastSyncedAt ? t('sync.synced', { time: new Intl.DateTimeFormat(i18n.resolvedLanguage, TIME_24).format(lastSyncedAt) }) : t('sync.standby'),
+    standby: t('sync.standby'),
     resume: t('sync.resume'),
   }[status]
 

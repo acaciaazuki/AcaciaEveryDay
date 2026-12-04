@@ -315,7 +315,9 @@
       "native": "Enregistré sur cet appareil uniquement",
       "hint": "Emplacement actuel de vos données. Touchez pour gérer la synchronisation et les sauvegardes JSON dans les réglages",
       "offlinePending": "Modifications hors ligne (fusion automatique à la reconnexion)",
-      "offline": "Hors ligne · vos données sont sur cet appareil"
+      "offline": "Hors ligne · vos données sont sur cet appareil",
+      "stale": "Données plus récentes possibles · Toucher pour actualiser",
+      "staleHint": "Votre connexion a expiré : les données affichées sont celles de cet appareil. Touchez pour synchroniser les modifications de vos autres appareils. Les autorisations ne vous seront pas redemandées"
     },
     "overdue": {
       "title": "☁️ {{count}} choses des derniers jours ne sont pas encore faites. Comment les organiser ?",
@@ -690,7 +692,7 @@
     "resumeAction": "Reprendre la synchro",
     "keepSignedIn": "Connexion conservée",
     "keepSignedInHint": "Cet appareil se souvient de votre connexion : après avoir rouvert le site, un seul geste relance la synchronisation. Se déconnecter désactive cette option.",
-    "standby": "Connexion conservée",
+    "standby": "Connexion conservée · Le cloud a peut-être des données plus récentes",
     "resumePrompt": "Vos modifications sont enregistrées sur cet appareil. Les synchroniser dans le cloud ?",
     "resumeLater": "Plus tard",
     "cloudManage": {

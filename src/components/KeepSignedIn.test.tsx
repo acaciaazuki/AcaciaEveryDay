@@ -5,6 +5,7 @@ import { setNativeForTests } from '../adapters/kv'
 import i18n from '../i18n'
 import { useSyncStore } from '../store/useSyncStore'
 import { ResumeSyncPrompt } from './ResumeSyncPrompt'
+import { StorageBadge } from './StorageBadge'
 import { SyncPanel } from './SyncPanel'
 
 const preloadGis = vi.fn()
@@ -79,5 +80,17 @@ describe('保持登入的畫面', () => {
     useSyncStore.setState({ status: 'signedOut', token: null, profile: null })
     render(<SyncPanel showHelp />)
     expect(document.querySelector('[data-keep-signed-in]')).toBeNull()
+  })
+
+  it('待命中（登入已到期）：儲存徽章淡淡提示雲端可能有新資料，點一下才同步，不跳視窗', () => {
+    const resume = vi.fn(async () => {})
+    useSyncStore.setState({ status: 'standby', token: null, askResume: false, resume })
+    render(<StorageBadge />)
+    const badge = document.querySelector('[data-storage-badge="stale"]')!
+    expect(badge).toHaveTextContent('雲端可能有新資料・點一下更新')
+    expect(document.querySelector('[data-resume-prompt]')).toBeNull()
+    expect(resume).not.toHaveBeenCalled()
+    fireEvent.click(badge)
+    expect(resume).toHaveBeenCalled()
   })
 })

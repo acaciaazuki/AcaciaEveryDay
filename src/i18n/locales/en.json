@@ -315,7 +315,9 @@
       "native": "Saved on this device only",
       "hint": "Where your data is saved right now. Tap to manage cloud sync and JSON backups in Settings",
       "offlinePending": "Editing offline (merges automatically when back online)",
-      "offline": "Offline · your data is on this device"
+      "offline": "Offline · your data is on this device",
+      "stale": "Cloud may have newer data · Tap to update",
+      "staleHint": "Your sign-in has expired, so this shows the data on this device. Tap to sync changes from your other devices. You won’t be asked for permissions again"
     },
     "overdue": {
       "title": "☁️ {{count}} things from the past few days are still open. How would you like to handle them?",
@@ -690,7 +692,7 @@
     "resumeAction": "Resume sync",
     "keepSignedIn": "Signed in",
     "keepSignedInHint": "This device remembers that you signed in, so after reopening the site one tap resumes syncing. Signing out turns this off.",
-    "standby": "Staying signed in",
+    "standby": "Staying signed in · The cloud may have newer data",
     "resumePrompt": "Your changes are saved on this device. Sync them to the cloud?",
     "resumeLater": "Later",
     "cloudManage": {

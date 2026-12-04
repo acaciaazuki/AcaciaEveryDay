@@ -6,7 +6,7 @@ import { useOnline } from '../hooks/useOnline'
 import { useSyncStore, type SyncStatus } from '../store/useSyncStore'
 
 /** 同步狀態 → 徽章文字（tasks.storage.*）：只分「本機」「雲端」「雲端暫停」三種，細節在設定頁看 */
-const KEY: Record<SyncStatus, 'local' | 'cloud' | 'paused'> = {
+const KEY: Record<SyncStatus, 'local' | 'cloud' | 'paused' | 'stale'> = {
   signedOut: 'local',
   connecting: 'cloud',
   syncing: 'cloud',
@@ -14,7 +14,8 @@ const KEY: Record<SyncStatus, 'local' | 'cloud' | 'paused'> = {
   error: 'paused',
   needsPermission: 'paused',
   accountChoice: 'paused',
-  standby: 'cloud',
+  // 保持登入待命中：資料可能不是最新，點一下就重新取得權杖並同步（不跳視窗打擾）
+  standby: 'stale',
   resume: 'paused',
 }
 
@@ -27,11 +28,27 @@ export function StorageBadge() {
   const status = useSyncStore((s) => s.status)
   const signedIn = useSyncStore((s) => s.token !== null)
   const pending = useSyncStore((s) => s.pending)
+  const resume = useSyncStore((s) => s.resume)
   const online = useOnline()
   // 已連結雲端但目前離線：有未上傳的修改時顯示「離線編輯中」，恢復連線後會自動先拉取雲端、合併再上傳
-  const kind = isNativeApp() ? 'native' : signedIn && !online ? (pending ? 'offlinePending' : 'offline') : KEY[status]
+  const kind = isNativeApp() ? 'native' : (signedIn || status === 'standby') && !online ? (pending ? 'offlinePending' : 'offline') : KEY[status]
   const cloud = kind === 'cloud'
   const offline = kind === 'offline' || kind === 'offlinePending'
+  if (kind === 'stale') {
+    // 保持登入待命中（登入已到期）：資料可能不是最新；點一下才開 Google 視窗並同步（必須由點擊開啟，才不會被擋）
+    return (
+      <button
+        type="button"
+        data-storage-badge={kind}
+        onClick={() => void resume()}
+        title={t('tasks.storage.staleHint')}
+        className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--hc-line-cfe3d8)] bg-[color:var(--hc-bg-eef6f0)] px-3 py-1.5 text-[length:calc(12px*var(--fs))] font-semibold whitespace-nowrap text-sage-dark transition-colors hover:bg-sage-light"
+      >
+        <Icon name="recurring" className="size-[1.3em]" />
+        {t('tasks.storage.stale')}
+      </button>
+    )
+  }
   return (
     <Link
       to="/settings"

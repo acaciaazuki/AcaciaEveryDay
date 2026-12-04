@@ -304,7 +304,7 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 - **權杖不放 localStorage：**權杖只在記憶體與該分頁的 `sessionStorage`；localStorage 只存 `acacia_keep_signed_in`＝`1`（「這台裝置有登入」的記號，不含權杖、帳號 ID、姓名或 Email）
 - **同步時機：**只在開啟 App（含桌面 App 從背景切回、距上次同步超過 10 分鐘）與有修改時同步；恢復連線時有待上傳的修改才同步。不設定時器、不在背景續期權杖
 - **用到時才換權杖：**同步前發現權杖剩不到 30 秒、或 Drive 回 401，才向其他分頁借同帳號、還有效的權杖；同一時間只跑一次
-- **借不到時分兩種：**沒有待上傳的修改就安靜待命（`standby`，側欄照樣顯示上次同步時間，點一下可立即同步）；有修改時改成 `resume` 並跳出一鍵「繼續同步」小提示（`src/components/ResumeSyncPrompt.tsx`），修改照樣先存在本機。按「繼續同步」以 `prompt: ''` 加 `login_hint`（帳號 sub，只在記憶體）重新取得權杖，已授權過的帳號只會閃一下 Google 視窗，不會再問權限；按「稍後」或關掉 Google 視窗，10 分鐘內再修改也不再跳出
+- **借不到時分兩種：**沒有待上傳的修改就安靜待命（`standby`，不跳視窗；稍後辦頁的儲存徽章與側欄淡淡顯示「雲端可能有新資料・點一下更新」，點一下才同步）；有修改時改成 `resume` 並跳出一鍵「繼續同步」小提示（`src/components/ResumeSyncPrompt.tsx`），修改照樣先存在本機。按「繼續同步」以 `prompt: ''` 加 `login_hint`（帳號 sub，只在記憶體）重新取得權杖，已授權過的帳號只會閃一下 Google 視窗，不會再問權限；按「稍後」或關掉 Google 視窗，10 分鐘內再修改也不再跳出
 - **重新打開瀏覽器：**看到記號就安靜待命，先載入 Google 登入程式，不會自己跳出 Google 視窗或提示
 - **登出：**清掉記號與權杖、向 Google 撤銷權杖，並廣播給其他分頁停止同步；取消換帳號、「刪除所有資料」也會清掉記號
 - **限制：**Google 端的登入狀態被登出、瀏覽器封鎖第三方 Cookie 或 Safari 的追蹤防護較嚴時，按「繼續同步」可能會出現選帳號或登入畫面；iOS App 目前不支援 Google 登入，不受影響

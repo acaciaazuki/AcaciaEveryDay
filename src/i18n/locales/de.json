@@ -315,7 +315,9 @@
       "native": "Nur auf diesem Gerät gespeichert",
       "hint": "Wo deine Daten gerade gespeichert sind. Tippen, um Cloud-Synchronisierung und JSON-Sicherungen in den Einstellungen zu verwalten",
       "offlinePending": "Offline bearbeitet (wird nach der Verbindung automatisch zusammengeführt)",
-      "offline": "Offline · deine Daten sind auf diesem Gerät"
+      "offline": "Offline · deine Daten sind auf diesem Gerät",
+      "stale": "Cloud hat evtl. neuere Daten · Tippen zum Aktualisieren",
+      "staleHint": "Deine Anmeldung ist abgelaufen, daher siehst du die Daten dieses Geräts. Tippe, um Änderungen deiner anderen Geräte zu synchronisieren. Berechtigungen werden nicht erneut abgefragt"
     },
     "overdue": {
       "title": "☁️ {{count}} Dinge der letzten Tage sind noch offen. Wie möchtest du sie einplanen?",
@@ -690,7 +692,7 @@
     "resumeAction": "Synchronisierung fortsetzen",
     "keepSignedIn": "Angemeldet bleiben",
     "keepSignedInHint": "Dieses Gerät merkt sich deine Anmeldung, sodass nach dem erneuten Öffnen ein Tippen genügt, um weiter zu synchronisieren. Beim Abmelden wird das beendet.",
-    "standby": "Angemeldet bleiben aktiv",
+    "standby": "Angemeldet bleiben aktiv · Die Cloud hat eventuell neuere Daten",
     "resumePrompt": "Deine Änderungen sind auf diesem Gerät gespeichert. In die Cloud synchronisieren?",
     "resumeLater": "Später",
     "cloudManage": {
