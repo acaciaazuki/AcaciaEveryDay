@@ -22,18 +22,35 @@ function toMin(hhmm: string) {
   return h * 60 + m
 }
 
+const fromMin = (m: number) => {
+  // 剛好到當天結束顯示 24:00（跟跨日行程的切段一致），超過才換算成隔天凌晨
+  if (m === 24 * 60) return '24:00'
+  const x = ((m % 1440) + 1440) % 1440
+  return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`
+}
+
 /**
  * 計算一天的節奏：作息區間內，行程實際佔用的分鐘數（重疊的行程只算一次）。
  * 舊版用「行程數 × 1.5 小時」估算，這裡改成依起訖時間計算。
  * 就寢時間早於或等於起床時間（例如 01:00）代表睡到隔天：區間延伸到隔天凌晨，
  * 但只計算這一天的行程（隔天凌晨的行程屬於隔天）。
+ * 有行程早於起床（例如 05:00 的行程、作息 06:00 起床）或晚於就寢時，區間延伸到行程的起訖，
+ * 不再把起床前、就寢後的行程切掉；start／end 是延伸後實際計算的區間，extended 表示有延伸。
  */
 export function dayRhythm(events: readonly Pick<CalendarEvent, 'start' | 'end'>[], wake = DEFAULT_WAKE, sleep = DEFAULT_SLEEP) {
-  const lo = toMin(wake)
-  const hi = lo + rhythmLength(wake, sleep)
-  const spans = events
+  const timed = events
     .filter((e) => e.start && e.end)
-    .map((e) => [Math.max(lo, toMin(e.start)), Math.min(hi, toMin(e.end))] as const)
+    .map((e) => [toMin(e.start), toMin(e.end)] as const)
+    // 結束早於或等於開始的資料不算（跨午夜的行程由 busyTimesOnDay 先切成當天那一段）
+    .filter(([a, b]) => b > a)
+  const wakeMin = toMin(wake)
+  const sleepMin = wakeMin + rhythmLength(wake, sleep)
+  // 行程最晚只到當天 24:00；就寢在隔天凌晨時區間本來就超過 24:00
+  const hi = Math.max(sleepMin, ...timed.map(([, b]) => b))
+  // 往前延伸到最早的行程，但整段不超過 24 小時（就寢在隔天凌晨時，當天凌晨那段屬於前一晚）
+  const lo = Math.max(Math.min(wakeMin, ...timed.map(([a]) => a)), hi - 24 * 60)
+  const spans = timed
+    .map(([a, b]) => [Math.max(lo, a), Math.min(hi, b)] as const)
     .filter(([a, b]) => b > a)
     .sort((x, y) => x[0] - y[0])
 
@@ -50,7 +67,14 @@ export function dayRhythm(events: readonly Pick<CalendarEvent, 'start' | 'end'>[
   busy += curB - curA
 
   const total = hi - lo
-  return { busyMinutes: busy, freeMinutes: Math.max(total - busy, 0), totalMinutes: total }
+  return {
+    busyMinutes: busy,
+    freeMinutes: Math.max(total - busy, 0),
+    totalMinutes: total,
+    start: fromMin(lo),
+    end: fromMin(hi),
+    extended: lo !== wakeMin || hi !== sleepMin,
+  }
 }
 
 export type GreetingKey = 'morning' | 'afternoon' | 'evening' | 'night'

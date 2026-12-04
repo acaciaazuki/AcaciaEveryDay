@@ -96,10 +96,17 @@ describe('庫存與提醒頁', () => {
 
   it('分頁篩選與搜尋', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^需補貨/ }))
+    // 統計卡就是篩選：點「庫存不足」只看待補貨，卡片亮起；再點一次回到全部
+    const low = screen.getByRole('button', { name: /^庫存不足/ })
+    fireEvent.click(low)
+    expect(low).toHaveAttribute('aria-pressed', 'true')
     expect(within(list()).queryByText('牙刷')).toBeNull()
     expect(within(list()).getByText('洗碗海綿')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^全部/ }))
+    fireEvent.click(low)
+    expect(low).toHaveAttribute('aria-pressed', 'false')
+    expect(within(list()).getByText('牙刷')).toBeInTheDocument()
+    // 不再有重複的狀態膠囊列
+    expect(screen.queryByRole('group', { name: '篩選用品' })).toBeNull()
     fireEvent.change(screen.getByLabelText('搜尋用品'), { target: { value: '廚房' } })
     expect(within(list()).getAllByRole('listitem').filter((li) => li.parentElement === list())).toHaveLength(1)
     expect(within(list()).getByText('洗碗海綿')).toBeInTheDocument()

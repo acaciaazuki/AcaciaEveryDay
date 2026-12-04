@@ -20,7 +20,7 @@ import { TodayPage } from './TodayPage'
 const PAGE_ACTION = ['px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whitespace-nowrap']
 
 const PAGES: [string, ComponentType, string[]][] = [
-  ['行事曆', CalendarPage, ['＋ 新增事件', '國定假日', '批次新增']],
+  ['行事曆', CalendarPage, ['＋ 新增事件', '批次']],
   ['今天', TodayPage, ['＋ 新增安排']],
   ['最愛地點', PlacesPage, ['＋ 新增地點']],
   ['稍後辦', TasksPage, ['＋ 新增待辦']],
