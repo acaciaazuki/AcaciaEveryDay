@@ -22,6 +22,7 @@ import { Button } from '../components/Button'
 import { EventDialog } from '../components/LazyDialogs'
 import { GlobalToast } from '../components/GlobalToast'
 import { AccountSwitchDialog } from '../components/AccountSwitchDialog'
+import { ResumeSyncPrompt } from '../components/ResumeSyncPrompt'
 import { useConsentStore } from '../store/useConsentStore'
 import { MobileMoreMenu } from './MobileMoreMenu'
 import { prefetchPages } from './prefetch'
@@ -189,6 +190,7 @@ function AppShell() {
       <ReminderBanner />
       <GlobalToast />
       <AccountSwitchDialog />
+      <ResumeSyncPrompt />
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-paper px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#29483a08] min-[681px]:hidden">
         {[

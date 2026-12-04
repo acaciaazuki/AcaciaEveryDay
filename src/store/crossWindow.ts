@@ -56,6 +56,13 @@ export type PeerMessage =
   | { type: 'clearing' }
   /** 清除完成：其他視窗重新載入 */
   | { type: 'cleared' }
+  /** 這個視窗沒有可用的 Google 權杖（新開的分頁、權杖快到期）：請已登入的視窗分享 */
+  | { type: 'token-request' }
+  /**
+   * 分享還有效的 Google 權杖給同源的其他視窗（保持登入：一個視窗按「繼續同步」，其他視窗一起恢復）。
+   * account 是帳號 sub 的單向雜湊，收到的視窗只在帳號相同（或還沒登入）時才採用。
+   */
+  | { type: 'token-share'; token: string; expiresAt: number; account?: string }
 
 type Envelope = PeerMessage & { from: string }
 
@@ -84,13 +91,14 @@ export function withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
 let channel: BroadcastChannel | null = null
 const listeners = new Set<(m: PeerMessage) => void>()
 
-const PEER_TYPES: ReadonlySet<string> = new Set(['state', 'signed-out', 'signed-in', 'clearing', 'cleared'])
+const PEER_TYPES: ReadonlySet<string> = new Set(['state', 'signed-out', 'signed-in', 'clearing', 'cleared', 'token-request', 'token-share'])
 
 function isValidEnvelope(v: unknown): v is Envelope {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
   const o = v as Record<string, unknown>
   if (typeof o.from !== 'string' || !o.from || typeof o.type !== 'string' || !PEER_TYPES.has(o.type)) return false
-  if (o.type === 'signed-in' && o.account !== undefined && typeof o.account !== 'string') return false
+  if ((o.type === 'signed-in' || o.type === 'token-share') && o.account !== undefined && typeof o.account !== 'string') return false
+  if (o.type === 'token-share' && (typeof o.token !== 'string' || !o.token.trim() || typeof o.expiresAt !== 'number' || !Number.isFinite(o.expiresAt))) return false
   return true
 }
 
@@ -116,6 +124,9 @@ export function broadcast(msg: PeerMessage) {
     /* 視窗正在關閉等情況：略過 */
   }
 }
+
+/** 目前能不能跟其他視窗溝通（測試、iOS App、不支援 BroadcastChannel 的瀏覽器都不行） */
+export const canReachPeers = () => getChannel() !== null
 
 /** 監聽其他視窗的通知（同步狀態用）；回傳取消函式 */
 export function onPeerMessage(fn: (m: PeerMessage) => void) {
