@@ -241,6 +241,15 @@ const ART: Record<IconName, ReactNode> = {
       <rect x="6" y="13.2" width="4.4" height="2.4" rx="1" fill="#fff7dc" />
     </>
   ),
+  /** 手機底部導覽的「更多」：三個圓點，中間點一個淡綠色 */
+  more: (
+    <>
+      <circle cx="12" cy="12" r="7.5" fill="#e3f1ea" stroke="none" />
+      <circle cx="7.5" cy="12" r="1.3" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+      <circle cx="16.5" cy="12" r="1.3" fill="currentColor" />
+    </>
+  ),
   plus: <path d="M12 6v12M6 12h12" />,
   minus: <path d="M6 12h12" />,
   /** 週期固定支出：日曆上一圈循環箭頭 */

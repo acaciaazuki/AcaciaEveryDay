@@ -6,7 +6,7 @@ export const ICON_NAMES = [
   // 時間軸生活插畫
   'wake', 'sleep', 'study', 'work', 'rest', 'volunteer', 'meal', 'shopping', 'exercise', 'health', 'vacation', 'train', 'flight', 'book', 'celebrate', 'default',
   // 導覽
-  'today', 'calendar', 'pin', 'tasks', 'settings', 'reminders', 'search', 'subscription', 'inventory',
+  'today', 'calendar', 'pin', 'tasks', 'settings', 'reminders', 'search', 'subscription', 'inventory', 'more',
   // 通用
   'close', 'check', 'user', 'sun', 'cloudSun', 'moon', 'cloud', 'clock', 'card', 'receipt', 'plus', 'minus', 'recurring',
   // 記帳分類

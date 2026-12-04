@@ -22,6 +22,7 @@ import { EventDialog } from '../components/LazyDialogs'
 import { GlobalToast } from '../components/GlobalToast'
 import { AccountSwitchDialog } from '../components/AccountSwitchDialog'
 import { useConsentStore } from '../store/useConsentStore'
+import { MobileMoreMenu } from './MobileMoreMenu'
 import { prefetchPages } from './prefetch'
 
 // 同意面板含政策全文與授權清單，只有需要詢問時才下載
@@ -194,7 +195,6 @@ function AppShell() {
           { to: '/places', ico: 'pin' as IconName, label: t('nav.mobile.places') },
           { to: '/tasks', ico: 'tasks' as IconName, label: t('nav.mobile.tasks') },
           { to: '/shopping', ico: 'shopping' as IconName, label: t('nav.mobile.shopping') },
-          { to: '/settings', ico: 'settings' as IconName, label: t('nav.settings') },
         ].map((n) => (
           <NavLink
             key={n.to}
@@ -206,6 +206,7 @@ function AppShell() {
             {n.label}
           </NavLink>
         ))}
+        <MobileMoreMenu invAlerts={invAlerts} />
       </nav>
     </div>
   )

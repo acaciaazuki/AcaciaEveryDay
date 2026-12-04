@@ -14,7 +14,9 @@
     "mobile": {
       "places": "Places",
       "tasks": "Later",
-      "shopping": "Shopping"
+      "shopping": "Shopping",
+      "more": "More",
+      "moreTitle": "More"
     },
     "reminders": "Don’t forget",
     "subscriptions": "Subscriptions",
