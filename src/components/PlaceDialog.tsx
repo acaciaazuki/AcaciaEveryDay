@@ -41,6 +41,8 @@ export function PlaceDialog({
   const [search, setSearch] = useState<SearchState>({ kind: 'idle' })
   const [error, setError] = useState('')
   const [coordError, setCoordError] = useState('')
+  /** 儲存時發現已經收藏過相似地點：先跳確認視窗，使用者選「仍要新增」才存 */
+  const [dupConfirm, setDupConfirm] = useState<Place | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const parsedCoordsForDup = coordText.trim() ? parseCoords(coordText) : null
@@ -146,11 +148,20 @@ export function PlaceDialog({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    save(false)
+  }
+
+  /** force：使用者在重複確認視窗選了「仍要新增」 */
+  const save = (force: boolean) => {
     const name = draft.name.trim()
     if (!name) return setError(t('places.form.nameRequired'))
     const coords = coordText.trim() ? parseCoords(coordText) : null
     if (coordText.trim() && !coords) return setCoordError(t('places.form.coordsInvalid'))
     const data = { ...draft, lat: coords?.lat, lng: coords?.lng, name, address: draft.address.trim(), hours: draft.hours.trim(), note: draft.note.trim(), url: draft.url.trim() }
+    if (!place && !force) {
+      const dup = findSimilarPlaces({ name: data.name, address: data.address, lat: data.lat, lng: data.lng }, places)[0]
+      if (dup) return setDupConfirm(dup)
+    }
     if (place) updatePlace(place.id, data)
     else addPlace(data)
     onClose()
@@ -282,6 +293,33 @@ export function PlaceDialog({
           <Button type="submit">{t('common.save')}</Button>
         </div>
       </form>
+      {dupConfirm && (
+        <Dialog open onOpenChange={(o) => !o && setDupConfirm(null)} title={t('places.form.dupConfirmTitle')}>
+          <div data-duplicate-place-confirm className="grid gap-4">
+            <p className="text-sm leading-relaxed text-[color:var(--hc-text-55645d)]">
+              {t('places.form.dupConfirmBody', { name: dupConfirm.name, cat: t(`placeCat.${dupConfirm.cat}`) })}
+            </p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="ghost" onClick={() => setDupConfirm(null)}>
+                {t('places.form.dupConfirmBack')}
+              </Button>
+              {onSwitchToEdit && (
+                <Button variant="ghost" onClick={() => onSwitchToEdit(dupConfirm)}>
+                  {t('places.form.editExisting')}
+                </Button>
+              )}
+              <Button
+                onClick={() => {
+                  setDupConfirm(null)
+                  save(true)
+                }}
+              >
+                {t('places.form.dupConfirmAdd')}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
     </Dialog>
   )
 }

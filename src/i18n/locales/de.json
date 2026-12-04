@@ -193,7 +193,11 @@
       "shortUrlLocal": "Kartenlink lokal gespeichert (keine externe Anfrage). Kurzlinks enthalten keinen Namen – bitte Namen unten eintragen.",
       "offlineOnlyHint": "Reiner Lokalmodus (Online-Suche aus). Füge eine vollständige Google-Maps-URL / Koordinaten ein oder fülle die Felder unten aus.",
       "duplicateHint": "Dieser Ort ist möglicherweise bereits gespeichert: „{{name}}“ ({{cat}})",
-      "editExisting": "Vorhandene Karte bearbeiten"
+      "editExisting": "Vorhandene Karte bearbeiten",
+      "dupConfirmTitle": "Dieser Ort ist schon gespeichert",
+      "dupConfirmBody": "„{{name}}“ ({{cat}}) ist schon in deinen Lieblingsorten. Trotzdem noch einmal hinzufügen?",
+      "dupConfirmBack": "Zurück",
+      "dupConfirmAdd": "Trotzdem hinzufügen"
     },
     "settings": {
       "title": "Online-Suche für Lieblingsorte",

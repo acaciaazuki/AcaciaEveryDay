@@ -193,7 +193,11 @@
       "shortUrlLocal": "Saved map link locally (no external request sent). Short links don’t contain the place name or coordinates — please enter the name below.",
       "offlineOnlyHint": "Online search is turned off (local-only mode). Paste a full Google Maps URL / coordinates, or fill in the fields below.",
       "duplicateHint": "This place may already be saved: “{{name}}” ({{cat}})",
-      "editExisting": "Edit existing card"
+      "editExisting": "Edit existing card",
+      "dupConfirmTitle": "This place is already saved",
+      "dupConfirmBody": "\"{{name}}\" ({{cat}}) is already in your favorite places. Add another one anyway?",
+      "dupConfirmBack": "Go back",
+      "dupConfirmAdd": "Add anyway"
     },
     "settings": {
       "title": "Online place search",

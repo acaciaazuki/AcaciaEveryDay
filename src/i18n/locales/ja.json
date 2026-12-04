@@ -193,7 +193,11 @@
       "shortUrlLocal": "地図リンクを保存しました（外部通信なし）。短縮 URL には店名・座標が含まれないため、場所名を入力してください。",
       "offlineOnlyHint": "現在はローカル専用モード（オンライン検索オフ）です。Google マップの完全な URL・座標を貼り付けるか、下の欄に直接入力してください。",
       "duplicateHint": "この場所はすでに登録されている可能性があります：「{{name}}」（{{cat}}）",
-      "editExisting": "既存のカードを編集"
+      "editExisting": "既存のカードを編集",
+      "dupConfirmTitle": "この場所はすでに保存されています",
+      "dupConfirmBody": "お気に入りの場所に「{{name}}」（{{cat}}）がすでにあります。もう1件追加しますか？",
+      "dupConfirmBack": "戻って修正",
+      "dupConfirmAdd": "それでも追加"
     },
     "settings": {
       "title": "お気に入りの場所のオンライン検索",

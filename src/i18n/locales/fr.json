@@ -193,7 +193,11 @@
       "shortUrlLocal": "Lien enregistré localement (aucune requête externe). Les liens courts ne contiennent ni nom ni coordonnées : saisissez le nom ci-dessous.",
       "offlineOnlyHint": "Mode 100 % local (recherche en ligne désactivée). Collez une URL Google Maps complète / des coordonnées ou remplissez les champs ci-dessous.",
       "duplicateHint": "Ce lieu semble déjà enregistré : « {{name}} » ({{cat}})",
-      "editExisting": "Modifier la fiche existante"
+      "editExisting": "Modifier la fiche existante",
+      "dupConfirmTitle": "Ce lieu est déjà enregistré",
+      "dupConfirmBody": "« {{name}} » ({{cat}}) figure déjà dans vos lieux favoris. L'ajouter quand même une deuxième fois ?",
+      "dupConfirmBack": "Revenir",
+      "dupConfirmAdd": "Ajouter quand même"
     },
     "settings": {
       "title": "Recherche en ligne des lieux favoris",
