@@ -1407,5 +1407,10 @@
       "ios": "Tippe in Safari auf die Teilen-Taste → Zum Home-Bildschirm.",
       "unsupported": "Dieser Browser unterstützt keine App-Installation. Öffne die Seite in Chrome oder Microsoft Edge und installiere sie dann hier."
     }
+  },
+  "repeat": {
+    "weekdays": "Werktags (Mo–Fr)",
+    "daysLabel": "Wiederholen am",
+    "weeklyOn": "Wöchentlich: {{days}}"
   }
 }

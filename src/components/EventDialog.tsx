@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toLocalISO } from '../core/date'
 import { EVENT_RECURRENCES, type CalendarEvent } from '../core/schema'
+import { WEEKDAYS_MON_FRI, isMonFri, weekDaysToSave } from '../core/weekDays'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
 import { checkEnd, shiftEndDate } from '../core/span'
@@ -14,6 +15,10 @@ import { EventIconPicker, EventPreviewIcon } from './EventIcon'
 import { Field } from './Field'
 import { SavedPlaceChips } from './SavedPlaceChips'
 import { TimeField } from './TimeField'
+import { WeekDayPicker } from './WeekDayPicker'
+
+/** 重複週期的選項：「平日」是每週重複＋星期一到五，畫面上單獨列出方便選 */
+const REPEAT_CHOICES = [...EVENT_RECURRENCES.slice(0, 3), 'weekdays', ...EVENT_RECURRENCES.slice(3)] as const
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<CalendarEvent, 'id'>
@@ -68,7 +73,8 @@ export function EventDialog({
     if (!ended.ok) return setError(t('event.endBeforeStart'))
     const recurrence = draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined
     const icon = draft.icon?.trim() || undefined
-    const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, icon, note: draft.note.trim() }
+    const weekDays = weekDaysToSave(recurrence, draft.weekDays, draft.dateISO)
+    const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, weekDays, icon, note: draft.note.trim() }
     if (activeEvent) updateEvent(activeEvent.id, data)
     else addEvent(data)
     onClose()
@@ -119,22 +125,32 @@ export function EventDialog({
         <div className="grid gap-1.5 text-xs font-semibold text-muted">
           {t('event.recurrence.label')}
           <div role="radiogroup" aria-label={t('event.recurrence.label')} className="flex flex-wrap gap-1.5">
-            {EVENT_RECURRENCES.map((r) => {
-              const on = (draft.recurrence ?? 'none') === r
+            {REPEAT_CHOICES.map((r) => {
+              const weekly = draft.recurrence === 'weekly'
+              const on = r === 'weekdays' ? weekly && isMonFri(draft.weekDays) : r === 'weekly' ? weekly && !isMonFri(draft.weekDays) : (draft.recurrence ?? 'none') === r
               return (
                 <button
                   key={r}
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  onClick={() => set({ recurrence: r === 'none' ? undefined : r })}
+                  onClick={() =>
+                    set(
+                      r === 'weekdays'
+                        ? { recurrence: 'weekly', weekDays: [...WEEKDAYS_MON_FRI] }
+                        : r === 'none'
+                          ? { recurrence: undefined, weekDays: undefined }
+                          : { recurrence: r, weekDays: undefined },
+                    )
+                  }
                   className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
                 >
-                  {t(`event.recurrence.${r}`)}
+                  {r === 'weekdays' ? t('repeat.weekdays') : t(`event.recurrence.${r}`)}
                 </button>
               )
             })}
           </div>
+          {draft.recurrence === 'weekly' && <WeekDayPicker baseISO={draft.dateISO} value={draft.weekDays} onChange={(weekDays) => set({ weekDays })} />}
         </div>
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid gap-1.5 text-xs font-semibold text-muted">
