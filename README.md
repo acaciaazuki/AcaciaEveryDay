@@ -123,33 +123,19 @@ npm run build      # 正式建置，輸出到 dist/
 | `npm run holidays` | 更新打包進 App 的國定假日資料 |
 | `npm run ios:sync`／`ios:open` | 建置並同步到 iOS 專案／用 Xcode 開啟 |
 
-## 🔑 環境變數
+## 🔑 環境變數（全部選填）
 
-複製 [`.env.example`](.env.example) 建立 `.env.local`，需要時填入自己的設定（`.env*` 已列入 `.gitignore`，只有範本會進版控）：
+不設定也能直接執行，會使用程式內建的預設值。需要時複製 [`.env.example`](.env.example) 為 `.env.local` 修改（`.env*` 不會進版控）。
 
-```bash
-cp .env.example .env.local
-```
+| 變數 | 用途 |
+| --- | --- |
+| `VITE_GOOGLE_CLIENT_ID` | Google 登入（Drive 同步）的 OAuth 用戶端 ID |
+| `VITE_PLACES_PROXY_URL` | 地點搜尋代理（Cloudflare Worker）網址 |
+| `VITE_SUPPORT_EMAIL` | 隱私權政策的支援信箱（預設 acacia.qiqi@gmail.com） |
 
-```env
-VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id.apps.googleusercontent.com
-VITE_PLACES_PROXY_URL=https://your-places-proxy.example.workers.dev
-VITE_SUPPORT_EMAIL=you@example.com
-```
-
-全部選填。**不填寫也能直接執行**：沒設定的變數會使用程式內建的預設值，Google 登入同步與地點搜尋照常可用；想純本機離線使用，只要不登入 Google 即可。
-
-| 變數 | 用途 | 沒設定時 |
-| --- | --- | --- |
-| `VITE_GOOGLE_CLIENT_ID` | Google 登入（Drive 同步）的 OAuth 用戶端 ID | 使用程式內建的 ID |
-| `VITE_PLACES_PROXY_URL` | 地點搜尋 Proxy（Cloudflare Worker）網址，由它向 Google Places API 查詢 | 使用程式內建的網址 |
-| `VITE_SUPPORT_EMAIL` | 隱私權政策的支援信箱 | 使用 acacia.qiqi@gmail.com |
-
-- **前端不需要 API 金鑰：**Drive 同步只用 OAuth 用戶端 ID 登入；導航直接開 Google 地圖連結，沒有內嵌地圖。所以不需要 `VITE_GOOGLE_API_KEY`、`VITE_GOOGLE_APP_ID`、`VITE_GOOGLE_MAPS_API_KEY` 這類變數，程式也不會讀取。
-- **Google Places API 金鑰只放在 Cloudflare Worker 端：**請在 Worker 的設定裡用 Secret 保存（例如 `wrangler secret put`），由 Worker 代為查詢。**切勿放進任何 `VITE_*` 變數**，否則金鑰會被打包進前端，任何人都能取得並盜用你的額度。
-- **用每日上限控制費用：**Worker 網址是公開的，任何人都能呼叫，所以請在 Google Cloud Console →「API 和服務」→ Places API (New) →「配額與系統限制」，把 Text Search 的「每日要求數」設成一個小數字（例如 30）。超過上限時 Google 回 `429`，App 會顯示「今天的地點搜尋次數已經用完了」，使用者仍可手動填寫，帳單不會超過上限。也建議到「帳單」→「預算與快訊」設一個小額預算提醒。
-- `VITE_*` 會被打包進前端程式碼，任何人都看得到，**只能放公開設定，不可以放任何密鑰**。
-- 部署到 Cloudflare Pages 時另外要設 `NODE_VERSION` = `22`（見下方「部署」）。
+- `VITE_*` 會被打包進前端，只能放公開設定。Google Places 金鑰只放在 Worker 的 Secret。
+- 費用保護由 Worker 負責：只接受本站來源、每天最多 30 次、同一個 IP 每分鐘最多 5 次；超過時回 `429`，App 會提示明天再試或手動填寫。
+- 部署到 Cloudflare Pages 時要設 `NODE_VERSION = 22`（見下方「部署」）。
 
 ## 🗂 行事曆、稍後辦與固定支出的資料欄位
 
@@ -372,7 +358,7 @@ src/
 
 - [ ] **Google OAuth 來源：**到 Google Cloud Console → API 和服務 → 憑證 → OAuth 用戶端，在「已授權的 JavaScript 來源」加入新網址（不含結尾斜線）。沒加會出現登入錯誤 `origin_mismatch`，Drive 同步與雲端備份都無法使用
   - PR 預覽網址每次不同，Google 不支援萬用字元，所以**預覽站無法登入，屬正常現象**；要測登入請用正式網址
-- [ ] **地點搜尋 Proxy：**`VITE_PLACES_PROXY_URL` 指向的 Cloudflare Worker 若有限制來源網域（CORS 白名單），把新網址加進去，否則地點搜尋會失敗
+- [ ] **地點搜尋 Proxy：**把新網址加進 Cloudflare Worker 程式裡的來源白名單（`ALLOWED_ORIGINS`），否則 Worker 會回 403，地點搜尋會失敗
 - [ ] **環境變數**（Cloudflare Pages → Settings → Environment variables，Production 與 Preview 都要設）：
 
   | 變數 | 用途 | 沒設定時 |
