@@ -13,7 +13,6 @@ import type { IconName } from '../core/icons'
 import {
   dueDates,
   dueTone,
-  INV_FILTERS,
   isDue,
   isLow,
   matchesFilter,
@@ -40,7 +39,6 @@ import { CARD_FRAME, CARD_GRID } from '../components/cardGrid'
 import { useThemedColors } from '../theme/useThemedColors'
 
 const card = 'rounded-(--radius-card) bg-paper p-5 shadow-card'
-const segBtn = (on: boolean) => `rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${on ? 'bg-paper text-sage-dark shadow-soft' : 'text-muted hover:text-ink'}`
 const badge = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold whitespace-nowrap'
 
 /** 警示標籤配色：紅＝逾期、橘＝3 天內、黃＝7 天內、藍＝還早、紫＝待補貨、綠＝庫存充足 */
@@ -96,6 +94,7 @@ export function InventoryPage() {
   ]
   const dueCount = items.filter((x) => isDue(x, todayISO)).length
   const lowCount = items.filter(isLow).length
+  const toggleFilter = (f: InvFilter) => setFilter((cur) => (cur === f ? 'all' : f))
   const countOf = (f: InvFilter) => items.filter((x) => matchesFilter(x, f, todayISO)).length
   const shown = sortInventory(items, todayISO).filter((x) => matchesFilter(x, filter, todayISO) && (activeCat === 'all' || cats.of(x.cat).key === activeCat) && matchesQuery(x, query, catLabel(x)))
   const dateLabel = (iso: string) => new Intl.DateTimeFormat(lng, { month: 'short', day: 'numeric' }).format(new Date(`${iso}T00:00`))
@@ -109,9 +108,10 @@ export function InventoryPage() {
         <h2 className="mb-1.5 text-lg font-extrabold">{t('inv.board.title')}</h2>
         <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-55645d)]">{t('inv.board.text')}</p>
         <div className="grid grid-cols-1 gap-3 min-[481px]:grid-cols-3">
-          <Stat icon="clock" bg="#ffe6d1" label={t('inv.board.due')} value={t('inv.board.unit', { count: dueCount })} onClick={() => setFilter('due')} alert={dueCount > 0} />
-          <Stat icon="shopping" bg="#efe6fb" label={t('inv.board.low')} value={t('inv.board.unit', { count: lowCount })} onClick={() => setFilter('low')} alert={lowCount > 0} />
-          <Stat icon="inventory" bg="#dff2e9" label={t('inv.board.total')} value={t('inv.board.unit', { count: items.length })} onClick={() => setFilter('all')} />
+          {/* 統計卡就是狀態篩選：點一下只看這一類（亮起），再點一次回到全部 */}
+          <Stat icon="clock" bg="#ffe6d1" label={t('inv.board.due')} value={t('inv.board.unit', { count: dueCount })} active={filter === 'due'} onClick={() => toggleFilter('due')} alert={dueCount > 0} />
+          <Stat icon="shopping" bg="#efe6fb" label={t('inv.board.low')} value={t('inv.board.unit', { count: lowCount })} active={filter === 'low'} onClick={() => toggleFilter('low')} alert={lowCount > 0} />
+          <Stat icon="inventory" bg="#dff2e9" label={t('inv.board.total')} value={t('inv.board.unit', { count: items.length })} active={filter === 'all'} onClick={() => setFilter('all')} />
         </div>
       </section>
 
@@ -128,14 +128,15 @@ export function InventoryPage() {
           </div>
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <div role="group" aria-label={t('inv.list.filter')} className="flex w-fit flex-wrap rounded-full bg-oat p-0.5">
-            {INV_FILTERS.map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={segBtn(filter === f)}>
-                {t(`inv.filter.${f}`)}
-                <span className="ml-1 opacity-60">{countOf(f)}</span>
+          {filter !== 'all' && (
+            <span data-inv-active-filter className="inline-flex items-center gap-1.5 rounded-full bg-sage-light py-1 pr-1 pl-3 text-xs font-bold text-sage-dark">
+              {t(`inv.filter.${filter}`)}
+              <span className="opacity-60">{countOf(filter)}</span>
+              <button type="button" onClick={() => setFilter('all')} aria-label={t('inv.list.clearFilter')} title={t('inv.list.clearFilter')} className="grid size-5 place-items-center rounded-full hover:bg-paper">
+                <Icon name="close" className="size-[1.1em]" />
               </button>
-            ))}
-          </div>
+            </span>
+          )}
           <div className="w-full min-[481px]:w-56">
             <IconSelect compact hideLabel label={t('inv.list.catFilter')} value={activeCat} options={catOptions} onChange={setCatFilter} />
           </div>
@@ -177,9 +178,14 @@ export function InventoryPage() {
   )
 }
 
-function Stat({ icon, bg, label, value, onClick, alert }: { icon: IconName; bg: string; label: string; value: ReactNode; onClick: () => void; alert?: boolean }) {
+function Stat({ icon, bg, label, value, onClick, alert, active }: { icon: IconName; bg: string; label: string; value: ReactNode; onClick: () => void; alert?: boolean; active: boolean }) {
   return (
-    <button type="button" onClick={onClick} className="grid content-start gap-2 rounded-(--radius-card) bg-paper/85 p-4 text-left shadow-soft transition hover:-translate-y-px">
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`grid content-start gap-2 rounded-(--radius-card) p-4 text-left shadow-soft ring-2 transition hover:-translate-y-px ${active ? 'bg-paper ring-sage' : 'bg-paper/85 ring-transparent'}`}
+    >
       <span className="flex items-center gap-2 text-[length:calc(12px*var(--fs))] font-semibold text-[color:var(--hc-text-55645d)]">
         <IconBadge name={icon} bg={bg} />
         {label}
