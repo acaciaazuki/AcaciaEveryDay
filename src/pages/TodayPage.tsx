@@ -31,19 +31,24 @@ import { useThemedColors } from '../theme/useThemedColors'
 type View = 'day' | 'week' | 'two'
 /** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往稍後辦） */
 type TimelineItem = AgendaItem | { kind: 'task'; id: string; start: string; entry: ScheduledTask }
-/** 單日時間軸的一列：再加上平日固定上班時段（淡色區段） */
-type FlowItem = TimelineItem | { kind: 'work'; id: 'work'; start: string; end: string }
+/** 單日時間軸的一列：再加上平日固定上班時段（開始的淡色區段與下班的小節點） */
+type FlowItem = TimelineItem | { kind: 'work'; id: 'work'; start: string; end: string } | { kind: 'workEnd'; id: 'work-end'; start: string }
 /** 整天行程（沒有時間，或跨日行程中間的日子）：不放進時間軸，改成標題下方的小膠囊 */
 const isAllDayItem = (it: TimelineItem) => it.kind === 'event' && !it.span.start && !it.span.end
 /** 15 分鐘以內（或只有開始時間）的同日行程：畫成單行的小節點，跟一般卡片區分 */
 const isShortItem = (it: TimelineItem) =>
   it.kind === 'event' && it.span.pos === 'single' && !!it.span.start && (!it.span.end || diffMin(it.span.start, it.span.end) <= 15)
-/** 把上班區段插進時間軸：排在同一時間開始的項目前面；跨日行程（排在最前面、沒有開始時間）維持在最上方 */
+/**
+ * 把上班時段插進時間軸：開始處放淡色區段、下班時間放一個小節點，下班後的空檔才從下班節點開始標示。
+ * 都排在同一時間開始的項目前面；跨日行程（排在最前面、沒有開始時間）維持在最上方
+ */
 function withWorkBand(rest: FlowItem[], work: { start: string; end: string } | null): FlowItem[] {
   if (!work) return rest
-  const at = rest.findIndex((it) => it.start && it.start >= work.start)
-  const band: FlowItem = { kind: 'work', id: 'work', start: work.start, end: work.end }
-  return at < 0 ? [...rest, band] : [...rest.slice(0, at), band, ...rest.slice(at)]
+  const insert = (list: FlowItem[], item: FlowItem) => {
+    const at = list.findIndex((it) => it.start && it.start >= item.start)
+    return at < 0 ? [...list, item] : [...list.slice(0, at), item, ...list.slice(at)]
+  }
+  return insert(insert(rest, { kind: 'work', id: 'work', start: work.start, end: work.end }), { kind: 'workEnd', id: 'work-end', start: work.end })
 }
 /** 時間軸的垂直連接線位置（第二欄中央） */
 const LINE_X = 'left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)]'
@@ -335,7 +340,16 @@ export function TodayPage() {
                             <b className="font-semibold text-[color:var(--hc-text-66726c)]">{t('today.workBand')}</b>
                             <span className="tabular-nums">{formatTimeRange(it.start, it.end)}</span>
                           </button>
-                          {gapAfter(it.end)}
+                        </li>
+                      )
+                    if (it.kind === 'workEnd')
+                      return (
+                        <li key="work-end" data-today-work-end className={`${ROW} items-center`}>
+                          <TimelineTime hhmm={it.start} compact />
+                          <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${next ? '-bottom-2' : 'bottom-1/2'} ${LINE_X}`} />
+                          <span aria-hidden className="relative z-10 mx-auto size-[calc(10px*var(--fs))] rounded-full border-2 border-[color:var(--hc-line-d9d5ca)] bg-paper ring-4 ring-paper" />
+                          <span className="px-2 text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-939b96)]">{t('today.workEnd')}</span>
+                          {gapAfter(it.start)}
                         </li>
                       )
                     if (it.kind === 'task')

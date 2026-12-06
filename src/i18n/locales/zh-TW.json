@@ -91,7 +91,8 @@
     "statFreeHint": "自由時間 {{h}} 小時，點擊調整作息與上班時段",
     "allDay": "整天行程",
     "workBand": "上班時段",
-    "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）"
+    "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）",
+    "workEnd": "下班"
   },
   "calendar": {
     "title": "行事曆",

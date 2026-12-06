@@ -91,7 +91,8 @@
     "statFreeHint": "自由時間 {{h}} 時間。タップして生活リズムと勤務時間を調整",
     "allDay": "終日の予定",
     "workBand": "勤務時間",
-    "rhythmExtended": "予定に合わせて延長（生活リズム {{wake}}–{{sleep}}）"
+    "rhythmExtended": "予定に合わせて延長（生活リズム {{wake}}–{{sleep}}）",
+    "workEnd": "勤務終了"
   },
   "calendar": {
     "title": "カレンダー",

@@ -91,7 +91,8 @@
     "statFreeHint": "{{h}} h de temps libre — touchez pour ajuster votre rythme et vos heures de travail",
     "allDay": "Événements sur la journée",
     "workBand": "Heures de travail",
-    "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})"
+    "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})",
+    "workEnd": "Fin du travail"
   },
   "calendar": {
     "title": "Calendrier",

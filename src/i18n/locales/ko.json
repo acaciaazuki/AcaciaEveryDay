@@ -91,7 +91,8 @@
     "statFreeHint": "자유 시간 {{h}}시간 · 눌러서 생활 리듬과 근무 시간 조정",
     "allDay": "종일 일정",
     "workBand": "근무 시간",
-    "rhythmExtended": "일정에 맞춰 연장됨 (생활 리듬 {{wake}}–{{sleep}})"
+    "rhythmExtended": "일정에 맞춰 연장됨 (생활 리듬 {{wake}}–{{sleep}})",
+    "workEnd": "퇴근"
   },
   "calendar": {
     "title": "캘린더",
