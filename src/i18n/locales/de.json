@@ -91,7 +91,8 @@
     "statFreeHint": "{{h}} Std. freie Zeit – tippen, um Rhythmus und Arbeitszeit anzupassen",
     "allDay": "Ganztägige Termine",
     "workBand": "Arbeitszeit",
-    "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})"
+    "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})",
+    "workEnd": "Feierabend"
   },
   "calendar": {
     "title": "Kalender",

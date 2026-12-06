@@ -91,7 +91,8 @@
     "statFreeHint": "{{h}} h of free time — tap to adjust your rhythm and work hours",
     "allDay": "All-day events",
     "workBand": "Work hours",
-    "rhythmExtended": "Extended to fit your events (routine {{wake}}–{{sleep}})"
+    "rhythmExtended": "Extended to fit your events (routine {{wake}}–{{sleep}})",
+    "workEnd": "Off work"
   },
   "calendar": {
     "title": "Calendar",

@@ -275,8 +275,11 @@ describe('TodayPage', () => {
       // 07:00–23:00 共 16 小時：早餐 0.5 + 上班 9（午會在上班時間內只算一次）+ 晚餐 1 = 10.5
       expect(screen.getByText('已安排 10.5 小時')).toBeInTheDocument()
       expect(screen.getByText('還有 5.5 小時空檔')).toBeInTheDocument()
-      // 早餐到上班之間 1 小時、上班後到晚餐 1 小時算空檔；午會前後都在上班時間內，不算
+      expect(document.querySelector('[data-today-work-end]')).toHaveTextContent('下班')
+      // 早餐到上班之間 1 小時、下班到晚餐 1 小時算空檔（標在下班節點下方）；午會前後都在上班時間內，不算
       expect(screen.getAllByText(/留給自己的空檔/).map((x) => x.textContent)).toEqual(['留給自己的空檔 · 1h', '留給自己的空檔 · 1h'])
+      expect(document.querySelector('[data-today-work-end]')).toHaveTextContent('留給自己的空檔 · 1h')
+      expect(screen.getByText('午會').closest('li')).not.toHaveTextContent('留給自己的空檔')
     })
 
     it('在作息設定開啟或關閉上班時段', async () => {
