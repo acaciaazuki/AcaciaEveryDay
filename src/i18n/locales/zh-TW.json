@@ -90,7 +90,8 @@
     },
     "statFreeHint": "自由時間 {{h}} 小時，點擊調整作息與上班時段",
     "allDay": "整天行程",
-    "workBand": "上班時段"
+    "workBand": "上班時段",
+    "workEnd": "下班"
   },
   "calendar": {
     "title": "行事曆",

@@ -90,7 +90,8 @@
     },
     "statFreeHint": "{{h}} h of free time — tap to adjust your rhythm and work hours",
     "allDay": "All-day events",
-    "workBand": "Work hours"
+    "workBand": "Work hours",
+    "workEnd": "Off work"
   },
   "calendar": {
     "title": "Calendar",

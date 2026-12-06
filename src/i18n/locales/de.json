@@ -90,7 +90,8 @@
     },
     "statFreeHint": "{{h}} Std. freie Zeit – tippen, um Rhythmus und Arbeitszeit anzupassen",
     "allDay": "Ganztägige Termine",
-    "workBand": "Arbeitszeit"
+    "workBand": "Arbeitszeit",
+    "workEnd": "Feierabend"
   },
   "calendar": {
     "title": "Kalender",
