@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseHHMM, parseHourInput, parseMinuteInput, toHHMM } from '../core/time'
 import { Icon } from './AcaciaIcons'
@@ -67,7 +67,26 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
   }, [open])
 
   const onHour = (raw: string) => {
-    const text = raw.replace(/\D/g, '').slice(0, 2)
+    // 全形數字（注音輸入法的全形模式）先轉半形
+    const digits = raw.normalize('NFKC').replace(/\D/g, '')
+    // 一次送進超過兩位數（輸入法一次送出「1830」、自動填入）：前兩位當小時、後兩位當分鐘，不會被截掉
+    if (digits.length > 2) {
+      const h = parseHourInput(digits.slice(0, 2))
+      const m = parseMinuteInput(digits.slice(2, 4))
+      if (h != null && m != null) {
+        const mText = digits.length >= 4 ? pad(m) : digits.slice(2, 4)
+        setHh(pad(h))
+        setMm(mText)
+        setInvalid(null)
+        emitParts(h, m)
+        // 跳到分鐘會先觸發小時格的 blur，那時畫面還沒重新渲染；先把兩格的內容寫好，blur 才不會讀到「1830」而還原
+        if (hourRef.current) hourRef.current.value = pad(h)
+        if (minuteRef.current) minuteRef.current.value = mText
+        minuteRef.current?.focus()
+        return
+      }
+    }
+    const text = digits.slice(0, 2)
     setHh(text)
     if (!text) {
       setInvalid(null)
@@ -87,7 +106,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
   }
 
   const onMinute = (raw: string) => {
-    const text = raw.replace(/\D/g, '').slice(0, 2)
+    const text = raw.normalize('NFKC').replace(/\D/g, '').slice(0, 2)
     setMm(text)
     if (!text) return setInvalid(null)
     const m = parseMinuteInput(text)
@@ -114,8 +133,31 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
     setMm(pad(m))
   }
 
+  /** 貼上完整時間（18:30、18：30、1830、9.05）時一次填好小時與分鐘；看不懂的照瀏覽器原本的貼上 */
+  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const match = e.clipboardData.getData('text').trim().match(/^(\d{1,2})\s*[:：.時点hH]?\s*(\d{2})\s*分?$/)
+    if (!match) return
+    const h = parseHourInput(match[1]!)
+    const m = parseMinuteInput(match[2]!)
+    if (h == null || m == null) return
+    e.preventDefault()
+    setHh(pad(h))
+    setMm(pad(m))
+    setInvalid(null)
+    emitParts(h, m)
+    minuteRef.current?.focus()
+  }
+
   /** ↑↓ 微調：小時 0–23、分鐘 0–59 循環 */
   const onArrow = (part: 'hour' | 'minute') => (e: KeyboardEvent<HTMLInputElement>) => {
+    // 小時已經打滿兩位、游標在最後還繼續打數字（打字很快、跳格還沒完成）：這個數字直接當作分鐘的第一位，不會被吃掉
+    const el = e.currentTarget
+    if (part === 'hour' && /^\d$/.test(e.key) && el.value.length >= 2 && el.selectionStart === el.selectionEnd && el.selectionStart === el.value.length) {
+      e.preventDefault()
+      minuteRef.current?.focus()
+      onMinute(e.key)
+      return
+    }
     if (e.key === 'Backspace' && part === 'minute' && !mm) {
       e.preventDefault()
       hourRef.current?.focus()
@@ -169,12 +211,12 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
           inputMode="numeric"
           autoComplete="off"
           placeholder="HH"
-          maxLength={2}
           value={hh}
           onChange={(e) => onHour(e.target.value)}
           onFocus={(e) => e.target.select()}
           onBlur={onBlurField}
           onKeyDown={onArrow('hour')}
+          onPaste={onPaste}
           className={digit}
         />
         <span aria-hidden className="text-sm text-ink">
@@ -194,6 +236,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
           onFocus={(e) => e.target.select()}
           onBlur={onBlurField}
           onKeyDown={onArrow('minute')}
+          onPaste={onPaste}
           className={digit}
         />
         <span className="ml-auto flex shrink-0 items-center">
