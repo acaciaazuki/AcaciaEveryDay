@@ -101,8 +101,8 @@ export const TEXT_COLORS = [
 export const DEFAULT_TEXT_COLOR = TEXT_COLORS[0].color
 
 /**
- * 待辦卡片的柔和色票組（背景＋文字一鍵套用）：鼠尾草系低彩度配色，文字與背景的對比都在 4.5 以上（測試會檢查）。
- * key 用來翻譯名稱（colors.palette.<key>），不存進使用者資料；套用後存的是 bgColor 與 titleColor。
+ * 舊版待辦卡片的「柔和色票組」（背景＋文字一鍵套用）。介面已經移除（跟卡片背景色、文字顏色功能重複），
+ * 但舊資料可能存著這些顏色，深色模式仍要有對應的夜間配色（見 theme 的 DARK_PALETTE 與測試）。
  */
 export const TASK_PALETTES = [
   { key: 'sageMist', bg: '#e6efe9', txt: '#2f5d4a' },

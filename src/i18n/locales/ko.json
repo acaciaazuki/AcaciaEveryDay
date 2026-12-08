@@ -297,7 +297,6 @@
       "minutes": "{{count}}분",
       "durationHint": "시간만 입력하면 오늘 페이지에서 30분으로 계산해요.",
       "recurrence": "반복",
-      "palette": "부드러운 색 조합",
       "customBg": "배경색 직접 선택",
       "customText": "글자색 직접 선택",
       "lowContrast": "글자와 배경 색이 비슷해서 읽기 어려울 수 있어요 (대비 {{ratio}}:1, 최소 {{min}}:1 권장)",
@@ -755,16 +754,6 @@
       "lavender": "라벤더",
       "matcha": "말차",
       "sand": "샌드"
-    },
-    "palette": {
-      "sageMist": "세이지 아침 안개",
-      "oatWarm": "따뜻한 오트",
-      "mintBreeze": "민트 산들바람",
-      "apricot": "살구빛 햇살",
-      "rosemaryBlue": "로즈메리 안개 파랑",
-      "lavenderGray": "라벤더 그레이",
-      "roseHojicha": "로즈 호지차",
-      "pineDeep": "깊은 솔잎 초록"
     }
   },
   "reminders": {

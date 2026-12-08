@@ -297,7 +297,6 @@
       "minutes": "{{count}} Min.",
       "durationHint": "Nur mit Uhrzeit rechnet die Heute-Seite mit 30 Minuten.",
       "recurrence": "Wiederholen",
-      "palette": "Sanfte Farbpaletten",
       "customBg": "Eigener Hintergrund",
       "customText": "Eigene Textfarbe",
       "lowContrast": "Text und Hintergrund sind sich sehr ähnlich und schwer lesbar (Kontrast {{ratio}}:1, empfohlen mindestens {{min}}:1)",
@@ -755,16 +754,6 @@
       "lavender": "Lavendel",
       "matcha": "Matcha",
       "sand": "Sand"
-    },
-    "palette": {
-      "sageMist": "Salbei-Morgennebel",
-      "oatWarm": "Warmer Hafer",
-      "mintBreeze": "Minzbrise",
-      "apricot": "Aprikosensonne",
-      "rosemaryBlue": "Rosmarin-Nebelblau",
-      "lavenderGray": "Lavendelgrau",
-      "roseHojicha": "Rosen-Hojicha",
-      "pineDeep": "Tiefes Kiefergrün"
     }
   },
   "reminders": {

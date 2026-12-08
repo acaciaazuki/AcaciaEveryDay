@@ -297,7 +297,6 @@
       "minutes": "{{count}} min",
       "durationHint": "With only a time set, the Today page counts it as 30 minutes.",
       "recurrence": "Repeat",
-      "palette": "Soft palettes",
       "customBg": "Custom background",
       "customText": "Custom text color",
       "lowContrast": "The text and background are quite close and may be hard to read (contrast {{ratio}}:1, aim for at least {{min}}:1)",
@@ -755,16 +754,6 @@
       "lavender": "Lavender",
       "matcha": "Matcha",
       "sand": "Sand"
-    },
-    "palette": {
-      "sageMist": "Sage Mist",
-      "oatWarm": "Warm Oat",
-      "mintBreeze": "Mint Breeze",
-      "apricot": "Apricot Sun",
-      "rosemaryBlue": "Rosemary Haze",
-      "lavenderGray": "Lavender Gray",
-      "roseHojicha": "Rose Hojicha",
-      "pineDeep": "Deep Pine"
     }
   },
   "reminders": {

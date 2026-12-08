@@ -183,3 +183,9 @@ export const themedBackground = (hex: string | undefined, theme: Theme, fallback
 /** 只有文字或線條、疊在深色卡片上的地方（分類文字色、左側色條）：深色模式提亮到在卡片上清楚可見 */
 export const themedForeground = (hex: string | undefined, theme: Theme, fallback = '#263633', min = 3) =>
   theme === 'light' ? hex || fallback : isReadable(hex || fallback, DARK_SURFACE, min) ? hex || fallback : lightenText(hex || fallback, DARK_SURFACE, min)
+
+/** 選色器用的 6 碼色碼（<input type="color"> 只接受這種格式）；格式不對時用預設值 */
+export const hex6 = (v: string | undefined, fallback: string) => {
+  const rgb = parseHex(v)
+  return rgb ? `#${rgb.map((x) => x.toString(16).padStart(2, '0')).join('')}` : fallback
+}

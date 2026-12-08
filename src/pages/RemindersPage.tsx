@@ -9,6 +9,7 @@ import { whenText } from '../components/reminderText'
 import { hasCoords } from '../core/reminders'
 import type { Reminder } from '../core/schema'
 import { fireReminder } from '../hooks/useReminderMonitor'
+import { subtle, useCardStyle } from '../hooks/useCardStyle'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore } from '../store/useAppStore'
 import { useReminderRuntime } from '../store/useReminderRuntime'
@@ -19,6 +20,7 @@ export function RemindersPage() {
   const updateReminder = useAppStore((s) => s.updateReminder)
   const removeReminder = useAppStore((s) => s.removeReminder)
   const status = useReminderRuntime((s) => s.status)
+  const cardStyle = useCardStyle()
   const [editing, setEditing] = useState<Reminder | 'new' | null>(null)
   const [notify, setNotify] = useState<NotifyState>(notifyState)
   useOpenFromUrl(reminders, setEditing)
@@ -46,15 +48,17 @@ export function RemindersPage() {
         <div className="rounded-(--radius-card) bg-paper p-10 text-center text-muted shadow-card">{t('reminders.empty')}</div>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
-          {reminders.map((r) => (
-            <li key={r.id} className={`grid content-start gap-3 rounded-(--radius-card) bg-paper p-5 shadow-card ${r.enabled ? '' : 'opacity-60'}`}>
+          {reminders.map((r) => {
+            const cs = cardStyle(r)
+            return (
+            <li key={r.id} style={cs} className={`grid content-start gap-3 rounded-(--radius-card) bg-paper p-5 shadow-card ${r.enabled ? '' : 'opacity-60'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="flex min-w-0 items-center gap-1.5 text-base font-bold">
                     <Icon name="pin" className="text-[color:var(--hc-text-5f7a70)]" />
                     <span className="truncate">{r.place}</span>
                   </h2>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="mt-1 text-xs text-muted" style={subtle(cs)}>
                     {t(`reminders.card.${r.trigger}`)} · {t('reminders.card.radius', { m: r.radius })}
                   </p>
                 </div>
@@ -69,7 +73,7 @@ export function RemindersPage() {
                   <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform ${r.enabled ? 'translate-x-5' : ''}`} />
                 </button>
               </div>
-              <p className="text-xs font-semibold text-[color:var(--hc-text-55645d)]">{whenText(t, i18n.resolvedLanguage, r) + (r.start || r.end ? '' : ` · ${t('reminders.card.allDay')}`)}</p>
+              <p className="text-xs font-semibold text-[color:var(--hc-text-55645d)]" style={subtle(cs)}>{whenText(t, i18n.resolvedLanguage, r) + (r.start || r.end ? '' : ` · ${t('reminders.card.allDay')}`)}</p>
               <ul className="flex flex-wrap gap-1.5">
                 {r.items.map((item) => (
                   <li key={item} className="rounded-full bg-sage-light px-3 py-1 text-xs font-semibold text-sage-dark">
@@ -95,7 +99,8 @@ export function RemindersPage() {
                 </Button>
               </div>
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
 

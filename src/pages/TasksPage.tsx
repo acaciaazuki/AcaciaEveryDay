@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../components/Button'
-import { ColorSwatches, TextColorSwatches } from '../components/ColorSwatches'
+import { CardColorPicker } from '../components/CardColorPicker'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { TimeField } from '../components/TimeField'
@@ -19,8 +19,7 @@ import { lowStockReminders } from '../core/inventory'
 import { useInvCategories } from '../hooks/useInvCategories'
 import { toLocalISO } from '../core/date'
 import { useNow } from '../hooks/useNow'
-import { DEFAULT_TEXT_COLOR, TASK_PALETTES } from '../core/categories'
-import { getContrastRatio, isReadable, MIN_CONTRAST, parseHex, suggestTextColor } from '../core/contrast'
+import { DEFAULT_TEXT_COLOR } from '../core/categories'
 import { newId, TASK_RECURRENCES, type Subtask, type Task, type TaskRecurrence } from '../core/schema'
 import { cleanSubtasks, isOverdue, liveTasks, overdueTasks, subtaskProgress, TASK_DURATION_OPTIONS, trashedTasks } from '../core/tasks'
 import { trashDaysLeft } from '../core/trash'
@@ -461,17 +460,10 @@ function LowStockSection() {
   )
 }
 
-/** 色票與選色器用的 6 碼色碼；格式不對時用預設值 */
-const hex6 = (v: string | undefined, fallback: string) => {
-  const rgb = parseHex(v)
-  return rgb ? `#${rgb.map((x) => x.toString(16).padStart(2, '0')).join('')}` : fallback
-}
-
 const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
 
 function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: () => void; onDeleted: () => void }) {
   const { t } = useTranslation()
-  const tc = useThemedColors()
   const addTask = useAppStore((s) => s.addTask)
   const updateTask = useAppStore((s) => s.updateTask)
   const removeTask = useAppStore((s) => s.removeTask)
@@ -490,12 +482,6 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
   const subtasks = draft.subtasks ?? []
   const setSubtasks = (list: Subtask[]) => set({ subtasks: list })
 
-  const bg = hex6(draft.bgColor, '#ffffff')
-  const text = hex6(draft.titleColor, DEFAULT_TEXT_COLOR)
-  // 預覽與對比檢查都用「目前主題實際看到的顏色」：深色模式時是夜間轉換後的配色（存的仍是日間色碼）
-  const shown = tc.card(bg, text)
-  const readable = isReadable(shown.text ?? text, shown.bg ?? bg)
-  const ratio = getContrastRatio(shown.text ?? text, shown.bg ?? bg)
 
   const addSub = () => {
     const v = newSub.trim()
@@ -641,59 +627,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
           </div>
         </fieldset>
 
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('tasks.form.palette')}
-          <div role="group" aria-label={t('tasks.form.palette')} className="flex flex-wrap gap-2">
-            {TASK_PALETTES.map((p) => {
-              const on = bg === p.bg && text === p.txt
-              return (
-                <button
-                  key={p.key}
-                  type="button"
-                  aria-pressed={on}
-                  aria-label={t(`colors.palette.${p.key}`)}
-                  title={t(`colors.palette.${p.key}`)}
-                  onClick={() => set({ bgColor: p.bg, titleColor: p.txt })}
-                  className={`rounded-full border px-3 py-1.5 text-[length:calc(11.5px*var(--fs))] font-bold ${on ? 'border-sage ring-2 ring-sage/30' : 'border-line'}`}
-                  style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(p.bg, p.txt))}
-                >
-                  {t(`colors.palette.${p.key}`)}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('tasks.form.color')}
-          <ColorSwatches label={t('tasks.form.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
-        </div>
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('tasks.form.textColor')}
-          <TextColorSwatches label={t('tasks.form.textColor')} value={draft.titleColor ?? DEFAULT_TEXT_COLOR} onChange={(c) => set({ titleColor: c })} />
-        </div>
-        <div className="flex flex-wrap gap-4 text-xs font-semibold text-muted">
-          <label className="inline-flex items-center gap-2">
-            <input type="color" value={bg} onChange={(e) => set({ bgColor: e.target.value })} className="size-8 cursor-pointer rounded-full border border-line bg-paper p-0.5" />
-            {t('tasks.form.customBg')}
-          </label>
-          <label className="inline-flex items-center gap-2">
-            <input type="color" value={text} onChange={(e) => set({ titleColor: e.target.value })} className="size-8 cursor-pointer rounded-full border border-line bg-paper p-0.5" />
-            {t('tasks.form.customText')}
-          </label>
-        </div>
-        {!readable && (
-          <div data-contrast-warning role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-control) bg-[color:var(--hc-bg-f7f2e8)] px-3 py-2.5 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-6f624a)]">
-            <span className="min-w-0 flex-1">
-              {t('tasks.form.lowContrast', { ratio: ratio ? ratio.toFixed(1) : '', min: MIN_CONTRAST })}
-            </span>
-            <button type="button" onClick={() => set({ titleColor: suggestTextColor(text, bg) })} className="font-bold text-sage-dark hover:underline">
-              {t('tasks.form.autoContrast')}
-            </button>
-          </div>
-        )}
-        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" data-color-preview style={{ background: shown.bg, color: shown.text }}>
-          {draft.title || t('tasks.form.preview')}
-        </div>
+        <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title} onChange={set} />
         <div className="mt-2 flex gap-2">
           {task && (
             <Button
