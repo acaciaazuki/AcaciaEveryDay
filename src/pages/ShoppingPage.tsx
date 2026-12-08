@@ -19,7 +19,7 @@ import { toLocalISO } from '../core/date'
 import { BudgetButton } from '../components/BudgetPicker'
 import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
-import { billingPeriod, categoryKey, expenseCurrency, formatQty, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod } from '../core/expenses'
+import { billingPeriod, categoryKey, expenseCardColors, expenseCurrency, formatQty, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod } from '../core/expenses'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
 import type { Expense, Recurring } from '../core/schema'
@@ -264,16 +264,14 @@ export function ShoppingPage() {
             {filteredVisible.map((s) => {
               const st = EXPENSE_STYLE[s.cat]
               const cur = expenseCurrency(s, currency)
-              const custom = s.bgColor && s.bgColor !== '#ffffff'
-              // 舊資料預設的 #263633 視為沒設定，維持原本的分類配色
-              const textColor = s.titleColor && s.titleColor !== '#263633' ? s.titleColor : st.fg
+              const colors = expenseCardColors(s)
               // 沒金額的打勾＝購物清單買完了，變灰劃掉；有金額的已付款是帳目，只淡一點、不劃線，免得看起來像作廢
               const crossed = s.done && s.amt === 0
               return (
                 <li
                   key={s.id}
                   className={`flex items-center justify-between gap-3 ${CARD_FRAME} ${crossed ? 'opacity-60 grayscale' : s.done ? 'opacity-80' : ''}`}
-                  style={{ ...(({ bg, text }) => ({ background: bg, color: text }))(tc.card(custom ? s.bgColor : st.bg, textColor)), borderLeftColor: tc.fg(st.fg) }}
+                  style={{ ...(({ bg, text }) => ({ background: bg, color: text }))(tc.card(colors.bg, colors.text)), borderLeftColor: tc.fg(st.fg) }}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <button
@@ -652,7 +650,7 @@ function ExpenseDialog({
           </div>
           <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} value={draft.store} onChange={(e) => set({ store: e.target.value })} />
           <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
-          <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} onChange={set} />
+          <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} actual={expenseCardColors(draft)} onChange={set} />
           </div>
         </details>
         <div className="mt-2 flex gap-2">

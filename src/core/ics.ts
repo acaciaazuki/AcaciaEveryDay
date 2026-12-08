@@ -1,3 +1,4 @@
+import { DEFAULT_EVENT_TEXT } from './categories'
 import { toLocalISO } from './date'
 import { assertImportSize, ImportGuardError, MAX_LIST_ITEMS } from './importGuard'
 import type { CalendarEvent, EventRecurrence } from './schema'
@@ -261,7 +262,7 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
               start: startParsed.time,
               end: checked.ok ? end : '',
               note: note.slice(0, 2000),
-              titleColor: '#3d876c',
+              titleColor: DEFAULT_EVENT_TEXT,
               bgColor: '#eaf6ef',
               ...(recurrence && { recurrence }),
               ...(weekDays && { weekDays }),

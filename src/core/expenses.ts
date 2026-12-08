@@ -14,18 +14,29 @@ export function normalizeMonthlyBudget(value: unknown): number {
   return Math.round(value * 100) / 100
 }
 
-/** 舊版 .cat-* 的配色 */
+/** 舊版 .cat-* 的配色；文字色在各自底色上都要達到 4.5:1（衣、貸款原本的 #ef6c00 只有 2.8，已調深） */
 export const EXPENSE_STYLE: Record<ExpenseCategory, { bg: string; fg: string; icon: IconName }> = {
   food: { bg: '#ffebee', fg: '#c62828', icon: 'food' },
-  clothing: { bg: '#fff3e0', fg: '#ef6c00', icon: 'clothing' },
+  clothing: { bg: '#fff3e0', fg: '#b35100', icon: 'clothing' },
   housing: { bg: '#e8f5e9', fg: '#2e7d32', icon: 'housing' },
   transport: { bg: '#e3f2fd', fg: '#1565c0', icon: 'transport' },
   education: { bg: '#f3e5f5', fg: '#6a1b9a', icon: 'education' },
   leisure: { bg: '#fce4ec', fg: '#ad1457', icon: 'leisure' },
   stocks: { bg: '#e8f5e9', fg: '#2e7d32', icon: 'stocks' },
-  loan: { bg: '#fff3e0', fg: '#ef6c00', icon: 'loan' },
+  loan: { bg: '#fff3e0', fg: '#b35100', icon: 'loan' },
   insurance: { bg: '#e0f2f1', fg: '#00695c', icon: 'insurance' },
   other: { bg: '#eceff1', fg: '#455a64', icon: 'box' },
+}
+
+/**
+ * 記帳卡片實際顯示的日間配色：沒自訂背景（或存的是預設白底）用分類底色；
+ * 沒自訂文字色（或是舊資料預設的 #263633）用分類文字色。清單卡片與表單的對比提醒共用。
+ */
+export function expenseCardColors(e: { cat: ExpenseCategory; bgColor?: string; titleColor?: string }) {
+  const st = EXPENSE_STYLE[e.cat] ?? EXPENSE_STYLE.other
+  const bg = e.bgColor && e.bgColor.toLowerCase() !== '#ffffff' ? e.bgColor : st.bg
+  const text = e.titleColor && e.titleColor.toLowerCase() !== '#263633' ? e.titleColor : st.fg
+  return { bg, text }
 }
 
 export interface BillingPeriod {

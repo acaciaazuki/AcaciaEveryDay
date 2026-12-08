@@ -14,6 +14,7 @@ export function CardColorPicker({
   titleColor,
   previewText,
   showPreview = true,
+  actual,
   onChange,
 }: {
   bgColor?: string
@@ -22,12 +23,20 @@ export function CardColorPicker({
   previewText: string
   /** 表單其他地方已經有預覽時傳 false */
   showPreview?: boolean
+  /**
+   * 卡片實際會顯示的顏色（沒自訂時套用分類配色的頁面才需要，例如購物記帳）。
+   * 對比提醒、一鍵調整與預覽都以這組顏色為準，確保提醒的和看到的一致。
+   */
+  actual?: { bg: string; text: string }
   onChange: (patch: { bgColor?: string; titleColor?: string }) => void
 }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
-  const bg = hex6(bgColor, '#ffffff')
-  const text = hex6(titleColor, DEFAULT_TEXT_COLOR)
+  // 選色器顯示使用者存的值；對比檢查與預覽用卡片實際顯示的顏色
+  const pickedBg = hex6(bgColor, '#ffffff')
+  const pickedText = hex6(titleColor, DEFAULT_TEXT_COLOR)
+  const bg = actual ? hex6(actual.bg, pickedBg) : pickedBg
+  const text = actual ? hex6(actual.text, pickedText) : pickedText
   const shown = tc.card(bg, text)
   const readable = isReadable(shown.text ?? text, shown.bg ?? bg)
   const ratio = getContrastRatio(shown.text ?? text, shown.bg ?? bg)
@@ -43,11 +52,11 @@ export function CardColorPicker({
       </div>
       <div className="flex flex-wrap gap-4 text-xs font-semibold text-muted">
         <label className="inline-flex items-center gap-2">
-          <input type="color" value={bg} onChange={(e) => onChange({ bgColor: e.target.value })} className="size-8 cursor-pointer rounded-full border border-line bg-paper p-0.5" />
+          <input type="color" value={pickedBg} onChange={(e) => onChange({ bgColor: e.target.value })} className="size-8 cursor-pointer rounded-full border border-line bg-paper p-0.5" />
           {t('tasks.form.customBg')}
         </label>
         <label className="inline-flex items-center gap-2">
-          <input type="color" value={text} onChange={(e) => onChange({ titleColor: e.target.value })} className="size-8 cursor-pointer rounded-full border border-line bg-paper p-0.5" />
+          <input type="color" value={pickedText} onChange={(e) => onChange({ titleColor: e.target.value })} className="size-8 cursor-pointer rounded-full border border-line bg-paper p-0.5" />
           {t('tasks.form.customText')}
         </label>
       </div>
