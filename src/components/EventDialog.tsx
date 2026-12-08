@@ -11,7 +11,7 @@ import { checkEnd, shiftEndDate } from '../core/span'
 import { defaultEventTimes, isAllDay } from '../core/time'
 import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
-import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
+import { CardColorPicker } from './CardColorPicker'
 import { Dialog } from './Dialog'
 import { EventIconPicker, EventPreviewIcon } from './EventIcon'
 import { Field } from './Field'
@@ -192,14 +192,7 @@ export function EventDialog({
           {draft.recurrence === 'weekly' && <WeekDayPicker baseISO={draft.dateISO} value={draft.weekDays} onChange={(weekDays) => set({ weekDays })} />}
         </div>
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('event.color')}
-          <ColorSwatches label={t('event.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
-        </div>
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('event.textColor')}
-          <TextColorSwatches label={t('event.textColor')} value={draft.titleColor} onChange={(c) => set({ titleColor: c })} />
-        </div>
+        <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title} showPreview={false} onChange={set} />
         <EventIconPicker value={draft.icon} onChange={(icon) => set({ icon })} />
         <div className="grid gap-2">
           <Field label={t('event.note')} placeholder={t('event.notePlaceholder')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
