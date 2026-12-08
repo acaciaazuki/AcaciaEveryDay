@@ -5,7 +5,6 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import css from '../index.css?raw'
 import i18n from '../i18n'
-import { TASK_PALETTES } from '../core/categories'
 import { emptyAppData, type Task } from '../core/schema'
 import { TasksPage } from '../pages/TasksPage'
 import { useAppStore } from '../store/useAppStore'
@@ -119,27 +118,6 @@ describe('對話框的鍵盤操作', () => {
 
 describe('報讀器可讀的名稱與狀態', () => {
   beforeEach(async () => {
-    await i18n.changeLanguage('zh-TW')
-  })
-
-  it('8 組柔和色票：每顆都有名稱，目前套用的那組是「按下」狀態；6 種語言都有翻譯', async () => {
-    useAppStore.setState({ ...emptyAppData(), tasks: [task({ id: 't1', title: '回覆信件', bgColor: TASK_PALETTES[2].bg, titleColor: TASK_PALETTES[2].txt })] })
-    render(<MemoryRouter><TasksPage /></MemoryRouter>)
-    fireEvent.click(screen.getByRole('button', { name: '回覆信件' }))
-    const group = within(screen.getByRole('dialog')).getByRole('group', { name: '柔和色票組' })
-    const swatches = within(group).getAllByRole('button')
-    expect(swatches).toHaveLength(8)
-    expect(swatches.map((b) => b.getAttribute('aria-pressed'))).toEqual(TASK_PALETTES.map((_, i) => String(i === 2)))
-    for (const b of swatches) expect(b).toHaveAccessibleName()
-
-    for (const lng of ['ja', 'en', 'ko', 'fr', 'de']) {
-      await i18n.changeLanguage(lng)
-      for (const p of TASK_PALETTES) {
-        const name = i18n.t(`colors.palette.${p.key}`)
-        expect(name, `${lng} ${p.key}`).not.toBe(`colors.palette.${p.key}`)
-        expect(name).not.toBe('')
-      }
-    }
     await i18n.changeLanguage('zh-TW')
   })
 

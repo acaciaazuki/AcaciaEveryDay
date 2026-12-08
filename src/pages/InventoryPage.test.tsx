@@ -157,6 +157,30 @@ describe('庫存與提醒頁', () => {
   })
 })
 
+describe('庫存卡片顏色', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-TW')
+    useAppStore.setState({ ...emptyAppData(), inventorySeeded: true })
+  })
+
+  it('可以自訂卡片背景色與文字顏色，存檔後用品卡套用', () => {
+    renderPage()
+    fireEvent.click(screen.getByText('＋ 新增用品'))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('用品名稱'), { target: { value: '洗碗精' } })
+    fireEvent.change(within(dialog).getByLabelText('自訂背景色'), { target: { value: '#2f4f43' } })
+    fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#ffffff' } })
+    expect(within(dialog).getByTestId('card-color-preview')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByText('儲存'))
+    const [saved] = useAppStore.getState().inventory
+    const li = cardOf('洗碗精')
+    expect(saved).toMatchObject({ bgColor: '#2f4f43', titleColor: '#ffffff' })
+    expect(li).toHaveStyle({ color: 'rgb(255, 255, 255)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 79, 67\)/)
+  })
+
+})
+
 describe('庫存分類：新增、刪除、排序', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')

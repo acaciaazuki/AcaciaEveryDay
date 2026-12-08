@@ -6,7 +6,9 @@ import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { IconSelect, type IconOption } from '../components/IconSelect'
 import { CustomCatEditor, InvCategoryDialog } from '../components/InvCategoryManager'
+import { CardColorPicker } from '../components/CardColorPicker'
 import { PageHead } from '../components/PageHead'
+import { subtle, useCardStyle } from '../hooks/useCardStyle'
 import { SampleChip, SampleNotice } from '../components/SampleNotice'
 import { isSampleId } from '../core/appMerge'
 import { Toast } from '../components/Toast'
@@ -235,9 +237,11 @@ function ItemCard({
   const dues = dueDates(x, todayISO)
   const unit = x.unit || t('inv.defaultUnit')
   const label = (d: DueInfo) => t(`inv.due.${d.kind}`)
+  // 自訂卡片顏色：卡片本身換色，裡面自帶淺色底的小區塊與按鈕維持原本的文字色（text-ink），才不會淺底配淺字
+  const cs = useCardStyle()(x)
 
   return (
-    <li className={`grid content-start gap-3 bg-paper ${CARD_FRAME}`} style={{ borderLeftColor: tc.fg(st.fg) }}>
+    <li className={`grid content-start gap-3 bg-paper ${CARD_FRAME}`} style={{ ...cs, borderLeftColor: tc.fg(st.fg) }}>
       <div className="flex items-start gap-3">
         <IconBadge name={st.icon} bg={st.bg} />
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onEdit}>
@@ -245,7 +249,7 @@ function ItemCard({
             <span className="truncate">{x.name}</span>
             {isSampleId(x.id) && <SampleChip />}
           </strong>
-          <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-muted">{[st.label, x.note].filter(Boolean).join(' · ')}</small>
+          <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-muted" style={subtle(cs)}>{[st.label, x.note].filter(Boolean).join(' · ')}</small>
         </button>
         <div className="flex shrink-0 flex-wrap justify-end gap-1">
           {dues[0] && dues[0].daysLeft <= 7 && <DueBadge d={dues[0]} />}
@@ -255,7 +259,7 @@ function ItemCard({
 
       {/* 更換週期與有效期限 */}
       {dues.length > 0 && (
-        <ul className="grid gap-1.5 rounded-lg bg-oat px-3 py-2 text-[length:calc(12px*var(--fs))]">
+        <ul className="grid gap-1.5 rounded-lg bg-oat px-3 py-2 text-[length:calc(12px*var(--fs))] text-ink">
           {dues.map((d) => (
             <li key={d.kind} className="grid gap-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -281,17 +285,17 @@ function ItemCard({
 
       {/* 庫存 */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[length:calc(12px*var(--fs))] text-muted">
+        <span className="text-[length:calc(12px*var(--fs))] text-muted" style={subtle(cs)}>
           {t('inv.stock.label')}
-          <b className={`mx-1 text-[length:calc(18px*var(--fs))] ${low ? 'text-[color:var(--hc-text-6b3fa0)]' : 'text-ink'}`}>{x.stock}</b>
+          <b className={`mx-1 text-[length:calc(18px*var(--fs))] ${low ? 'text-[color:var(--hc-text-6b3fa0)]' : 'text-ink'}`} style={cs && !low ? { color: cs.color } : undefined}>{x.stock}</b>
           {unit} · {t('inv.stock.min', { count: x.minStock, unit })}
         </span>
         <div className="ml-auto flex gap-1.5">
-          <button type="button" aria-label={t('inv.stock.useAria', { name: x.name })} disabled={x.stock <= 0} onClick={() => adjustStock(x.id, -1)} className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold hover:bg-sage-light disabled:opacity-40">
+          <button type="button" aria-label={t('inv.stock.useAria', { name: x.name })} disabled={x.stock <= 0} onClick={() => adjustStock(x.id, -1)} className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold text-ink hover:bg-sage-light disabled:opacity-40">
             <Icon name="minus" className="size-[1.2em]" />
             {t('inv.stock.use')}
           </button>
-          <button type="button" aria-label={t('inv.stock.addAria', { name: x.name })} onClick={() => adjustStock(x.id, 1)} className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold hover:bg-sage-light">
+          <button type="button" aria-label={t('inv.stock.addAria', { name: x.name })} onClick={() => adjustStock(x.id, 1)} className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold text-ink hover:bg-sage-light">
             <Icon name="plus" className="size-[1.2em]" />
             {t('inv.stock.add')}
           </button>
@@ -462,6 +466,7 @@ function ItemDialog({ item, todayISO, onClose }: { item: InventoryItem | null; t
         </fieldset>
 
         <Field label={t('inv.form.note')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
+        <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.name} onChange={set} />
         <div className="mt-2 flex gap-2">
           {item && (
             <Button

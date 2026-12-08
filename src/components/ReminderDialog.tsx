@@ -6,6 +6,7 @@ import { hasCoords, parseCoords, splitItems } from '../core/reminders'
 import { REMINDER_DAYS, REMINDER_RADII, type Reminder } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
 import { Button } from './Button'
+import { CardColorPicker } from './CardColorPicker'
 import { Dialog } from './Dialog'
 import { Field } from './Field'
 import { TimeField } from './TimeField'
@@ -224,6 +225,8 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
             {reminderPreview(t, i18n.resolvedLanguage, { ...draft, items: [...draft.items, ...splitItems(itemText, draft.items)] })}
           </p>
         </div>
+
+        <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.place} onChange={set} />
 
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="mt-1 flex gap-2">

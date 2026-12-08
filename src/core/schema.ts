@@ -299,6 +299,9 @@ export const reminderSchema = z.object({
   end: hhmm.default(''),
   items: z.array(z.string()).default([]),
   enabled: z.boolean().default(true),
+  /** 卡片背景色與文字顏色（選填，舊資料沒有就是預設樣式） */
+  titleColor: color,
+  bgColor: color,
 })
 
 export const SUB_CYCLES = ['monthly', 'quarterly', 'yearly'] as const
@@ -322,6 +325,9 @@ export const subscriptionSchema = z.object({
   payment: z.string().default(''),
   status: z.enum(SUB_STATUSES).default('active'),
   note: z.string().default(''),
+  /** 卡片背景色與文字顏色（選填，舊資料沒有就是預設樣式） */
+  titleColor: color,
+  bgColor: color,
 })
 
 /**
@@ -368,6 +374,9 @@ export const inventoryItemSchema = z.object({
   note: z.string().default(''),
   /** 加入購物清單時記下那一筆的 id，用來顯示「已在購物清單中」 */
   shoppingId: z.string().optional(),
+  /** 卡片背景色與文字顏色（選填，舊資料沒有就是預設樣式） */
+  titleColor: color,
+  bgColor: color,
 })
 
 /** 匯入的國定假日中的一天（唯讀，不能在行事曆編輯） */

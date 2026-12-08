@@ -297,7 +297,6 @@
       "minutes": "{{count}} 分",
       "durationHint": "時刻だけのときは、「今日」ページで 30 分として予定時間を計算します。",
       "recurrence": "繰り返し",
-      "palette": "やさしい配色セット",
       "customBg": "背景色をカスタム",
       "customText": "文字色をカスタム",
       "lowContrast": "文字と背景の色が近く、読みにくいかもしれません（コントラスト {{ratio}}:1、推奨 {{min}}:1 以上）",
@@ -755,16 +754,6 @@
       "lavender": "ラベンダー",
       "matcha": "抹茶",
       "sand": "サンド"
-    },
-    "palette": {
-      "sageMist": "セージの朝霧",
-      "oatWarm": "オーツの温もり",
-      "mintBreeze": "ミントのそよ風",
-      "apricot": "アプリコットの陽だまり",
-      "rosemaryBlue": "ローズマリーの霧青",
-      "lavenderGray": "ラベンダーグレー",
-      "roseHojicha": "ローズほうじ茶",
-      "pineDeep": "松葉の深緑"
     }
   },
   "reminders": {

@@ -5,7 +5,9 @@ import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { IconSelect } from '../components/IconSelect'
+import { CardColorPicker } from '../components/CardColorPicker'
 import { PageHead } from '../components/PageHead'
+import { subtle, useCardStyle } from '../hooks/useCardStyle'
 import { SampleChip, SampleNotice } from '../components/SampleNotice'
 import { isSampleId } from '../core/appMerge'
 import { Toast } from '../components/Toast'
@@ -48,6 +50,7 @@ const segBtn = (on: boolean) => `rounded-full px-3 py-1 text-xs font-bold whites
 export function SubscriptionsPage() {
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
+  const cardStyle = useCardStyle()
   const subs = useAppStore((s) => s.subscriptions)
   const loadSampleSubscriptions = useAppStore((s) => s.loadSampleSubscriptions)
   const removeSubscription = useAppStore((s) => s.removeSubscription)
@@ -134,8 +137,9 @@ export function SubscriptionsPage() {
               {soon.map(({ sub, date, daysLeft }) => {
                 const urgent = daysLeft <= 3
                 const logged = isSubscriptionLogged(sub.id, date, shopping, archives)
+                const cs = cardStyle(sub)
                 return (
-                  <li key={sub.id} className={`flex items-center gap-3 rounded-xl border p-3 transition hover:-translate-y-px ${urgent ? 'border-[color:var(--hc-line-f3e3b0)] bg-weekend' : 'border-line bg-oat'}`}>
+                  <li key={sub.id} style={cs} className={`flex items-center gap-3 rounded-xl border p-3 transition hover:-translate-y-px ${urgent ? 'border-[color:var(--hc-line-f3e3b0)] bg-weekend' : 'border-line bg-oat'}`}>
                     <button
                       type="button"
                       onClick={() => setEditing(sub)}
@@ -144,7 +148,7 @@ export function SubscriptionsPage() {
                       <IconBadge name={SUB_STYLE[sub.cat].icon} bg={SUB_STYLE[sub.cat].bg} />
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{sub.name}</strong>
-                        <small className="block text-[length:calc(11px*var(--fs))] text-muted">{dateLabel(date)}</small>
+                        <small className="block text-[length:calc(11px*var(--fs))] text-muted" style={subtle(cs)}>{dateLabel(date)}</small>
                       </span>
                     </button>
                     <span className="grid shrink-0 justify-items-end gap-1">
@@ -236,11 +240,12 @@ export function SubscriptionsPage() {
               {shown.map((s) => {
                 const st = SUB_STYLE[s.cat]
                 const next = nextCharge(s, todayISO)
+                const cs = cardStyle(s)
                 return (
                   <li
                     key={s.id}
                     className={`flex items-center gap-3 rounded-xl border border-l-4 border-line bg-paper p-3 transition hover:-translate-y-px ${s.status === 'active' ? '' : 'opacity-60'}`}
-                    style={{ borderLeftColor: tc.fg(st.fg) }}
+                    style={{ ...cs, borderLeftColor: tc.fg(st.fg) }}
                   >
                     <IconBadge name={st.icon} bg={st.bg} />
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(s)}>
@@ -249,7 +254,7 @@ export function SubscriptionsPage() {
                         {isSampleId(s.id) && <SampleChip />}
                         {s.plan && <span className="rounded-md bg-mint px-1.5 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark no-underline">{s.plan}</span>}
                       </strong>
-                      <small className="mt-1 block text-[length:calc(11px*var(--fs))] text-muted">
+                      <small className="mt-1 block text-[length:calc(11px*var(--fs))] text-muted" style={subtle(cs)}>
                         {[t(`subs.cat.${s.cat}`), t(`subs.cycle.${s.cycle}`), s.payment, next ? t('subs.list.next', { date: next }) : t('subs.list.noDate')].filter(Boolean).join(' · ')}
                       </small>
                     </button>
@@ -394,6 +399,7 @@ function SubscriptionDialog({ sub, todayISO, onClose }: { sub: Subscription | nu
         </datalist>
         <Segmented label={t('subs.form.status')} value={draft.status} options={SUB_STATUSES.map((s) => ({ value: s, label: t(`subs.status.${s}`) }))} onChange={(status) => set({ status })} />
         <Field label={t('subs.form.note')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
+        <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.name} onChange={set} />
         <div className="mt-2 flex gap-2">
           {sub && (
             <Button

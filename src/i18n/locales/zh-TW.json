@@ -297,7 +297,6 @@
       "minutes": "{{count}} 分鐘",
       "durationHint": "只填時間時，今天頁先以 30 分鐘計算已安排的時數。",
       "recurrence": "重複",
-      "palette": "柔和色票組",
       "customBg": "自訂背景色",
       "customText": "自訂文字色",
       "lowContrast": "目前文字與背景較接近，閱讀可能吃力（對比 {{ratio}}:1，建議至少 {{min}}:1）",
@@ -755,16 +754,6 @@
       "lavender": "薰衣草",
       "matcha": "抹茶綠",
       "sand": "暖沙"
-    },
-    "palette": {
-      "sageMist": "鼠尾草晨霧",
-      "oatWarm": "燕麥暖白",
-      "mintBreeze": "薄荷微風",
-      "apricot": "杏桃暖陽",
-      "rosemaryBlue": "迷迭香霧藍",
-      "lavenderGray": "薰衣草灰",
-      "roseHojicha": "玫瑰焙茶",
-      "pineDeep": "松針深綠"
     }
   },
   "reminders": {

@@ -92,6 +92,24 @@ describe('訂閱與續費頁', () => {
     expect(screen.getByText(/7 天內沒有要扣款的訂閱/)).toBeInTheDocument()
   })
 
+  it('可以自訂卡片背景色與文字顏色，存檔後清單卡片套用', () => {
+    useAppStore.setState({ subscriptionsSeeded: true })
+    renderPage()
+    fireEvent.click(screen.getByText('＋ 新增訂閱'))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('服務名稱'), { target: { value: '影音' } })
+    fireEvent.change(within(dialog).getByLabelText('金額（NT$）'), { target: { value: '300' } })
+    fireEvent.change(within(dialog).getByLabelText('自訂背景色'), { target: { value: '#2f4f43' } })
+    fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#ffffff' } })
+    expect(within(dialog).getByTestId('card-color-preview')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByText('儲存'))
+    const [saved] = useAppStore.getState().subscriptions
+    const li = within(list()).getByText('影音').closest('li')!
+    expect(saved).toMatchObject({ bgColor: '#2f4f43', titleColor: '#ffffff' })
+    expect(li).toHaveStyle({ color: 'rgb(255, 255, 255)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 79, 67\)/)
+  })
+
   it('標記狀態：暫停的訂閱不列入統計', () => {
     renderPage()
     fireEvent.change(screen.getByLabelText('狀態：Claude'), { target: { value: 'paused' } })

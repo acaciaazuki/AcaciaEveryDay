@@ -133,13 +133,14 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
     expect(screen.getByText(`已建立下一期（${addDays(today(), 7)}）`)).toBeInTheDocument()
   })
 
-  it('柔和色票組一鍵套用；自訂顏色對比不足時溫和提示，並可自動調整文字深淺', () => {
+  it('已移除柔和色票組；自訂顏色對比不足時溫和提示，並可自動調整文字深淺', () => {
     renderTasks()
     fireEvent.click(screen.getByText('＋ 新增待辦'))
     const dialog = screen.getByRole('dialog')
+    expect(within(dialog).queryByRole('button', { name: '松針深綠' })).toBeNull()
     fireEvent.change(within(dialog).getByLabelText('待辦事項'), { target: { value: '練琴' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: '松針深綠' }))
-    expect(within(dialog).getByRole('button', { name: '松針深綠' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.change(within(dialog).getByLabelText('自訂背景色'), { target: { value: '#2f4f43' } })
+    fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#ffffff' } })
     expect(dialog.querySelector('[data-contrast-warning]')).toBeNull()
 
     fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#3a5a4d' } })
