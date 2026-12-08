@@ -5,7 +5,7 @@ import { TEXT_COLORS } from '../core/categories'
 import { useAppStore } from '../store/useAppStore'
 import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
-import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
+import { CardColorPicker } from './CardColorPicker'
 import { Dialog } from './Dialog'
 import { EventIconPicker, EventPreviewIcon } from './EventIcon'
 import { Field } from './Field'
@@ -84,14 +84,16 @@ export function BatchEventsDialog({
             </div>
           )}
         </div>
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('event.color')}
-          <ColorSwatches label={t('event.color')} value={bgColor} onChange={(c) => setBgColor(c.bg)} />
-        </div>
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('event.textColor')}
-          <TextColorSwatches label={t('event.textColor')} value={titleColor} onChange={setTitleColor} />
-        </div>
+        <CardColorPicker
+          bgColor={bgColor}
+          titleColor={titleColor}
+          previewText=""
+          showPreview={false}
+          onChange={(p) => {
+            if (p.bgColor !== undefined) setBgColor(p.bgColor)
+            if (p.titleColor !== undefined) setTitleColor(p.titleColor)
+          }}
+        />
         <EventIconPicker value={icon} onChange={setIcon} />
         <fieldset className="grid gap-2 rounded-xl border border-line p-3">
           <legend className="px-1 text-xs font-semibold text-muted">{t('calendar.batchForm.pickDates')}</legend>

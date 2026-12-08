@@ -206,6 +206,8 @@ export const placeSchema = z.object({
   note: z.string().default(''),
   url: z.string().default(''),
   bgColor: color,
+  /** 卡片文字顏色（選填，舊資料沒有就是預設樣式） */
+  titleColor: color,
   /**
    * 座標（選填），給「依距離排序」用。來源：使用者在地點表單貼上的座標或地圖連結，
    * 或地點搜尋結果有附座標時一起帶入。舊資料沒有這兩個欄位，會試著從 url 抓，抓不到就當距離未知

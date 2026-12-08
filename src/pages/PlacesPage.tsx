@@ -1,6 +1,6 @@
 import { externalLinkProps } from '../core/safeUrl'
 import { Icon } from '../components/AcaciaIcons'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getLocationAdapter, type LocationError } from '../adapters/geofence'
 import { Button } from '../components/Button'
@@ -15,6 +15,7 @@ import { cleanPlaceText, mapsUrl } from '../core/places'
 import type { LatLng } from '../core/reminders'
 import type { Place } from '../core/schema'
 import { formatTime } from '../core/time'
+import { subtle, useCardStyle } from '../hooks/useCardStyle'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore } from '../store/useAppStore'
@@ -38,6 +39,7 @@ const pill = (on: boolean) =>
 export function PlacesPage() {
   const { t } = useTranslation()
   const tc = useThemedColors()
+  const cardStyle = useCardStyle()
   const places = useAppStore((s) => s.places)
   const sort: PlaceSort = useAppStore((s) => s.settings.placeSort) ?? 'custom'
   const setPlaceSort = useAppStore((s) => s.setPlaceSort)
@@ -239,8 +241,10 @@ export function PlacesPage() {
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-4">
           {shown.map((p) => {
             const c = PLACE_CATEGORIES[p.cat as PlaceCategory] ?? PLACE_CATEGORIES.other
+            // 沒自訂顏色（或只存了預設白底）的卡片維持原本樣式
+            const cs = (p.bgColor && p.bgColor !== '#ffffff') || p.titleColor ? cardStyle(p) : undefined
             return (
-              <li key={p.id} className="flex flex-col rounded-(--radius-card) p-5 shadow-card" style={{ background: p.bgColor && p.bgColor !== '#ffffff' ? tc.card(p.bgColor, undefined).bg : 'var(--color-paper)' }}>
+              <li key={p.id} className="flex flex-col rounded-(--radius-card) p-5 shadow-card" style={cs ?? { background: 'var(--color-paper)' }}>
                 <div className="flex items-start gap-3.5">
                   <div className="grid size-[calc(48px*var(--fs))] shrink-0 place-items-center rounded-(--radius-card) text-[color:var(--hc-text-4f6b60)] shadow-soft" style={{ background: tc.bg(c.bg) }} aria-hidden>
                     <Icon name={c.icon} className="size-[68%]" />
@@ -249,7 +253,7 @@ export function PlacesPage() {
                     <strong className="block truncate text-[length:calc(15px*var(--fs))]">{p.name}</strong>
                     {/* 種類、距離、營業狀態與「編輯」同一列（省卡片高度）；窄螢幕放不下時自動換行，編輯維持靠右 */}
                     <div data-place-meta className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                      <small className="text-[length:calc(11px*var(--fs))] font-semibold text-muted">{t(`placeCat.${p.cat}`)}</small>
+                      <small className="text-[length:calc(11px*var(--fs))] font-semibold text-muted" style={subtle(cs)}>{t(`placeCat.${p.cat}`)}</small>
                       {distances && <span className="rounded-full bg-sage-light px-2 py-0.5 text-[length:calc(11px*var(--fs))] font-bold text-sage-dark">{distanceText(p.id)}</span>}
                       {statuses?.get(p.id) && (
                         <span className={`rounded-full px-2 py-0.5 text-[length:calc(11px*var(--fs))] font-bold ${OPEN_BADGE[statuses.get(p.id)!.state]}`}>{openText(statuses.get(p.id)!)}</span>
@@ -261,7 +265,7 @@ export function PlacesPage() {
                   </div>
                 </div>
                 {p.address && (
-                  <p className="mt-3 flex gap-1.5 text-xs text-[color:var(--hc-text-55645d)]">
+                  <p className="mt-3 flex gap-1.5 text-xs text-[color:var(--hc-text-55645d)]" style={subtle(cs)}>
                     <Icon name="pin" className="mt-px text-[color:var(--hc-text-8aa096)]" />
                     {p.address}
                   </p>
@@ -276,9 +280,10 @@ export function PlacesPage() {
                     expanded={expandedHours.has(p.id)}
                     onToggle={() => toggleHours(p.id)}
                     openText={openText}
+                    style={subtle(cs)}
                   />
                 )}
-                {cleanPlaceText(p.note) && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-66766e)]">{cleanPlaceText(p.note)}</p>}
+                {cleanPlaceText(p.note) && <p className="mt-2.5 border-t border-dashed border-line pt-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-66766e)]" style={subtle(cs)}>{cleanPlaceText(p.note)}</p>}
                 <Button
                   variant="ghost"
                   data-schedule-place={p.id}
@@ -339,6 +344,7 @@ function PlaceHours({
   expanded,
   onToggle,
   openText,
+  style,
 }: {
   id: string
   hours: string
@@ -347,6 +353,8 @@ function PlaceHours({
   expanded: boolean
   onToggle: () => void
   openText: (s: OpenStatus) => string
+  /** 卡片自訂文字顏色時，營業時間跟著用（見 useCardStyle 的 subtle） */
+  style?: CSSProperties
 }) {
   const { t } = useTranslation()
   const lines = hours.split('\n').filter((l) => l.trim())
@@ -356,7 +364,7 @@ function PlaceHours({
   const canExpand = lines.length > 1 && !sameEveryDay
   const panelId = `place-hours-${id}`
   return (
-    <div data-place-hours className="mt-2 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
+    <div data-place-hours className="mt-2 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]" style={style}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <Icon name="clock" className="text-[color:var(--hc-text-8aa096)]" />
         {status && status.state !== 'unknown' && <span className={`rounded-full px-2 py-0.5 font-bold ${OPEN_BADGE[status.state]}`}>{openText(status)}</span>}
@@ -364,13 +372,13 @@ function PlaceHours({
           {summary}
         </span>
         {canExpand && (
-          <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={onToggle} className="shrink-0 rounded-full px-2 py-0.5 font-bold text-sage-dark underline-offset-2 hover:underline">
+          <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={onToggle} style={style ? { color: 'inherit' } : undefined} className="shrink-0 rounded-full px-2 py-0.5 font-bold text-sage-dark underline-offset-2 hover:underline">
             {expanded ? t('places.hours.hideWeek') : t('places.hours.showWeek')}
           </button>
         )}
       </div>
       {canExpand && expanded && (
-        <p id={panelId} className="mt-1.5 rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 leading-relaxed whitespace-pre-wrap">
+        <p id={panelId} className="mt-1.5 rounded-lg border border-line bg-[color:var(--hc-bg-f9fbf9)] px-2.5 py-2 leading-relaxed whitespace-pre-wrap text-[color:var(--hc-text-55645d)]">
           {hours}
         </p>
       )}

@@ -5,7 +5,7 @@ import { useThemedColors } from '../theme/useThemedColors'
 import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
 
 /**
- * 卡片顏色設定（稍後辦、訂閱、庫存、防遺漏提醒共用）：
+ * 卡片顏色設定（行程、稍後辦、購物記帳、最愛地點、訂閱、庫存、防遺漏提醒共用）：
  * 卡片背景色與文字顏色的預設色票、自訂選色器、對比不足提示（可一鍵調整）與預覽。
  * 存的是日間色碼；深色模式下預覽與對比檢查用實際看到的夜間配色。
  */
@@ -13,12 +13,15 @@ export function CardColorPicker({
   bgColor,
   titleColor,
   previewText,
+  showPreview = true,
   onChange,
 }: {
   bgColor?: string
   titleColor?: string
   /** 預覽卡片上的文字（通常是名稱），空白時顯示「預覽」 */
   previewText: string
+  /** 表單其他地方已經有預覽時傳 false */
+  showPreview?: boolean
   onChange: (patch: { bgColor?: string; titleColor?: string }) => void
 }) {
   const { t } = useTranslation()
@@ -56,9 +59,9 @@ export function CardColorPicker({
           </button>
         </div>
       )}
-      <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" data-color-preview data-testid="card-color-preview" style={{ background: shown.bg, color: shown.text }}>
+      {showPreview && <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" data-color-preview data-testid="card-color-preview" style={{ background: shown.bg, color: shown.text }}>
         {previewText || t('tasks.form.preview')}
-      </div>
+      </div>}
     </div>
   )
 }

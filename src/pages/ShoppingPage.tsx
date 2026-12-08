@@ -2,7 +2,7 @@ import { Icon } from '../components/AcaciaIcons'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../components/Button'
-import { ColorSwatches, TextColorSwatches } from '../components/ColorSwatches'
+import { CardColorPicker } from '../components/CardColorPicker'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { TimeField } from '../components/TimeField'
@@ -480,7 +480,6 @@ function ExpenseDialog({
   onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const tc = useThemedColors()
   const defaultCurrency = useCurrency()
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
@@ -653,17 +652,7 @@ function ExpenseDialog({
           </div>
           <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} value={draft.store} onChange={(e) => set({ store: e.target.value })} />
           <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
-          <div className="grid gap-1.5 text-xs font-semibold text-muted">
-            {t('shopping.form.color')}
-            <ColorSwatches label={t('shopping.form.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
-          </div>
-          <div className="grid gap-1.5 text-xs font-semibold text-muted">
-            {t('shopping.form.textColor')}
-            <TextColorSwatches label={t('shopping.form.textColor')} value={draft.titleColor} onChange={(c) => set({ titleColor: c })} />
-          </div>
-          <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(draft.bgColor || '#fff', draft.titleColor || undefined))}>
-            {draft.title.trim() || t('shopping.form.preview')}
-          </div>
+          <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} onChange={set} />
           </div>
         </details>
         <div className="mt-2 flex gap-2">

@@ -7,7 +7,7 @@ import { parseCoords } from '../core/reminders'
 import type { Place } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
 import { Button } from './Button'
-import { ColorSwatches } from './ColorSwatches'
+import { CardColorPicker } from './CardColorPicker'
 import { Dialog } from './Dialog'
 import { IconSelect } from './IconSelect'
 import { Field } from './Field'
@@ -275,10 +275,7 @@ export function PlaceDialog({
         />
         <TextArea label={t('places.form.hours')} rows={4} placeholder={t('places.form.hoursPlaceholder')} value={draft.hours} onChange={(e) => set({ hours: e.target.value })} />
         <TextArea label={t('places.form.note')} rows={3} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
-          {t('places.form.color')}
-          <ColorSwatches label={t('places.form.color')} value={draft.bgColor} onChange={(c) => set({ bgColor: c.bg })} />
-        </div>
+        <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.name} onChange={set} />
         <div className="mt-2 flex gap-2">
           {place && (
             <Button
