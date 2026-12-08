@@ -25,6 +25,6 @@ describe('手機底部導覽的「更多」', () => {
     render(<MemoryRouter initialEntries={['/settings']}><MobileMoreMenu invAlerts={2} /></MemoryRouter>)
     const btn = screen.getByRole('button', { name: /更多/ })
     expect(btn).toHaveClass('text-sage-dark')
-    expect(btn).toHaveTextContent('2 項需要注意')
+    expect(btn).toHaveTextContent('2 項用品需要注意（汰換、即期或補貨）')
   })
 })

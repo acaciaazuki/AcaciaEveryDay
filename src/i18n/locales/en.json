@@ -99,7 +99,8 @@
     "allDay": "All-day events",
     "workBand": "Work hours",
     "rhythmExtended": "Extended to fit your events (routine {{wake}}–{{sleep}})",
-    "workEnd": "Off work"
+    "workEnd": "Off work",
+    "passed": "{{h}} h passed"
   },
   "calendar": {
     "title": "Calendar",
@@ -138,9 +139,10 @@
       "goView": "View in ledger",
       "close": "Close",
       "allDay": "All day",
-      "done": "Done",
+      "done": "Bought",
       "archived": "Archived",
-      "status": "Status"
+      "status": "Status",
+      "paid": "Paid"
     },
     "openDay": "{{date}}: see this day",
     "manage": {
@@ -162,7 +164,9 @@
       "iconUpdated": "Updated icon on {{count}} events"
     },
     "batchMenu": "Batch",
-    "moreMenu": "More actions"
+    "moreMenu": "More actions",
+    "prevDay": "Previous day",
+    "nextDay": "Next day"
   },
   "places": {
     "title": "Favorite places",
@@ -312,7 +316,9 @@
       "detail": "Stock {{stock}} {{unit}} · Safety stock {{min}} {{unit}} · Need {{need}} {{unit}}",
       "inList": "On shopping list ({{count}} {{unit}})",
       "goShopping": "Go to shopping list",
-      "openItem": "View stock for {{name}}"
+      "openItem": "View stock for {{name}}",
+      "expand": "Show",
+      "collapse": "Hide"
     },
     "quickAdd": "Quick add a task",
     "completedCount": "Done ({{count}})",
@@ -363,7 +369,8 @@
       "moved": "Moved to trash. You can restore it within 30 days",
       "movedMany": "Moved {{count}} completed tasks to trash",
       "moveTo": "Move to trash"
-    }
+    },
+    "quickParsed": "Will be scheduled {{when}}: {{title}}"
   },
   "shopping": {
     "title": "Shopping & budget",
@@ -470,7 +477,9 @@
       "done": "Purchased",
       "clearCategory": "Clear category filter",
       "emptyFiltered": "No items match the current filter"
-    }
+    },
+    "quickAdd": "Quick add to buy",
+    "quickAddPlaceholder": "What to buy? Press Enter to add"
   },
   "settings": {
     "title": "Settings",
@@ -954,7 +963,7 @@
   "inv": {
     "title": "Supplies & reminders",
     "add": "+ Add item",
-    "navBadge": "{{count}} need attention",
+    "navBadge": "{{count}} items need attention (replace, expiring or restock)",
     "defaultUnit": "pcs",
     "unitSuggest": "pcs|pack|bottle|box|roll|tube|set",
     "searchMeta": "In stock: {{count}} {{unit}}",
@@ -964,7 +973,9 @@
       "due": "Replace / expiring",
       "low": "Low stock / restock",
       "total": "Items tracked",
-      "unit": "{{count}}"
+      "unit": "{{count}}",
+      "attention": "{{count}} items need attention (the number in the sidebar).",
+      "both": "{{count}} of them need both replacing and restocking, so they count in both boxes above."
     },
     "list": {
       "title": "Supplies",
@@ -1305,7 +1316,9 @@
     "restore": "Restore",
     "restoreLabel": "Restore the backup from {{time}}",
     "restoreConfirm": "Restore your data to the backup from {{time}}?\nYour current data will first be saved as a “Before restore” snapshot, so you can go back.",
-    "restored": "Restored the backup from {{time}}"
+    "restored": "Restored the backup from {{time}}",
+    "countsSep": " · ",
+    "countsMore": "Places {{places}} · Reminders {{reminders}} · Fixed expenses {{recurring}}"
   },
   "deleteData": {
     "title": "Delete all data",

@@ -124,7 +124,9 @@ export function BackupPanel() {
                       {t(`backup.reason.${s.reason}`)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[length:calc(11px*var(--fs))] text-muted">{t('backup.counts', { ...s.counts })}</p>
+                  <p className="mt-0.5 text-[length:calc(11px*var(--fs))] text-muted">{t('backup.counts', { ...s.counts })}
+                    {s.counts.places !== undefined && `${t('backup.countsSep')}${t('backup.countsMore', { places: s.counts.places, reminders: s.counts.reminders ?? 0, recurring: s.counts.recurring ?? 0 })}`}
+                  </p>
                 </div>
                 <button
                   type="button"

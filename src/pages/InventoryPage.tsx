@@ -99,6 +99,9 @@ export function InventoryPage() {
   ]
   const dueCount = items.filter((x) => isDue(x, todayISO)).length
   const lowCount = items.filter(isLow).length
+  // 側邊欄徽章算的是「需要注意的用品」件數（同一件又要汰換又要補貨只算一次），這裡說清楚兩者的關係
+  const attention = items.filter((x) => isLow(x) || isDue(x, todayISO)).length
+  const both = dueCount + lowCount - attention
   const toggleFilter = (f: InvFilter) => setFilter((cur) => (cur === f ? 'all' : f))
   const countOf = (f: InvFilter) => items.filter((x) => matchesFilter(x, f, todayISO)).length
   const shown = sortInventory(items, todayISO).filter((x) => matchesFilter(x, filter, todayISO) && (activeCat === 'all' || cats.of(x.cat).key === activeCat) && matchesQuery(x, query, catLabel(x)))
@@ -111,7 +114,16 @@ export function InventoryPage() {
       {/* A. 狀態總覽 */}
       <section className="mb-5 rounded-(--radius-card) bg-linear-to-br from-mint to-sage-light p-6">
         <h2 className="mb-1.5 text-lg font-extrabold">{t('inv.board.title')}</h2>
-        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-55645d)]">{t('inv.board.text')}</p>
+        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-55645d)]">
+          {attention > 0 ? (
+            <span data-attention-summary>
+              {t('inv.board.attention', { count: attention })}
+              {both > 0 && ` ${t('inv.board.both', { count: both })}`}
+            </span>
+          ) : (
+            t('inv.board.text')
+          )}
+        </p>
         <div className="grid grid-cols-1 gap-3 min-[481px]:grid-cols-3">
           {/* 統計卡就是狀態篩選：點一下只看這一類（亮起），再點一次回到全部 */}
           <Stat icon="clock" bg="#ffe6d1" label={t('inv.board.due')} value={t('inv.board.unit', { count: dueCount })} active={filter === 'due'} onClick={() => toggleFilter('due')} alert={dueCount > 0} />

@@ -20,6 +20,10 @@ export interface TodayRhythm {
   rangeHint?: string
   busyMinutes: number
   totalMinutes: number
+  /** 今天已經過去、又沒排行程的分鐘數；進度條把它跟已安排的一起算進「用掉的時間」，跟「還有 N 小時空檔」對得起來 */
+  passedMinutes?: number
+  /** 例如「已過 13.4 小時」，只有今天且已經過了一段時間才有 */
+  passedText?: string
   busyText: string
   freeText: string
   onEdit: () => void
@@ -162,7 +166,8 @@ export function TodayHero({
             </span>
             <span className="flex items-center gap-3">
               <span className="text-[length:calc(12px*var(--fs))]">
-                <span>{rhythm.busyText}</span> · <b className="font-semibold text-sage-dark">{rhythm.freeText}</b>
+                <span>{rhythm.busyText}</span>
+                {rhythm.passedText && <span data-rhythm-passed> · {rhythm.passedText}</span>} · <b className="font-semibold text-sage-dark">{rhythm.freeText}</b>
               </span>
               <button type="button" onClick={rhythm.onEdit} aria-label={t('rhythm.edit')} className="rounded-full bg-paper/85 px-3 py-1 text-[length:calc(12px*var(--fs))] font-bold text-sage-dark hover:bg-paper">
                 {t('rhythm.editShort')}
@@ -171,13 +176,17 @@ export function TodayHero({
           </div>
           <div
             role="meter"
-            aria-label={rhythm.busyText}
+            aria-label={[rhythm.busyText, rhythm.passedText, rhythm.freeText].filter(Boolean).join('，')}
             aria-valuemin={0}
             aria-valuemax={rhythm.totalMinutes}
-            aria-valuenow={rhythm.busyMinutes}
-            className="h-1.5 overflow-hidden rounded-full bg-paper/55"
+            aria-valuenow={rhythm.busyMinutes + (rhythm.passedMinutes ?? 0)}
+            className="flex h-1.5 overflow-hidden rounded-full bg-paper/55"
           >
-            <div className="h-full rounded-full bg-sage-dark/70 transition-[width] duration-500" style={{ width: `${Math.min(100, (rhythm.busyMinutes / rhythm.totalMinutes) * 100)}%` }} />
+            {/* 已經過去的時間（淡色）＋已安排（深色），剩下的空白就是「還有 N 小時空檔」 */}
+            {!!rhythm.passedMinutes && (
+              <div data-rhythm-passed-bar className="h-full bg-sage-dark/30 transition-[width] duration-500" style={{ width: `${Math.min(100, (rhythm.passedMinutes / rhythm.totalMinutes) * 100)}%` }} />
+            )}
+            <div className="h-full bg-sage-dark/70 transition-[width] duration-500" style={{ width: `${Math.min(100, (rhythm.busyMinutes / rhythm.totalMinutes) * 100)}%` }} />
           </div>
         </div>
       )}

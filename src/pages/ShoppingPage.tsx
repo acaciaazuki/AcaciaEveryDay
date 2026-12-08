@@ -39,6 +39,36 @@ type EditingTarget =
   | { kind: 'live'; expense: Expense; focusAmount?: boolean }
   | { kind: 'archived'; periodStart: string; expense: Expense }
 
+/**
+ * 清單上方的快速新增：邊想邊記要買的東西，打字按 Enter 就加一筆「待買」（今天、其他分類、沒有金額），
+ * 要填金額、分類或商店時再點開那一筆編輯
+ */
+function ShoppingQuickAdd() {
+  const { t } = useTranslation()
+  const addExpense = useAppStore((s) => s.addExpense)
+  const currency = useCurrency()
+  const [title, setTitle] = useState('')
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    const v = title.trim()
+    if (!v) return
+    addExpense({ title: v, amt: 0, store: '', cat: 'other', date: toLocalISO(), time: nowHHMM(), currency })
+    setTitle('')
+  }
+  return (
+    <form data-shopping-quick-add onSubmit={submit} className="mb-3 flex gap-2">
+      <input
+        aria-label={t('shopping.quickAdd')}
+        placeholder={t('shopping.quickAddPlaceholder')}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm outline-none focus:border-sage"
+      />
+      <Button type="submit">{t('common.add')}</Button>
+    </form>
+  )
+}
+
 export function ShoppingPage() {
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
@@ -171,7 +201,7 @@ export function ShoppingPage() {
                 </ul>
               )}
             </section>
-            {/* 預算進度：百分比、進度條、歸檔本期（使用者隱藏預算進度條時，僅保留清爽的設定預算與歸檔按鈕） */}
+            {/* 預算進度：百分比、進度條（使用者隱藏預算進度條時，只留設定預算的按鈕）；「歸檔本期」移到年度記帳本標題旁，避免誤按 */}
             <div className={`flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-2.5 shadow-soft ${showBudget ? 'flex-[1_1_230px] min-[1280px]:flex-[0_1_250px]' : 'shrink-0'}`}>
               {showBudget ? (
                 <div className="min-w-0 flex-1">
@@ -193,9 +223,6 @@ export function ShoppingPage() {
               ) : (
                 <BudgetButton pill />
               )}
-              <Button variant="ghost" className="shrink-0 whitespace-nowrap" disabled={inPeriod === 0} title={inPeriod === 0 ? t('shopping.archive.nothing') : undefined} onClick={() => setConfirmArchive(true)}>
-                {t('shopping.archive.button')}
-              </Button>
             </div>
           </div>
         }
@@ -254,6 +281,7 @@ export function ShoppingPage() {
             <span className="text-xs text-muted">{t('shopping.count', { count: filteredVisible.length })}</span>
           </div>
         </div>
+        <ShoppingQuickAdd />
         {visible.length === 0 ? (
           <p className="py-4 text-center text-muted">{t('shopping.empty')}</p>
         ) : filteredVisible.length === 0 ? (
@@ -392,6 +420,11 @@ export function ShoppingPage() {
         onRestore={restoreArchive}
         onEditExpense={(periodStart, expense) => setEditing({ kind: 'archived', periodStart, expense })}
         focusId={focusId}
+        action={
+          <Button variant="ghost" className="shrink-0 px-3! py-1! text-xs whitespace-nowrap" disabled={inPeriod === 0} title={inPeriod === 0 ? t('shopping.archive.nothing') : undefined} onClick={() => setConfirmArchive(true)}>
+            {t('shopping.archive.button')}
+          </Button>
+        }
       />
 
       <Dialog open={confirmArchive} onOpenChange={setConfirmArchive} title={t('shopping.archive.confirmTitle')}>

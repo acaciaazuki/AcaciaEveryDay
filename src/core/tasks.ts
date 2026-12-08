@@ -209,6 +209,21 @@ export function scheduledTasksOn(tasks: readonly Task[], iso: string): Scheduled
   return out.sort((a, b) => a.start.localeCompare(b.start))
 }
 
+/**
+ * 行事曆用：有日期、還沒完成、沒有刪除的待辦，依日期分組；同一天沒排時間的在前，其餘依時間排序。
+ */
+export function datedTasksByDate(tasks: readonly Task[]): Map<string, Task[]> {
+  const out = new Map<string, Task[]>()
+  for (const task of tasks) {
+    if (!isLiveTask(task) || task.done || !/^\d{4}-\d{2}-\d{2}$/.test(task.date)) continue
+    const list = out.get(task.date)
+    if (list) list.push(task)
+    else out.set(task.date, [task])
+  }
+  for (const list of out.values()) list.sort((a, b) => (a.time || '').localeCompare(b.time || ''))
+  return out
+}
+
 /** 「刪掉的細項」最多記幾個（超過就丟掉最舊的；細項 id 是隨機產生的，不會重複使用） */
 export const REMOVED_SUBTASKS_MAX = 100
 

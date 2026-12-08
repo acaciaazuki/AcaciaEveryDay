@@ -32,9 +32,17 @@ describe('庫存不足 → 稍後辦提醒 → 購物清單打勾自動入庫', 
     useAppStore.setState({ ...emptyAppData(), inventory: [inv({}), inv({ id: 'i2', name: '洗碗精', unit: '瓶', stock: 1, minStock: 1 })], inventorySeeded: true })
   })
 
-  it('稍後辦顯示低於安全庫存的用品（等於安全庫存不顯示），可直接加入購物清單並標示已在清單', () => {
+  it('稍後辦預設收成一行，展開後顯示低於安全庫存的用品（等於安全庫存不顯示），可直接加入購物清單並標示已在清單', () => {
+    localStorage.removeItem('acacia_tasks_lowstock_open')
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
     const section = screen.getByRole('region', { name: /庫存不足，記得安排採購/ })
+    // 預設收合：只有標題一行，不擠掉待辦
+    const toggle = within(section).getByRole('button', { name: /庫存不足，記得安排採購 · 1/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(within(section).queryByText('衛生紙')).toBeNull()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(localStorage.getItem('acacia_tasks_lowstock_open')).toBe('1')
     expect(within(section).getByText('衛生紙')).toBeInTheDocument()
     expect(within(section).queryByText('洗碗精')).toBeNull()
     expect(within(section).getByText('庫存 1 包 · 安全庫存 4 包 · 還差 3 包')).toBeInTheDocument()
@@ -64,8 +72,8 @@ describe('庫存不足 → 稍後辦提醒 → 購物清單打勾自動入庫', 
     expect(screen.getByRole('status')).toHaveTextContent('已取消打勾，庫存扣回：衛生紙 −3 包')
   })
 
-  it('今天頁的稍後辦卡片顯示庫存不足筆數', () => {
+  it('今天頁的稍後辦卡片顯示庫存不足筆數，點了前往庫存頁（稍後辦那邊預設收合）', () => {
     render(<MemoryRouter><TodayPage /></MemoryRouter>)
-    expect(screen.getByRole('link', { name: '1 項用品庫存不足，記得安排採購' })).toHaveAttribute('href', '/tasks')
+    expect(screen.getByRole('link', { name: '1 項用品庫存不足，記得安排採購' })).toHaveAttribute('href', '/inventory')
   })
 })

@@ -99,7 +99,8 @@
     "allDay": "終日の予定",
     "workBand": "勤務時間",
     "rhythmExtended": "予定に合わせて延長（生活リズム {{wake}}–{{sleep}}）",
-    "workEnd": "勤務終了"
+    "workEnd": "勤務終了",
+    "passed": "経過 {{h}} 時間"
   },
   "calendar": {
     "title": "カレンダー",
@@ -138,9 +139,10 @@
       "goView": "家計簿で見る",
       "close": "閉じる",
       "allDay": "終日",
-      "done": "完了",
+      "done": "購入済み",
       "archived": "保存済み",
-      "status": "状態"
+      "status": "状態",
+      "paid": "支払い済み"
     },
     "openDay": "{{date}} の予定を見る",
     "manage": {
@@ -162,7 +164,9 @@
       "iconUpdated": "{{count}} 件の予定のアイコンを更新しました"
     },
     "batchMenu": "一括",
-    "moreMenu": "その他の操作"
+    "moreMenu": "その他の操作",
+    "prevDay": "前の日",
+    "nextDay": "次の日"
   },
   "places": {
     "title": "お気に入りの場所",
@@ -312,7 +316,9 @@
       "detail": "在庫 {{stock}} {{unit}} · 安全在庫 {{min}} {{unit}} · あと {{need}} {{unit}}",
       "inList": "買い物リストに追加済み（{{count}} {{unit}}）",
       "goShopping": "買い物リストへ",
-      "openItem": "{{name}} の在庫を見る"
+      "openItem": "{{name}} の在庫を見る",
+      "expand": "開く",
+      "collapse": "閉じる"
     },
     "quickAdd": "タスクをすばやく追加",
     "completedCount": "完了 ({{count}})",
@@ -363,7 +369,8 @@
       "moved": "ごみ箱に移しました。30 日以内なら元に戻せます",
       "movedMany": "完了したタスク {{count}} 件をごみ箱に移しました",
       "moveTo": "ごみ箱へ"
-    }
+    },
+    "quickParsed": "{{when}} に登録：{{title}}"
   },
   "shopping": {
     "title": "買い物リスト & 家計簿",
@@ -470,7 +477,9 @@
       "done": "購入済み",
       "clearCategory": "カテゴリ絞り込みを解除",
       "emptyFiltered": "現在の条件に一致する項目はありません"
-    }
+    },
+    "quickAdd": "買う物をすばやく追加",
+    "quickAddPlaceholder": "何を買う？Enter で買う物に追加"
   },
   "settings": {
     "title": "設定",
@@ -954,7 +963,7 @@
   "inv": {
     "title": "ストック・期限",
     "add": "＋ アイテムを追加",
-    "navBadge": "{{count}} 件の確認が必要",
+    "navBadge": "確認が必要な用品 {{count}} 件（交換・期限・補充）",
     "defaultUnit": "個",
     "unitSuggest": "個|本|袋|箱|ロール|枚|セット",
     "searchMeta": "在庫 {{count}} {{unit}}",
@@ -964,7 +973,9 @@
       "due": "交換・期限間近",
       "low": "在庫不足・要補充",
       "total": "管理中のアイテム",
-      "unit": "{{count}} 件"
+      "unit": "{{count}} 件",
+      "attention": "確認が必要な用品は {{count}} 件です（サイドバーの数字）。",
+      "both": "うち {{count}} 件は交換と補充の両方が必要なため、上の 2 つに重複して数えられます。"
     },
     "list": {
       "title": "アイテム一覧",
@@ -1305,7 +1316,9 @@
     "restore": "復元",
     "restoreLabel": "{{time}} のバックアップを復元",
     "restoreConfirm": "{{time}} のバックアップに復元しますか？\n現在のデータは先に「復元前」スナップショットとして保存されるので、あとで戻せます。",
-    "restored": "{{time}} のバックアップに復元しました"
+    "restored": "{{time}} のバックアップに復元しました",
+    "countsSep": "・",
+    "countsMore": "スポット {{places}}・リマインダー {{reminders}}・固定費 {{recurring}}"
   },
   "deleteData": {
     "title": "すべてのデータを削除",

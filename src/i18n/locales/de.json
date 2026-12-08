@@ -99,7 +99,8 @@
     "allDay": "Ganztägige Termine",
     "workBand": "Arbeitszeit",
     "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})",
-    "workEnd": "Feierabend"
+    "workEnd": "Feierabend",
+    "passed": "{{h}} Std. vergangen"
   },
   "calendar": {
     "title": "Kalender",
@@ -138,9 +139,10 @@
       "goView": "Im Haushaltsbuch ansehen",
       "close": "Schließen",
       "allDay": "Ganztägig",
-      "done": "Erledigt",
+      "done": "Gekauft",
       "archived": "Archiviert",
-      "status": "Status"
+      "status": "Status",
+      "paid": "Bezahlt"
     },
     "openDay": "{{date}}: diesen Tag ansehen",
     "manage": {
@@ -162,7 +164,9 @@
       "iconUpdated": "Symbol für {{count}} Termine aktualisiert"
     },
     "batchMenu": "Stapel",
-    "moreMenu": "Weitere Aktionen"
+    "moreMenu": "Weitere Aktionen",
+    "prevDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag"
   },
   "places": {
     "title": "Lieblingsorte",
@@ -312,7 +316,9 @@
       "detail": "Bestand {{stock}} {{unit}} · Mindestbestand {{min}} {{unit}} · Benötigt {{need}} {{unit}}",
       "inList": "Auf der Einkaufsliste ({{count}} {{unit}})",
       "goShopping": "Zur Einkaufsliste",
-      "openItem": "Bestand von {{name}} ansehen"
+      "openItem": "Bestand von {{name}} ansehen",
+      "expand": "Anzeigen",
+      "collapse": "Ausblenden"
     },
     "quickAdd": "Aufgabe schnell hinzufügen",
     "completedCount": "Erledigt ({{count}})",
@@ -363,7 +369,8 @@
       "moved": "In den Papierkorb verschoben. Innerhalb von 30 Tagen wiederherstellbar",
       "movedMany": "{{count}} erledigte Aufgaben in den Papierkorb verschoben",
       "moveTo": "In den Papierkorb"
-    }
+    },
+    "quickParsed": "Geplant für {{when}}: {{title}}"
   },
   "shopping": {
     "title": "Einkäufe & Budget",
@@ -470,7 +477,9 @@
       "done": "Gekauft",
       "clearCategory": "Kategoriefilter löschen",
       "emptyFiltered": "Keine Einträge entsprechen dem aktuellen Filter"
-    }
+    },
+    "quickAdd": "Schnell zur Einkaufsliste",
+    "quickAddPlaceholder": "Was kaufen? Mit Enter hinzufügen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -954,7 +963,7 @@
   "inv": {
     "title": "Vorräte & Erinnerungen",
     "add": "+ Artikel hinzufügen",
-    "navBadge": "Zu beachten: {{count}}",
+    "navBadge": "{{count}} Artikel zu beachten (ersetzen, ablaufend oder nachkaufen)",
     "defaultUnit": "Stk.",
     "unitSuggest": "Stk.|Packung|Flasche|Schachtel|Rolle|Tube|Set",
     "searchMeta": "Auf Lager: {{count}} {{unit}}",
@@ -964,7 +973,9 @@
       "due": "Ersetzen / läuft ab",
       "low": "Wenig Bestand / auffüllen",
       "total": "Erfasste Artikel",
-      "unit": "{{count}}"
+      "unit": "{{count}}",
+      "attention": "{{count}} Artikel brauchen Aufmerksamkeit (die Zahl in der Seitenleiste).",
+      "both": "{{count}} davon müssen ersetzt und nachgekauft werden und zählen in beiden Feldern oben."
     },
     "list": {
       "title": "Vorräte",
@@ -1305,7 +1316,9 @@
     "restore": "Wiederherstellen",
     "restoreLabel": "Backup vom {{time}} wiederherstellen",
     "restoreConfirm": "Deine Daten auf das Backup vom {{time}} zurücksetzen?\nDeine aktuellen Daten werden vorher als Snapshot „Vor Wiederherstellung“ gesichert, damit du zurückkehren kannst.",
-    "restored": "Backup vom {{time}} wiederhergestellt"
+    "restored": "Backup vom {{time}} wiederhergestellt",
+    "countsSep": " · ",
+    "countsMore": "Orte {{places}} · Erinnerungen {{reminders}} · Fixkosten {{recurring}}"
   },
   "deleteData": {
     "title": "Alle Daten löschen",

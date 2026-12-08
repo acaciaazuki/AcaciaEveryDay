@@ -16,6 +16,8 @@ import { StorageBadge } from '../components/StorageBadge'
 import { Toast } from '../components/Toast'
 import { externalLinkProps, safeExternalUrl } from '../core/safeUrl'
 import { lowStockReminders } from '../core/inventory'
+import { parseQuickTask } from '../core/quickParse'
+import { QuickParseHint } from '../components/QuickParseHint'
 import { useInvCategories } from '../hooks/useInvCategories'
 import { toLocalISO } from '../core/date'
 import { useNow } from '../hooks/useNow'
@@ -37,6 +39,15 @@ const DONE_OPEN_KEY = 'acacia_tasks_done_open'
 const readDoneOpen = () => {
   try {
     return localStorage.getItem(DONE_OPEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+/** 稍後辦頂端「庫存不足」區塊的展開狀態：預設收成一行，不擠掉待辦 */
+const LOW_OPEN_KEY = 'acacia_tasks_lowstock_open'
+const readLowOpen = () => {
+  try {
+    return localStorage.getItem(LOW_OPEN_KEY) === '1'
   } catch {
     return false
   }
@@ -283,17 +294,20 @@ function QuickAddForm({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   const addTask = useAppStore((s) => s.addTask)
   const [title, setTitle] = useState('')
+  // 「明天下午三點去郵局」這類寫法直接排好日期與時間；認不出來就是不限期的待辦
+  const parsed = parseQuickTask(title)
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const v = title.trim()
-    if (!v) return
-    addTask({ title: v, loc: '', date: '', time: '' })
+    if (!title.trim()) return
+    addTask({ title: parsed.title, loc: '', date: parsed.date ?? '', time: parsed.time ?? '' })
     setTitle('')
   }
   return (
-      <form data-tasks-quick-add onSubmit={submit} className={`flex gap-2 ${className}`}>
+    <div className={className}>
+      <form data-tasks-quick-add onSubmit={submit} className="flex gap-2">
         <input
           aria-label={t('tasks.quickAdd')}
+          aria-describedby={parsed.date ? 'tasks-quick-parse' : undefined}
           placeholder={t('tasks.form.titlePlaceholder')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -301,6 +315,8 @@ function QuickAddForm({ className = '' }: { className?: string }) {
         />
         <Button type="submit">{t('common.add')}</Button>
       </form>
+      <QuickParseHint parsed={parsed} id="tasks-quick-parse" />
+    </div>
   )
 }
 
@@ -403,17 +419,38 @@ function LowStockSection() {
   const cats = useInvCategories()
   const now = useNow()
   const [toast, setToast] = useState<string | null>(null)
+  const [open, setOpen] = useState(readLowOpen)
   const clearToast = useCallback(() => setToast(null), [])
   const list = lowStockReminders(inventory, shopping)
   if (list.length === 0) return toast ? <Toast message={toast} onDone={clearToast} /> : null
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
 
   return (
-    <section className="mb-6 rounded-(--radius-card) border border-line bg-[color:var(--hc-bg-f3f8f4)] p-4 shadow-soft" aria-labelledby="low-stock-title">
-      <h2 id="low-stock-title" className="flex items-center gap-2 text-sm font-bold text-sage-dark">
-        <Icon name="box" className="size-[1.4em]" />
-        {t('tasks.lowStock.title')} · {list.length}
+    <section className="mb-5 rounded-(--radius-card) border border-line bg-[color:var(--hc-bg-f3f8f4)] px-4 py-2.5 shadow-soft" aria-labelledby="low-stock-title">
+      <h2 id="low-stock-title" className="text-sm font-bold text-sage-dark">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="low-stock-list"
+          onClick={() => {
+            setOpen(!open)
+            try {
+              localStorage.setItem(LOW_OPEN_KEY, open ? '0' : '1')
+            } catch {
+              // 無法寫入時只是不記住
+            }
+          }}
+          className="flex w-full items-center gap-2 py-1 text-left"
+        >
+          <Icon name="box" className="size-[1.4em]" />
+          <span className="min-w-0 flex-1">
+            {t('tasks.lowStock.title')} · {list.length}
+          </span>
+          <span className="text-[length:calc(11px*var(--fs))] font-semibold text-muted">{open ? t('tasks.lowStock.collapse') : t('tasks.lowStock.expand')}</span>
+        </button>
       </h2>
+      {open && (
+        <div id="low-stock-list" className="pb-1.5">
       <p className="mt-1 text-[length:calc(11px*var(--fs))] text-muted">{t('tasks.lowStock.hint')}</p>
       <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
         {list.map(({ item, need, pending }) => {
@@ -455,6 +492,8 @@ function LowStockSection() {
           )
         })}
       </ul>
+        </div>
+      )}
       {toast && <Toast message={toast} onDone={clearToast} />}
     </section>
   )

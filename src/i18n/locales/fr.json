@@ -99,7 +99,8 @@
     "allDay": "Événements sur la journée",
     "workBand": "Heures de travail",
     "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})",
-    "workEnd": "Fin du travail"
+    "workEnd": "Fin du travail",
+    "passed": "{{h}} h écoulées"
   },
   "calendar": {
     "title": "Calendrier",
@@ -138,9 +139,10 @@
       "goView": "Voir dans le registre",
       "close": "Fermer",
       "allDay": "Toute la journée",
-      "done": "Terminé",
+      "done": "Acheté",
       "archived": "Archivé",
-      "status": "Statut"
+      "status": "Statut",
+      "paid": "Payé"
     },
     "openDay": "{{date}} : voir ce jour",
     "manage": {
@@ -162,7 +164,9 @@
       "iconUpdated": "Icône mise à jour pour {{count}} événements"
     },
     "batchMenu": "Par lot",
-    "moreMenu": "Plus d’actions"
+    "moreMenu": "Plus d’actions",
+    "prevDay": "Jour précédent",
+    "nextDay": "Jour suivant"
   },
   "places": {
     "title": "Lieux favoris",
@@ -312,7 +316,9 @@
       "detail": "Stock {{stock}} {{unit}} · Stock de sécurité {{min}} {{unit}} · Manque {{need}} {{unit}}",
       "inList": "Dans la liste d’achats ({{count}} {{unit}})",
       "goShopping": "Aller à la liste d’achats",
-      "openItem": "Voir le stock de {{name}}"
+      "openItem": "Voir le stock de {{name}}",
+      "expand": "Afficher",
+      "collapse": "Masquer"
     },
     "quickAdd": "Ajout rapide d’une tâche",
     "completedCount": "Terminées ({{count}})",
@@ -363,7 +369,8 @@
       "moved": "Mise à la corbeille. Vous pouvez la restaurer pendant 30 jours",
       "movedMany": "{{count}} tâche(s) terminée(s) mise(s) à la corbeille",
       "moveTo": "Mettre à la corbeille"
-    }
+    },
+    "quickParsed": "Prévu le {{when}} : {{title}}"
   },
   "shopping": {
     "title": "Achats et budget",
@@ -470,7 +477,9 @@
       "done": "Acheté",
       "clearCategory": "Effacer le filtre de catégorie",
       "emptyFiltered": "Aucun élément ne correspond au filtre actuel"
-    }
+    },
+    "quickAdd": "Ajout rapide à acheter",
+    "quickAddPlaceholder": "Quoi acheter ? Entrée pour ajouter"
   },
   "settings": {
     "title": "Réglages",
@@ -954,7 +963,7 @@
   "inv": {
     "title": "Fournitures et rappels",
     "add": "+ Ajouter un article",
-    "navBadge": "{{count}} à surveiller",
+    "navBadge": "{{count}} articles à surveiller (à remplacer, bientôt périmés ou à racheter)",
     "defaultUnit": "pce",
     "unitSuggest": "pce|paquet|bouteille|boîte|rouleau|tube|lot",
     "searchMeta": "En stock : {{count}} {{unit}}",
@@ -964,7 +973,9 @@
       "due": "À remplacer / bientôt périmé",
       "low": "Stock bas / à racheter",
       "total": "Articles suivis",
-      "unit": "{{count}}"
+      "unit": "{{count}}",
+      "attention": "{{count}} articles demandent votre attention (le chiffre du menu latéral).",
+      "both": "{{count}} d’entre eux sont à remplacer et à réapprovisionner : ils comptent dans les deux cases ci-dessus."
     },
     "list": {
       "title": "Fournitures",
@@ -1305,7 +1316,9 @@
     "restore": "Restaurer",
     "restoreLabel": "Restaurer la sauvegarde du {{time}}",
     "restoreConfirm": "Restaurer vos données à partir de la sauvegarde du {{time}} ?\nVos données actuelles seront d’abord enregistrées dans un instantané « Avant restauration », pour pouvoir revenir en arrière.",
-    "restored": "Sauvegarde du {{time}} restaurée"
+    "restored": "Sauvegarde du {{time}} restaurée",
+    "countsSep": " · ",
+    "countsMore": "Lieux {{places}} · Rappels {{reminders}} · Dépenses fixes {{recurring}}"
   },
   "deleteData": {
     "title": "Supprimer toutes les données",

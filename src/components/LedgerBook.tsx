@@ -1,5 +1,5 @@
 import { Icon } from './AcaciaIcons'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ledgerYears } from '../core/archive'
 import { EXPENSE_STYLE, expenseCurrency, summarize } from '../core/expenses'
@@ -20,6 +20,7 @@ export function LedgerBook({
   onRestore,
   onEditExpense,
   focusId,
+  action,
 }: {
   archives: Archive[]
   lng: string
@@ -28,6 +29,8 @@ export function LedgerBook({
   onRestore: (start: string) => void
   onEditExpense?: (periodStart: string, expense: Expense) => void
   focusId?: string | null
+  /** 標題旁的按鈕（購物頁放「歸檔本期」：放在年度記帳本這裡，不會跟預算設定擠在一起誤按） */
+  action?: ReactNode
 }) {
   const { t } = useTranslation()
   const years = ledgerYears(archives)
@@ -76,9 +79,12 @@ export function LedgerBook({
   return (
     <section ref={root} className="mt-4 rounded-(--radius-card) bg-paper p-5 shadow-card" aria-labelledby="ledger-title">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-        <h2 id="ledger-title" className="font-bold">
-          {t('shopping.ledger.title')}
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <h2 id="ledger-title" className="font-bold">
+            {t('shopping.ledger.title')}
+          </h2>
+          {action}
+        </div>
         {archives.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-1.5 rounded-full border border-line bg-oat px-3 py-1 text-xs focus-within:border-sage">

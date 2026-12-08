@@ -19,10 +19,16 @@ function Tag() {
   )
 }
 
+/**
+ * 跟購物清單同一套規則：沒金額的打勾＝買到了，變淡劃掉；
+ * 有金額的已付款是帳目，只淡一點、不劃線，免得看起來像取消
+ */
+const doneStyle = (e: ShoppingEntry['expense']) => ({ crossed: e.done && e.amt === 0, paid: e.done && e.amt > 0 })
+
 /** 月曆格子裡的小標籤 */
 export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: (x: ShoppingEntry) => void }) {
   const label = useShoppingLabel()
-  const done = entry.expense.done
+  const { crossed, paid } = doneStyle(entry.expense)
   const tc = useThemedColors()
   const chip = tc.card(SHOP_STYLE.bg, SHOP_STYLE.fg)
   return (
@@ -33,7 +39,7 @@ export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: 
         ev.stopPropagation()
         onOpen(entry)
       }}
-      className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${done ? 'line-through opacity-60' : ''}`}
+      className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${crossed ? 'line-through opacity-60' : paid ? 'opacity-80' : ''}`}
       style={{ background: chip.bg, borderColor: tc.bg(SHOP_STYLE.border), color: chip.text }}
     >
       <Icon name="shopping" className="size-[1.3em] shrink-0" />
@@ -47,7 +53,7 @@ export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: 
 export function ShoppingCard({ entry, onOpen, compact = false }: { entry: ShoppingEntry; onOpen: (x: ShoppingEntry) => void; compact?: boolean }) {
   const { t } = useTranslation()
   const label = useShoppingLabel()
-  const done = entry.expense.done
+  const { crossed, paid } = doneStyle(entry.expense)
   const tc = useThemedColors()
   const card = tc.card(SHOP_STYLE.bg, SHOP_STYLE.fg)
   return (
@@ -55,18 +61,19 @@ export function ShoppingCard({ entry, onOpen, compact = false }: { entry: Shoppi
       type="button"
       data-shopping={entry.id}
       onClick={() => onOpen(entry)}
-      className={`w-full rounded-xl border border-dashed text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-4 py-3'} ${done ? 'opacity-60' : ''}`}
+      className={`w-full rounded-xl border border-dashed text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-4 py-3'} ${crossed ? 'opacity-60' : paid ? 'opacity-80' : ''}`}
       style={{ background: card.bg, borderColor: tc.bg(SHOP_STYLE.border) }}
     >
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <Tag />
-        <strong className={`min-w-0 break-words text-[length:calc(13px*var(--fs))] ${done ? 'line-through' : ''}`} style={{ color: card.text }}>
+        <strong className={`min-w-0 break-words text-[length:calc(13px*var(--fs))] ${crossed ? 'line-through' : ''}`} style={{ color: card.text }}>
           {label(entry)}
         </strong>
       </span>
       <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-muted">
         {entry.expense.time ? formatTime(entry.expense.time) : t('calendar.shopping.allDay')}
-        {done && ` · ${t('calendar.shopping.done')}`}
+        {crossed && ` · ${t('calendar.shopping.done')}`}
+        {paid && ` · ${t('calendar.shopping.paid')}`}
         {entry.archived && ` · ${t('calendar.shopping.archived')}`}
       </small>
     </button>
@@ -96,7 +103,7 @@ export function ShoppingDetailDialog({ entry, onClose }: { entry: ShoppingEntry;
     [t('shopping.form.time'), e.time ? formatTime(e.time) : t('calendar.shopping.allDay')],
   ]
   if (e.note) rows.push([t('shopping.form.note'), e.note])
-  if (e.done) rows.push([t('calendar.shopping.status'), t('calendar.shopping.done')])
+  if (e.done) rows.push([t('calendar.shopping.status'), t(e.amt > 0 ? 'calendar.shopping.paid' : 'calendar.shopping.done')])
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('calendar.shopping.linkedTitle')}>

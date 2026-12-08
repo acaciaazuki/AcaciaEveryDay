@@ -99,7 +99,8 @@
     "allDay": "종일 일정",
     "workBand": "근무 시간",
     "rhythmExtended": "일정에 맞춰 연장됨 (생활 리듬 {{wake}}–{{sleep}})",
-    "workEnd": "퇴근"
+    "workEnd": "퇴근",
+    "passed": "{{h}}시간 지남"
   },
   "calendar": {
     "title": "캘린더",
@@ -138,9 +139,10 @@
       "goView": "가계부에서 보기",
       "close": "닫기",
       "allDay": "종일",
-      "done": "완료",
+      "done": "구매 완료",
       "archived": "보관됨",
-      "status": "상태"
+      "status": "상태",
+      "paid": "결제 완료"
     },
     "openDay": "{{date}}, 이날의 일정 보기",
     "manage": {
@@ -162,7 +164,9 @@
       "iconUpdated": "일정 {{count}}개의 아이콘을 변경했습니다"
     },
     "batchMenu": "일괄",
-    "moreMenu": "더 많은 작업"
+    "moreMenu": "더 많은 작업",
+    "prevDay": "이전 날",
+    "nextDay": "다음 날"
   },
   "places": {
     "title": "즐겨찾는 장소",
@@ -312,7 +316,9 @@
       "detail": "재고 {{stock}} {{unit}} · 안전 재고 {{min}} {{unit}} · {{need}} {{unit}} 부족",
       "inList": "쇼핑 목록에 있음 ({{count}} {{unit}})",
       "goShopping": "쇼핑 목록으로 이동",
-      "openItem": "{{name}} 재고 보기"
+      "openItem": "{{name}} 재고 보기",
+      "expand": "펼치기",
+      "collapse": "접기"
     },
     "quickAdd": "할 일 빠르게 추가",
     "completedCount": "완료 ({{count}})",
@@ -363,7 +369,8 @@
       "moved": "휴지통으로 옮겼어요. 30일 안에 복원할 수 있어요",
       "movedMany": "완료한 할 일 {{count}}건을 휴지통으로 옮겼어요",
       "moveTo": "휴지통으로"
-    }
+    },
+    "quickParsed": "{{when}}에 등록: {{title}}"
   },
   "shopping": {
     "title": "쇼핑 목록 & 가계부",
@@ -470,7 +477,9 @@
       "done": "구매 완료",
       "clearCategory": "카테고리 필터 해제",
       "emptyFiltered": "현재 필터와 일치하는 항목이 없습니다"
-    }
+    },
+    "quickAdd": "살 물건 빠르게 추가",
+    "quickAddPlaceholder": "무엇을 살까요? Enter로 추가"
   },
   "settings": {
     "title": "설정",
@@ -954,7 +963,7 @@
   "inv": {
     "title": "재고 및 알림",
     "add": "＋ 물품 추가",
-    "navBadge": "확인이 필요한 항목 {{count}}개",
+    "navBadge": "확인이 필요한 용품 {{count}}개(교체·기한·보충)",
     "defaultUnit": "개",
     "unitSuggest": "개|자루|팩|병|상자|롤|개입|장|세트",
     "searchMeta": "재고 {{count}} {{unit}}",
@@ -964,7 +973,9 @@
       "due": "교체 필요 / 기한 임박",
       "low": "재고 부족 / 보충 필요",
       "total": "관리 중인 물품 수",
-      "unit": "{{count}}개"
+      "unit": "{{count}}개",
+      "attention": "확인이 필요한 용품은 모두 {{count}}개입니다(사이드바의 숫자).",
+      "both": "그중 {{count}}개는 교체와 보충이 모두 필요해 위의 두 칸에 모두 포함됩니다."
     },
     "list": {
       "title": "물품 목록",
@@ -1305,7 +1316,9 @@
     "restore": "복원",
     "restoreLabel": "{{time}} 백업 복원",
     "restoreConfirm": "데이터를 {{time}} 백업으로 복원할까요?\n현재 데이터는 먼저 '복원 전' 스냅샷으로 자동 저장되어, 나중에 다시 되돌릴 수 있어요.",
-    "restored": "{{time}} 백업으로 복원했어요"
+    "restored": "{{time}} 백업으로 복원했어요",
+    "countsSep": " · ",
+    "countsMore": "장소 {{places}} · 알림 {{reminders}} · 고정 지출 {{recurring}}"
   },
   "deleteData": {
     "title": "모든 데이터 삭제",
