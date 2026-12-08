@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { defaultEventTimes } from '../core/time'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from '../i18n'
 import { toLocalISO } from '../core/date'
@@ -56,7 +57,8 @@ describe('CalendarPage', () => {
     fireEvent.click(sw)
     expect(sw).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(sw)
-    expect(within(dialog).getByLabelText('開始 小時')).toHaveValue('09')
+    // 還原成原本的預設時段（今天的行程從下一個整點或半點開始）
+    expect(within(dialog).getByLabelText('開始 小時')).toHaveValue(defaultEventTimes().start.slice(0, 2))
     fireEvent.click(sw)
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(useAppStore.getState().events[0]).toMatchObject({ title: '連假', start: '', end: '' })

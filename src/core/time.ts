@@ -45,6 +45,20 @@ export function parseMinuteInput(text: string): number | null {
 /** 小時、分鐘 → "HH:mm" */
 export const toHHMM = (h: number, m: number) => `${pad(h)}:${pad(m)}`
 
+/** 現在的時間 "HH:mm"（記帳預設時間用） */
+export const nowHHMM = (now = new Date()) => toHHMM(now.getHours(), now.getMinutes())
+
+/**
+ * 新增「今天」的行程時預設的時段：從下一個整點或半點開始、一小時後結束（例如 19:12 → 19:30–20:30）。
+ * 太晚（結束會跨過午夜）就退回 09:00–10:00，免得預設出跨日行程。
+ */
+export function defaultEventTimes(now = new Date()): { start: string; end: string } {
+  const mins = now.getHours() * 60 + now.getMinutes()
+  const start = Math.ceil((mins + 1) / 30) * 30
+  if (start + 60 > 24 * 60 - 1) return { start: '09:00', end: '10:00' }
+  return { start: toHHMM(Math.floor(start / 60), start % 60), end: toHHMM(Math.floor((start + 60) / 60), start % 60) }
+}
+
 /** Intl 顯示時間時一律用 24 小時制（0–23 點） */
 export const TIME_24: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
 

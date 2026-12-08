@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import en from '../i18n/locales/en.json'
 import ja from '../i18n/locales/ja.json'
 import zhTW from '../i18n/locales/zh-TW.json'
-import { formatStamp, formatTime, formatTimeRange, isAllDay, parseHHMM, parseHourInput, parseMinuteInput, TIME_24, toHHMM } from './time'
+import { formatStamp, formatTime, formatTimeRange, isAllDay, parseHHMM, parseHourInput, parseMinuteInput, TIME_24, toHHMM, defaultEventTimes, nowHHMM } from './time'
 
 const TWELVE_HOUR = /AM|PM|上午|下午|午前|午後/i
 
@@ -68,5 +68,27 @@ describe('翻譯檔沒有 12 小時制的字樣', () => {
     ['en', en],
   ])('%s', (_lng, dict) => {
     expect(values(dict).filter((v) => /\b[AP]M\b|上午|下午(?!茶)|午前|午後/.test(v))).toEqual([])
+  })
+})
+
+describe('defaultEventTimes：新增今天行程的預設時段', () => {
+  const at = (hhmm: string) => new Date(`2026-12-08T${hhmm}:00`)
+  it('從下一個整點或半點開始、一小時後結束', () => {
+    expect(defaultEventTimes(at('19:12'))).toEqual({ start: '19:30', end: '20:30' })
+    expect(defaultEventTimes(at('19:45'))).toEqual({ start: '20:00', end: '21:00' })
+  })
+  it('剛好在整點或半點時，從下一格開始，不會排在已經開始的時間', () => {
+    expect(defaultEventTimes(at('19:30'))).toEqual({ start: '20:00', end: '21:00' })
+    expect(defaultEventTimes(at('08:00'))).toEqual({ start: '08:30', end: '09:30' })
+  })
+  it('太晚會跨過午夜時，退回 09:00–10:00', () => {
+    expect(defaultEventTimes(at('22:20'))).toEqual({ start: '22:30', end: '23:30' })
+    expect(defaultEventTimes(at('22:40'))).toEqual({ start: '09:00', end: '10:00' })
+  })
+})
+
+describe('nowHHMM', () => {
+  it('補零成 HH:mm', () => {
+    expect(nowHHMM(new Date('2026-12-08T07:05:00'))).toBe('07:05')
   })
 })

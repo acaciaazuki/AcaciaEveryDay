@@ -8,7 +8,7 @@ import { notifyState, requestNotify } from '../adapters/notify'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
 import { checkEnd, shiftEndDate } from '../core/span'
-import { isAllDay } from '../core/time'
+import { defaultEventTimes, isAllDay } from '../core/time'
 import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
 import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
@@ -49,8 +49,10 @@ export function EventDialog({
   const [duplicated, setDuplicated] = useState(false)
   const activeEvent = duplicated ? null : event
   const editing = !!activeEvent
+  // 新增今天的行程：預設從下一個整點或半點開始；其他日子維持 09:00–10:00
+  const [newTimes] = useState(() => ((date ?? toLocalISO()) === toLocalISO() ? defaultEventTimes() : { start: '09:00', end: '10:00' }))
   const [draft, setDraft] = useState<Draft>(() => {
-    if (!event) return { title: '', dateISO: date ?? toLocalISO(), start: '09:00', end: '10:00', note: '', titleColor: '#3d876c', bgColor: '#eaf6ef', ...initialDraft }
+    if (!event) return { title: '', dateISO: date ?? toLocalISO(), ...newTimes, note: '', titleColor: '#3d876c', bgColor: '#eaf6ef', ...initialDraft }
     const { id: _id, ...rest } = event
     void _id
     return rest
@@ -58,7 +60,7 @@ export function EventDialog({
   // 整天：不存時間；切回來時還原原本填的時間
   const initialTimes = event
   const [allDay, setAllDay] = useState(() => !!initialTimes && isAllDay(initialTimes))
-  const [times, setTimes] = useState(() => (initialTimes && !isAllDay(initialTimes) ? { start: initialTimes.start, end: initialTimes.end } : { start: '09:00', end: '10:00' }))
+  const [times, setTimes] = useState(() => (initialTimes && !isAllDay(initialTimes) ? { start: initialTimes.start, end: initialTimes.end } : newTimes))
   const [error, setError] = useState('')
   const [notify, setNotify] = useState(notifyState)
   const remindId = useId()
