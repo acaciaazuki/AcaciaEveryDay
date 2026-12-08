@@ -44,6 +44,8 @@ const FIELDS = ['subscriptionsSeeded', 'inventorySeeded', 'invCats'] as const
 export const SAMPLE_ID_PREFIX = 'sample-'
 export const SAMPLE_STAMP = 0
 export const sampleId = (kind: 'sub' | 'inv', index: number) => `${SAMPLE_ID_PREFIX}${kind}-${index}`
+/** 是否為範例資料（自動帶入或使用者按「載入範例資料」加入的），畫面用來標示「範例」與一鍵清除 */
+export const isSampleId = (id: string) => id.startsWith(SAMPLE_ID_PREFIX)
 /** 有自動範例的清單，以及記錄「是否已帶入過範例」的欄位 */
 const SEEDED_FLAG: Partial<Record<CollectionName, 'subscriptionsSeeded' | 'inventorySeeded'>> = {
   subscriptions: 'subscriptionsSeeded',

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BATCH_NOTES as ALL_BATCH_NOTES } from '../i18n/cross'
 import { Link } from 'react-router'
@@ -15,7 +15,7 @@ import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
-import { busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, rhythmTimes, workHoursOn } from '../core/today'
+import { busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, remainingFree, rhythmTimes, workHoursOn } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isLow } from '../core/inventory'
 import { formatTime, formatTimeRange } from '../core/time'
@@ -104,6 +104,7 @@ export function TodayPage() {
 
   const now = useNow()
   const todayISO = toLocalISO(now)
+  const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   const viewISO = addDays(todayISO, offset)
   const span = VIEW_DAYS[view]
   const days = useMemo(() => dateRange(viewISO, span), [viewISO, span])
@@ -113,11 +114,15 @@ export function TodayPage() {
   // 自由時間＝起床到就寢 − 行程 − 上班時段；跨日（含跨午夜）的行程只算這一天那一段，
   // 行程、待辦、上班時段彼此重疊的部分只算一次（dayRhythm 會合併重疊），不會重複扣除
   const workSetting = settings.workHours
-  const { timelineByDate, rangeCount, rhythm, freeMinutes } = useMemo(() => {
+  // 今天的自由時間只算「從現在到就寢」還剩多少（已經過去的時段不算空檔）；
+  // 「排得很滿」的語氣仍依整天的空檔判斷，免得晚上打開就被說成很忙
+  const { timelineByDate, rangeCount, rhythm, freeMinutes, fullFreeMinutes, viewFreeMinutes } = useMemo(() => {
     const tlMap = new Map<string, TimelineItem[]>()
     let count = 0
     let free = 0
+    let fullFree = 0
     let viewRhythm = dayRhythm([], wake, sleep)
+    let viewFree = viewRhythm.freeMinutes
     for (const d of days) {
       const dayAgenda = agendaByDate.get(d) ?? agendaOn(allEvents, shopByDate, d)
       // 「個行程」只算真正的行程；購物記帳只是順便顯示在時間軸上，不算進行程數
@@ -126,8 +131,13 @@ export function TodayPage() {
       const work = workHoursOn({ workHours: workSetting }, d)
       const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end })), ...(work ? [work] : [])]
       const r = dayRhythm(busy, wake, sleep)
-      free += r.freeMinutes
-      if (d === viewISO) viewRhythm = r
+      const dayFree = d === todayISO ? remainingFree(busy, wake, sleep, nowHHMM) : r.freeMinutes
+      free += dayFree
+      fullFree += r.freeMinutes
+      if (d === viewISO) {
+        viewRhythm = r
+        viewFree = dayFree
+      }
 
       if (dayTasks.length === 0) {
         tlMap.set(d, dayAgenda)
@@ -143,8 +153,8 @@ export function TodayPage() {
         tlMap.set(d, [...multi, ...rest])
       }
     }
-    return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free }
-  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO, workSetting])
+    return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free, fullFreeMinutes: fullFree, viewFreeMinutes: viewFree }
+  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO, workSetting, todayISO, nowHHMM])
 
   const timeline = (d: string): TimelineItem[] => timelineByDate.get(d) ?? []
   const items = timeline(viewISO)
@@ -179,11 +189,11 @@ export function TodayPage() {
         onNext={() => setOffset(offset + span)}
         onBackToToday={offset !== 0 ? () => setOffset(0) : undefined}
         // 鼓勵文字依安排多寡換句：完全空白、排得很滿（平均每天空檔不到 2 小時）、一般
-        mood={rangeCount === 0 && openTasks.length === 0 ? 'empty' : freeMinutes < 120 * span ? 'busy' : 'normal'}
+        mood={rangeCount === 0 && openTasks.length === 0 ? 'empty' : fullFreeMinutes < 120 * span ? 'busy' : 'normal'}
         stats={[
           { value: rangeCount, label: t('today.statEvents') },
           { value: openTasks.length, label: t('today.statTasks') },
-          { value: `${hours(freeMinutes)}h`, label: t('today.statFree'), onClick: () => setEditingRhythm(true), hint: t('today.statFreeHint', { h: hours(freeMinutes) }) },
+          { value: `${hours(freeMinutes)}h`, label: offset === 0 && view === 'day' ? t('today.statFreeLeft') : t('today.statFree'), onClick: () => setEditingRhythm(true), hint: t('today.statFreeHint', { h: hours(freeMinutes) }) },
         ]}
         rhythm={
           view === 'day'
@@ -193,7 +203,7 @@ export function TodayPage() {
                 busyMinutes: rhythm.busyMinutes,
                 totalMinutes: rhythm.totalMinutes,
                 busyText: t('today.busy', { h: hours(rhythm.busyMinutes) }),
-                freeText: t('today.free', { h: hours(rhythm.freeMinutes) }),
+                freeText: t('today.free', { h: hours(viewFreeMinutes) }),
                 onEdit: () => setEditingRhythm(true),
               }
             : undefined
@@ -308,7 +318,7 @@ export function TodayPage() {
               )}
               {flow.length > 0 && (
                 <ol className="grid gap-4">
-                  {flow.map((it, i) => {
+                  {withNowMarker(offset === 0 ? nowHHMM : null, flow, (it, i) => {
                     const next = flow.at(i + 1)
                     const line = next && <span aria-hidden className={`absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${LINE_X}`} />
                     // 跟下一項之間真正空出來的時間（扣掉上班時段，上班時間不算「留給自己的空檔」）
@@ -463,6 +473,35 @@ export function TodayPage() {
 }
 
 /** 時間軸左側的時間（24 小時制） */
+/**
+ * 今天的時間軸插入「現在」標記：放在第一個還沒開始的項目前面（全都開始了就放最後）。
+ * 標記不算進 flow，空檔與連接線仍依前後兩個真正的項目計算。
+ */
+function withNowMarker<T extends { start: string }>(now: string | null, flow: T[], render: (it: T, i: number) => ReactNode) {
+  const rendered = flow.map(render)
+  if (!now) return rendered
+  const at = flow.findIndex((it) => it.start && it.start > now)
+  rendered.splice(at < 0 ? rendered.length : at, 0, <NowMarker key="now" hhmm={now} last={at < 0} />)
+  return rendered
+}
+
+function NowMarker({ hhmm, last }: { hhmm: string; last: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <li data-today-now aria-label={t('today.nowAt', { time: formatTime(hhmm) })} className={`${ROW} items-center`}>
+      <time dateTime={hhmm} className="text-[length:calc(13px*var(--fs))] leading-tight font-bold text-sage-dark tabular-nums">
+        {formatTime(hhmm)}
+      </time>
+      <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${last ? 'bottom-1/2' : '-bottom-2'} ${LINE_X}`} />
+      <span aria-hidden className="relative z-10 mx-auto size-[calc(12px*var(--fs))] rounded-full bg-sage ring-4 ring-paper" />
+      <span className="flex items-center gap-2 text-[length:calc(12.5px*var(--fs))] font-bold text-sage-dark">
+        {t('today.now')}
+        <i aria-hidden className="h-px flex-1 bg-sage/40" />
+      </span>
+    </li>
+  )
+}
+
 function TimelineTime({ hhmm, compact = false }: { hhmm: string; compact?: boolean }) {
   const { t } = useTranslation()
   // 沒有時間的購物記帳當作整天

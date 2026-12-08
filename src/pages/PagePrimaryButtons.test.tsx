@@ -16,12 +16,12 @@ import { SubscriptionsPage } from './SubscriptionsPage'
 import { TasksPage } from './TasksPage'
 import { TodayPage } from './TodayPage'
 
-// 以行事曆「＋ 新增事件」為基準的尺寸與字級（字級跟著「設定 → 字體大小」縮放）
+// 以行事曆「＋ 新增行程」為基準的尺寸與字級（字級跟著「設定 → 字體大小」縮放）
 const PAGE_ACTION = ['px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whitespace-nowrap']
 
 const PAGES: [string, ComponentType, string[]][] = [
-  ['行事曆', CalendarPage, ['＋ 新增事件', '批次']],
-  ['今天', TodayPage, ['＋ 新增安排']],
+  ['行事曆', CalendarPage, ['＋ 新增行程', '批次']],
+  ['今天', TodayPage, ['＋ 新增行程']],
   ['最愛地點', PlacesPage, ['＋ 新增地點']],
   ['稍後辦', TasksPage, ['＋ 新增待辦']],
   ['購物清單與記帳本', ShoppingPage, ['＋ 新增記帳']],
@@ -36,7 +36,7 @@ describe('各頁右上角主按鈕尺寸統一', () => {
     useAppStore.setState(emptyAppData())
   })
 
-  it.each(PAGES)('%s：右上角按鈕跟行事曆「＋ 新增事件」一樣大、不折行', (_, Page, names) => {
+  it.each(PAGES)('%s：右上角按鈕跟行事曆「＋ 新增行程」一樣大、不折行', (_, Page, names) => {
     render(<MemoryRouter><Page /></MemoryRouter>)
     // 頁面標頭（PageHead 或今天頁的問候橫幅）都標了 data-page-head
     const head = screen.getByRole('heading', { level: 1 }).closest('[data-page-head]')!

@@ -33,6 +33,51 @@ describe('TimeField', () => {
     expect(value()).toBe('06:00')
   })
 
+  it('貼上完整時間（18:30、1830、9.05）會一次填好小時與分鐘', () => {
+    render(<Demo initial="09:00" />)
+    for (const [text, want] of [['18:30', '18:30'], ['1830', '18:30'], ['9.05', '09:05'], ['7：45', '07:45']] as const) {
+      fireEvent.paste(hour(), { clipboardData: { getData: () => text } })
+      expect(value()).toBe(want)
+      expect(hour().value).toBe(want.slice(0, 2))
+      expect(minute().value).toBe(want.slice(3))
+    }
+  })
+
+  it('輸入法一次送出「1830」或全形「１８３０」：前兩位小時、後兩位分鐘', () => {
+    render(<Demo initial="09:00" />)
+    // 焦點在小時格：跳到分鐘時會觸發小時格的 blur，不可以被還原成原本的 09:00
+    hour().focus()
+    fireEvent.change(hour(), { target: { value: '1830' } })
+    expect(value()).toBe('18:30')
+    expect(hour().value).toBe('18')
+    expect(minute().value).toBe('30')
+    expect(document.activeElement).toBe(minute())
+    hour().focus()
+    fireEvent.change(hour(), { target: { value: '０７４５' } })
+    expect(value()).toBe('07:45')
+  })
+
+  it('貼上看不懂的文字或不合法的時間：不改動', () => {
+    render(<Demo initial="09:00" />)
+    fireEvent.paste(hour(), { clipboardData: { getData: () => '25:00' } })
+    fireEvent.paste(hour(), { clipboardData: { getData: () => '明天下午' } })
+    expect(value()).toBe('09:00')
+  })
+
+  it('小時已經打滿兩位還繼續打數字：直接當作分鐘，不會被吃掉', () => {
+    render(<Demo initial="09:00" />)
+    hour().focus()
+    fireEvent.change(hour(), { target: { value: '18' } })
+    // 模擬跳格還沒完成、焦點仍在小時格且游標在最後
+    hour().focus()
+    hour().setSelectionRange(2, 2)
+    fireEvent.keyDown(hour(), { key: '3' })
+    expect(document.activeElement).toBe(minute())
+    expect(minute().value).toBe('3')
+    fireEvent.change(minute(), { target: { value: '30' } })
+    expect(value()).toBe('18:30')
+  })
+
   it('24 小時制：顯示 21 與 30，沒有 AM／PM 或上午／下午切換', () => {
     render(<Demo initial="21:30" />)
     expect(hour().value).toBe('21')

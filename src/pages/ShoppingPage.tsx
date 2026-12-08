@@ -24,7 +24,7 @@ import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '.
 import { useCurrency } from '../hooks/useCurrency'
 import type { Expense, Recurring } from '../core/schema'
 import type { StockChange } from '../core/inventory'
-import { formatTime } from '../core/time'
+import { formatTime, nowHHMM } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
@@ -502,7 +502,8 @@ function ExpenseDialog({
   const removeArchivedExpense = useAppStore((s) => s.removeArchivedExpense)
   const toggleExpense = useAppStore((s) => s.toggleExpense)
   const [draft, setDraft] = useState<Draft>(() => {
-    if (!expense) return { title: '', amt: 0, store: '', cat: 'food', customCat: '', date: toLocalISO(), time: '12:00', bgColor: '#ffffff' }
+    // 新增記帳預設記在「現在」，晚上記的晚餐不會跑到中午
+    if (!expense) return { title: '', amt: 0, store: '', cat: 'food', customCat: '', date: toLocalISO(), time: nowHHMM(), bgColor: '#ffffff' }
     const { id: _id, done: _done, ...rest } = expense
     void _id
     void _done

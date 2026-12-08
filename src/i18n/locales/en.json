@@ -29,6 +29,10 @@
     "add": "Add",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Shortcut: press N to quick-add",
+    "sample": "Sample",
+    "sampleNotice": "Sample items: {{count}}. Clear them in one tap once you have had a look.",
+    "clearSamples": "Clear samples",
+    "samplesCleared": "Sample items cleared: {{count}}",
     "clear": "Clear"
   },
   "today": {
@@ -38,7 +42,7 @@
       "evening": "Good evening",
       "night": "It's late"
     },
-    "addEvent": "+ Add plan",
+    "addEvent": "+ New event",
     "bannerTitle": "Take your time. It will all work out.",
     "bannerText": "A few things that matter, and plenty of room to breathe.",
     "bannerTextEmpty": "Nothing planned yet. Add something whenever you like — or leave the day open.",
@@ -89,6 +93,9 @@
       "manage": "Manage →"
     },
     "statFreeHint": "{{h}} h of free time — tap to adjust your rhythm and work hours",
+    "statFreeLeft": "Free time left",
+    "now": "Now",
+    "nowAt": "Now, {{time}}",
     "allDay": "All-day events",
     "workBand": "Work hours",
     "rhythmExtended": "Extended to fit your events (routine {{wake}}–{{sleep}})",
@@ -566,7 +573,7 @@
     "other": "Other"
   },
   "event": {
-    "newTitle": "New plan",
+    "newTitle": "New event",
     "editTitle": "Edit plan",
     "preview": "Plan title preview",
     "title": "What's the plan?",
@@ -772,7 +779,7 @@
       "unsupported": "This browser can’t get your location",
       "error": "Can’t get your location right now. Still trying",
       "enableNotify": "Turn on notifications",
-      "webNote": "The web version needs this page to stay open to detect your location. The upcoming iOS app will use background geofencing.",
+      "webNote": "The web version needs this page to stay open to detect when you arrive at or leave a place.",
       "notify": {
         "granted": "System notifications are on",
         "default": "System notifications are off, so reminders only show on the page",

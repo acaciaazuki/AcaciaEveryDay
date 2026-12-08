@@ -29,6 +29,10 @@
     "add": "Ajouter",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Raccourci : touche N pour ajouter",
+    "sample": "Exemple",
+    "sampleNotice": "Éléments d’exemple : {{count}}. Supprimez-les d’un geste une fois le tour fait.",
+    "clearSamples": "Supprimer les exemples",
+    "samplesCleared": "Éléments d’exemple supprimés : {{count}}",
     "clear": "Effacer"
   },
   "today": {
@@ -38,7 +42,7 @@
       "evening": "Bonsoir",
       "night": "Il se fait tard"
     },
-    "addEvent": "+ Ajouter un programme",
+    "addEvent": "+ Nouvel événement",
     "bannerTitle": "Prenez votre temps. Tout va bien se passer.",
     "bannerText": "Quelques choses importantes, et beaucoup de place pour respirer.",
     "bannerTextEmpty": "Rien de prévu pour l’instant. Ajoutez quelque chose quand vous voulez, ou gardez la journée libre.",
@@ -89,6 +93,9 @@
       "manage": "Gérer →"
     },
     "statFreeHint": "{{h}} h de temps libre — touchez pour ajuster votre rythme et vos heures de travail",
+    "statFreeLeft": "Temps libre restant",
+    "now": "Maintenant",
+    "nowAt": "Maintenant, {{time}}",
     "allDay": "Événements sur la journée",
     "workBand": "Heures de travail",
     "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})",
@@ -566,7 +573,7 @@
     "other": "Autre"
   },
   "event": {
-    "newTitle": "Nouveau programme",
+    "newTitle": "Nouvel événement",
     "editTitle": "Modifier le programme",
     "preview": "Aperçu du titre",
     "title": "Qu’est-ce qui est prévu ?",
@@ -772,7 +779,7 @@
       "unsupported": "Ce navigateur ne peut pas obtenir votre position",
       "error": "Impossible d’obtenir votre position pour le moment. Nouvelle tentative en cours",
       "enableNotify": "Activer les notifications",
-      "webNote": "La version web nécessite que cette page reste ouverte pour détecter votre position. La future app iOS utilisera le géorepérage en arrière-plan.",
+      "webNote": "La version web doit garder cette page ouverte pour détecter quand vous arrivez à un lieu ou le quittez.",
       "notify": {
         "granted": "Les notifications système sont activées",
         "default": "Les notifications système sont désactivées : les rappels s’affichent uniquement sur la page",

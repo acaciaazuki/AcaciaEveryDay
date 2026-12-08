@@ -219,6 +219,8 @@ describe('ShoppingPage', () => {
 
     // 庫存頁的用品清單使用同一組排版
     const { InventoryPage } = await import('./InventoryPage')
+    const { sampleInventory } = await import('../core/inventory')
+    useAppStore.getState().loadSampleInventory(sampleInventory(d, (k, f) => i18n.t(`inv.sample.${k}.${f}`)))
     const inv = render(<MemoryRouter><InventoryPage /></MemoryRouter>)
     expect(within(inv.container).getByRole('list', { name: '用品清單' }).className).toBe(list.className)
     inv.unmount()

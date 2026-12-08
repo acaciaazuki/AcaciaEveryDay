@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent } from './schema'
 import { settingsSchema } from './schema'
-import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, workHoursOn } from './today'
+import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, workHoursOn, remainingFree } from './today'
 
 const ev = (start: string, end: string): CalendarEvent => ({ id: start, title: '', dateISO: '2026-11-21', start, end, note: '' })
 
@@ -92,5 +92,24 @@ describe('平日固定上班時段', () => {
     expect(parse({ start: '9:00', end: '18:00' })).toBeUndefined()
     expect(parse('壞掉')).toBeUndefined()
     expect(parse({ start: '08:30', end: '17:30' })).toEqual({ start: '08:30', end: '17:30' })
+  })
+})
+
+describe('remainingFree：今天從現在到就寢還剩的自由時間', () => {
+  it('還沒起床：等於整天的空檔', () => {
+    expect(remainingFree([], '07:00', '23:00', '06:00')).toBe(16 * 60)
+  })
+  it('晚上 19:30、沒有行程：只剩到 23:00 的 3.5 小時', () => {
+    expect(remainingFree([], '07:00', '23:00', '19:30')).toBe(210)
+  })
+  it('正在進行中的行程只扣掉還沒過去的那一段', () => {
+    // 18:30–20:30 的晚餐，現在 19:30：剩 20:30–23:00 的 2.5 小時
+    expect(remainingFree([{ start: '18:30', end: '20:30' }], '07:00', '23:00', '19:30')).toBe(150)
+  })
+  it('過了就寢時間：0', () => {
+    expect(remainingFree([], '07:00', '23:00', '23:30')).toBe(0)
+  })
+  it('就寢在隔天凌晨（01:00）：晚上 23:00 還剩 2 小時', () => {
+    expect(remainingFree([], '07:00', '01:00', '23:00')).toBe(120)
   })
 })

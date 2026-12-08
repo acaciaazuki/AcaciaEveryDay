@@ -31,6 +31,11 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
     fireEvent.click(screen.getByText('新增'))
     expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '回覆信件', date: '', time: '' })
     expect(screen.queryByText('今天還很寬敞，想到什麼再隨時記下來就好。')).not.toBeInTheDocument()
+    // 有待辦之後快速新增框仍在，可以接著記下一件
+    fireEvent.change(screen.getByLabelText('快速新增待辦'), { target: { value: '買牛奶' } })
+    fireEvent.submit(screen.getByLabelText('快速新增待辦'))
+    expect(useAppStore.getState().tasks.map((x) => x.title)).toEqual(expect.arrayContaining(['回覆信件', '買牛奶']))
+    expect(screen.getByLabelText('快速新增待辦')).toHaveValue('')
   })
 
   it('顯示資料儲存狀態：未登入是本機、登入後是雲端同步', () => {
@@ -150,9 +155,13 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
 
 describe('今天頁：排了時間的今日待辦納入時間軸與自由時間', () => {
   beforeEach(async () => {
+    // 固定在起床前：今天的自由時間只算「從現在到就寢」，起床前才等於整天的空檔
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-08T06:00:00'))
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
   })
+  afterEach(() => vi.useRealTimers())
 
   it('有時間的今日待辦顯示在時間軸並標示「待辦」，從自由時間扣除（沒填時長算 30 分鐘）', () => {
     useAppStore.setState({

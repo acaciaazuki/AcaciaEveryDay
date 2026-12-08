@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { defaultEventTimes } from '../core/time'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from '../i18n'
 import { toLocalISO } from '../core/date'
@@ -47,16 +48,17 @@ describe('CalendarPage', () => {
     expect(useAppStore.getState().events[0]).toMatchObject({ title: '旅行', start: '', end: '', titleColor: '#2c5e66', bgColor: '#eaf6ef' })
   })
 
-  it('新增事件可設整天，取消整天會還原時間', () => {
+  it('新增行程可設整天，取消整天會還原時間', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增事件'))
+    fireEvent.click(screen.getByText('＋ 新增行程'))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '連假' } })
     const sw = within(dialog).getByRole('switch', { name: '整天' })
     fireEvent.click(sw)
     expect(sw).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(sw)
-    expect(within(dialog).getByLabelText('開始 小時')).toHaveValue('09')
+    // 還原成原本的預設時段（今天的行程從下一個整點或半點開始）
+    expect(within(dialog).getByLabelText('開始 小時')).toHaveValue(defaultEventTimes().start.slice(0, 2))
     fireEvent.click(sw)
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(useAppStore.getState().events[0]).toMatchObject({ title: '連假', start: '', end: '' })
@@ -105,7 +107,7 @@ describe('CalendarPage', () => {
 
   it('行程的背景色與文字色分開選，預覽跟著變色並存檔', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增事件'))
+    fireEvent.click(screen.getByText('＋ 新增行程'))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '看展' } })
     expect(within(dialog).getAllByRole('radio', { name: /^(深灰黑|森林綠|暖棕咖|磚紅|海軍藍|梅紫|灰藍|橄欖棕|青碧|焦糖棕)$/ })).toHaveLength(10)
@@ -119,8 +121,8 @@ describe('CalendarPage', () => {
     const d = toLocalISO()
     useAppStore.setState({ events: [{ id: 'a', title: '晚餐', dateISO: d, start: '19:00', end: '20:00', note: '' }] })
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    // 原本的右側面板（日期標題與「在這天新增事件」）不在頁面上
-    expect(screen.queryByText('＋ 在這天新增事件')).not.toBeInTheDocument()
+    // 原本的右側面板（日期標題與「在這天新增行程」）不在頁面上
+    expect(screen.queryByText('＋ 在這天新增行程')).not.toBeInTheDocument()
     expect(screen.getByRole('grid').closest('section')!.parentElement!.className).not.toMatch(/grid-cols-\[1fr_320px\]/)
 
     // 點日期格子（手機只有圓點，也是靠這個打開）
@@ -136,7 +138,7 @@ describe('CalendarPage', () => {
     // 從「這一天」新增，日期帶入那一天
     fireEvent.keyDown(cell, { key: 'Enter' })
     day = screen.getByRole('dialog')
-    fireEvent.click(within(day).getByText('＋ 在這天新增事件'))
+    fireEvent.click(within(day).getByText('＋ 在這天新增行程'))
     const form = screen.getByRole('dialog')
     expect(within(form).getByLabelText('日期')).toHaveValue(d)
     fireEvent.change(within(form).getByLabelText(/要做什麼/), { target: { value: '散步' } })

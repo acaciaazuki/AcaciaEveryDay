@@ -29,6 +29,10 @@
     "add": "新增",
     "withCurrency": "{{label}}（{{sym}}）",
     "quickAddShortcut": "快捷鍵：按 N 快速新增",
+    "sample": "範例",
+    "sampleNotice": "有 {{count}} 筆範例資料，看完版面可以一鍵清除。",
+    "clearSamples": "清除範例",
+    "samplesCleared": "已清除 {{count}} 筆範例資料",
     "clear": "清除"
   },
   "today": {
@@ -38,7 +42,7 @@
       "evening": "晚安",
       "night": "夜深了"
     },
-    "addEvent": "＋ 新增安排",
+    "addEvent": "＋ 新增行程",
     "bannerTitle": "慢慢來，一切都會剛剛好。",
     "bannerText": "你有幾件重要的事，還有足夠的空檔好好呼吸。",
     "bannerTextEmpty": "今天還很空，想安排什麼就慢慢加，不安排也很好。",
@@ -89,6 +93,9 @@
       "manage": "管理 →"
     },
     "statFreeHint": "自由時間 {{h}} 小時，點擊調整作息與上班時段",
+    "statFreeLeft": "剩餘自由時間",
+    "now": "現在",
+    "nowAt": "現在 {{time}}",
     "allDay": "整天行程",
     "workBand": "上班時段",
     "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）",
@@ -97,11 +104,11 @@
   "calendar": {
     "title": "行事曆",
     "batch": "批次新增",
-    "add": "＋ 新增事件",
+    "add": "＋ 新增行程",
     "prev": "上個月",
     "next": "下個月",
     "today": "今天",
-    "addOnDay": "＋ 在這天新增事件",
+    "addOnDay": "＋ 在這天新增行程",
     "dayEmpty": "這天沒有安排",
     "more": "還有 {{count}} 個",
     "batchForm": {
@@ -566,7 +573,7 @@
     "other": "其他"
   },
   "event": {
-    "newTitle": "新增行程安排",
+    "newTitle": "新增行程",
     "editTitle": "編輯行程",
     "preview": "行程名稱預覽",
     "title": "要做什麼？",
@@ -772,7 +779,7 @@
       "unsupported": "這個瀏覽器無法取得位置",
       "error": "暫時無法取得位置，會繼續嘗試",
       "enableNotify": "開啟通知",
-      "webNote": "網頁版需要保持這個頁面開著才能偵測位置；之後的 iOS App 版會改用背景地理圍欄。",
+      "webNote": "網頁版需要保持這個頁面開著，才能偵測你到達或離開某個地點。",
       "notify": {
         "granted": "系統通知已開啟",
         "default": "系統通知還沒開啟，只會在頁面內顯示提醒",

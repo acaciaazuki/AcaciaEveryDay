@@ -29,6 +29,10 @@
     "add": "追加",
     "withCurrency": "{{label}}（{{sym}}）",
     "quickAddShortcut": "ショートカット：N キーで新規追加",
+    "sample": "サンプル",
+    "sampleNotice": "サンプルデータが {{count}} 件あります。画面を確認したらまとめて削除できます。",
+    "clearSamples": "サンプルを削除",
+    "samplesCleared": "サンプルデータを {{count}} 件削除しました",
     "clear": "クリア"
   },
   "today": {
@@ -89,6 +93,9 @@
       "manage": "管理 →"
     },
     "statFreeHint": "自由時間 {{h}} 時間。タップして生活リズムと勤務時間を調整",
+    "statFreeLeft": "残りの自由時間",
+    "now": "いま",
+    "nowAt": "いま {{time}}",
     "allDay": "終日の予定",
     "workBand": "勤務時間",
     "rhythmExtended": "予定に合わせて延長（生活リズム {{wake}}–{{sleep}}）",
@@ -772,7 +779,7 @@
       "unsupported": "このブラウザでは位置情報を取得できません",
       "error": "位置を取得できません。再試行します",
       "enableNotify": "通知をオンにする",
-      "webNote": "Web版はこのページを開いたままにする必要があります。今後のiOSアプリ版ではバックグラウンドのジオフェンスを使う予定です。",
+      "webNote": "Web版では、場所への到着や出発を検知するために、このページを開いたままにしておく必要があります。",
       "notify": {
         "granted": "システム通知はオンです",
         "default": "システム通知はまだオフです（ページ内の表示のみ）",

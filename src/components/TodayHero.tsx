@@ -39,9 +39,9 @@ export interface TodayRhythm {
  *   跟中屏一樣不放按鈕，新增由側邊欄的主按鈕負責，月曆從側邊欄進入。
  * 中屏（681–1279px）單欄：
  *   日期切換 → [天氣插畫＋問候] → 鼓勵文字 → 三欄數字（中間細線分隔）
- *   側邊欄已經有「＋ 新增安排」與「行事曆」，橫幅不再放按鈕，避免同一畫面出現兩顆新增按鈕。
- * 手機（680px 以下）直向堆疊：
- *   天氣插畫 → 日期切換 → 大問候 → 鼓勵文字 → 三欄數字 → 全寬「＋ 新增安排」（行事曆從底部導覽列進入）
+ *   側邊欄已經有「＋ 新增行程」與「行事曆」，橫幅不再放按鈕，避免同一畫面出現兩顆新增按鈕。
+ * 手機（680px 以下）直向堆疊，比中屏更緊湊，讓下面的時間軸在第一屏就露出開頭：
+ *   日期切換 → [小天氣插畫＋問候] → 鼓勵文字 → 三欄數字 → 全寬「＋ 新增行程」（行事曆從底部導覽列進入）
  *
  * 問候是整頁的 h1；字級跟著「設定 → 字體大小」縮放。
  */
@@ -78,11 +78,11 @@ export function TodayHero({
       data-page-head
       aria-labelledby="today-greeting"
       // 手機排在右上角浮動的搜尋鈕下方（clear-right），寬度才會跟下面的卡片對齊
-      className={`mt-4 mb-6 clear-right grid gap-y-6 rounded-[24px] border border-[color:var(--hc-line-d2ddd4)]/70 bg-linear-to-br from-moss to-moss-deep px-6 py-7 shadow-soft min-[681px]:mb-7 min-[681px]:px-9 min-[681px]:py-8 min-[1280px]:grid-cols-[auto_1px_minmax(0,1fr)_auto] min-[1280px]:items-center min-[1280px]:gap-x-10 min-[1280px]:px-10 min-[1280px]:py-9`}
+      className={`mt-4 mb-6 clear-right grid gap-y-4 rounded-[24px] border border-[color:var(--hc-line-d2ddd4)]/70 bg-linear-to-br from-moss to-moss-deep px-5 py-5 shadow-soft min-[681px]:mb-7 min-[681px]:gap-y-6 min-[681px]:px-9 min-[681px]:py-8 min-[1280px]:grid-cols-[auto_1px_minmax(0,1fr)_auto] min-[1280px]:items-center min-[1280px]:gap-x-10 min-[1280px]:px-10 min-[1280px]:py-9`}
     >
       {/* 1. 日期切換＋天氣插畫＋大問候 */}
-      <div data-hero-greet className={`grid grid-cols-1 gap-y-3 min-[681px]:col-[1] min-[681px]:row-[1] min-[681px]:grid-cols-[auto_minmax(0,1fr)] min-[681px]:items-center min-[681px]:gap-x-4`}>
-        <div role="group" aria-label={t('today.dateNav')} className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[length:calc(14px*var(--fs))] tracking-wide text-[color:var(--hc-text-55655d)] min-[681px]:col-span-2`}>
+      <div data-hero-greet className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 min-[681px]:col-[1] min-[681px]:row-[1] min-[681px]:gap-x-4`}>
+        <div role="group" aria-label={t('today.dateNav')} className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[length:calc(14px*var(--fs))] tracking-wide text-[color:var(--hc-text-55655d)] col-span-2`}>
           {/* ‹ 日期 › 是一組，不會被拆開換行 */}
           <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
             <button type="button" aria-label={t('today.prev')} onClick={onPrev} className={stepBtn}>
@@ -101,7 +101,7 @@ export function TodayHero({
         </div>
         <WeatherArt
           variant={night ? 'night' : 'day'}
-          className={`-order-1 -ml-1 w-[calc(76px*var(--fs))] drop-shadow-[0_6px_10px_#4f6b5c1a] min-[681px]:order-none min-[681px]:w-[calc(84px*var(--fs))] min-[1280px]:w-[calc(96px*var(--fs))]`}
+          className={`-ml-1 w-[calc(56px*var(--fs))] drop-shadow-[0_6px_10px_#4f6b5c1a] min-[681px]:w-[calc(84px*var(--fs))] min-[1280px]:w-[calc(96px*var(--fs))]`}
         />
         <h1 id="today-greeting" className={`text-[length:calc(30px*var(--fs))] leading-tight font-bold tracking-[0.12em] text-[color:var(--hc-text-2b3832)] min-[1280px]:text-[length:calc(36px*var(--fs))]`}>
           {greeting}
@@ -112,7 +112,7 @@ export function TodayHero({
       <span aria-hidden className={`hidden w-px self-stretch bg-[color:var(--hc-bg-b9c9bd)]/70 min-[1280px]:col-[2] min-[1280px]:row-[1] min-[1280px]:my-2 min-[1280px]:block`} />
 
       {/* 2. 鼓勵文字 */}
-      <div data-hero-message className={`-mt-2 text-[length:calc(15px*var(--fs))] leading-[1.8] text-[color:var(--hc-text-4c5b54)] min-[681px]:col-[1] min-[681px]:row-[2] min-[1280px]:col-[3] min-[1280px]:row-[1] min-[1280px]:mt-0 min-[1280px]:text-[length:calc(16px*var(--fs))]`}>
+      <div data-hero-message className={`-mt-1 text-[length:calc(14px*var(--fs))] leading-[1.7] text-[color:var(--hc-text-4c5b54)] min-[681px]:-mt-2 min-[681px]:text-[length:calc(15px*var(--fs))] min-[681px]:leading-[1.8] min-[681px]:col-[1] min-[681px]:row-[2] min-[1280px]:col-[3] min-[1280px]:row-[1] min-[1280px]:mt-0 min-[1280px]:text-[length:calc(16px*var(--fs))]`}>
         <h2 className="font-semibold text-[color:var(--hc-text-36443e)]">{t('today.bannerTitle')}</h2>
         <p>{t(mood === 'empty' ? 'today.bannerTextEmpty' : mood === 'busy' ? 'today.bannerTextBusy' : 'today.bannerText')}</p>
       </div>

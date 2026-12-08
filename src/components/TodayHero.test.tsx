@@ -14,7 +14,7 @@ const setup = (extra: Partial<Parameters<typeof TodayHero>[0]> = {}) => {
       { value: 2, label: '個待辦' },
       { value: '15.8h', label: '自由時間' },
     ],
-    actions: <button type="button">＋ 新增安排</button>,
+    actions: <button type="button">＋ 新增行程</button>,
     ...extra,
   }
   render(<TodayHero {...props} />)
@@ -37,7 +37,7 @@ describe('今天頁的問候與摘要橫幅', () => {
     expect(within(hero).getByText('你有幾件重要的事，還有足夠的空檔好好呼吸。')).toBeInTheDocument()
     const stats = within(within(hero).getByRole('list', { name: '今天的摘要' })).getAllByRole('listitem')
     expect(stats.map((li) => li.textContent)).toEqual(['3個行程', '2個待辦', '15.8h自由時間'])
-    expect(within(hero).getByRole('button', { name: '＋ 新增安排' })).toBeInTheDocument()
+    expect(within(hero).getByRole('button', { name: '＋ 新增行程' })).toBeInTheDocument()
   })
 
   it('晚上插畫換成月亮', () => {
@@ -62,8 +62,9 @@ describe('今天頁的問候與摘要橫幅', () => {
     expect(divider).toHaveClass('hidden', 'min-[1280px]:block')
     expect(message).toHaveClass('min-[1280px]:col-[3]')
     expect(stats).toHaveClass('min-[1280px]:col-[4]')
-    // 手機：天氣插畫排在日期之前
-    expect(greet.querySelector('svg')).toHaveClass('-order-1')
+    // 手機也是插畫在問候左邊的橫排（插畫縮小），省下高度讓時間軸在第一屏露出
+    expect(greet).toHaveClass('grid-cols-[auto_minmax(0,1fr)]')
+    expect(greet.querySelector('svg')).toHaveClass('w-[calc(56px*var(--fs))]', 'min-[681px]:w-[calc(84px*var(--fs))]')
   })
 
   it('‹ 日期 › 是不換行的一組', () => {

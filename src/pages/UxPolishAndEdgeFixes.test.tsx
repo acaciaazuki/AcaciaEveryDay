@@ -89,7 +89,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
 
     // 2. 點擊卡片「＋ 排入行程」→ 打開行程對話框並自動帶入店名與地址
     fireEvent.click(screen.getByRole('button', { name: '＋ 排入行程' }))
-    const evDialog = await screen.findByRole('dialog', { name: '新增行程安排' })
+    const evDialog = await screen.findByRole('dialog', { name: '新增行程' })
     expect(within(evDialog).getByLabelText('要做什麼？')).toHaveValue('春水堂 創始店（四維店）')
     expect(within(evDialog).getByLabelText(/備註/)).toHaveValue('台中市西區四維街30號 · 星期一: 08:30–22:00')
     fireEvent.click(within(evDialog).getByRole('button', { name: '儲存' }))

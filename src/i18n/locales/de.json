@@ -29,6 +29,10 @@
     "add": "Hinzufügen",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Kurzbefehl: Taste N zum Hinzufügen",
+    "sample": "Beispiel",
+    "sampleNotice": "Beispieleinträge: {{count}}. Lösch sie mit einem Tipp, wenn du dich umgesehen hast.",
+    "clearSamples": "Beispiele löschen",
+    "samplesCleared": "Beispieleinträge gelöscht: {{count}}",
     "clear": "Löschen"
   },
   "today": {
@@ -38,7 +42,7 @@
       "evening": "Guten Abend",
       "night": "Es ist schon spät"
     },
-    "addEvent": "+ Plan hinzufügen",
+    "addEvent": "+ Neuer Termin",
     "bannerTitle": "Lass dir Zeit. Alles wird gut.",
     "bannerText": "Ein paar wichtige Dinge und viel Raum zum Durchatmen.",
     "bannerTextEmpty": "Noch nichts geplant. Füge etwas hinzu, wann du magst – oder lass den Tag einfach frei.",
@@ -89,6 +93,9 @@
       "manage": "Verwalten →"
     },
     "statFreeHint": "{{h}} Std. freie Zeit – tippen, um Rhythmus und Arbeitszeit anzupassen",
+    "statFreeLeft": "Verbleibende Freizeit",
+    "now": "Jetzt",
+    "nowAt": "Jetzt, {{time}}",
     "allDay": "Ganztägige Termine",
     "workBand": "Arbeitszeit",
     "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})",
@@ -566,7 +573,7 @@
     "other": "Sonstiges"
   },
   "event": {
-    "newTitle": "Neuer Plan",
+    "newTitle": "Neuer Termin",
     "editTitle": "Plan bearbeiten",
     "preview": "Vorschau des Plantitels",
     "title": "Was hast du vor?",
@@ -772,7 +779,7 @@
       "unsupported": "Dieser Browser kann deinen Standort nicht ermitteln",
       "error": "Standort gerade nicht verfügbar. Es wird weiter versucht",
       "enableNotify": "Mitteilungen aktivieren",
-      "webNote": "In der Webversion muss diese Seite geöffnet bleiben, um deinen Standort zu erkennen. Die kommende iOS-App nutzt Geofencing im Hintergrund.",
+      "webNote": "In der Web-Version muss diese Seite geöffnet bleiben, damit erkannt wird, wenn du an einem Ort ankommst oder ihn verlässt.",
       "notify": {
         "granted": "Systemmitteilungen sind aktiv",
         "default": "Systemmitteilungen sind aus, Erinnerungen erscheinen nur auf der Seite",

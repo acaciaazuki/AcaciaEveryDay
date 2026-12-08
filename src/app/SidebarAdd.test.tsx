@@ -12,7 +12,7 @@ function renderAt(path: string) {
   return screen.getByRole('complementary')
 }
 
-describe('側邊欄的「＋ 新增安排」主按鈕', () => {
+describe('側邊欄的「＋ 新增行程」主按鈕', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')
     useConsentStore.setState({ status: 'accepted', record: null, pending: [] })
@@ -20,7 +20,7 @@ describe('側邊欄的「＋ 新增安排」主按鈕', () => {
 
   it('在品牌標誌與搜尋框之間，任何頁面都能直接開啟新增行程視窗', async () => {
     const aside = renderAt('/tasks')
-    const btn = within(aside).getByRole('button', { name: '＋ 新增安排' })
+    const btn = within(aside).getByRole('button', { name: '＋ 新增行程' })
     expect(btn).toHaveClass('w-full', 'bg-sage')
     expect(btn.nextElementSibling).toHaveTextContent('搜尋')
     fireEvent.click(btn)

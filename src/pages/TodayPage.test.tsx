@@ -12,8 +12,34 @@ const renderPage = () => render(<MemoryRouter><TodayPage /></MemoryRouter>)
 
 describe('TodayPage', () => {
   beforeEach(async () => {
+    // 固定在起床前（06:00）：今天的自由時間只算「從現在到就寢」，起床前才會等於整天的空檔
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-08T06:00:00'))
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
+  })
+  afterEach(() => vi.useRealTimers())
+
+  describe('剩餘自由時間與「現在」標記', () => {
+    it('晚上打開：自由時間只算到就寢，時間軸在進行中的行程之後標出現在', () => {
+      vi.setSystemTime(new Date('2026-12-08T19:30:00'))
+      useAppStore.setState({ events: [{ id: 'a', title: '和朋友吃晚餐', dateISO: '2026-12-08', start: '18:30', end: '20:30', note: '' }] })
+      renderPage()
+      expect(screen.getByText('剩餘自由時間')).toBeInTheDocument()
+      expect(screen.getByText('還有 2.5 小時空檔')).toBeInTheDocument()
+      const marker = screen.getByRole('listitem', { name: '現在 19:30' })
+      const items = within(marker.parentElement!).getAllByRole('listitem')
+      expect(items.indexOf(marker)).toBe(1)
+    })
+
+    it('看別天時不顯示現在標記，自由時間仍是整天', () => {
+      vi.setSystemTime(new Date('2026-12-08T19:30:00'))
+      useAppStore.setState({ events: [{ id: 'a', title: '午餐', dateISO: '2026-12-09', start: '12:00', end: '13:00', note: '' }] })
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: '往後' }))
+      expect(screen.queryByRole('listitem', { name: /^現在/ })).toBeNull()
+      expect(screen.getByText('還有 15 小時空檔')).toBeInTheDocument()
+    })
   })
 
   it('依行程時間計算空檔', () => {
@@ -187,7 +213,7 @@ describe('TodayPage', () => {
 
   it('選「慶祝」圖示存檔後，時間軸顯示慶祝圖示', async () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增安排'))
+    fireEvent.click(screen.getByText('＋ 新增行程'))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '小聚' } })
     fireEvent.click(within(dialog).getByRole('radio', { name: '慶祝' }))
@@ -196,17 +222,17 @@ describe('TodayPage', () => {
     expect(useAppStore.getState().events[0]).toMatchObject({ title: '小聚', icon: 'celebrate' })
   })
 
-  it('字級：大字問候、15px 鼓勵文字、17px 卡片標題；日期、按鈕、檢視切換與小連結 14px', () => {
+  it('字級：大字問候、15px 鼓勵文字（手機 14px）、17px 卡片標題；日期、按鈕、檢視切換與小連結 14px', () => {
     useAppStore.setState({ events: [{ id: 'x', title: '散步', dateISO: toLocalISO(), start: '18:00', end: '18:30', note: '' }] })
     renderPage()
     const t14 = 'text-[length:calc(14px*var(--fs))]'
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-[length:calc(30px*var(--fs))]', 'min-[1280px]:text-[length:calc(36px*var(--fs))]')
-    expect(screen.getByRole('heading', { name: '慢慢來，一切都會剛剛好。' }).parentElement).toHaveClass('text-[length:calc(15px*var(--fs))]')
+    expect(screen.getByRole('heading', { name: '慢慢來，一切都會剛剛好。' }).parentElement).toHaveClass('min-[681px]:text-[length:calc(15px*var(--fs))]')
     for (const name of ['今天的時間軸', '順手完成']) expect(screen.getByRole('heading', { level: 2, name })).toHaveClass('text-[length:calc(17px*var(--fs))]')
     expect(screen.getByRole('group', { name: '切換日期' })).toHaveClass(t14)
     // 橫幅不放「查看月曆」：手機從底部導覽列、平板以上從側邊欄進入行事曆
     expect(screen.queryByRole('link', { name: /查看月曆/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '＋ 新增安排' })).toHaveClass(t14, 'whitespace-nowrap')
+    expect(screen.getByRole('button', { name: '＋ 新增行程' })).toHaveClass(t14, 'whitespace-nowrap')
     // 摘要數字放大、說明文字在下方
     const stat = screen.getByText('個行程').closest('li')!
     expect(stat.querySelector('b')).toHaveClass('text-[length:calc(24px*var(--fs))]')
@@ -257,7 +283,7 @@ describe('TodayPage', () => {
     // 2026-12-07 是星期一
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['Date'] })
-      vi.setSystemTime(new Date('2026-12-07T07:30:00'))
+      vi.setSystemTime(new Date('2026-12-07T06:30:00'))
     })
     afterEach(() => vi.useRealTimers())
 

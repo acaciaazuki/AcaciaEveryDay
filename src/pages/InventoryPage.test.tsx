@@ -2,17 +2,27 @@ import 'fake-indexeddb/auto'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toLocalISO } from '../core/date'
+import { sampleInventory, type SampleKey } from '../core/inventory'
 import { emptyAppData } from '../core/schema'
 import i18n from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { InventoryPage } from './InventoryPage'
 
-const renderPage = () =>
-  render(
+/**
+ * 範例不再自動帶入；多數測試沿用範例資料，所以清單是空的（且沒載入過範例）時先替使用者按「載入範例資料」。
+ * 要測空白狀態請傳 { samples: false }。
+ */
+const renderPage = ({ samples = true } = {}) => {
+  const s = useAppStore.getState()
+  if (samples && !s.inventorySeeded && s.inventory.length === 0)
+    s.loadSampleInventory(sampleInventory(toLocalISO(), (k: SampleKey, f) => i18n.t(`inv.sample.${k}.${f}`)))
+  return render(
     <MemoryRouter>
       <InventoryPage />
     </MemoryRouter>,
   )
+}
 const list = () => screen.getByRole('list', { name: '用品清單' })
 const cardOf = (name: string) => within(list()).getByText(name).closest('li')!
 
@@ -23,12 +33,32 @@ describe('庫存與提醒頁', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('第一次進入帶入 4 筆範例，不更新 updatedAt，儀表板顯示統計', () => {
+  it('第一次進入不自動帶入範例；按「載入範例資料」才出現，卡片標示範例，可以一鍵清除', () => {
+    renderPage({ samples: false })
+    expect(useAppStore.getState().inventory).toHaveLength(0)
+    fireEvent.click(screen.getByText('載入範例資料'))
+    expect(useAppStore.getState().inventory).toHaveLength(4)
+    expect(within(cardOf('牙刷')).getByText('範例')).toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent('有 4 筆範例資料')
+    fireEvent.click(screen.getByRole('button', { name: '清除範例' }))
+    expect(useAppStore.getState().inventory).toHaveLength(0)
+    expect(screen.getByText('已清除 4 筆範例資料')).toBeInTheDocument()
+  })
+
+  it('自己新增的用品不標示範例，清除範例時也不會被刪掉', () => {
     renderPage()
-    const s = useAppStore.getState()
-    expect(s.inventory).toHaveLength(4)
-    expect(s.inventorySeeded).toBe(true)
-    expect(s.updatedAt).toBe(0)
+    act(() => {
+      const { id: _id, ...sample } = useAppStore.getState().inventory[0]!
+      useAppStore.getState().addInventory({ ...sample, name: '我的洗髮精' })
+    })
+    expect(within(cardOf('我的洗髮精')).queryByText('範例')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '清除範例' }))
+    expect(useAppStore.getState().inventory.map((x) => x.name)).toEqual(['我的洗髮精'])
+  })
+
+  it('載入範例後，儀表板顯示統計', () => {
+    renderPage()
+    expect(useAppStore.getState().inventory).toHaveLength(4)
     for (const n of ['洗碗海綿', '牙刷', '抽取式衛生紙', '沐浴乳']) expect(within(list()).getByText(n)).toBeInTheDocument()
     expect(within(cardOf('牙刷')).getAllByText('已逾期 5 天').length).toBeGreaterThan(0)
     // 即期 3 項、待補貨 2 項、總數 4 項
