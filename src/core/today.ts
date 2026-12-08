@@ -95,7 +95,23 @@ export function dayRhythm(events: readonly Pick<CalendarEvent, 'start' | 'end'>[
   }
 }
 
-export type GreetingKey = 'morning' | 'afternoon' | 'evening' | 'night'
+/**
+ * 今天「從現在到就寢」還剩多少自由時間（分鐘）：把作息開始到現在這一段當作已經過去，
+ * 其餘跟 dayRhythm 一樣扣掉行程（重疊只算一次）。現在還沒到起床時間就是整天的空檔，
+ * 已經過了就寢時間就是 0。now 是 "HH:mm"。
+ */
+export function remainingFree(events: readonly Pick<CalendarEvent, 'start' | 'end'>[], wake: string, sleep: string, now: string) {
+  const r = dayRhythm(events, wake, sleep)
+  const lo = toMin(r.start)
+  // 就寢在隔天凌晨時 end 會換算成隔天的時間，用 start＋總長算回當天的分鐘數
+  const hi = lo + r.totalMinutes
+  const nowMin = toMin(now)
+  if (nowMin <= lo) return r.freeMinutes
+  if (nowMin >= hi) return 0
+  return dayRhythm([...events, { start: r.start, end: now }], wake, sleep).freeMinutes
+}
+
+export type GreetingKey ='morning' | 'afternoon' | 'evening' | 'night'
 export function greetingKey(hour: number): GreetingKey {
   if (hour >= 5 && hour < 11) return 'morning'
   if (hour >= 11 && hour < 17) return 'afternoon'

@@ -89,6 +89,9 @@
       "manage": "管理 →"
     },
     "statFreeHint": "自由時間 {{h}} 小時，點擊調整作息與上班時段",
+    "statFreeLeft": "剩餘自由時間",
+    "now": "現在",
+    "nowAt": "現在 {{time}}",
     "allDay": "整天行程",
     "workBand": "上班時段",
     "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）",

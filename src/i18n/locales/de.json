@@ -89,6 +89,9 @@
       "manage": "Verwalten →"
     },
     "statFreeHint": "{{h}} Std. freie Zeit – tippen, um Rhythmus und Arbeitszeit anzupassen",
+    "statFreeLeft": "Verbleibende Freizeit",
+    "now": "Jetzt",
+    "nowAt": "Jetzt, {{time}}",
     "allDay": "Ganztägige Termine",
     "workBand": "Arbeitszeit",
     "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})",

@@ -89,6 +89,9 @@
       "manage": "Gérer →"
     },
     "statFreeHint": "{{h}} h de temps libre — touchez pour ajuster votre rythme et vos heures de travail",
+    "statFreeLeft": "Temps libre restant",
+    "now": "Maintenant",
+    "nowAt": "Maintenant, {{time}}",
     "allDay": "Événements sur la journée",
     "workBand": "Heures de travail",
     "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})",

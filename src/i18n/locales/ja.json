@@ -89,6 +89,9 @@
       "manage": "管理 →"
     },
     "statFreeHint": "自由時間 {{h}} 時間。タップして生活リズムと勤務時間を調整",
+    "statFreeLeft": "残りの自由時間",
+    "now": "いま",
+    "nowAt": "いま {{time}}",
     "allDay": "終日の予定",
     "workBand": "勤務時間",
     "rhythmExtended": "予定に合わせて延長（生活リズム {{wake}}–{{sleep}}）",

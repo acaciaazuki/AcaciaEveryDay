@@ -12,8 +12,34 @@ const renderPage = () => render(<MemoryRouter><TodayPage /></MemoryRouter>)
 
 describe('TodayPage', () => {
   beforeEach(async () => {
+    // 固定在起床前（06:00）：今天的自由時間只算「從現在到就寢」，起床前才會等於整天的空檔
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-08T06:00:00'))
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
+  })
+  afterEach(() => vi.useRealTimers())
+
+  describe('剩餘自由時間與「現在」標記', () => {
+    it('晚上打開：自由時間只算到就寢，時間軸在進行中的行程之後標出現在', () => {
+      vi.setSystemTime(new Date('2026-12-08T19:30:00'))
+      useAppStore.setState({ events: [{ id: 'a', title: '和朋友吃晚餐', dateISO: '2026-12-08', start: '18:30', end: '20:30', note: '' }] })
+      renderPage()
+      expect(screen.getByText('剩餘自由時間')).toBeInTheDocument()
+      expect(screen.getByText('還有 2.5 小時空檔')).toBeInTheDocument()
+      const marker = screen.getByRole('listitem', { name: '現在 19:30' })
+      const items = within(marker.parentElement!).getAllByRole('listitem')
+      expect(items.indexOf(marker)).toBe(1)
+    })
+
+    it('看別天時不顯示現在標記，自由時間仍是整天', () => {
+      vi.setSystemTime(new Date('2026-12-08T19:30:00'))
+      useAppStore.setState({ events: [{ id: 'a', title: '午餐', dateISO: '2026-12-09', start: '12:00', end: '13:00', note: '' }] })
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: '往後' }))
+      expect(screen.queryByRole('listitem', { name: /^現在/ })).toBeNull()
+      expect(screen.getByText('還有 15 小時空檔')).toBeInTheDocument()
+    })
   })
 
   it('依行程時間計算空檔', () => {
@@ -257,7 +283,7 @@ describe('TodayPage', () => {
     // 2026-12-07 是星期一
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['Date'] })
-      vi.setSystemTime(new Date('2026-12-07T07:30:00'))
+      vi.setSystemTime(new Date('2026-12-07T06:30:00'))
     })
     afterEach(() => vi.useRealTimers())
 
