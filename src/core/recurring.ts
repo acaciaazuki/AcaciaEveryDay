@@ -194,6 +194,9 @@ export function buildImports(templates: Recurring[], picks: ImportPick[], period
         // 跟一般記帳一樣先是未勾選，實際扣款後可以自己打勾
         done: false,
         note: note || undefined,
+        // 範本有自訂卡片顏色時，帶入的記帳沿用
+        ...(r.bgColor ? { bgColor: r.bgColor } : {}),
+        ...(r.titleColor ? { titleColor: r.titleColor } : {}),
         recurringId: r.id,
         recurringPeriod: m.period.start,
         installment: m.installment,

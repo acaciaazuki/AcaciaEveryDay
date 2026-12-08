@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_EVENT_TEXT } from '../core/categories'
 import { toLocalISO } from '../core/date'
 import { EVENT_RECURRENCES, type CalendarEvent } from '../core/schema'
 import { WEEKDAYS_MON_FRI, isMonFri, weekDaysToSave } from '../core/weekDays'
@@ -52,7 +53,7 @@ export function EventDialog({
   // 新增今天的行程：預設從下一個整點或半點開始；其他日子維持 09:00–10:00
   const [newTimes] = useState(() => ((date ?? toLocalISO()) === toLocalISO() ? defaultEventTimes() : { start: '09:00', end: '10:00' }))
   const [draft, setDraft] = useState<Draft>(() => {
-    if (!event) return { title: '', dateISO: date ?? toLocalISO(), ...newTimes, note: '', titleColor: '#3d876c', bgColor: '#eaf6ef', ...initialDraft }
+    if (!event) return { title: '', dateISO: date ?? toLocalISO(), ...newTimes, note: '', titleColor: DEFAULT_EVENT_TEXT, bgColor: '#eaf6ef', ...initialDraft }
     const { id: _id, ...rest } = event
     void _id
     return rest

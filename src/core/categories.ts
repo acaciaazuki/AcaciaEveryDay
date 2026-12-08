@@ -100,6 +100,9 @@ export const TEXT_COLORS = [
 
 export const DEFAULT_TEXT_COLOR = TEXT_COLORS[0].color
 
+/** 新行程（含 .ics 匯入）的預設文字色：森林綠，在預設薄荷底 #eaf6ef 上對比 6.8，符合 4.5:1 */
+export const DEFAULT_EVENT_TEXT = TEXT_COLORS[1].color
+
 /**
  * 舊版待辦卡片的「柔和色票組」（背景＋文字一鍵套用）。介面已經移除（跟卡片背景色、文字顏色功能重複），
  * 但舊資料可能存著這些顏色，深色模式仍要有對應的夜間配色（見 theme 的 DARK_PALETTE 與測試）。

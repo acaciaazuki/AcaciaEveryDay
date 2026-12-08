@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EXPENSE_CATEGORIES } from '../core/categories'
-import { EXPENSE_STYLE } from '../core/expenses'
+import { EXPENSE_STYLE, expenseCardColors } from '../core/expenses'
+import { CardColorPicker } from './CardColorPicker'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { BATCH_COUNT_MAX, BATCH_MONTHS_MAX, batchCountOf, dueInBatch, freqOf, importedKeys, planImport, progressOf, type PlannedMonth } from '../core/recurring'
 import { scheduleText } from '../core/recurringText'
@@ -206,7 +207,8 @@ export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: R
           <ul className="grid gap-2">
             {sorted.map((r) => {
               const st = EXPENSE_STYLE[r.cat]
-              const sc = tc.card(st.bg, st.fg)
+              const colors = expenseCardColors(r)
+              const sc = tc.card(colors.bg, colors.text)
               const prog = progressOf(r)
               const times = batchCountOf(r)
               return (
@@ -275,6 +277,7 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
   const [paid, setPaid] = useState(String(item?.installments ? item.installments.next - 1 : 0))
   const [times, setTimes] = useState(String(item ? batchCountOf(item) : 1))
   const [done, setDone] = useState(item?.done ?? false)
+  const [colors, setColors] = useState<{ bgColor?: string; titleColor?: string }>({ bgColor: item?.bgColor, titleColor: item?.titleColor })
   const [error, setError] = useState('')
   const countMax = BATCH_COUNT_MAX[freq]
   const cycleDay = useCycleStartDay()
@@ -325,6 +328,8 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
       installments: hasInst ? { total: tot, next: nx } : undefined,
       // 分期已經全部帶入完就算完成；手動勾選也可以
       done: done || (hasInst && nx > tot),
+      bgColor: colors.bgColor,
+      titleColor: colors.titleColor,
     }
     if (item) updateRecurring(item.id, data)
     else addRecurring(data)
@@ -399,6 +404,13 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
           )}
         </div>
         <Field label={t('recurring.form.note')} placeholder={t('recurring.form.notePlaceholder')} value={note} onChange={(e) => setNote(e.target.value)} />
+        <CardColorPicker
+          bgColor={colors.bgColor}
+          titleColor={colors.titleColor}
+          previewText={name.trim()}
+          actual={expenseCardColors({ cat, ...colors })}
+          onChange={(p) => setColors((c) => ({ ...c, ...p }))}
+        />
         <fieldset className="grid gap-3 rounded-xl border border-line p-3">
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" className="size-4 accent-sage" checked={hasInst} onChange={(e) => setHasInst(e.target.checked)} />

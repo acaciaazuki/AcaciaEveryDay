@@ -195,6 +195,9 @@ export const recurringSchema = z.object({
   installments: z.object({ total: z.number().int().min(1), next: z.number().int().min(1) }).optional(),
   /** 已完成（分期繳清或不再扣款）：不會出現在批次帶入清單 */
   done: z.boolean().default(false),
+  /** 卡片背景色與文字顏色（選填，沒有就用分類配色）；批次帶入的記帳也會沿用 */
+  titleColor: color,
+  bgColor: color,
 })
 
 export const placeSchema = z.object({
