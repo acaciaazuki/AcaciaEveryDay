@@ -62,8 +62,9 @@ describe('今天頁的問候與摘要橫幅', () => {
     expect(divider).toHaveClass('hidden', 'min-[1280px]:block')
     expect(message).toHaveClass('min-[1280px]:col-[3]')
     expect(stats).toHaveClass('min-[1280px]:col-[4]')
-    // 手機：天氣插畫排在日期之前
-    expect(greet.querySelector('svg')).toHaveClass('-order-1')
+    // 手機也是插畫在問候左邊的橫排（插畫縮小），省下高度讓時間軸在第一屏露出
+    expect(greet).toHaveClass('grid-cols-[auto_minmax(0,1fr)]')
+    expect(greet.querySelector('svg')).toHaveClass('w-[calc(56px*var(--fs))]', 'min-[681px]:w-[calc(84px*var(--fs))]')
   })
 
   it('‹ 日期 › 是不換行的一組', () => {
