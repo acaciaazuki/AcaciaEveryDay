@@ -31,6 +31,11 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
     fireEvent.click(screen.getByText('新增'))
     expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '回覆信件', date: '', time: '' })
     expect(screen.queryByText('今天還很寬敞，想到什麼再隨時記下來就好。')).not.toBeInTheDocument()
+    // 有待辦之後快速新增框仍在，可以接著記下一件
+    fireEvent.change(screen.getByLabelText('快速新增待辦'), { target: { value: '買牛奶' } })
+    fireEvent.submit(screen.getByLabelText('快速新增待辦'))
+    expect(useAppStore.getState().tasks.map((x) => x.title)).toEqual(expect.arrayContaining(['回覆信件', '買牛奶']))
+    expect(screen.getByLabelText('快速新增待辦')).toHaveValue('')
   })
 
   it('顯示資料儲存狀態：未登入是本機、登入後是雲端同步', () => {

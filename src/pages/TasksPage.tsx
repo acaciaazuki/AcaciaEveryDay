@@ -105,6 +105,8 @@ export function TasksPage() {
         <EmptyState />
       ) : (
         <div className="grid gap-6">
+          {/* 清單有東西之後也保留快速新增，想到什麼打一行按 Enter 就好 */}
+          <QuickAddForm className="w-full" />
           {overdue.length > 0 && (
             <section
               data-overdue-triage
@@ -277,8 +279,8 @@ function TaskList({
   )
 }
 
-/** 第一次進來、還沒有任何待辦時：溫柔的空白狀態＋快速新增 */
-function EmptyState() {
+/** 快速新增：只填名稱、按 Enter 就加進不限期的稍後辦（空白狀態與清單上方共用） */
+function QuickAddForm({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   const addTask = useAppStore((s) => s.addTask)
   const [title, setTitle] = useState('')
@@ -290,10 +292,7 @@ function EmptyState() {
     setTitle('')
   }
   return (
-    <section data-tasks-empty className="grid justify-items-center gap-4 rounded-(--radius-card) bg-paper px-6 py-10 text-center shadow-card">
-      <EmptyArt />
-      <p className="max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-5f6b65)]">{t('tasks.empty')}</p>
-      <form onSubmit={submit} className="flex w-full max-w-[420px] gap-2">
+      <form data-tasks-quick-add onSubmit={submit} className={`flex gap-2 ${className}`}>
         <input
           aria-label={t('tasks.quickAdd')}
           placeholder={t('tasks.form.titlePlaceholder')}
@@ -303,6 +302,17 @@ function EmptyState() {
         />
         <Button type="submit">{t('common.add')}</Button>
       </form>
+  )
+}
+
+/** 第一次進來、還沒有任何待辦時：溫柔的空白狀態＋快速新增 */
+function EmptyState() {
+  const { t } = useTranslation()
+  return (
+    <section data-tasks-empty className="grid justify-items-center gap-4 rounded-(--radius-card) bg-paper px-6 py-10 text-center shadow-card">
+      <EmptyArt />
+      <p className="max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-5f6b65)]">{t('tasks.empty')}</p>
+      <QuickAddForm className="w-full max-w-[420px]" />
     </section>
   )
 }
