@@ -99,7 +99,8 @@
     "allDay": "整天行程",
     "workBand": "上班時段",
     "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）",
-    "workEnd": "下班"
+    "workEnd": "下班",
+    "passed": "已過 {{h}} 小時"
   },
   "calendar": {
     "title": "行事曆",
@@ -138,9 +139,10 @@
       "goView": "前往記帳本查看",
       "close": "關閉",
       "allDay": "整天",
-      "done": "已完成",
+      "done": "已買到",
       "archived": "已歸檔",
-      "status": "狀態"
+      "status": "狀態",
+      "paid": "已付款"
     },
     "openDay": "{{date}}，查看這天的行程",
     "manage": {
@@ -162,7 +164,9 @@
       "iconUpdated": "已更新 {{count}} 項行程的圖示"
     },
     "batchMenu": "批次",
-    "moreMenu": "更多操作"
+    "moreMenu": "更多操作",
+    "prevDay": "前一天",
+    "nextDay": "後一天"
   },
   "places": {
     "title": "最愛地點",
@@ -312,7 +316,9 @@
       "detail": "庫存 {{stock}} {{unit}} · 安全庫存 {{min}} {{unit}} · 還差 {{need}} {{unit}}",
       "inList": "已在購物清單（{{count}} {{unit}}）",
       "goShopping": "前往購物清單",
-      "openItem": "查看 {{name}} 的庫存"
+      "openItem": "查看 {{name}} 的庫存",
+      "expand": "展開",
+      "collapse": "收合"
     },
     "quickAdd": "快速新增待辦",
     "completedCount": "已完成 ({{count}})",
@@ -363,7 +369,8 @@
       "moved": "已移到回收桶，30 天內可以復原",
       "movedMany": "已把 {{count}} 件已完成的待辦移到回收桶",
       "moveTo": "移到回收桶"
-    }
+    },
+    "quickParsed": "會排在 {{when}}：{{title}}"
   },
   "shopping": {
     "title": "購物清單 & 記帳本",
@@ -470,7 +477,9 @@
       "done": "已購",
       "clearCategory": "清除分類篩選",
       "emptyFiltered": "沒有符合目前篩選條件的項目"
-    }
+    },
+    "quickAdd": "快速新增待買",
+    "quickAddPlaceholder": "要買什麼？按 Enter 加入待買"
   },
   "settings": {
     "title": "設定",
@@ -954,7 +963,7 @@
   "inv": {
     "title": "庫存與提醒",
     "add": "＋ 新增用品",
-    "navBadge": "{{count}} 項需要注意",
+    "navBadge": "{{count}} 項用品需要注意（汰換、即期或補貨）",
     "defaultUnit": "個",
     "unitSuggest": "個|支|包|瓶|盒|捲|條|片|組",
     "searchMeta": "庫存 {{count}} {{unit}}",
@@ -964,7 +973,9 @@
       "due": "請汰換 / 即期",
       "low": "庫存不足 / 待補貨",
       "total": "管理用品總數",
-      "unit": "{{count}} 項"
+      "unit": "{{count}} 項",
+      "attention": "共 {{count}} 項用品需要注意（側邊欄的數字）。",
+      "both": "其中 {{count}} 項同時要汰換又要補貨，上面兩格都會算到。"
     },
     "list": {
       "title": "用品清單",
@@ -1305,7 +1316,9 @@
     "restore": "還原",
     "restoreLabel": "還原 {{time}} 的備份",
     "restoreConfirm": "要把資料還原到 {{time}} 的備份嗎？\n目前的資料會先自動存成一份「還原前」快照，之後仍可以還原回來。",
-    "restored": "已還原到 {{time}} 的備份"
+    "restored": "已還原到 {{time}} 的備份",
+    "countsSep": "・",
+    "countsMore": "地點 {{places}}・提醒 {{reminders}}・固定支出 {{recurring}}"
   },
   "deleteData": {
     "title": "刪除所有資料",

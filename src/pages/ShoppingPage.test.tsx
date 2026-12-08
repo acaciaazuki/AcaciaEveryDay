@@ -111,7 +111,9 @@ describe('ShoppingPage', () => {
     expect(within(period).getByTestId('period-total')).toHaveTextContent('120')
     expect(within(period).getByRole('list', { name: '分類小計' })).toHaveTextContent('食: NT$120')
     expect(within(aside).getByRole('progressbar')).toBeInTheDocument()
-    expect(within(aside).getByRole('button', { name: '歸檔本期' })).toBeInTheDocument()
+    // 「歸檔本期」不放在預算旁邊（容易誤按），改到年度記帳本標題旁
+    expect(within(aside).queryByRole('button', { name: '歸檔本期' })).toBeNull()
+    expect(within(screen.getByRole('region', { name: '年度記帳本' })).getByRole('button', { name: '歸檔本期' })).toBeInTheDocument()
     expect([...actions.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['批次加入固定支出', '＋ 新增記帳'])
     expect(actions).toHaveClass('ml-auto')
   })

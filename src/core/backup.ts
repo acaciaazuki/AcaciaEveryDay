@@ -28,6 +28,10 @@ export interface SnapshotCounts {
   shopping: number
   inventory: number
   subscriptions: number
+  /** 後來才加的三項；舊的快照沒有記，畫面上就不顯示這一段 */
+  places?: number
+  reminders?: number
+  recurring?: number
 }
 
 export interface BackupIndex {
@@ -49,6 +53,9 @@ export const countsOf = (d: AppData): SnapshotCounts => ({
   shopping: d.shopping.length + d.archives.reduce((n, a) => n + a.expenses.length, 0),
   inventory: d.inventory.length,
   subscriptions: d.subscriptions.length,
+  places: d.places.length,
+  reminders: d.reminders.length,
+  recurring: d.recurring.length,
 })
 
 /** 自動備份是否該執行：有啟用、本機有資料、距上次超過間隔，而且資料跟最新一份快照不同 */

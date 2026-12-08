@@ -26,6 +26,8 @@ import type { HolidayEntry } from '../core/holidays'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
 import { liveTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
+import { parseQuickTask } from '../core/quickParse'
+import { QuickParseHint } from '../components/QuickParseHint'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type View = 'day' | 'week' | 'two'
@@ -155,6 +157,7 @@ export function TodayPage() {
     }
     return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free, fullFreeMinutes: fullFree, viewFreeMinutes: viewFree }
   }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO, workSetting, todayISO, nowHHMM])
+  const passedMinutes = Math.max(0, rhythm.totalMinutes - rhythm.busyMinutes - viewFreeMinutes)
 
   const timeline = (d: string): TimelineItem[] => timelineByDate.get(d) ?? []
   const items = timeline(viewISO)
@@ -203,6 +206,8 @@ export function TodayPage() {
                 busyMinutes: rhythm.busyMinutes,
                 totalMinutes: rhythm.totalMinutes,
                 busyText: t('today.busy', { h: hours(rhythm.busyMinutes) }),
+                // 今天已經過去、沒排行程的時間：不算進去的話，「已安排 2 小時」跟「還有 0.6 小時空檔」會對不起來
+                ...(passedMinutes > 0 ? { passedMinutes, passedText: t('today.passed', { h: hours(passedMinutes) }) } : {}),
                 freeText: t('today.free', { h: hours(viewFreeMinutes) }),
                 onEdit: () => setEditingRhythm(true),
               }
@@ -657,10 +662,12 @@ function QuickTasks({ className = '' }: { className?: string }) {
   const inventory = useAppStore((s) => s.inventory)
   const lowCount = inventory.filter(isLow).length
 
+  // 沒寫日期就排今天；寫了「明天下午三點」就照寫的排
+  const parsed = parseQuickTask(title)
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
-    addTask({ title: title.trim(), loc: '', date: toLocalISO(), time: '' })
+    addTask({ title: parsed.title, loc: '', date: parsed.date ?? toLocalISO(), time: parsed.time ?? '' })
     setTitle('')
     setOpen(false)
   }
@@ -674,7 +681,7 @@ function QuickTasks({ className = '' }: { className?: string }) {
         </Link>
       </div>
       {lowCount > 0 && (
-        <Link to="/tasks" className="mb-2 flex items-center gap-2 rounded-xl bg-[color:var(--hc-bg-eef6f0)] px-3.5 py-2.5 text-[length:calc(12px*var(--fs))] font-semibold text-sage-dark hover:bg-sage-light">
+        <Link to="/inventory" className="mb-2 flex items-center gap-2 rounded-xl bg-[color:var(--hc-bg-eef6f0)] px-3.5 py-2.5 text-[length:calc(12px*var(--fs))] font-semibold text-sage-dark hover:bg-sage-light">
           <Icon name="box" className="size-[1.4em] shrink-0" />
           {t('today.lowStock', { count: lowCount })}
         </Link>
@@ -704,11 +711,14 @@ function QuickTasks({ className = '' }: { className?: string }) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+            aria-describedby={parsed.date ? 'today-quick-parse' : undefined}
             className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-[length:calc(13px*var(--fs))] outline-none focus:border-sage"
           />
           <Button type="submit">{t('common.add')}</Button>
         </form>
-      ) : (
+      ) : null}
+      {open && <QuickParseHint parsed={parsed} id="today-quick-parse" />}
+      {!open && (
         <button type="button" onClick={() => setOpen(true)} className={`${linkBtn} mt-4`}>
           {t('today.quickAdd')}
         </button>
