@@ -51,6 +51,9 @@ export default defineConfig({
   test: {
     // 限制並行 worker 數量，避免本機同時啟動過多 jsdom 程序造成記憶體擠壓（Swap）反而拖慢速度
     maxWorkers: 4,
+    // 每個 worker 只建一次 jsdom，各測試檔仍在獨立的 VM 環境執行（彼此隔離）；
+    // 預設的 forks 會替每個測試檔重建 jsdom，約佔總時間一半（本機約 35 秒 → 9 秒）
+    pool: 'vmThreads',
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     // src/app/theme.test.tsx 要讀 index.css 的原文（深色色票）；其他 CSS 照預設不處理，測試才快
