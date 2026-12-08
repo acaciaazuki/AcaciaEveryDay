@@ -4,16 +4,24 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays, toLocalISO } from '../core/date'
 import { emptyAppData } from '../core/schema'
+import { sampleSubscriptions } from '../core/subscriptions'
 import i18n from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { SubscriptionsPage } from './SubscriptionsPage'
 
-const renderPage = () =>
-  render(
+/**
+ * 範例不再自動帶入；多數測試沿用範例資料，所以清單是空的（且沒載入過範例）時先替使用者按「載入範例資料」。
+ * 要測空白狀態請傳 { samples: false }。
+ */
+const renderPage = ({ samples = true } = {}) => {
+  const s = useAppStore.getState()
+  if (samples && !s.subscriptionsSeeded && s.subscriptions.length === 0) s.loadSampleSubscriptions(sampleSubscriptions(toLocalISO(), i18n.t('subs.samplePayment')))
+  return render(
     <MemoryRouter>
       <SubscriptionsPage />
     </MemoryRouter>,
   )
+}
 const list = () => screen.getByRole('heading', { name: '訂閱清單' }).closest('section')!
 
 describe('訂閱與續費頁', () => {
@@ -23,12 +31,24 @@ describe('訂閱與續費頁', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('第一次進入帶入 3 筆範例，且不算使用者修改（不更新 updatedAt）', () => {
+  it('第一次進入不自動帶入範例，本月支出不會被範例灌水', () => {
+    renderPage({ samples: false })
+    expect(useAppStore.getState().subscriptions).toHaveLength(0)
+    expect(screen.getByText(/還沒有訂閱/)).toBeInTheDocument()
+  })
+
+  it('按「載入範例資料」：3 筆範例標示「範例」，可以一鍵清除', () => {
+    renderPage({ samples: false })
+    fireEvent.click(screen.getByText('載入範例資料'))
+    expect(useAppStore.getState().subscriptions).toHaveLength(3)
+    expect(within(list()).getAllByText('範例')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: '清除範例' }))
+    expect(useAppStore.getState().subscriptions).toHaveLength(0)
+  })
+
+  it('載入範例後，清單與看板顯示範例', () => {
     renderPage()
-    const s = useAppStore.getState()
-    expect(s.subscriptions).toHaveLength(3)
-    expect(s.subscriptionsSeeded).toBe(true)
-    expect(s.updatedAt).toBe(0)
+    expect(useAppStore.getState().subscriptions).toHaveLength(3)
     expect(within(list()).getByText('Google Gemini')).toBeInTheDocument()
     expect(within(list()).getByText('Claude')).toBeInTheDocument()
     // 看板：3 個使用中、30 天內 3 筆即將扣款
@@ -36,7 +56,7 @@ describe('訂閱與續費頁', () => {
     expect(screen.getByText('3 筆')).toBeInTheDocument()
   })
 
-  it('刪光後不會再自動帶入範例，可以手動載入', () => {
+  it('刪光後不會再出現範例，可以手動載入', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderPage()
     for (const name of ['Google Gemini', 'Claude', 'Google One']) {

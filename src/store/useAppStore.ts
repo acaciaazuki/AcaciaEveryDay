@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { sampleId, trackChanges } from '../core/appMerge'
+import { SAMPLE_ID_PREFIX, sampleId, trackChanges } from '../core/appMerge'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { bindMemory, mergingStorage } from './crossWindow'
 import { archiveCurrent, archiveEnded, periodOf, restoreArchive as restoreArchiveData } from '../core/archive'
@@ -106,6 +106,8 @@ interface Actions {
    * 新裝置登入時雲端資料仍然會優先。
    */
   seedSubscriptions: (inputs: SubscriptionInput[]) => void
+  /** 使用者按「載入範例資料」：加入範例訂閱（id 帶範例前綴，畫面會標示「範例」），算使用者的修改 */
+  loadSampleSubscriptions: (inputs: SubscriptionInput[]) => void
   addInventory: (input: InventoryInput) => void
   updateInventory: (id: string, patch: Partial<InventoryInput>) => void
   removeInventory: (id: string) => void
@@ -122,6 +124,8 @@ interface Actions {
   restockFromShopping: (id: string) => number
   /** 第一次進入庫存頁時帶入範例；跟訂閱一樣不更新 updatedAt */
   seedInventory: (inputs: InventoryInput[]) => void
+  /** 使用者按「載入範例資料」：加入範例用品，跟訂閱一樣 */
+  loadSampleInventory: (inputs: InventoryInput[]) => void
   /** 新增自訂庫存分類（名稱請先用 validateCatName 驗證），回傳新分類 id */
   addInvCategory: (name: string) => string
   /** 刪除自訂庫存分類，原本屬於它的用品改歸「其他」；回傳改歸的用品數。內建分類不可刪 */
@@ -509,6 +513,19 @@ export const useAppStore = create<AppState>()(
           sampleKeys = null
         }
       },
+
+      loadSampleSubscriptions: (inputs) =>
+        setState((s) => ({
+          subscriptions: [...inputs.map((i) => ({ id: `${SAMPLE_ID_PREFIX}sub-${newId()}`, ...i })), ...s.subscriptions],
+          subscriptionsSeeded: true,
+          ...touch(),
+        })),
+      loadSampleInventory: (inputs) =>
+        setState((s) => ({
+          inventory: [...inputs.map((i) => ({ id: `${SAMPLE_ID_PREFIX}inv-${newId()}`, ...i })), ...s.inventory],
+          inventorySeeded: true,
+          ...touch(),
+        })),
 
       addInventory: (input) =>
         setState((s) => ({ inventory: [{ id: newId(), ...input }, ...s.inventory], inventorySeeded: true, ...touch() })),

@@ -29,6 +29,10 @@
     "add": "Add",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Shortcut: press N to quick-add",
+    "sample": "Sample",
+    "sampleNotice": "Sample items: {{count}}. Clear them in one tap once you have had a look.",
+    "clearSamples": "Clear samples",
+    "samplesCleared": "Sample items cleared: {{count}}",
     "clear": "Clear"
   },
   "today": {

@@ -150,9 +150,13 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
 
 describe('今天頁：排了時間的今日待辦納入時間軸與自由時間', () => {
   beforeEach(async () => {
+    // 固定在起床前：今天的自由時間只算「從現在到就寢」，起床前才等於整天的空檔
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-08T06:00:00'))
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
   })
+  afterEach(() => vi.useRealTimers())
 
   it('有時間的今日待辦顯示在時間軸並標示「待辦」，從自由時間扣除（沒填時長算 30 分鐘）', () => {
     useAppStore.setState({

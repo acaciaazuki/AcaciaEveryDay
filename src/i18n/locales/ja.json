@@ -29,6 +29,10 @@
     "add": "追加",
     "withCurrency": "{{label}}（{{sym}}）",
     "quickAddShortcut": "ショートカット：N キーで新規追加",
+    "sample": "サンプル",
+    "sampleNotice": "サンプルデータが {{count}} 件あります。画面を確認したらまとめて削除できます。",
+    "clearSamples": "サンプルを削除",
+    "samplesCleared": "サンプルデータを {{count}} 件削除しました",
     "clear": "クリア"
   },
   "today": {

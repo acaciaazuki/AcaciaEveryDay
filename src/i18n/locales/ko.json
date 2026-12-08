@@ -29,6 +29,10 @@
     "add": "추가",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "단축키: N 키로 빠른 추가",
+    "sample": "예시",
+    "sampleNotice": "예시 데이터가 {{count}}개 있어요. 화면을 둘러본 뒤 한 번에 지울 수 있어요.",
+    "clearSamples": "예시 지우기",
+    "samplesCleared": "예시 데이터 {{count}}개를 지웠어요",
     "clear": "지우기"
   },
   "today": {

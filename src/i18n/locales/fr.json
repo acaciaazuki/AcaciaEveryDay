@@ -29,6 +29,10 @@
     "add": "Ajouter",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Raccourci : touche N pour ajouter",
+    "sample": "Exemple",
+    "sampleNotice": "Éléments d’exemple : {{count}}. Supprimez-les d’un geste une fois le tour fait.",
+    "clearSamples": "Supprimer les exemples",
+    "samplesCleared": "Éléments d’exemple supprimés : {{count}}",
     "clear": "Effacer"
   },
   "today": {

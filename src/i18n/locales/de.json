@@ -29,6 +29,10 @@
     "add": "Hinzufügen",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Kurzbefehl: Taste N zum Hinzufügen",
+    "sample": "Beispiel",
+    "sampleNotice": "Beispieleinträge: {{count}}. Lösch sie mit einem Tipp, wenn du dich umgesehen hast.",
+    "clearSamples": "Beispiele löschen",
+    "samplesCleared": "Beispieleinträge gelöscht: {{count}}",
     "clear": "Löschen"
   },
   "today": {

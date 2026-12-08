@@ -29,6 +29,10 @@
     "add": "新增",
     "withCurrency": "{{label}}（{{sym}}）",
     "quickAddShortcut": "快捷鍵：按 N 快速新增",
+    "sample": "範例",
+    "sampleNotice": "有 {{count}} 筆範例資料，看完版面可以一鍵清除。",
+    "clearSamples": "清除範例",
+    "samplesCleared": "已清除 {{count}} 筆範例資料",
     "clear": "清除"
   },
   "today": {
