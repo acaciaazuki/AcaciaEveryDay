@@ -71,14 +71,14 @@ function AppShell() {
   const invAlerts = useAppStore((s) => s.inventory.filter((x) => isLow(x) || isDue(x, todayISO)).length)
   const collect = useNavOrder('collect')
   const [searchOpen, setSearchOpen] = useState(false)
-  // 側邊欄「＋ 新增安排」：任何頁面都能直接新增今天的行程
+  // 側邊欄「＋ 新增行程」：任何頁面都能直接新增今天的行程
   const [adding, setAdding] = useState(false)
   useFontScale()
   useReminderMonitor()
   useEventReminderMonitor()
   // 畫面顯示後，閒置時先下載其他頁面的程式，之後切換頁面不用等
   useEffect(() => prefetchPages(), [])
-  // 全站單鍵快捷鍵 N：未聚焦輸入框且沒有開啟對話框時，直接觸發當頁右上角的主新增按鈕（例如記帳頁開「＋ 新增記帳」、最愛地點開「＋ 新增地點」）；設定頁等無當頁新增鈕時開「新增安排」
+  // 全站單鍵快捷鍵 N：未聚焦輸入框且沒有開啟對話框時，直接觸發當頁右上角的主新增按鈕（例如記帳頁開「＋ 新增記帳」、最愛地點開「＋ 新增地點」）；設定頁等無當頁新增鈕時開「新增行程」
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return

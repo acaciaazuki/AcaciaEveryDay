@@ -213,7 +213,7 @@ describe('TodayPage', () => {
 
   it('選「慶祝」圖示存檔後，時間軸顯示慶祝圖示', async () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增安排'))
+    fireEvent.click(screen.getByText('＋ 新增行程'))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '小聚' } })
     fireEvent.click(within(dialog).getByRole('radio', { name: '慶祝' }))
@@ -232,7 +232,7 @@ describe('TodayPage', () => {
     expect(screen.getByRole('group', { name: '切換日期' })).toHaveClass(t14)
     // 橫幅不放「查看月曆」：手機從底部導覽列、平板以上從側邊欄進入行事曆
     expect(screen.queryByRole('link', { name: /查看月曆/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '＋ 新增安排' })).toHaveClass(t14, 'whitespace-nowrap')
+    expect(screen.getByRole('button', { name: '＋ 新增行程' })).toHaveClass(t14, 'whitespace-nowrap')
     // 摘要數字放大、說明文字在下方
     const stat = screen.getByText('個行程').closest('li')!
     expect(stat.querySelector('b')).toHaveClass('text-[length:calc(24px*var(--fs))]')

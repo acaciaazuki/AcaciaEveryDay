@@ -14,7 +14,7 @@ const setup = (extra: Partial<Parameters<typeof TodayHero>[0]> = {}) => {
       { value: 2, label: '個待辦' },
       { value: '15.8h', label: '自由時間' },
     ],
-    actions: <button type="button">＋ 新增安排</button>,
+    actions: <button type="button">＋ 新增行程</button>,
     ...extra,
   }
   render(<TodayHero {...props} />)
@@ -37,7 +37,7 @@ describe('今天頁的問候與摘要橫幅', () => {
     expect(within(hero).getByText('你有幾件重要的事，還有足夠的空檔好好呼吸。')).toBeInTheDocument()
     const stats = within(within(hero).getByRole('list', { name: '今天的摘要' })).getAllByRole('listitem')
     expect(stats.map((li) => li.textContent)).toEqual(['3個行程', '2個待辦', '15.8h自由時間'])
-    expect(within(hero).getByRole('button', { name: '＋ 新增安排' })).toBeInTheDocument()
+    expect(within(hero).getByRole('button', { name: '＋ 新增行程' })).toBeInTheDocument()
   })
 
   it('晚上插畫換成月亮', () => {

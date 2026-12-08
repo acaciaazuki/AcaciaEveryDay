@@ -86,20 +86,20 @@ describe('對話框的鍵盤操作', () => {
     await waitFor(() => expect(trigger).toHaveFocus())
   })
 
-  it('行程對話框（按需載入、關閉時整個卸載）：Esc 關閉後焦點回到「新增安排」按鈕', async () => {
+  it('行程對話框（按需載入、關閉時整個卸載）：Esc 關閉後焦點回到「新增行程」按鈕', async () => {
     function Harness() {
       const [adding, setAdding] = useState(false)
       return (
         <>
           <button type="button" onClick={() => setAdding(true)}>
-            新增安排
+            新增行程
           </button>
           {adding && <EventDialog event={null} date="2026-12-02" onClose={() => setAdding(false)} />}
         </>
       )
     }
     render(<Harness />)
-    const trigger = openWith('新增安排')
+    const trigger = openWith('新增行程')
     const dialog = await screen.findByRole('dialog')
     fireEvent.keyDown(dialog, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
