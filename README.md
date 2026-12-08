@@ -134,7 +134,7 @@ npm run build      # 正式建置，輸出到 dist/
 | `VITE_SUPPORT_EMAIL` | 隱私權政策的支援信箱（預設 acacia.qiqi@gmail.com） |
 
 - `VITE_*` 會被打包進前端，只能放公開設定。Google Places 金鑰只放在 Worker 的 Secret。
-- 費用保護由 Worker 負責：只接受本站來源、每天最多 30 次、同一個 IP 每分鐘最多 5 次；超過時回 `429`，App 會提示明天再試或手動填寫。
+- 費用保護由 Worker 負責：只接受本站來源、每天最多 30 次、同一個 IP 每分鐘最多 5 次；超過時回 `429`。App 依回應的 `error` 文字分別提示：含 `rate_limited`／minute 時請使用者等一分鐘再試，含 `daily_quota`／day／quota 時提示明天再試，看不出來時只說稍後再試（三種都可以先手動填寫）。
 - 部署到 Cloudflare Pages 時要設 `NODE_VERSION = 22`（見下方「部署」）。
 
 ## 🗂 行事曆、稍後辦與固定支出的資料欄位

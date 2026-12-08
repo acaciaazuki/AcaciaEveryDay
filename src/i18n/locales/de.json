@@ -176,6 +176,8 @@
       "noResults": "Nichts gefunden für „{{q}}“. Versuch es mit Stadt oder Straße",
       "searchFailed": "Suchdienst nicht erreichbar. Du kannst die Angaben selbst eintragen",
       "searchQuota": "Das heutige Limit für die Ortssuche ist erreicht. Versuch es morgen noch einmal oder trag die Angaben selbst ein",
+      "searchRateLimit": "Etwas zu schnell gesucht. Warte eine Minute und versuch es noch einmal oder trag die Angaben selbst ein",
+      "searchLimited": "Die Ortssuche hat ihr Limit vorerst erreicht. Versuch es später noch einmal oder trag die Angaben selbst ein",
       "filled": "Öffnungszeiten und Details für „{{cat}}“ übernommen",
       "name": "Name",
       "namePlaceholder": "z. B. Café Central",
