@@ -11,7 +11,11 @@ import { ShoppingPage } from '../pages/ShoppingPage'
 import { SubscriptionsPage } from '../pages/SubscriptionsPage'
 import { TasksPage } from '../pages/TasksPage'
 import { useAppStore } from '../store/useAppStore'
+import { billingPeriod } from '../core/expenses'
+import { buildImports } from '../core/recurring'
+import type { Recurring } from '../core/schema'
 import { BatchEventsDialog } from './BatchEventsDialog'
+import { RecurringFormDialog, RecurringListDialog } from './RecurringDialogs'
 import { EventDialog } from './EventDialog'
 
 /** 在對話框裡用自訂選色器設定背景色與文字色 */
@@ -110,6 +114,10 @@ describe('所有卡片顏色設定都有對比提醒與一鍵調整', () => {
     render(<BatchEventsDialog initialYear={2026} initialMonth={11} onClose={vi.fn()} />)
     expectContrastGuard(screen.getByRole('dialog'))
   })
+  it('固定支出', () => {
+    render(<RecurringFormDialog item={null} onDone={vi.fn()} />)
+    expectContrastGuard(screen.getByRole('dialog'))
+  })
 
   it('購物記帳沒選背景色時，以卡片實際的分類底色判斷對比', () => {
     const dialog = openFrom(<ShoppingPage />, '＋ 新增記帳')
@@ -117,5 +125,39 @@ describe('所有卡片顏色設定都有對比提醒與一鍵調整', () => {
     fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#ffe4e8' } })
     expect(within(dialog).getByTestId('card-color-preview')).toHaveStyle({ background: '#ffebee' })
     expect(dialog.querySelector('[data-contrast-warning]')).not.toBeNull()
+  })
+})
+
+describe('固定支出的卡片顏色', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-TW')
+    useAppStore.setState(emptyAppData())
+  })
+
+  it('自訂顏色可以存檔，範本清單卡片套用', () => {
+    const onDone = vi.fn()
+    const { unmount } = render(<RecurringFormDialog item={null} onDone={onDone} />)
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('項目名稱'), { target: { value: '房租' } })
+    pickCustom(dialog, '#2f4f43', '#ffffff')
+    expect(within(dialog).getByTestId('card-color-preview')).toHaveTextContent('房租')
+    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(useAppStore.getState().recurring[0]).toMatchObject({ name: '房租', bgColor: '#2f4f43', titleColor: '#ffffff' })
+    unmount()
+
+    render(<RecurringListDialog onEdit={vi.fn()} onBack={vi.fn()} onClose={vi.fn()} />)
+    const card = screen.getByText('房租').closest('button')!
+    expect(card).toHaveStyle({ color: 'rgb(255, 255, 255)' })
+    expect(card.getAttribute('style')).toMatch(/background: rgb\(47, 79, 67\)/)
+  })
+
+  it('沒自訂顏色時用分類配色；批次帶入的記帳沿用範本的自訂顏色', () => {
+    const tpl: Recurring = { id: 'r', name: '房租', cat: 'housing', amount: 1000, currency: 'TWD', day: 15, freq: 'monthly', note: '', batchMonths: 1, done: false, bgColor: '#2f4f43', titleColor: '#ffffff' }
+    const period = billingPeriod(new Date(2026, 11, 8), 10)
+    const [e] = buildImports([tpl], [{ id: 'r', amount: 1000, note: '' }], period, new Set()).expenses
+    expect(e).toMatchObject({ bgColor: '#2f4f43', titleColor: '#ffffff', recurringId: 'r' })
+    const [plain] = buildImports([{ ...tpl, bgColor: undefined, titleColor: undefined }], [{ id: 'r', amount: 1000, note: '' }], period, new Set()).expenses
+    expect(plain.bgColor).toBeUndefined()
+    expect(plain.titleColor).toBeUndefined()
   })
 })
