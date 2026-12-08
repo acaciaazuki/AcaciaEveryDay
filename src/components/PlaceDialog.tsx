@@ -133,8 +133,14 @@ export function PlaceDialog({
       else setSearch({ kind: 'results', items })
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return
-      // 額度用完顯示專屬說明；其他失敗（連線、逾時、伺服器錯誤）一律用翻譯好的通用訊息，不直接顯示伺服器回傳的原文
-      setSearch({ kind: 'message', text: e instanceof PlacesSearchError && e.message === 'quota' ? t('places.form.searchQuota') : t('places.form.searchFailed') })
+      // 被搜尋上限擋下時，依每分鐘／每日／看不出來分別說明；其他失敗（連線、逾時、伺服器錯誤）一律用翻譯好的通用訊息，不直接顯示伺服器回傳的原文
+      // 用 Map 而不是物件：錯誤文字可能是伺服器回傳的任意字串（例如 constructor），不能查到原型上的屬性
+      const limitText = new Map([
+        ['rateLimit', t('places.form.searchRateLimit')],
+        ['quota', t('places.form.searchQuota')],
+        ['limited', t('places.form.searchLimited')],
+      ])
+      setSearch({ kind: 'message', text: (e instanceof PlacesSearchError && limitText.get(e.message)) || t('places.form.searchFailed') })
     }
   }
 

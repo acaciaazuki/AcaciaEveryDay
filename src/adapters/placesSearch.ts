@@ -42,6 +42,20 @@ const placeResultSchema = z
 
 export class PlacesSearchError extends Error {}
 
+/**
+ * 429 是哪一種上限：瀏覽器讀不到 Worker 的 Retry-After 標頭，只能看回應的 error 文字。
+ * - rateLimit：每分鐘次數（例如 Worker 回 `rate_limited`、「per minute」），等一分鐘就能再搜尋
+ * - quota：每日次數（例如 Worker 回 `daily_quota`、「per day」），要明天才能再搜尋
+ * - limited：看不出是哪一種，用不指定時間的說法，避免叫使用者白等到明天
+ * 先判斷每分鐘：Google 的錯誤文字常寫成「Quota exceeded … per minute」，同時含有 quota 與 minute。
+ */
+export function classifyLimit(error: unknown): 'rateLimit' | 'quota' | 'limited' {
+  const text = typeof error === 'string' ? error : ''
+  if (/minute|\brate[ _-]?limit|分鐘/i.test(text)) return 'rateLimit'
+  if (/\bday\b|daily|quota|每日|今天|今日/i.test(text)) return 'quota'
+  return 'limited'
+}
+
 export async function searchPlaces(textQuery: string, signal?: AbortSignal): Promise<PlaceResult[]> {
   const query = textQuery.trim().slice(0, MAX_PLACE_QUERY_LEN)
   if (!query) return []
@@ -88,7 +102,7 @@ export async function searchPlaces(textQuery: string, signal?: AbortSignal): Pro
     }
   }
   // 429：地點搜尋 Worker 的費用保護上限被擋下（每日次數或同一 IP 的每分鐘次數，見 README「環境變數」）
-  if (res.status === 429) throw new PlacesSearchError('quota')
+  if (res.status === 429) throw new PlacesSearchError(classifyLimit(data.error))
   if (!res.ok) throw new PlacesSearchError(typeof data.error === 'string' && data.error ? data.error.slice(0, 200) : `HTTP ${res.status}`)
   if (!Array.isArray(data.places)) return []
 

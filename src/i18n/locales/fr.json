@@ -176,6 +176,8 @@
       "noResults": "Aucun résultat pour « {{q}} ». Essayez d’ajouter une ville ou une rue",
       "searchFailed": "Impossible de joindre le service de recherche. Vous pouvez remplir les informations à la main",
       "searchQuota": "La limite quotidienne de recherche de lieux est atteinte. Réessayez demain ou remplissez les informations à la main",
+      "searchRateLimit": "Recherches un peu trop rapprochées. Patientez une minute et réessayez, ou remplissez les informations à la main",
+      "searchLimited": "La recherche de lieux a temporairement atteint sa limite. Réessayez plus tard ou remplissez les informations à la main",
       "filled": "Horaires et informations remplis pour « {{cat}} »",
       "name": "Nom",
       "namePlaceholder": "ex. Chun Shui Tang",

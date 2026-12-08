@@ -100,6 +100,33 @@ describe('PlacesPage', () => {
     expect(await screen.findByText('今天的地點搜尋次數已經用完了，明天再試，或先手動填寫')).toBeInTheDocument()
   })
 
+  it('每分鐘次數被擋（429）：請使用者等一分鐘再試，不叫他明天再試', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'rate_limited' }, { status: 429 })))
+    render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
+    fireEvent.click(screen.getByText('搜尋'))
+    expect(await screen.findByText('搜尋得有點快，等一分鐘再試，或先手動填寫')).toBeInTheDocument()
+  })
+
+  it('看不出是哪種上限（429）：用不指定時間的說法', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 429 })))
+    render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
+    fireEvent.click(screen.getByText('搜尋'))
+    expect(await screen.findByText('地點搜尋暫時達到使用上限，請稍後再試，或先手動填寫')).toBeInTheDocument()
+  })
+
+  it('伺服器回傳的錯誤文字剛好是物件原型屬性名稱時，仍顯示通用訊息', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'constructor' }, { status: 500 })))
+    render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
+    fireEvent.click(screen.getByText('搜尋'))
+    expect(await screen.findByText('搜尋服務連線失敗，可以手動填寫')).toBeInTheDocument()
+  })
+
   it('搜尋服務出錯：顯示翻譯好的通用訊息，不直接顯示伺服器回傳的英文原文', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'API key not valid' }, { status: 500 })))
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)

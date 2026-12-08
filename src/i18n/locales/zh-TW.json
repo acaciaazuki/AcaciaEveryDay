@@ -176,6 +176,8 @@
       "noResults": "找不到「{{q}}」，試著加上縣市或路名",
       "searchFailed": "搜尋服務連線失敗，可以手動填寫",
       "searchQuota": "今天的地點搜尋次數已經用完了，明天再試，或先手動填寫",
+      "searchRateLimit": "搜尋得有點快，等一分鐘再試，或先手動填寫",
+      "searchLimited": "地點搜尋暫時達到使用上限，請稍後再試，或先手動填寫",
       "filled": "已自動帶入「{{cat}}」的營業時間與資訊",
       "name": "地點名稱",
       "namePlaceholder": "例如：春水堂 創始店",
