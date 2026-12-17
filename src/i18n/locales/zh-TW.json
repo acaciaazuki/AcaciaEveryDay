@@ -764,7 +764,12 @@
       "sky": "天空藍",
       "lavender": "薰衣草",
       "matcha": "抹茶綠",
-      "sand": "暖沙"
+      "sand": "暖沙",
+      "lemon": "檸檬黃",
+      "coral": "珊瑚粉",
+      "aqua": "薄荷冰",
+      "cornflower": "矢車菊藍",
+      "orchid": "蘭花紫"
     }
   },
   "reminders": {

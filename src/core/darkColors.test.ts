@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TASK_PALETTES, TEXT_COLORS, THEME_COLORS } from './categories'
-import { DARK_INK, DARK_PALETTE, DARK_SURFACE, getContrastRatio, LIGHT_BG_LUMINANCE, MIN_CONTRAST, parseHex, relativeLuminance, resolveCardColorsForTheme, themedBackground, themedForeground } from './contrast'
+import { DARK_INK, DARK_PALETTE, DARK_SURFACE, getContrastRatio, KEEP_LIGHT_BG, LIGHT_BG_LUMINANCE, MIN_CONTRAST, ON_LIGHT_MUTED, parseHex, relativeLuminance, resolveCardColorsForTheme, themedBackground, themedForeground } from './contrast'
 
 const ratio = (a: string, b: string) => getContrastRatio(a, b)!
 const lum = (hex: string) => relativeLuminance(parseHex(hex)!)
@@ -28,8 +28,10 @@ describe('深色模式的卡片顏色轉換（只影響畫面，不改存檔）'
   it('任意高亮度的自訂淺色（含既有色票、文字色組合與 500 組隨機顏色）轉換後對比都 ≥ 4.5，背景也變成深色', () => {
     const next = rng(20261202)
     const cases: [string, string | undefined][] = []
-    for (const b of THEME_COLORS) for (const t of TEXT_COLORS) cases.push([b.bg, t.color])
-    for (const b of THEME_COLORS) cases.push([b.bg, undefined])
+    // 亮色系（KEEP_LIGHT_BG）刻意維持淺色，另外測
+    const darkened = THEME_COLORS.filter((b) => !KEEP_LIGHT_BG[b.bg])
+    for (const b of darkened) for (const t of TEXT_COLORS) cases.push([b.bg, t.color])
+    for (const b of darkened) cases.push([b.bg, undefined])
     while (cases.length < 700) {
       const bg = `#${hex(150 + next() * 105)}${hex(150 + next() * 105)}${hex(150 + next() * 105)}`
       if (lum(bg) <= LIGHT_BG_LUMINANCE) continue
@@ -67,5 +69,22 @@ describe('深色模式的卡片顏色轉換（只影響畫面，不改存檔）'
     expect(lum(themedBackground('#eaf6ef', 'dark'))).toBeLessThan(0.06)
     expect(themedForeground('#3d876c', 'light')).toBe('#3d876c')
     expect(ratio(themedForeground('#263633', 'dark'), DARK_SURFACE)).toBeGreaterThanOrEqual(3)
+  })
+
+  it('亮色系 5 色在深色模式維持淺色背景，文字（預設配色與所有內建文字色）對比都 ≥ 4.5，次要文字色也清楚', () => {
+    const keep = THEME_COLORS.filter((b) => KEEP_LIGHT_BG[b.bg])
+    expect(keep).toHaveLength(5)
+    for (const b of keep) {
+      expect(resolveCardColorsForTheme(b.bg, undefined, 'dark')).toEqual({ bg: b.bg, text: KEEP_LIGHT_BG[b.bg] })
+      expect(lum(b.bg), b.bg).toBeGreaterThan(LIGHT_BG_LUMINANCE)
+      for (const t of [...TEXT_COLORS.map((x) => x.color), b.txt]) {
+        const r = resolveCardColorsForTheme(b.bg, t, 'dark')
+        expect(r.bg).toBe(b.bg)
+        expect(ratio(r.text, r.bg), `${t} on ${b.bg}`).toBeGreaterThanOrEqual(MIN_CONTRAST)
+      }
+      // 使用者自訂的淺色文字在亮色背景上看不清楚：改用深色字
+      expect(resolveCardColorsForTheme(b.bg, '#ffffff', 'dark').text).toBe(KEEP_LIGHT_BG[b.bg])
+      expect(ratio(ON_LIGHT_MUTED, b.bg), `muted on ${b.bg}`).toBeGreaterThanOrEqual(MIN_CONTRAST)
+    }
   })
 })

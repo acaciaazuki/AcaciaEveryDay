@@ -82,6 +82,12 @@ export const THEME_COLORS = [
   { key: 'lavender', bg: '#ebe6f6', txt: '#66509a' }, // 薰衣草
   { key: 'matcha', bg: '#e6eedc', txt: '#46703a' }, // 抹茶綠
   { key: 'sand', bg: '#f0e6d8', txt: '#7a5a38' }, // 暖沙
+  // 以下 5 色是「亮色系」：深色模式不壓暗，維持淺色卡片配深色字，在夜間畫面一眼就看得到（見 core/contrast.ts 的 KEEP_LIGHT_BG）
+  { key: 'lemon', bg: '#fbe9a6', txt: '#5c4a10' }, // 檸檬黃
+  { key: 'coral', bg: '#f9cdc4', txt: '#7d2f25' }, // 珊瑚粉
+  { key: 'aqua', bg: '#c6eadb', txt: '#1e5a44' }, // 薄荷冰
+  { key: 'cornflower', bg: '#cfe0f6', txt: '#24456f' }, // 矢車菊藍
+  { key: 'orchid', bg: '#e4d6f3', txt: '#4b3478' }, // 蘭花紫
 ] as const
 
 /** 文字顏色（十種）：中等偏深、低飽和的莫蘭迪色，疊在上面任何一個卡片背景都清楚（對比 ≥ 4.5，測試會檢查） */

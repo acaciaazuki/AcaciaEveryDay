@@ -8,7 +8,8 @@ import { Icon } from './AcaciaIcons'
 
 /** 待辦卡片的配色：沒自訂背景時用淡米色，跟今天頁時間軸一致 */
 function useTaskColors(task: Task) {
-  return useThemedColors().card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor)
+  const tc = useThemedColors()
+  return { ...tc.card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor), vars: tc.vars(task.bgColor) }
 }
 
 const taskHref = (task: Task) => `/tasks?open=${encodeURIComponent(task.id)}`
@@ -63,7 +64,7 @@ export function TaskDayCard({ task, onToggle }: { task: Task; onToggle: (task: T
   const c = useTaskColors(task)
   const timeText = useTaskTime()
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] px-3 py-2.5" style={{ background: c.bg }}>
+    <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] px-3 py-2.5" style={{ ...c.vars, background: c.bg }}>
       <button
         type="button"
         aria-label={`${t('tasks.markDone')}：${task.title}`}

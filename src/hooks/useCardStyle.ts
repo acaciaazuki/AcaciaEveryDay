@@ -11,7 +11,7 @@ export function useCardStyle() {
   return (x: { bgColor?: string; titleColor?: string }) => {
     if (!x.bgColor && !x.titleColor) return undefined
     const c = tc.card(hex6(x.bgColor, '#ffffff'), hex6(x.titleColor, DEFAULT_TEXT_COLOR))
-    return { background: c.bg, color: c.text }
+    return { ...tc.vars(hex6(x.bgColor, '#ffffff')), background: c.bg, color: c.text }
   }
 }
 

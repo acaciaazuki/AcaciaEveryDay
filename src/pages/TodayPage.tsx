@@ -310,7 +310,7 @@ export function TodayPage() {
                             setEditing(e)
                           }}
                           className="inline-flex max-w-full items-center gap-2 rounded-full border border-line/70 px-3.5 py-1.5 text-left text-[length:calc(13px*var(--fs))] font-semibold transition hover:-translate-y-px"
-                          style={{ background: c.bg, color: c.text || 'var(--color-ink)' }}
+                          style={{ ...tc.vars(e.bgColor), background: c.bg, color: c.text || 'var(--color-ink)' }}
                         >
                           <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: tc.fg(e.titleColor || '#93b8a4') }} />
                           <span className="truncate">{e.title}</span>
@@ -420,7 +420,7 @@ export function TodayPage() {
                           type="button"
                           onClick={open}
                           className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
-                          style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
+                          style={{ ...tc.vars(e.bgColor), background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
                         >
                           <h3 className="text-[length:calc(15px*var(--fs))] font-bold" style={{ color: tc.card(e.bgColor || '#f1f5f1', e.titleColor).text || 'var(--color-ink)' }}>
                             {e.title}
@@ -584,7 +584,7 @@ function RangeList({
                       type="button"
                       onClick={() => onEdit(e, d)}
                       className="w-full rounded-xl border-l-4 px-3 py-2 text-left transition hover:-translate-y-px"
-                      style={{ background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
+                      style={{ ...tc.vars(e.bgColor), background: tc.card(e.bgColor || '#f1f5f1', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#93b8a4') }}
                     >
                       <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f1f5f1', e.titleColor).text || 'var(--color-ink)' }}>
                         {e.title}
@@ -611,11 +611,12 @@ function RangeList({
 function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: ScheduledTask; compact?: boolean; onToggle: (task: Task) => void }) {
   const { t } = useTranslation()
   const { task, start, end } = entry
-  const cardStyle = useThemedColors().card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor)
+  const tcTask = useThemedColors()
+  const cardStyle = tcTask.card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor)
   return (
     <div
       className={`flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-4 py-3.5'}`}
-      style={{ background: cardStyle.bg }}
+      style={{ ...tcTask.vars(task.bgColor), background: cardStyle.bg }}
     >
       <button
         type="button"
@@ -694,7 +695,7 @@ function QuickTasks({ className = '' }: { className?: string }) {
             <li
               key={task.id}
               className="mb-2 flex items-center gap-3 rounded-xl px-3.5 py-3 last:mb-0"
-              style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor || undefined))}
+              style={(({ bg, text }) => ({ ...tc.vars(task.bgColor), background: bg, color: text }))(tc.card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor || undefined))}
             >
               <button type="button" aria-label={t('tasks.markDone')} onClick={() => toggleTask(task.id)} className="size-4.5 shrink-0 rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/60 hover:border-sage" />
               <span className="text-[length:calc(14px*var(--fs))] font-semibold">{task.title}</span>

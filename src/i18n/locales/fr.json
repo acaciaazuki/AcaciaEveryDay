@@ -764,7 +764,12 @@
       "sky": "Bleu ciel",
       "lavender": "Lavande",
       "matcha": "Matcha",
-      "sand": "Sable"
+      "sand": "Sable",
+      "lemon": "Citron",
+      "coral": "Corail",
+      "aqua": "Aqua",
+      "cornflower": "Bleuet",
+      "orchid": "Orchidée"
     }
   },
   "reminders": {

@@ -91,6 +91,20 @@ export const DARK_PALETTE: Readonly<Record<string, { bg: string; txt: string }>>
   '#2f4f43': { bg: '#2f4f43', txt: '#f1f7f2' }, // 松針深綠（本來就是深色）
 }
 
+/**
+ * 亮色系卡片背景（日間色碼 → 夜間配的深色字）：深色模式不壓暗，維持淺色卡片，
+ * 讓使用者在夜間畫面也能選到一眼就看得到的顏色。文字一律用深色（對比 ≥ 4.5，測試會檢查）。
+ */
+export const KEEP_LIGHT_BG: Readonly<Record<string, string>> = {
+  '#fbe9a6': '#5c4a10', // 檸檬黃
+  '#f9cdc4': '#7d2f25', // 珊瑚粉
+  '#c6eadb': '#1e5a44', // 薄荷冰
+  '#cfe0f6': '#24456f', // 矢車菊藍
+  '#e4d6f3': '#4b3478', // 蘭花紫
+}
+/** 深色模式淺色卡片上的次要文字（取代 text-muted 的淺灰）：在 5 個亮色系背景上對比都 ≥ 4.5 */
+export const ON_LIGHT_MUTED = '#4f5b57'
+
 function rgbToHsl([r, g, b]: RGB): [number, number, number] {
   const [R, G, B] = [r / 255, g / 255, b / 255]
   const max = Math.max(R, G, B)
@@ -159,6 +173,11 @@ export function resolveCardColorsForTheme(bgColor: string | undefined, textColor
   const bg = parseHex(bgColor) ? toHex(parseHex(bgColor)!) : '#ffffff'
   const text = parseHex(textColor) ? toHex(parseHex(textColor)!) : undefined
   if (!dark) return { bg, text: text ?? '#263633' }
+  const keepText = KEEP_LIGHT_BG[bg]
+  if (keepText) {
+    // 亮色系：背景不變；使用者選的文字色夠清楚就沿用（內建文字色都是深色），不夠時用這一色配的深色字
+    return { bg, text: text && isReadable(text, bg) ? text : keepText }
+  }
   const preset = DARK_PALETTE[bg]
   if (preset) {
     // 文字也是那一組的配色（或沒設定）時用手工版本；使用者另外選了文字色時，提亮那個顏色

@@ -223,7 +223,7 @@ function TaskList({
             key={task.id}
             data-task={task.id}
             className="flex items-start gap-3 rounded-(--radius-card) border border-line p-4 shadow-soft"
-            style={{ background: tc.card(task.bgColor || '#fff', task.titleColor).bg }}
+            style={{ ...tc.vars(task.bgColor), background: tc.card(task.bgColor || '#fff', task.titleColor).bg }}
           >
             <button
               type="button"

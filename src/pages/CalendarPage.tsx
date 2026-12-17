@@ -245,7 +245,7 @@ export function CalendarPage() {
                   fromDay(setEditing)(e)
                 }}
                 className="min-w-0 flex-1 rounded-xl border-l-4 px-3 py-2.5 text-left"
-                style={{ background: tc.card(e.bgColor || '#f2f8f4', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#75b799') }}
+                style={{ ...tc.vars(e.bgColor), background: tc.card(e.bgColor || '#f2f8f4', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#75b799') }}
               >
                 <strong className="flex items-center gap-1.5 text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f2f8f4', e.titleColor).text || 'var(--color-ink)' }}>
                   <EventChipIcon icon={resolvedIcon} />

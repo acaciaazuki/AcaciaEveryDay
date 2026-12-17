@@ -764,7 +764,12 @@
       "sky": "スカイブルー",
       "lavender": "ラベンダー",
       "matcha": "抹茶",
-      "sand": "サンド"
+      "sand": "サンド",
+      "lemon": "レモンイエロー",
+      "coral": "コーラルピンク",
+      "aqua": "ミントアイス",
+      "cornflower": "コーンフラワーブルー",
+      "orchid": "オーキッド"
     }
   },
   "reminders": {
