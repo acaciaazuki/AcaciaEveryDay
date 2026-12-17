@@ -2,13 +2,24 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { backupFileName, downloadJson } from '../adapters/downloadJson'
+import { chunkLoadFailure } from '../core/chunkLoadError'
 import { CONTACT_EMAIL } from '../core/contact'
 import { useAppStore } from '../store/useAppStore'
 
 const btn = 'rounded-(--radius-control) px-4 py-2.5 text-[length:calc(14px*var(--fs))] font-bold'
 
 /**
+ * App 剛更新時的重新載入：先略過快取重新下載失敗的檔案（部署期間可能被快取成錯的內容），再重新整理。
+ * 開機腳本（public/boot.js）同一個分頁只會自動修復一次，之後就靠這個按鈕。
+ */
+async function reloadAfterUpdate(urls: string[]) {
+  await Promise.all(urls.map((u) => fetch(u, { cache: 'reload' }).catch(() => undefined)))
+  window.location.reload()
+}
+
+/**
  * 畫面發生非預期錯誤時的保底畫面（取代整頁空白）。
+ * App 剛更新、舊畫面載入不到新版檔案時，改成說明「有新版本」，按一下重新載入就好。
  * - 說明資料都還在這台裝置上，提供「下載資料備份」（跟設定頁匯出同一種格式，可以再匯入）
  * - 重新載入、回到今天
  * - 錯誤訊息收在「詳細資訊」裡，回報問題時可以附上
@@ -17,6 +28,24 @@ const btn = 'rounded-(--radius-control) px-4 py-2.5 text-[length:calc(14px*var(-
 export function ErrorScreen({ error }: { error: unknown }) {
   const { t } = useTranslation()
   const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+  const updated = chunkLoadFailure(error)
+  if (updated) {
+    return (
+      <main role="alert" data-error-screen data-app-updated className="grid min-h-dvh place-items-center bg-oat px-5 py-10 text-ink">
+        <div className="w-full max-w-md rounded-[20px] border border-line bg-paper p-7 shadow-card">
+          <h1 className="text-[length:calc(18px*var(--fs))] font-bold">{t('errorScreen.updatedTitle')}</h1>
+          <p className="mt-3 text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-55645d)]">{t('errorScreen.updatedText')}</p>
+          <button type="button" onClick={() => void reloadAfterUpdate(updated)} className={`${btn} mt-6 w-full bg-sage text-on-sage hover:bg-sage-dark`}>
+            {t('errorScreen.reload')}
+          </button>
+          <details className="mt-6 text-xs text-muted">
+            <summary className="cursor-pointer">{t('errorScreen.details')}</summary>
+            <pre className="mt-2 overflow-x-auto rounded-lg bg-oat p-3 whitespace-pre-wrap">{message}</pre>
+          </details>
+        </div>
+      </main>
+    )
+  }
   const backup = () => {
     try {
       downloadJson(useAppStore.getState().exportData(), backupFileName())

@@ -1,11 +1,12 @@
 import 'fake-indexeddb/auto'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../i18n'
 import { router } from '../app/router'
 import { emptyAppData } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
+import { chunkLoadFailure } from '../core/chunkLoadError'
 import { AppErrorBoundary, RouteErrorScreen } from './ErrorScreen'
 
 function Boom(): never {
@@ -70,5 +71,33 @@ describe('畫面發生錯誤時的保底畫面', () => {
     expect(screen.getByRole('heading', { name: '找不到這個頁面' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '回到今天' })).toHaveAttribute('href', '/')
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('App 剛更新、載入不到新版檔案時，說明有新版本，重新載入前先略過快取重新下載失敗的檔案', async () => {
+    const url = 'https://acaciaeveryday.pages.dev/assets/CalendarPage-CM--lRzi.js'
+    function Stale(): never {
+      throw new TypeError(`Failed to fetch dynamically imported module: ${url}`)
+    }
+    const fetchSpy = vi.fn(() => Promise.resolve(new Response('')))
+    vi.stubGlobal('fetch', fetchSpy)
+    try {
+      const r = createMemoryRouter([{ path: '/', Component: Stale, ErrorBoundary: RouteErrorScreen }])
+      render(<RouterProvider router={r} />)
+      const el = screen.getByRole('alert')
+      expect(el).toHaveTextContent('ACACIA 已經更新')
+      expect(el).toHaveTextContent('你的資料都還在這台裝置上')
+      expect(el).not.toHaveTextContent('畫面發生問題')
+      fireEvent.click(screen.getByRole('button', { name: '重新載入' }))
+      await waitFor(() => expect(fetchSpy).toHaveBeenCalledWith(url, { cache: 'reload' }))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('辨識各瀏覽器的「動態載入失敗」訊息，其他錯誤不算', () => {
+    expect(chunkLoadFailure(new TypeError('Failed to fetch dynamically imported module: https://a.dev/assets/x-1.js'))).toEqual(['https://a.dev/assets/x-1.js'])
+    expect(chunkLoadFailure(new TypeError('Importing a module script failed.'))).toEqual([])
+    expect(chunkLoadFailure(new TypeError('error loading dynamically imported module: https://a.dev/assets/y.js'))).toEqual(['https://a.dev/assets/y.js'])
+    expect(chunkLoadFailure(new Error('繪製失敗的測試錯誤'))).toBeNull()
   })
 })

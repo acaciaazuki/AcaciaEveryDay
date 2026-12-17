@@ -1397,6 +1397,8 @@
     "text": "Entschuldigung, ein unerwarteter Fehler ist aufgetreten. Deine Daten sind weiterhin auf diesem Gerät gespeichert – lade zuerst eine Sicherung herunter und lade dann neu.",
     "backup": "Datensicherung herunterladen",
     "reload": "Neu laden",
+    "updatedTitle": "ACACIA wurde aktualisiert",
+    "updatedText": "Die App wurde gerade aktualisiert, aber diese Ansicht ist noch die alte Version und konnte die neuen Dateien nicht laden. Lade einmal neu, um die neue Version zu nutzen – deine Daten sind weiterhin auf diesem Gerät gespeichert.",
     "home": "Zurück zu Heute",
     "details": "Fehlerdetails (beim Melden mitschicken)",
     "contact": "Wenn es weiterhin nicht funktioniert, schreib an",

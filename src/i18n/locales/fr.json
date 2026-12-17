@@ -1397,6 +1397,8 @@
     "text": "Désolé, une erreur inattendue s’est produite. Vos données sont toujours enregistrées sur cet appareil : téléchargez d’abord une sauvegarde, puis rechargez.",
     "backup": "Télécharger une sauvegarde",
     "reload": "Recharger",
+    "updatedTitle": "ACACIA a été mis à jour",
+    "updatedText": "L’application vient d’être mise à jour, mais cet écran est encore l’ancienne version : il n’a pas pu charger les nouveaux fichiers. Rechargez une fois pour utiliser la nouvelle version ; vos données sont toujours enregistrées sur cet appareil.",
     "home": "Retour à Aujourd’hui",
     "details": "Détails de l’erreur (à joindre lors du signalement)",
     "contact": "Si le problème persiste, écrivez à",
