@@ -76,7 +76,7 @@ export function PrivacyPolicy() {
         </ul>
       </section>
 
-      <nav aria-label={doc.toc} className="rounded-(--radius-control) border border-line bg-oat/60 px-4 py-3">
+      <nav aria-label={doc.toc} className="rounded-(--radius-control) border border-line bg-field/60 px-4 py-3">
         <h3 className="mb-2 font-bold">{doc.toc}</h3>
         <ol className="grid gap-1 text-xs min-[520px]:grid-cols-2">
           {doc.sections.map((s) => (

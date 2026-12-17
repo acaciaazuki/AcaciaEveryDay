@@ -39,7 +39,7 @@ export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: 
         ev.stopPropagation()
         onOpen(entry)
       }}
-      className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-medium ${crossed ? 'line-through opacity-60' : paid ? 'opacity-80' : ''}`}
+      className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium ${crossed ? 'line-through opacity-60' : paid ? 'opacity-80' : ''}`}
       style={{ background: chip.bg, borderColor: tc.bg(SHOP_STYLE.border), color: chip.text }}
     >
       <Icon name="shopping" className="size-[1.3em] shrink-0" />

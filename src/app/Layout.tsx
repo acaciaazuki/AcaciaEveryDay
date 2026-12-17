@@ -39,7 +39,7 @@ const MAIN = [
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex w-full items-center gap-3 rounded-(--radius-control) px-3 py-2.5 text-[length:calc(14px*var(--fs))] font-medium transition-colors ${
-    isActive ? 'bg-sage-light text-sage-dark' : 'text-[color:var(--hc-text-78837e)] hover:bg-[color:var(--hc-bg-f4f3ee)] hover:text-[color:var(--hc-text-55655d)]'
+    isActive ? 'bg-sage-light text-selected' : 'text-muted hover:bg-surface hover:text-ink'
   }`
 
 /**
@@ -112,7 +112,7 @@ function AppShell() {
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="mb-4 flex items-center gap-2 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-left text-xs text-muted hover:border-sage"
+          className="mb-4 flex items-center gap-2 rounded-(--radius-control) border border-line bg-field px-3 py-2 text-left text-xs text-muted hover:border-sage"
         >
           <Icon name="search" className="text-sage" />
           <span className="min-w-0 flex-1 truncate">{t('search.button')}</span>
@@ -204,7 +204,7 @@ function AppShell() {
             key={n.to}
             to={n.to}
             end={n.end}
-            className={({ isActive }) => `grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium ${isActive ? 'text-sage-dark' : 'text-[color:var(--hc-text-9aa6a0)]'}`}
+            className={({ isActive }) => `grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium ${isActive ? 'text-selected' : 'text-muted'}`}
           >
             <Icon name={n.ico} className="size-[2.4em]" />
             {n.label}

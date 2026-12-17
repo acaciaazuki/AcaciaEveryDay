@@ -10,7 +10,7 @@ export const THEME_KEY = 'acacia_theme'
 export const THEME_PREFS: readonly ThemePref[] = ['system', 'light', 'dark']
 
 /** 瀏覽器網址列、PWA 標題列與手機狀態列的顏色：跟頁面底色一致（index.html 與 manifest 靜態檔維持淺色） */
-export const THEME_COLOR: Record<Theme, string> = { light: '#eaf0e9', dark: '#131917' }
+export const THEME_COLOR: Record<Theme, string> = { light: '#eaf0ea', dark: '#111a17' }
 
 /** 存的值不認得（舊資料、被竄改）時當作跟隨系統 */
 export const parseThemePref = (v: unknown): ThemePref => (v === 'light' || v === 'dark' || v === 'system' ? v : 'system')

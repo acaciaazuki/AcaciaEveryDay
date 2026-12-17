@@ -207,7 +207,7 @@ export function PlaceDialog({
                     void runSearch()
                   }
                 }}
-                className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm outline-none focus:border-sage"
+                className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm outline-none focus:border-sage"
               />
               <Button onClick={() => void runSearch()} disabled={search.kind === 'loading'}>
                 {onlineEnabled ? t('places.form.searchBtn') : t('places.form.localParseBtn')}

@@ -470,7 +470,7 @@ function LowStockSection() {
   )
 }
 
-const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
+const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
 
 function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: () => void; onDeleted: () => void }) {
   const { t } = useTranslation()
@@ -536,7 +536,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
             placeholder={t('tasks.form.notePlaceholder')}
             value={draft.note ?? ''}
             onChange={(e) => set({ note: e.target.value })}
-            className="w-full min-w-0 resize-y rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-sm font-normal text-ink outline-none focus:border-sage"
+            className="w-full min-w-0 resize-y rounded-(--radius-control) border border-line bg-field px-3 py-2 text-sm font-normal text-ink outline-none focus:border-sage"
           />
         </label>
         <div className="grid gap-3 min-[30rem]:grid-cols-2">
@@ -616,7 +616,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
                     aria-label={t('tasks.subtasks.item', { n: i + 1 })}
                     value={s.title}
                     onChange={(e) => setSubtasks(subtasks.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
-                    className={`min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-2.5 py-1.5 text-sm outline-none focus:border-sage ${s.done ? 'text-muted line-through' : ''}`}
+                    className={`min-w-0 flex-1 rounded-(--radius-control) border border-line bg-field px-2.5 py-1.5 text-sm outline-none focus:border-sage ${s.done ? 'text-muted line-through' : ''}`}
                   />
                   <button
                     type="button"
@@ -641,7 +641,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
                 e.preventDefault()
                 addSub()
               }}
-              className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-2.5 py-1.5 text-sm outline-none focus:border-sage"
+              className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-field px-2.5 py-1.5 text-sm outline-none focus:border-sage"
             />
             <Button variant="ghost" onClick={addSub}>
               {t('tasks.subtasks.add')}

@@ -256,7 +256,7 @@ export function TodayPage() {
                     type="button"
                     aria-pressed={view === v}
                     onClick={() => setView(v)}
-                    className={`rounded-full px-3.5 py-1.5 font-bold whitespace-nowrap transition ${TEXT_14} ${view === v ? 'bg-sage-light text-sage-dark shadow-soft' : 'text-muted hover:text-ink'}`}
+                    className={`rounded-full px-3.5 py-1.5 font-bold whitespace-nowrap transition ${TEXT_14} ${view === v ? 'bg-sage-light text-selected shadow-soft' : 'text-muted hover:text-ink'}`}
                   >
                     {t(`today.view.${v}`)}
                   </button>
@@ -720,7 +720,7 @@ function QuickTasks({ className = '' }: { className?: string }) {
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
             aria-describedby={parsed.date ? 'today-quick-parse' : undefined}
-            className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-[length:calc(13px*var(--fs))] outline-none focus:border-sage"
+            className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-field px-3 py-2 text-[length:calc(13px*var(--fs))] outline-none focus:border-sage"
           />
           <Button type="submit">{t('common.add')}</Button>
         </form>
@@ -763,7 +763,7 @@ function UpcomingSubscriptionsCard({ todayISO, lng, onToast }: { todayISO: strin
           const logged = isSubscriptionLogged(sub.id, date, shopping, archives)
           const st = SUB_STYLE[sub.cat]
           return (
-            <li key={sub.id} className="flex items-center justify-between gap-2.5 rounded-xl border border-line bg-oat/70 px-3.5 py-2.5">
+            <li key={sub.id} className="flex items-center justify-between gap-2.5 rounded-xl border border-line bg-field/70 px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: st.bg, color: st.fg }}>
                   <Icon name={st.icon} className="size-[1.2em]" />

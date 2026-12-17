@@ -63,7 +63,7 @@ export default function ConsentGate() {
                     role="radio"
                     aria-checked={on}
                     onClick={() => void i18n.changeLanguage(l.code)}
-                    className={`min-h-8 rounded-full border px-2.5 text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-paper text-muted hover:bg-oat'}`}
+                    className={`min-h-8 rounded-full border px-2.5 text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap transition-colors ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-paper text-muted hover:bg-oat'}`}
                   >
                     {l.label}
                   </button>
@@ -89,7 +89,7 @@ export default function ConsentGate() {
                   aria-selected={on}
                   aria-controls="consent-panel"
                   onClick={() => show(d)}
-                  className={`flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-paper text-muted hover:bg-oat'}`}
+                  className={`flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-paper text-muted hover:bg-oat'}`}
                 >
                   {t(`consent.tab.${d}`)}
                   {updated && pending.includes(d) && <span className="rounded-full bg-[color:var(--hc-bg-ffe6d1)] px-1.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-b4532a)]">{t('consent.updatedBadge')}</span>}

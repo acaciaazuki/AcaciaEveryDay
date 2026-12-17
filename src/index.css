@@ -7,9 +7,9 @@
 @import 'tailwindcss';
 
 /*
-  ACACIA 色票：淺色主題整體是柔和的鼠尾草綠（頁面底 #eaf0e9、卡片淡綠白 #f5f8f3，不用刺眼的純白），整體低飽和、安靜。
-  主色 #4b7461 疊白字對比 5.3:1、當文字疊頁面底 4.57:1，都符合 WCAG AA（4.5:1）。
-  品牌主色 #527b67（分享預覽圖與圖示）不變；theme-color 用底色 #eaf0e9，讓手機狀態列跟頁面無縫融合。
+  ACACIA 色票：淺色主題整體是柔和的鼠尾草綠（頁面底 #eaf0ea、卡片淡綠白 #f5f8f4，不用刺眼的純白），整體低飽和、安靜。
+  主色 #477461 疊白字對比 5.3:1、當文字疊頁面底 4.6:1，都符合 WCAG AA（4.5:1）。
+  品牌主色 #527b67（分享預覽圖與圖示）不變；theme-color 用底色 #eaf0ea，讓手機狀態列跟頁面無縫融合。
   字型（全部 SIL OFL 1.1，站內自託管）：
   - 主要字體 Acacia Sans TW：由 LINE Seed TW 子集化並加入等寬數字（tnum）的修改版（依 OFL 改名，見 scripts/build-line-seed-font.py）。
     全站介面、導覽、行事曆、行程卡片、表單、按鈕、設定都用它；只有 Regular（400）與 Bold（700）兩個字重。
@@ -20,27 +20,33 @@
 @theme {
   --font-sans: 'Acacia Sans TW', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Hiragino Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
   --font-wenkai: 'LXGW WenKai TC', 'Acacia Sans TW', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
-  --color-ink: #263633;
-  --color-muted: #78827c;
-  --color-sage: #4b7461;
-  --color-sage-light: #d9ebe1;
-  --color-sage-dark: #3f6a56;
-  --color-mint: #d9ebe1;
-  --color-line: #d9e3da;
-  --color-paper: #f5f8f3;
-  --color-weekend: #e6ede2;
-  --color-weekend-hover: #dce6d8;
-  /* 行事曆週末格子：淺色跟 weekend 相同（淡鼠尾草綠）；深色模式另外提亮成暖色，跟平日（卡片底色）一眼分得出來 */
-  --color-cal-weekend: #e6ede2;
-  --color-cal-weekend-hover: #dce6d8;
-  --color-oat: #eaf0e9;
-  /* 浮層（對話框、⌘K 搜尋）：淺色比卡片再亮一點的淡綠白，深色模式比卡片再亮一階 */
-  --color-elevated: #f9fbf8;
+  /* 全站基礎色彩（第二階段精修規格）：元件一律用這些語意色，深色模式在 html[data-theme='dark'] 換值 */
+  --color-oat: #eaf0ea; /* 全站背景 */
+  --color-paper: #f5f8f4; /* 主要卡片背景 */
+  --color-surface: #edf3ed; /* 次要表面背景（卡片裡的區塊、分段控制底） */
+  --color-field: #e9f0e9; /* 輸入框背景 */
+  --color-elevated: #f8faf7; /* 懸浮視窗（對話框、⌘K 搜尋、底部面板） */
+  --color-line: #d7e2d8; /* 邊框 */
+  --color-ink: #263b34; /* 主要文字 */
+  --color-muted: #718078; /* 次要文字 */
+  --color-faint: #91a097; /* 輔助文字（對比較低，只用在裝飾性小字） */
+  --color-sage: #477461; /* 品牌主色 */
+  --color-sage-dark: #365f4f; /* 品牌主色 Hover */
+  --color-sage-light: #dcebe2; /* 選取狀態背景 */
+  --color-selected: #315f4d; /* 選取狀態文字 */
+  --color-mint: #dcebe2;
   /* 品牌綠底上的文字：淺色白字；深色模式品牌綠提亮後改用深綠黑字，對比才夠 */
   --color-on-sage: #ffffff;
-  /* 今天頁問候橫幅的莫蘭迪灰綠，略深於頁面底色 */
-  --color-moss: #dae4da;
-  --color-moss-deep: #cdd9cf;
+  /* 週末格子：存在感很低的淡綠，不搶行程的焦點 */
+  --color-weekend: #edf2ec;
+  --color-weekend-hover: #e9f0e9;
+  --color-cal-weekend: #edf2ec;
+  --color-cal-weekend-hover: #e9f0e9;
+  /* 今天頁問候區塊 */
+  --color-moss: #dce7dc;
+  --color-moss-deep: #dce7dc;
+  --color-hero-ink: #263b34;
+  --color-hero-muted: #5f7468;
   /* 字體大小：所有文字尺寸都乘上 --fs（小 0.9、標準 1、大 1.15、特大 1.3），版面間距不跟著變 */
   --text-xs: calc(0.75rem * var(--fs));
   --text-sm: calc(0.875rem * var(--fs));
@@ -126,8 +132,8 @@
  * 先寫 vh 當後備，認得 dvh 的瀏覽器（隨網址列伸縮的實際可視高度）用第二行。
  */
 @utility dialog-max-h {
-  max-height: calc(90vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  max-height: calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100vh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
 /* 手機底部彈出面板的最大高度：同樣先寫 vh 當後備，再用 dvh；寫在同一條規則裡，後者才保證蓋過前者 */
@@ -207,7 +213,8 @@
 /*
   護眼深色模式「Forest Night 森林夜色」：html[data-theme='dark']（public/boot.js 首屏設定，src/theme/runtime.ts 之後維護）。
   溫潤的深松針綠調，不用純黑與刺眼的純白；同一組語意色換值，元件不用個別處理。
-  品牌綠提亮成 #76ad93（深色卡片上 6.2:1），按鈕上的字改成深綠黑（on-sage，6.9:1）。
+  深色不是把淺色反轉成黑：畫布 #111a17 → 卡片 #1a2722 → 浮層 #1f2d27 → 次要表面 #22332c 逐層提亮，輸入框 #131d19 反而略深於卡片，
+  四者層次分明。品牌綠提亮成 #78ad96（深色卡片上 6.1:1），按鈕上的字改成深綠黑 #14231c（6.4:1）。
 */
 :root {
   color-scheme: light;
@@ -225,24 +232,30 @@
 }
 html[data-theme='dark'] {
   color-scheme: dark;
-  --color-ink: #e4ece9;
-  --color-muted: #9ab0a8;
-  --color-sage: #76ad93;
-  --color-sage-light: #21352d;
-  --color-sage-dark: #a8d4bf;
-  --color-mint: #21352d;
-  --color-line: #2a3833;
-  --color-paper: #1b2421;
-  --color-elevated: #232f2b;
-  --color-oat: #131917;
-  --color-on-sage: #0f1a16;
-  --color-weekend: #24261c;
-  --color-weekend-hover: #2c2e20;
-  --color-cal-weekend: #383220;
-  --color-cal-weekend-hover: #433c27;
-  --color-moss: #1d2a26;
-  --color-moss-deep: #22332d;
-  --ink-faint: #6b8079;
+  --color-oat: #111a17;
+  --color-paper: #1a2722;
+  --color-surface: #22332c;
+  --color-field: #131d19;
+  --color-elevated: #1f2d27;
+  --color-line: #30443a;
+  --color-ink: #e7f0ea;
+  --color-muted: #a4b6ab;
+  --color-faint: #81958a;
+  --color-sage: #78ad96;
+  --color-sage-dark: #8abda7;
+  --color-sage-light: #254237;
+  --color-selected: #b9ddca;
+  --color-mint: #254237;
+  --color-on-sage: #14231c;
+  --color-weekend: #202a22;
+  --color-weekend-hover: #22332c;
+  --color-cal-weekend: #202a22;
+  --color-cal-weekend-hover: #22332c;
+  --color-moss: #22352c;
+  --color-moss-deep: #22352c;
+  --color-hero-ink: #e7f0ea;
+  --color-hero-muted: #a4b6ab;
+  --ink-faint: #81958a;
   --brand-text: #cfe5da;
   --shadow-card: 0 1px 2px #00000040, 0 10px 30px #00000033;
   --shadow-soft: 0 2px 8px #00000033;

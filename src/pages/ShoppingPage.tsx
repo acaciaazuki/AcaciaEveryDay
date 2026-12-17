@@ -156,7 +156,7 @@ export function ShoppingPage() {
                           onClick={() => setCatFilter((prev) => (prev === k ? null : k))}
                           className={`rounded-full border px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold whitespace-nowrap transition ${
                             selected
-                              ? 'border-sage bg-sage-light text-sage-dark ring-1 ring-sage/25'
+                              ? 'border-sage bg-sage-light text-selected ring-1 ring-sage/25'
                               : 'border-line bg-[color:var(--hc-bg-f9f8f4)] text-[color:var(--hc-text-55645d)] hover:border-sage'
                           }`}
                         >
@@ -352,7 +352,7 @@ export function ShoppingPage() {
                   {upcoming.map((g) => {
                     const label = t('shopping.upcoming.period', { start: g.period.start.slice(5).replace('-', '/'), end: g.period.end.slice(5).replace('-', '/') })
                     return (
-                      <section key={g.period.start} aria-label={label} data-upcoming-period={g.period.start} className="rounded-(--radius-control) border border-line bg-oat/60 px-3 py-2">
+                      <section key={g.period.start} aria-label={label} data-upcoming-period={g.period.start} className="rounded-(--radius-control) border border-line bg-field/60 px-3 py-2">
                         <div className="flex items-baseline justify-between gap-2 text-xs font-bold text-[color:var(--hc-text-55645d)]">
                           <h3 className="tabular-nums">{label}</h3>
                           <span className="inline-flex flex-wrap justify-end gap-x-1 tabular-nums">
@@ -611,7 +611,7 @@ function ExpenseDialog({
                     aria-checked={on}
                     data-paid-choice={v ? 'paid' : 'todo'}
                     onClick={() => setPaidChoice(v)}
-                    className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
+                    className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
                   >
                     {t(v ? 'shopping.form.statusPaid' : 'shopping.form.statusTodo')}
                   </button>

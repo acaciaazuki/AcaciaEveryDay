@@ -238,7 +238,7 @@ describe('TodayPage', () => {
     expect(useAppStore.getState().events[0].icon).toBe('none')
   })
 
-  it('字級：大字問候、15px 鼓勵文字（手機 14px）、17px 卡片標題；日期、按鈕、檢視切換與小連結 14px', () => {
+  it('字級：大字問候、15px 鼓勵文字（手機 14px）、20px 摘要數字、17px 卡片標題；日期、按鈕、檢視切換與小連結 14px', () => {
     useAppStore.setState({ events: [{ id: 'x', title: '散步', dateISO: toLocalISO(), start: '18:00', end: '18:30', note: '' }] })
     renderPage()
     const t14 = 'text-[length:calc(14px*var(--fs))]'
@@ -249,9 +249,9 @@ describe('TodayPage', () => {
     // 橫幅不放「查看月曆」：手機從底部導覽列、平板以上從側邊欄進入行事曆
     expect(screen.queryByRole('link', { name: /查看月曆/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '＋ 新增行程' })).toHaveClass(t14, 'whitespace-nowrap')
-    // 摘要數字放大、說明文字在下方
+    // 摘要數字清楚但不過度強調（20px、中等字重），說明文字在下方
     const stat = screen.getByText('個行程').closest('li')!
-    expect(stat.querySelector('b')).toHaveClass('text-[length:calc(24px*var(--fs))]')
+    expect(stat.querySelector('b')).toHaveClass('text-[length:calc(20px*var(--fs))]', 'font-medium')
     for (const b of within(screen.getByRole('group', { name: '檢視範圍' })).getAllByRole('button')) expect(b).toHaveClass(t14)
     for (const name of ['查看完整日程 →', '全部 →']) expect(screen.getByRole('link', { name })).toHaveClass(t14)
     for (const name of ['＋ 新增待辦', '＋ 加一個行程']) expect(screen.getByRole('button', { name })).toHaveClass(t14)

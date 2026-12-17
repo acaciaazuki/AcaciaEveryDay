@@ -29,7 +29,7 @@ export function CycleDayPicker({ value, onChange, id = 'cycle-day' }: { value: n
         id={id}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm text-ink outline-none focus:border-sage"
+        className="w-full min-w-0 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm text-ink outline-none focus:border-sage"
       >
         {DAYS.map((d) => (
           <option key={d} value={d}>

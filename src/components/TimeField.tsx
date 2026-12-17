@@ -201,7 +201,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
     <div ref={root} role="group" aria-labelledby={labelId} className="relative grid min-w-0 gap-1.5 text-xs font-medium text-muted">
       <span id={labelId}>{label}</span>
       <div
-        className={`flex min-w-0 items-center gap-1 rounded-(--radius-control) border bg-oat px-2 py-1.5 focus-within:border-sage ${invalid ? 'border-[color:var(--hc-line-e0a493)]' : 'border-line'}`}
+        className={`flex min-w-0 items-center gap-1 rounded-(--radius-control) border bg-field px-2 py-1.5 focus-within:border-sage ${invalid ? 'border-[color:var(--hc-line-e0a493)]' : 'border-line'}`}
       >
         <input
           ref={hourRef}

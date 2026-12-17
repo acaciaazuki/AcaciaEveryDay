@@ -33,7 +33,7 @@ export function SavedPlaceChips({
               onClick={() => onPick(p.name)}
               className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold transition ${
                 active
-                  ? 'border-sage bg-sage-light text-sage-dark'
+                  ? 'border-sage bg-sage-light text-selected'
                   : 'border-line bg-oat text-[color:var(--hc-text-55645d)] hover:border-sage hover:bg-sage-light/60'
               }`}
             >
