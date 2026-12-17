@@ -349,6 +349,8 @@ src/
 
 `public/_redirects` 已設定 SPA 路由，直接開 `/tasks` 等網址也能正常載入。每個 PR 會自動產生預覽網址。
 
+部署後還開著舊畫面的分頁，點進其他頁面時可能載入不到已經換掉的打包檔（`Failed to fetch dynamically imported module`）。`public/boot.js` 會略過快取重新下載並自動重新整理一次（同一個分頁只做一次）；之後再遇到，錯誤畫面會改成說明「ACACIA 已經更新」，按「重新載入」會先重新下載失敗的檔案再重新整理（`src/core/chunkLoadError.ts` 的 `chunkLoadFailure`、`src/components/ErrorScreen.tsx`）。
+
 `public/_headers` 設定回應標頭（`src/app/headers.test.ts` 會檢查必要的設定還在）：
 
 - **安全：**`Strict-Transport-Security`（HSTS 強制 HTTPS）、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options: DENY`（不能被其他網站嵌入）、`Cross-Origin-Resource-Policy: same-origin`、`Permissions-Policy`（定位只給本站，用不到的權限關閉）

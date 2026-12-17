@@ -1397,6 +1397,8 @@
     "text": "Sorry, an unexpected error occurred. Your data is still saved on this device — you can download a backup first, then reload.",
     "backup": "Download data backup",
     "reload": "Reload",
+    "updatedTitle": "ACACIA has been updated",
+    "updatedText": "The app was just updated, but this screen is still the old version, so it couldn’t load the new files. Reload once to use the new version — your data is still saved on this device.",
     "home": "Back to Today",
     "details": "Error details (include these when reporting)",
     "contact": "If it still doesn’t work, email",
