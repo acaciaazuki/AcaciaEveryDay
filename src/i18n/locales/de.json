@@ -844,24 +844,6 @@
       "leave": "Du verlässt {{place}} – prüfe {{items}}"
     }
   },
-  "icons": {
-    "wake": "Aufstehen",
-    "sleep": "Schlafenszeit",
-    "study": "Lernen",
-    "work": "Arbeit",
-    "rest": "Pause",
-    "meal": "Mahlzeit",
-    "shopping": "Einkaufen",
-    "exercise": "Sport",
-    "health": "Gesundheit & Pflege",
-    "vacation": "Urlaub",
-    "train": "Zug",
-    "flight": "Flug",
-    "book": "Lesen",
-    "celebrate": "Feier",
-    "default": "Allgemein",
-    "volunteer": "Ehrenamt & Aktion"
-  },
   "subs": {
     "title": "Abos & Verlängerungen",
     "add": "+ Abo hinzufügen",

@@ -844,24 +844,6 @@
       "leave": "Leaving {{place}}: check {{items}}"
     }
   },
-  "icons": {
-    "wake": "Wake up",
-    "sleep": "Bedtime",
-    "study": "Study",
-    "work": "Work",
-    "rest": "Break",
-    "meal": "Meal",
-    "shopping": "Shopping",
-    "exercise": "Exercise",
-    "health": "Health & beauty",
-    "vacation": "Vacation",
-    "train": "Train",
-    "flight": "Flight",
-    "book": "Reading",
-    "celebrate": "Celebration",
-    "default": "General",
-    "volunteer": "Volunteer & Event"
-  },
   "subs": {
     "title": "Subscriptions & renewals",
     "add": "+ Add subscription",

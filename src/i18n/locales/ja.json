@@ -844,24 +844,6 @@
       "leave": "{{place}}を出るとき：{{items}}を確認"
     }
   },
-  "icons": {
-    "wake": "起床",
-    "sleep": "就寝",
-    "study": "勉強・授業",
-    "work": "仕事",
-    "rest": "休憩",
-    "meal": "食事",
-    "shopping": "買い物",
-    "exercise": "運動",
-    "health": "通院・美容",
-    "vacation": "旅行・バカンス",
-    "train": "電車",
-    "flight": "飛行機",
-    "book": "読書・教科書",
-    "celebrate": "お祝い",
-    "default": "その他",
-    "volunteer": "ボランティア・イベント"
-  },
   "subs": {
     "title": "サブスク・更新",
     "add": "＋ サブスクを追加",

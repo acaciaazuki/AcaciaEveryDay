@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { EVENT_ICON_KEYS, EVENT_ICON_NONE, ICON_BG, isEventIconKey, resolveEventIcon, type EventIconKey, type ResolvedEventIcon } from '../core/eventIcons'
+import { EVENT_ICON_NONE, ICON_BG, isEventIconKey, resolveEventIcon, type EventIconKey, type ResolvedEventIcon } from '../core/eventIcons'
 import { useThemedColors } from '../theme/useThemedColors'
 import { Icon, IconBadge } from './AcaciaIcons'
 
@@ -81,11 +81,11 @@ export function EventIconBadge({
 
 /**
  * 行程圖示選擇器（新增、編輯、批次新增、批次修改共用）：
- * 支援「自動（依關鍵字）」、「無圖示」、16 款內建軟粉彩生活圖示，以及自訂 Emoji 或 Lucide 圖示名稱輸入。
+ * 只有「自動（依關鍵字配內建圖示）」、「無圖示」與直接輸入 Emoji 或 Lucide 圖示名稱；不再列出內建圖示讓人挑選。
+ * 舊資料存的內建圖示照常顯示。
  */
 export function EventIconPicker({ value, onChange }: { value: string | undefined; onChange: (next: string | undefined) => void }) {
   const { t } = useTranslation()
-  const tc = useThemedColors()
   const normalized = value?.trim() || undefined
   const isCustom = normalized !== undefined && normalized !== EVENT_ICON_NONE && !isEventIconKey(normalized)
 
@@ -111,21 +111,6 @@ export function EventIconPicker({ value, onChange }: { value: string | undefined
         >
           {t('event.iconNone')}
         </button>
-        {EVENT_ICON_KEYS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={normalized === k}
-            aria-label={t(`icons.${k}`)}
-            title={t(`icons.${k}`)}
-            onClick={() => onChange(k)}
-            className={`grid size-9 place-items-center rounded-full border transition ${normalized === k ? 'border-sage ring-2 ring-sage/30' : 'border-line hover:border-sage/60'}`}
-            style={{ background: tc.bg(ICON_BG[k]) }}
-          >
-            <EventIconArt icon={k} size={22} />
-          </button>
-        ))}
       </div>
       <div className="flex items-center gap-2">
         <input
@@ -138,7 +123,7 @@ export function EventIconPicker({ value, onChange }: { value: string | undefined
             const v = e.target.value.trim()
             onChange(v || undefined)
           }}
-          className={`w-full max-w-64 rounded-(--radius-control) border px-3 py-1.5 text-xs font-normal text-ink outline-none transition focus:border-sage ${isCustom ? 'border-sage bg-sage-light/40 ring-2 ring-sage/25' : 'border-line bg-oat'}`}
+          className={`w-full rounded-(--radius-control) border px-3 py-1.5 text-xs font-normal text-ink outline-none transition focus:border-sage ${isCustom ? 'border-sage bg-sage-light/40 ring-2 ring-sage/25' : 'border-line bg-oat'}`}
         />
         {isCustom && (
           <button type="button" onClick={() => onChange(undefined)} className="text-xs font-semibold text-muted hover:text-ink">
