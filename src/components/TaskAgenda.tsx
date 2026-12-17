@@ -43,6 +43,20 @@ export function TaskChip({ task }: { task: Task }) {
   )
 }
 
+/** 手機月曆格子裡的待辦精簡標籤：只顯示標題、不能點（整格點下去開「這一天」面板） */
+export function PhoneTaskChip({ task }: { task: Task }) {
+  const c = useTaskColors(task)
+  return (
+    <span
+      data-phone-task={task.id}
+      className="block truncate rounded-sm border border-dashed border-[color:var(--hc-line-cfdcd4)] px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold"
+      style={{ background: c.bg, color: c.text }}
+    >
+      {task.title}
+    </span>
+  )
+}
+
 /** 當日清單裡的待辦卡片：左邊一鍵完成，點文字前往稍後辦編輯 */
 export function TaskDayCard({ task, onToggle }: { task: Task; onToggle: (task: Task) => void }) {
   const { t } = useTranslation()

@@ -34,7 +34,7 @@ describe('行事曆頂部工具列', () => {
     expect(screen.getByRole('button', { name: '完成', pressed: true })).toBeInTheDocument()
   })
 
-  it('平板與桌面滿版、手機讓出下方當日清單：週列依當月週數平均分配高度，格子內容不撐開列高', () => {
+  it('所有寬度都滿版（手機當日行程改用底部面板）：週列依當月週數平均分配高度，格子內容不撐開列高', () => {
     renderPage()
     const grid = screen.getByRole('grid')
     const now = new Date()
@@ -44,11 +44,10 @@ describe('行事曆頂部工具列', () => {
     expect(grid.style.getPropertyValue('--weeks')).toBe(String(Math.ceil((offset + days) / 7)))
     // 手機、平板、桌面都撐滿：不分寬度都是 flex-1，週列 1fr 平均分配
     expect(grid).toHaveClass('flex-1', 'grid-rows-[auto_repeat(var(--weeks),minmax(var(--row-min),1fr))]')
-    // 每列最小高度：手機 3.25rem、平板 5rem、桌面 4.5rem
-    expect(grid).toHaveClass('[--row-min:3.25rem]', 'min-[640px]:[--row-min:5rem]', 'min-[1001px]:[--row-min:4.5rem]!')
-    // 平板以上月曆卡片撐滿；手機不撐滿，月曆下方要放選中那天的清單
-    expect(grid.closest('section')).toHaveClass('flex', 'sm:flex-1', 'min-h-0')
-    expect(grid.closest('section')).not.toHaveClass('flex-1')
+    // 每列最小高度：手機 5.5rem（格子直接顯示行程標題）、平板 5rem、桌面 4.5rem
+    expect(grid).toHaveClass('[--row-min:5.5rem]', 'min-[640px]:[--row-min:5rem]', 'min-[1001px]:[--row-min:4.5rem]!')
+    // 月曆卡片在所有寬度都撐滿，下方不再固定放當日清單
+    expect(grid.closest('section')).toHaveClass('flex', 'flex-1', 'min-h-0')
     expect(grid.closest('section')!.parentElement).toHaveClass('flex', 'flex-1', 'min-h-0', 'flex-col')
     for (const cell of screen.getAllByRole('gridcell')) {
       expect(cell).toHaveClass('[contain:size]', 'min-h-0')

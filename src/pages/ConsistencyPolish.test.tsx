@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { THEME_COLORS } from '../core/categories'
 import { emptyAppData } from '../core/schema'
 import i18n from '../i18n'
@@ -44,18 +44,25 @@ describe('名稱一致與記帳清單細節', () => {
 
   it('有金額的已付款帳目不劃線；沒金額的打勾項目（購物清單買完）才劃線；沒填商店時不顯示「未指定商店」', () => {
     const d = '2026-12-04'
-    useAppStore.setState({
-      shopping: [
-        { id: 'a', title: '晚餐', amt: 250, store: '', cat: 'food', date: d, time: '19:00', done: true },
-        { id: 'b', title: '牛奶', amt: 0, store: '全聯', cat: 'food', date: d, time: '', done: true },
-      ],
-    })
-    render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
-    const list = screen.getByRole('list', { name: '記帳清單' })
-    expect(within(list).getByText('晚餐')).not.toHaveClass('line-through')
-    expect(within(list).getByText('牛奶')).toHaveClass('line-through')
-    expect(within(list).queryByText(/未指定商店/)).not.toBeInTheDocument()
-    expect(within(list).getByText(/全聯 ·/)).toBeInTheDocument()
+    // 固定「今天」在帳目當天：不固定的話，實際日期跨到下一個記帳期間後，這兩筆就不在記帳清單裡
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 4, 20, 0))
+    try {
+      useAppStore.setState({
+        shopping: [
+          { id: 'a', title: '晚餐', amt: 250, store: '', cat: 'food', date: d, time: '19:00', done: true },
+          { id: 'b', title: '牛奶', amt: 0, store: '全聯', cat: 'food', date: d, time: '', done: true },
+        ],
+      })
+      render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+      const list = screen.getByRole('list', { name: '記帳清單' })
+      expect(within(list).getByText('晚餐')).not.toHaveClass('line-through')
+      expect(within(list).getByText('牛奶')).toHaveClass('line-through')
+      expect(within(list).queryByText(/未指定商店/)).not.toBeInTheDocument()
+      expect(within(list).getByText(/全聯 ·/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('選背景色存的仍是色碼，不會把色名存進資料', async () => {

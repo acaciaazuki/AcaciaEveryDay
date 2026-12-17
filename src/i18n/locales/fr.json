@@ -112,6 +112,7 @@
     "addOnDay": "+ Ajouter un événement ce jour-là",
     "dayEmpty": "Rien de prévu ce jour-là",
     "more": "+{{count}} de plus",
+    "moreShort": "+{{count}}",
     "batchForm": {
       "title": "Ajouter des événements en groupe",
       "name": "Nom de l’événement",

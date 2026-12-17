@@ -12,11 +12,11 @@ import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { EventDialog } from '../components/EventDialog'
 import { EventChipIcon, EventIconPicker } from '../components/EventIcon'
-import { HolidayCard, HolidayChip, HolidayImportDialog } from '../components/HolidayAgenda'
+import { HolidayCard, HolidayChip, HolidayImportDialog, PhoneHolidayChip } from '../components/HolidayAgenda'
 import { MonthNav } from '../components/MonthNav'
 import { PageHead } from '../components/PageHead'
 import { ShoppingCard, ShoppingChip, ShoppingDetailDialog } from '../components/ShoppingAgenda'
-import { TaskChip, TaskDayCard } from '../components/TaskAgenda'
+import { PhoneTaskChip, TaskChip, TaskDayCard } from '../components/TaskAgenda'
 import { datedTasksByDate } from '../core/tasks'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { monthCells, shiftMonth, weekdayNames } from '../core/calendar'
@@ -26,10 +26,10 @@ import type { CalendarEvent } from '../core/schema'
 import { formatTime, formatTimeRange } from '../core/time'
 import { agendaOn, indexAgendaByDays, type ShoppingEntry } from '../core/shoppingAgenda'
 import { useNow } from '../hooks/useNow'
-import { SHOP_STYLE, useShoppingByDate } from '../hooks/useShoppingAgenda'
+import { SHOP_STYLE, useShoppingByDate, useShoppingLabel } from '../hooks/useShoppingAgenda'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useChipCapacity } from '../hooks/useChipCapacity'
-import { HOLIDAY_STYLE, holidayStyle, useHolidaysByDate } from '../hooks/useHolidays'
+import { HOLIDAY_STYLE, useHolidaysByDate } from '../hooks/useHolidays'
 import { useAppStore } from '../store/useAppStore'
 import { CalendarBatchBar } from '../components/CalendarBatchBar'
 import { TriCheckbox } from '../components/TriCheckbox'
@@ -54,9 +54,9 @@ export function CalendarPage() {
   const [selected, setSelected] = useState(todayISO)
   const [editing, setEditing] = useState<CalendarEvent | 'new' | null>(null)
   const [editingOccurrence, setEditingOccurrence] = useState<string | undefined>(undefined)
-  // 點日期打開「這一天」：列出當天全部行程與新增入口（取代原本右側的當日行程面板，手機也靠它點開行程）
+  // 點日期打開「這一天」：列出當天全部行程與新增入口（桌面是置中對話框，手機是底部彈出面板）
   const [dayOpen, setDayOpen] = useState(false)
-  // 手機寬度：點日期不開對話框，選中那天的清單直接列在月曆下方
+  // 手機寬度：「這一天」改用底部面板，面板裡可以切換前後一天
   const isPhone = useMediaQuery('(max-width: 639px)')
   const tasks = useAppStore((s) => s.tasks)
   const tasksByDate = useMemo(() => datedTasksByDate(tasks), [tasks])
@@ -64,9 +64,9 @@ export function CalendarPage() {
   const swipeRef = useRef<{ x: number; y: number } | null>(null)
   const openDay = (iso: string) => {
     setSelected(iso)
-    if (!isPhone) setDayOpen(true)
+    setDayOpen(true)
   }
-  /** 手機清單切換前後一天；跨月時月曆跟著換月 */
+  /** 手機面板切換前後一天；跨月時月曆跟著換月 */
   const shiftDay = (n: number) => {
     const next = addDays(selected, n)
     setSelected(next)
@@ -99,6 +99,7 @@ export function CalendarPage() {
   // 購物記帳連動進來的行程：只能看，點開是唯讀詳情
   const shopByDate = useShoppingByDate()
   const [viewingShop, setViewingShop] = useState<ShoppingEntry | null>(null)
+  const shopLabel = useShoppingLabel()
   // ⌘K 搜尋結果導過來時開啟
   useOpenFromUrl(events, (e) => {
     const [y, m] = e.dateISO.split('-').map(Number)
@@ -169,7 +170,7 @@ export function CalendarPage() {
     [i18n.resolvedLanguage, selected],
   )
 
-  /** 選中那天的內容：桌面在對話框裡，手機直接列在月曆下方 */
+  /** 選中那天的內容：桌面在置中對話框裡，手機在底部面板裡 */
   const dayContent = (
     <>
       {dayHolidays.length > 0 && (
@@ -294,19 +295,11 @@ export function CalendarPage() {
       {managing && <p data-manage-hint className="-mt-2 mb-3 text-xs text-muted">{t('calendar.manage.hint')}</p>}
 
       {/* 所有寬度：月曆卡片與日期網格向下撐滿視窗剩餘高度（手機到底部導覽列上方、桌面到視窗底部 24px） */}
-      <section className="flex min-h-0 flex-col rounded-(--radius-card) bg-paper p-4 shadow-card sm:flex-1 sm:p-5 min-[1001px]:p-6">
+      <section className="flex min-h-0 flex-1 flex-col rounded-(--radius-card) bg-paper p-3 shadow-card sm:p-5 min-[1001px]:p-6">
           <MonthNav
             year={ym.year}
             month={ym.month}
-            onShift={(d) => {
-              const next = shiftMonth(ym.year, ym.month, d)
-              setYm(next)
-              // 手機下方清單跟著換到那個月：當月選今天，其他月份選 1 號
-              if (isPhone) {
-                const first = `${next.year}-${String(next.month + 1).padStart(2, '0')}-01`
-                setSelected(todayISO.startsWith(first.slice(0, 8)) ? todayISO : first)
-              }
-            }}
+            onShift={(d) => setYm(shiftMonth(ym.year, ym.month, d))}
             onToday={() => {
               setYm({ year: now.getFullYear(), month: now.getMonth() })
               setSelected(todayISO)
@@ -317,8 +310,8 @@ export function CalendarPage() {
             role="grid"
             data-weeks={weeks}
             style={{ '--weeks': weeks } as CSSProperties}
-            // 週列依當月週數平均分配（1fr）；最小高度：手機 3.25rem、平板 5rem、桌面 4.5rem，極矮的視窗才會整頁捲動
-            className="mt-4 grid flex-1 grid-cols-7 grid-rows-[auto_repeat(var(--weeks),minmax(var(--row-min),1fr))] gap-1 [--row-min:3.25rem] min-[640px]:[--row-min:5rem] min-[1001px]:[--row-min:4.5rem]!"
+            // 週列依當月週數平均分配（1fr）；最小高度：手機 5.5rem（放得下 3 筆精簡標籤）、平板 5rem、桌面 4.5rem，極矮的視窗才會整頁捲動
+            className="mt-3 grid flex-1 grid-cols-7 grid-rows-[auto_repeat(var(--weeks),minmax(var(--row-min),1fr))] gap-0.5 [--row-min:5.5rem] sm:mt-4 sm:gap-1 min-[640px]:[--row-min:5rem] min-[1001px]:[--row-min:4.5rem]!"
           >
             {weekdayNames(i18n.resolvedLanguage).map((w, i) => (
               <div key={i} role="columnheader" className="pb-1 text-center text-[length:calc(11px*var(--fs))] font-bold text-muted">
@@ -353,13 +346,13 @@ export function CalendarPage() {
                     e.preventDefault()
                     openDay(iso)
                   }}
-                  className={`min-h-0 cursor-pointer overflow-hidden rounded-lg border p-1 text-left transition [contain:size] sm:p-1.5 min-[1001px]:p-2! ${
+                  className={`min-h-0 cursor-pointer overflow-hidden rounded-lg border p-0.5 text-left transition [contain:size] sm:p-1.5 min-[1001px]:p-2! ${
                     isSel ? `border-sage ${weekend ? 'bg-weekend' : 'bg-sage-light/60'}` : `border-transparent ${weekend ? 'bg-weekend hover:bg-weekend-hover' : 'hover:bg-oat'}`
                   }`}
                 >
-                  <div className="mb-1 flex items-center gap-1">
+                  <div className="mb-px flex items-center gap-1 sm:mb-1">
                     <div
-                      className={`grid size-6 place-items-center rounded-full text-xs font-bold ${isToday ? 'bg-sage text-on-sage' : ''}`}
+                      className={`grid size-5 place-items-center sm:size-6 rounded-full text-xs font-bold ${isToday ? 'bg-sage text-on-sage' : ''}`}
                       style={isHoliday && !isToday ? { color: HOLIDAY_STYLE.day } : undefined}
                     >
                       {Number(iso.slice(8))}
@@ -367,21 +360,27 @@ export function CalendarPage() {
                     {/* 批次管理：全選當天（三態）；當天沒有可以操作的行程時不顯示 */}
                     {pickable.length > 0 && <TriCheckbox state={dayState(pickable)} label={t('calendar.manage.selectDay', { date: iso })} onChange={(on) => pickDay(pickable, on)} />}
                   </div>
-                  {/* 手機寬度只顯示圓點，桌面顯示行程標籤 */}
-                  <div className="flex flex-wrap gap-0.5 sm:hidden">
-                    {hols.map((h) => (
-                      <span key={h.id} data-holiday-dot={h.id} className="h-1.5 w-3 rounded-full" style={{ background: holidayStyle(h).dot }} />
-                    ))}
-                    {evs.slice(0, 4).map((it) => (
-                      <span
-                        key={it.id}
-                        className="size-1.5 rounded-full"
-                        style={{ background: tc.fg(it.kind === 'shopping' ? SHOP_STYLE.dot : it.event.titleColor || '#527b67') }}
-                      />
-                    ))}
-                    {cellTasks.slice(0, Math.max(0, 4 - evs.length)).map((task) => (
-                      <span key={task.id} data-task-dot className="size-1.5 rounded-full border border-[color:var(--hc-text-8aa096)]" />
-                    ))}
+                  {/* 手機寬度：精簡標籤只顯示標題（不顯示時間），整格點下去開「這一天」面板，標籤本身不攔截點擊 */}
+                  <div data-phone-chips className="pointer-events-none grid gap-px sm:hidden">
+                    {[
+                      ...hols.map((h) => <PhoneHolidayChip key={h.id} holiday={h} />),
+                      ...evs.map((it) =>
+                        it.kind === 'shopping' ? (
+                          <PhoneChip key={it.id} label={shopLabel(it.entry)} bg={SHOP_STYLE.bg} fg={SHOP_STYLE.fg} dashed />
+                        ) : (
+                          <PhoneChip
+                            key={it.id}
+                            label={it.event.title}
+                            bg={it.event.bgColor || '#eaf6ef'}
+                            fg={it.event.titleColor || '#263633'}
+                            picked={managing && picked.has(personalKey(it.event.id))}
+                          />
+                        ),
+                      ),
+                      ...cellTasks.map((task) => <PhoneTaskChip key={task.id} task={task} />),
+                    ].flatMap((chip, n, all) =>
+                      n < maxChips ? [chip] : n === maxChips ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold text-muted">{t('calendar.moreShort', { count: all.length - maxChips })}</span>] : [],
+                    )}
                   </div>
                   <div className="hidden gap-px sm:grid">
                     {hols.map((h) => (
@@ -449,44 +448,50 @@ export function CalendarPage() {
           </div>
       </section>
 
-      {dayOpen && !isPhone && (
-        <Dialog open onOpenChange={(o) => !o && setDayOpen(false)} title={selectedLabel}>
-          {dayContent}
-        </Dialog>
-      )}
-
-      {/* 手機：選中那天的清單直接列在月曆下方，左右滑動或按箭頭切換前後一天 */}
-      {isPhone && (
-        <section
-          data-day-panel
-          aria-label={selectedLabel}
-          className="mt-3 rounded-(--radius-card) bg-paper p-4 shadow-card"
-          onTouchStart={(e) => {
-            const p = e.touches[0]
-            swipeRef.current = p ? { x: p.clientX, y: p.clientY } : null
-          }}
-          onTouchEnd={(e) => {
-            const from = swipeRef.current
-            const p = e.changedTouches[0]
-            swipeRef.current = null
-            if (!from || !p) return
-            const dx = p.clientX - from.x
-            // 水平距離夠長、而且比垂直捲動明顯，才當作左右滑動
-            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(p.clientY - from.y) * 1.5) return
-            shiftDay(dx < 0 ? 1 : -1)
-          }}
+      {dayOpen && (
+        <Dialog
+          open
+          onOpenChange={(o) => !o && setDayOpen(false)}
+          title={selectedLabel}
+          sheet={isPhone}
+          headerAction={
+            isPhone && (
+              <>
+                <button type="button" onClick={() => shiftDay(-1)} aria-label={t('calendar.prevDay')} className="tap-target grid size-8 shrink-0 place-items-center rounded-full border border-line text-sage-dark">
+                  ‹
+                </button>
+                <button type="button" onClick={() => shiftDay(1)} aria-label={t('calendar.nextDay')} className="tap-target grid size-8 shrink-0 place-items-center rounded-full border border-line text-sage-dark">
+                  ›
+                </button>
+              </>
+            )
+          }
         >
-          <div className="mb-3 flex items-center gap-2">
-            <button type="button" onClick={() => shiftDay(-1)} aria-label={t('calendar.prevDay')} className="tap-target grid size-8 place-items-center rounded-full border border-line text-sage-dark">
-              ‹
-            </button>
-            <h2 className="min-w-0 flex-1 text-center text-[length:calc(14px*var(--fs))] font-bold">{selectedLabel}</h2>
-            <button type="button" onClick={() => shiftDay(1)} aria-label={t('calendar.nextDay')} className="tap-target grid size-8 place-items-center rounded-full border border-line text-sage-dark">
-              ›
-            </button>
-          </div>
-          {dayContent}
-        </section>
+          {isPhone ? (
+            // 手機底部面板：左右滑動或按箭頭切換前後一天
+            <div
+              data-day-sheet
+              onTouchStart={(e) => {
+                const p = e.touches[0]
+                swipeRef.current = p ? { x: p.clientX, y: p.clientY } : null
+              }}
+              onTouchEnd={(e) => {
+                const from = swipeRef.current
+                const p = e.changedTouches[0]
+                swipeRef.current = null
+                if (!from || !p) return
+                const dx = p.clientX - from.x
+                // 水平距離夠長、而且比垂直捲動明顯，才當作左右滑動
+                if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(p.clientY - from.y) * 1.5) return
+                shiftDay(dx < 0 ? 1 : -1)
+              }}
+            >
+              {dayContent}
+            </div>
+          ) : (
+            dayContent
+          )}
+        </Dialog>
       )}
 
       {editing && (
@@ -571,6 +576,21 @@ export function CalendarPage() {
         />
       )}
     </div>
+  )
+}
+
+/** 手機月曆格子裡的行程精簡標籤：小色塊只顯示標題，字小一號、不顯示時間；批次管理時已勾選的加外框 */
+function PhoneChip({ label, bg, fg, dashed = false, picked = false }: { label: string; bg: string; fg: string; dashed?: boolean; picked?: boolean }) {
+  const tc = useThemedColors()
+  const c = tc.card(bg, fg)
+  return (
+    <span
+      data-phone-chip
+      className={`block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold ${dashed ? 'border border-dashed' : ''} ${picked ? 'ring-1 ring-sage' : ''}`}
+      style={{ background: c.bg, color: c.text, borderColor: dashed ? tc.bg(SHOP_STYLE.border) : undefined }}
+    >
+      {label}
+    </span>
   )
 }
 
