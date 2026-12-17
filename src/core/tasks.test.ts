@@ -112,7 +112,7 @@ describe('重複週期', () => {
       date: '2026-11-28',
       time: '08:00',
       durationMinutes: 15,
-      titleColor: '#2d6a4f',
+      titleColor: '#285c48',
       bgColor: '#e6efe9',
       recurrence: 'weekly',
       subtasks: [
@@ -123,7 +123,7 @@ describe('重複週期', () => {
     const r = toggleTaskDone([src], 'water', TODAY, makeId)
     expect(r.created).toBeDefined()
     const next = r.created!
-    expect(next).toMatchObject({ title: '澆花', loc: '陽台', date: '2026-12-05', time: '08:00', durationMinutes: 15, titleColor: '#2d6a4f', bgColor: '#e6efe9', recurrence: 'weekly', done: false })
+    expect(next).toMatchObject({ title: '澆花', loc: '陽台', date: '2026-12-05', time: '08:00', durationMinutes: 15, titleColor: '#285c48', bgColor: '#e6efe9', recurrence: 'weekly', done: false })
     expect(next.id).not.toBe('water')
     expect(next.subtasks!.map((s) => [s.title, s.done])).toEqual([
       ['前陽台', false],

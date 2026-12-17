@@ -87,14 +87,14 @@ describe('防遺漏提醒頁', () => {
     fireEvent.change(within(dialog).getByLabelText('隨身物品'), { target: { value: '毛巾' } })
     fireEvent.click(within(dialog).getByText('新增'))
     // 只選背景色時，文字自動用同色系的淺色版
-    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林綠' }))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林晨光' }))
     expect(within(dialog).getByTestId('card-color-preview')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByText('儲存'))
     const [saved] = useAppStore.getState().reminders
     const li = screen.getByRole('heading', { name: /健身房/ }).closest('li')!
-    expect(saved).toMatchObject({ bgColor: '#2d6a4f', titleColor: '#e6f4ea' })
-    expect(li).toHaveStyle({ color: 'rgb(31, 61, 46)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(230, 244, 234\)/)
+    expect(saved).toMatchObject({ bgColor: '#285c48', titleColor: '#f0f6ef' })
+    expect(li).toHaveStyle({ color: 'rgb(37, 69, 54)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(231, 241, 232\)/)
   })
 
   it('自訂星期、預設通知範圍 300m，驗證必填欄位', () => {

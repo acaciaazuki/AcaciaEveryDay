@@ -44,21 +44,25 @@ describe('卡片 10 色（深色模式、淺色模式各一套）', () => {
     }
   })
 
-  it('照設計稿的色碼（只有三個深色底調深到對比達標）', () => {
-    const forest = CARD_PALETTE.find((e) => e.key === 'forest')!
-    expect(forest).toEqual({ key: 'forest', darkBg: '#2d6a4f', darkText: '#e6f4ea', lightBg: '#e6f4ea', lightText: '#1f3d2e' })
-    expect(CARD_PALETTE.map((e) => e.lightBg)).toEqual(['#e6f4ea', '#f0f7ea', '#e8f0fb', '#f6eef9', '#fff7e6', '#e8f1f6', '#e7f6f2', '#f3e8ff', '#fff9e6', '#e8f5f1'])
-    expect(CARD_PALETTE.map((e) => e.darkBg)).toEqual(['#2d6a4f', '#506a43', '#2e5b8f', '#6b5ca7', '#8a5e3b', '#3f5d6b', '#416a64', '#5b3b6e', '#785f31', '#2a4d49'])
+  it('完全照指定的色碼，深色與淺色兩套依相同順序對應', () => {
+    expect(CARD_PALETTE.map((e) => [e.darkBg, e.darkText])).toEqual([
+      ['#285c48', '#f0f6ef'], ['#526b4a', '#f3f6e9'], ['#244e70', '#edf4fa'], ['#625477', '#f4eff8'], ['#76513b', '#fff4e8'],
+      ['#3e5963', '#edf4f5'], ['#3f7067', '#eaf5f1'], ['#67465f', '#f7eef5'], ['#806638', '#fff6e4'], ['#294d49', '#eaf4f0'],
+    ])
+    expect(CARD_PALETTE.map((e) => [e.lightBg, e.lightText])).toEqual([
+      ['#e7f1e8', '#254536'], ['#eaf0e1', '#3c5135'], ['#e6eff7', '#294b68'], ['#eee9f3', '#514263'], ['#f4eae1', '#684832'],
+      ['#e7eff0', '#36525b'], ['#e3f0ec', '#315b51'], ['#f1e8ef', '#5a3d53'], ['#f4eedc', '#66532f'], ['#e4efeb', '#294d47'],
+    ])
   })
 
   it('深色模式是深底淺字，淺色模式是淺底深字；存的值不管哪個模式都一樣', () => {
-    expect(resolvePickedColors('#2e5b8f', '#fff6eb', true)).toEqual({ bg: '#2e5b8f', text: '#fff6eb' })
-    expect(resolvePickedColors('#2e5b8f', '#fff6eb', false)).toEqual({ bg: '#e8f0fb', text: '#8a5e3b' })
+    expect(resolvePickedColors('#244e70', '#fff4e8', true)).toEqual({ bg: '#244e70', text: '#fff4e8' })
+    expect(resolvePickedColors('#244e70', '#fff4e8', false)).toEqual({ bg: '#e6eff7', text: '#684832' })
   })
 
   it('沒選文字色時用跟背景同色系的文字', () => {
-    expect(resolvePickedColors('#2d6a4f', undefined, true)).toEqual({ bg: '#2d6a4f', text: '#e6f4ea' })
-    expect(resolvePickedColors('#2d6a4f', undefined, false)).toEqual({ bg: '#e6f4ea', text: '#1f3d2e' })
+    expect(resolvePickedColors('#285c48', undefined, true)).toEqual({ bg: '#285c48', text: '#f0f6ef' })
+    expect(resolvePickedColors('#285c48', undefined, false)).toEqual({ bg: '#e7f1e8', text: '#254536' })
   })
 
   it('沒選背景色（沒有值、白色、舊版預設薄荷底）時回傳 null，維持各頁預設樣式，文字色也不套用', () => {
@@ -67,24 +71,29 @@ describe('卡片 10 色（深色模式、淺色模式各一套）', () => {
       expect(resolvePickedColors(v, '#8f3f3a', false)).toBeNull()
       expect(resolvePickedColors(v, '#8f3f3a', true)).toBeNull()
     }
-    expect(isUnsetBg('#2d6a4f')).toBe(false)
+    expect(isUnsetBg('#285c48')).toBe(false)
   })
 
-  it('每一色的四個色碼與存檔值都對應回自己；同一色碼出現在兩組時以存檔值為準', () => {
+  it('每一色的四個色碼與存檔值都對應回自己', () => {
     for (const e of CARD_PALETTE) {
-      for (const v of [e.darkBg, e.darkText, e.lightBg, e.lightText.toUpperCase()]) {
-        // 紫羅蘭的淺色模式文字色 #5b3b6e 剛好是梅紫的存檔底色，以存檔值為準（見下一行）
-        if (e.key === 'violet' && v === e.lightText.toUpperCase()) continue
-        expect(nearestPaletteEntry(v)).toBe(e)
-      }
+      for (const v of [e.darkBg, e.darkText, e.lightBg, e.lightText.toUpperCase()]) expect(nearestPaletteEntry(v), v).toBe(e)
       expect(nearestPaletteEntry(storedBg(e))).toBe(e)
       expect(nearestPaletteEntry(storedText(e))).toBe(e)
     }
-    // #5b3b6e 是梅紫的深色底，也是紫羅蘭的淺色模式文字色
-    expect(nearestPaletteEntry('#5b3b6e')?.key).toBe('plum')
   })
 
-  it('上一版 10 色存過的顏色對應到同名的新色，切換配色不會讓使用者的選擇跑掉', () => {
+  it('上一版（森林系第一版）存過的顏色對應到同一組，既有行程的顏色不會跑掉', () => {
+    const prev: [string, string][] = [
+      ['#2d6a4f', 'forest'], ['#e6f4ea', 'forest'], ['#506a43', 'olive'], ['#f0f7ed', 'olive'],
+      ['#2e5b8f', 'ocean'], ['#eaf2ff', 'ocean'], ['#6b5ca7', 'violet'], ['#f3efff', 'violet'],
+      ['#8a5e3b', 'amber'], ['#fff6eb', 'amber'], ['#3f5d6b', 'slate'], ['#e8f1f4', 'slate'],
+      ['#416a64', 'teal'], ['#e7f6f2', 'teal'], ['#5b3b6e', 'plum'], ['#f6e8ff', 'plum'],
+      ['#785f31', 'gold'], ['#fff9e6', 'gold'], ['#2a4d49', 'pine'], ['#e8f5f1', 'pine'],
+    ]
+    for (const [v, key] of prev) expect(nearestPaletteEntry(v)?.key, v).toBe(key)
+  })
+
+  it('更早一版（深淺兩版）存過的顏色也對應到同名的色系', () => {
     const legacy: [string, string][] = [
       ['#2f5d4a', 'forest'], ['#d5efe1', 'forest'],
       ['#285a62', 'teal'], ['#2d5480', 'ocean'],
@@ -97,7 +106,7 @@ describe('卡片 10 色（深色模式、淺色模式各一套）', () => {
     for (const [v, key] of legacy) expect(nearestPaletteEntry(v)?.key, v).toBe(key)
   })
 
-  it('更早的舊版色票與自訂顏色依色相找最接近的色系，灰色系歸到石板藍', () => {
+  it('更早的舊版色票與自訂顏色依色相找最接近的色系，灰色系歸到岩石藍灰', () => {
     expect(nearestPaletteEntry('#ebe6f6')?.key).toBe('violet') // 舊版薰衣草
     expect(nearestPaletteEntry('#2c5e66')?.key).toBe('teal') // 舊版青碧
     expect(nearestPaletteEntry('#555555')?.key).toBe('slate')

@@ -40,21 +40,21 @@ describe('TasksPage', () => {
     fireEvent.click(screen.getByText('＋ 新增緩緩'))
     fireEvent.change(screen.getByLabelText('待辦事項'), { target: { value: '寄信' } })
     const dialog = screen.getByRole('dialog')
-    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '海洋藍' }))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '海岸晨曦' }))
     const text = within(dialog).getByRole('radiogroup', { name: '文字顏色' })
     // 選背景色時文字先帶同色系，再另外改成梅紫
-    expect(within(text).getByRole('radio', { name: '海洋藍' })).toHaveAttribute('aria-checked', 'true')
-    fireEvent.click(within(text).getByRole('radio', { name: '梅紫' }))
+    expect(within(text).getByRole('radio', { name: '海岸晨曦' })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(text).getByRole('radio', { name: '梅子奶霜' }))
     fireEvent.click(screen.getByText('儲存'))
-    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#2e5b8f', titleColor: '#f6e8ff' })
-    expect(screen.getByText('寄信')).toHaveStyle({ color: '#4b2d6b' })
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#244e70', titleColor: '#f7eef5' })
+    expect(screen.getByText('寄信')).toHaveStyle({ color: '#5a3d53' })
   })
 
   it('舊資料沒有文字色時沿用預設；今天頁不套用卡片顏色', () => {
     useAppStore.setState({
       tasks: [
         { id: 'old', title: '舊待辦', loc: '', date: '', time: '', done: false },
-        { id: 'new', title: '新待辦', loc: '', date: '', time: '', done: false, bgColor: '#6b5ca7', titleColor: '#eaf2ff' },
+        { id: 'new', title: '新待辦', loc: '', date: '', time: '', done: false, bgColor: '#625477', titleColor: '#edf4fa' },
       ],
     })
     const { unmount } = render(<MemoryRouter><TasksPage /></MemoryRouter>)

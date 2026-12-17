@@ -7,19 +7,19 @@ import { parseHex, rgbToHsl, toHex } from './contrast'
  * - 淺色模式：清爽柔和的淺色底（lightBg）配深色字（lightText）
  * 存檔一律存背景 darkBg、文字 darkText；換模式時自動換成同色系的另一套，不用重選。
  * 兩種模式任何底色配任何文字色，對比都 ≥ 4.5（WCAG AA，測試會檢查）。
- * 色碼照設計稿；只有深色模式的橄欖、青碧、金黃三個底色調深到對比達標（設計稿 #6b8e5a、#4e7f77、#9a7a3f）。
+ * 色碼完全照指定的設計（不自行調整）；同一列的深色與淺色配色是同一個顏色，切換外觀時互相對應。
  */
 export const CARD_PALETTE = [
-  { key: 'forest', darkBg: '#2d6a4f', darkText: '#e6f4ea', lightBg: '#e6f4ea', lightText: '#1f3d2e' }, // 森林綠
-  { key: 'olive', darkBg: '#506a43', darkText: '#f0f7ed', lightBg: '#f0f7ea', lightText: '#2e4a3b' }, // 橄欖
-  { key: 'ocean', darkBg: '#2e5b8f', darkText: '#eaf2ff', lightBg: '#e8f0fb', lightText: '#2a4b7c' }, // 海洋藍
-  { key: 'violet', darkBg: '#6b5ca7', darkText: '#f3efff', lightBg: '#f6eef9', lightText: '#5b3b6e' }, // 紫羅蘭
-  { key: 'amber', darkBg: '#8a5e3b', darkText: '#fff6eb', lightBg: '#fff7e6', lightText: '#8a5e3b' }, // 焦糖
-  { key: 'slate', darkBg: '#3f5d6b', darkText: '#e8f1f4', lightBg: '#e8f1f6', lightText: '#2f5063' }, // 石板藍
-  { key: 'teal', darkBg: '#416a64', darkText: '#e7f6f2', lightBg: '#e7f6f2', lightText: '#2d5f52' }, // 青碧
-  { key: 'plum', darkBg: '#5b3b6e', darkText: '#f6e8ff', lightBg: '#f3e8ff', lightText: '#4b2d6b' }, // 梅紫
-  { key: 'gold', darkBg: '#785f31', darkText: '#fff9e6', lightBg: '#fff9e6', lightText: '#7a5a2e' }, // 金黃
-  { key: 'pine', darkBg: '#2a4d49', darkText: '#e8f5f1', lightBg: '#e8f5f1', lightText: '#2f5b52' }, // 松針綠
+  { key: 'forest', darkBg: '#285c48', darkText: '#f0f6ef', lightBg: '#e7f1e8', lightText: '#254536' }, // 森林綠／森林晨光
+  { key: 'olive', darkBg: '#526b4a', darkText: '#f3f6e9', lightBg: '#eaf0e1', lightText: '#3c5135' }, // 苔蘚綠／苔蘚晨霧
+  { key: 'ocean', darkBg: '#244e70', darkText: '#edf4fa', lightBg: '#e6eff7', lightText: '#294b68' }, // 海岸藍／海岸晨曦
+  { key: 'violet', darkBg: '#625477', darkText: '#f4eff8', lightBg: '#eee9f3', lightText: '#514263' }, // 霧灰紫／薰衣草霧
+  { key: 'amber', darkBg: '#76513b', darkText: '#fff4e8', lightBg: '#f4eae1', lightText: '#684832' }, // 可可棕／奶油可可
+  { key: 'slate', darkBg: '#3e5963', darkText: '#edf4f5', lightBg: '#e7eff0', lightText: '#36525b' }, // 岩石藍灰／岩石薄霧
+  { key: 'teal', darkBg: '#3f7067', darkText: '#eaf5f1', lightBg: '#e3f0ec', lightText: '#315b51' }, // 尤加利綠／尤加利葉
+  { key: 'plum', darkBg: '#67465f', darkText: '#f7eef5', lightBg: '#f1e8ef', lightText: '#5a3d53' }, // 梅子紫／梅子奶霜
+  { key: 'gold', darkBg: '#806638', darkText: '#fff6e4', lightBg: '#f4eedc', lightText: '#66532f' }, // 古金棕／香草金棕
+  { key: 'pine', darkBg: '#294d49', darkText: '#eaf4f0', lightBg: '#e4efeb', lightText: '#294d47' }, // 深翡翠／翡翠晨露
 ] as const
 export type CardPaletteEntry = (typeof CARD_PALETTE)[number]
 
@@ -42,14 +42,26 @@ export const isUnsetBg = (bgColor: string | undefined) => {
 
 const SLATE = CARD_PALETTE.find((e) => e.key === 'slate')!
 const HUED = CARD_PALETTE.filter((e) => e !== SLATE).map((e) => ({ e, h: rgbToHsl(parseHex(e.darkBg)!)[0] }))
-/** 完全相同色碼的比對順序：先比存檔用的值，同一個色碼出現在兩組時（例如 #5b3b6e）以存檔值為準 */
+/** 完全相同色碼的比對順序：先比存檔用的值，同一個色碼出現在兩組時以存檔值為準 */
 const FIELDS = ['darkBg', 'darkText', 'lightBg', 'lightText'] as const
 
 /**
- * 上一版 10 色（深淺兩版）存過的色碼，直接對應到同名（或最接近）的新色，
- * 不靠色相猜（舊橄欖的色相比較接近新的金黃），使用者原本選的顏色不會跑掉。
+ * 之前幾版存過的色碼，直接對應到同一組（同一個 key）的新色，
+ * 不靠色相猜（例如舊橄欖的色相比較接近金黃），使用者原本選的顏色不會跑掉。
  */
 const LEGACY: Readonly<Record<string, CardPaletteEntry['key']>> = {
+  // 上一版（森林系第一版）存的深色模式底色與文字色
+  '#2d6a4f': 'forest', '#e6f4ea': 'forest',
+  '#506a43': 'olive', '#6b8e5a': 'olive', '#f0f7ed': 'olive',
+  '#2e5b8f': 'ocean', '#eaf2ff': 'ocean',
+  '#6b5ca7': 'violet', '#f3efff': 'violet',
+  '#8a5e3b': 'amber', '#fff6eb': 'amber',
+  '#3f5d6b': 'slate', '#e8f1f4': 'slate',
+  '#416a64': 'teal', '#4e7f77': 'teal', '#e7f6f2': 'teal',
+  '#5b3b6e': 'plum', '#f6e8ff': 'plum',
+  '#785f31': 'gold', '#9a7a3f': 'gold', '#fff9e6': 'gold',
+  '#2a4d49': 'pine', '#e8f5f1': 'pine',
+  // 更早一版（深淺兩版）存的色碼
   '#2f5d4a': 'forest', '#d5efe1': 'forest',
   '#285a62': 'teal', '#d0edf0': 'teal',
   '#2d5480': 'ocean', '#d9e8fa': 'ocean',
@@ -65,7 +77,7 @@ const LEGACY: Readonly<Record<string, CardPaletteEntry['key']>> = {
 
 /**
  * 任意顏色對應到 10 色裡最接近的一色：先找完全相同的色碼，
- * 其他（舊版色票、自訂顏色）依色相找最接近的；幾乎沒有顏色的灰色系歸到石板灰。
+ * 其他（舊版色票、自訂顏色）依色相找最接近的；幾乎沒有顏色的灰色系歸到岩石藍灰（slate）。
  */
 export function nearestPaletteEntry(color: string | undefined): CardPaletteEntry | undefined {
   const h = norm(color)

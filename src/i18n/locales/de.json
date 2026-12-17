@@ -748,15 +748,27 @@
     },
     "palette": {
       "forest": "Waldgrün",
-      "olive": "Oliv",
-      "ocean": "Ozeanblau",
-      "violet": "Violett",
-      "amber": "Karamell",
-      "slate": "Schieferblau",
-      "teal": "Petrol",
-      "plum": "Pflaume",
-      "gold": "Gold",
-      "pine": "Kieferngrün"
+      "olive": "Moosgrün",
+      "ocean": "Küstenblau",
+      "violet": "Nebelviolett",
+      "amber": "Kakaobraun",
+      "slate": "Felsblaugrau",
+      "teal": "Eukalyptusgrün",
+      "plum": "Pflaumenviolett",
+      "gold": "Antikgold",
+      "pine": "Tiefjade"
+    },
+    "paletteLight": {
+      "forest": "Waldmorgen",
+      "olive": "Moosnebel",
+      "ocean": "Küstendämmerung",
+      "violet": "Lavendelhauch",
+      "amber": "Cremekakao",
+      "slate": "Felsnebel",
+      "teal": "Eukalyptusblatt",
+      "plum": "Pflaumencreme",
+      "gold": "Vanillegold",
+      "pine": "Jadetau"
     }
   },
   "reminders": {
