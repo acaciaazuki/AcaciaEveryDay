@@ -46,7 +46,7 @@ export function PhoneHolidayChip({ holiday }: { holiday: HolidayEntry }) {
   const s = holidayStyle(holiday)
   const tag = useThemedColors().card(s.tagBg, s.fg)
   return (
-    <span data-phone-holiday={holiday.id} className="block truncate rounded-sm px-0.5 text-[length:calc(9px*var(--fs))] leading-3 font-bold" style={{ background: tag.bg, color: tag.text }}>
+    <span data-phone-holiday={holiday.id} className="block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-bold" style={{ background: tag.bg, color: tag.text }}>
       {label(holiday)}
     </span>
   )

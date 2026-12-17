@@ -379,7 +379,7 @@ export function CalendarPage() {
                       ),
                       ...cellTasks.map((task) => <PhoneTaskChip key={task.id} task={task} />),
                     ].flatMap((chip, n, all) =>
-                      n < maxChips ? [chip] : n === maxChips ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(9px*var(--fs))] leading-3 font-semibold text-muted">{t('calendar.moreShort', { count: all.length - maxChips })}</span>] : [],
+                      n < maxChips ? [chip] : n === maxChips ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold text-muted">{t('calendar.moreShort', { count: all.length - maxChips })}</span>] : [],
                     )}
                   </div>
                   <div className="hidden gap-px sm:grid">
@@ -586,7 +586,7 @@ function PhoneChip({ label, bg, fg, dashed = false, picked = false }: { label: s
   return (
     <span
       data-phone-chip
-      className={`block truncate rounded-sm px-0.5 text-[length:calc(9px*var(--fs))] leading-3 font-semibold ${dashed ? 'border border-dashed' : ''} ${picked ? 'ring-1 ring-sage' : ''}`}
+      className={`block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold ${dashed ? 'border border-dashed' : ''} ${picked ? 'ring-1 ring-sage' : ''}`}
       style={{ background: c.bg, color: c.text, borderColor: dashed ? tc.bg(SHOP_STYLE.border) : undefined }}
     >
       {label}

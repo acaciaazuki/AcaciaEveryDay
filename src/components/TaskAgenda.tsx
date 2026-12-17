@@ -49,7 +49,7 @@ export function PhoneTaskChip({ task }: { task: Task }) {
   return (
     <span
       data-phone-task={task.id}
-      className="block truncate rounded-sm border border-dashed border-[color:var(--hc-line-cfdcd4)] px-0.5 text-[length:calc(9px*var(--fs))] leading-3 font-semibold"
+      className="block truncate rounded-sm border border-dashed border-[color:var(--hc-line-cfdcd4)] px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold"
       style={{ background: c.bg, color: c.text }}
     >
       {task.title}
