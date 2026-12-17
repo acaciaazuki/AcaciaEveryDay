@@ -9,6 +9,8 @@ import { TimeField } from '../components/TimeField'
 import { CurrencyPicker } from '../components/CurrencyPicker'
 import { IconSelect } from '../components/IconSelect'
 import { LedgerBook } from '../components/LedgerBook'
+import { AddModeTabs, MultiDayExpenseDialog, PaymentField, type AddExpenseCarry, type AddExpenseMode } from '../components/MultiDayExpenseDialog'
+import { lastExpenseInput } from '../core/multiDayExpenses'
 import { PageHead } from '../components/PageHead'
 import { RecurringFormDialog, RecurringImportDialog, RecurringListDialog, RecurringManageDialog } from '../components/RecurringDialogs'
 import { Toast } from '../components/Toast'
@@ -46,6 +48,7 @@ export function ShoppingPage() {
   const toggleExpense = useAppStore((s) => s.toggleExpense)
   const archives = useAppStore((s) => s.archives)
   const archiveShopping = useAppStore((s) => s.archiveShopping)
+  const removeExpenses = useAppStore((s) => s.removeExpenses)
   const restoreArchive = useAppStore((s) => s.restoreArchive)
   const [editing, setEditing] = useState<EditingTarget | null>(null)
   const [confirmArchive, setConfirmArchive] = useState(false)
@@ -54,6 +57,24 @@ export function ShoppingPage() {
   const [toast, setToast] = useState<{ message: string; action?: { label: string; onClick: () => void } } | null>(null)
   const showMsg = useCallback((message: string, action?: { label: string; onClick: () => void }) => setToast({ message, ...(action && { action }) }), [])
   const clearToast = useCallback(() => setToast(null), [])
+  // 新增記帳的方式：單筆或多日（固定週期另外開固定支出的範本表單）；切換時帶著已填的名稱與分類
+  const [addMode, setAddMode] = useState<'single' | 'multi'>('single')
+  const [carry, setCarry] = useState<AddExpenseCarry | undefined>(undefined)
+  const openNew = () => {
+    setAddMode('single')
+    setCarry(undefined)
+    setEditing('new')
+  }
+  const switchAddMode = (mode: AddExpenseMode, next: AddExpenseCarry) => {
+    if (mode === 'recurring') {
+      // 固定週期是另一個功能：長期、有規律的款項建立範本，之後每期帶入；不會跟多日新增混在一起
+      setEditing(null)
+      setRecView({ edit: null, back: 'import' })
+      return
+    }
+    setCarry(next)
+    setAddMode(mode)
+  }
   const openLive = useCallback((expense: Expense) => setEditing({ kind: 'live', expense }), [])
   useOpenFromUrl(shopping, openLive)
   // 搜尋結果是固定支出範本時，直接打開那個範本的編輯框
@@ -202,7 +223,7 @@ export function ShoppingPage() {
               <Icon name="recurring" className="-my-1 size-[1.5em]" />
               {t('recurring.button')}
             </Button>
-            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('shopping.add')}</Button>
+            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={openNew}>{t('shopping.add')}</Button>
           </>
         }
       />
@@ -318,6 +339,7 @@ export function ShoppingPage() {
                             <Icon name="recurring" className="size-[1.5em]" title={t('search.badge.recurring')} />
                           </>
                         )}
+                        {s.payment && ` · ${s.payment}`}
                         {s.note && ` · ${s.note}`}
                       </small>
                     </button>
@@ -432,9 +454,27 @@ export function ShoppingPage() {
       {recView && typeof recView === 'object' && <RecurringFormDialog key={recView.edit?.id ?? 'new'} item={recView.edit} onDone={() => setRecView(recView.back)} />}
       {toast && <Toast message={toast.message} action={toast.action} duration={toast.action ? 8000 : 2600} onDone={clearToast} />}
 
-      {editing && (
+      {editing === 'new' && addMode === 'multi' && (
+        <MultiDayExpenseDialog
+          carry={carry}
+          onSwitchMode={switchAddMode}
+          onCreated={({ ids, title, count }) =>
+            showMsg(t('shopping.multi.created', { count, title }), {
+              label: t('shopping.multi.undo'),
+              onClick: () => {
+                removeExpenses(ids)
+                showMsg(t('shopping.multi.undone', { count }))
+              },
+            })
+          }
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {editing && !(editing === 'new' && addMode === 'multi') && (
         <ExpenseDialog
           key={editing === 'new' ? 'new' : `${editing.kind}:${editing.expense.id}:${editing.kind === 'live' && editing.focusAmount ? 'amt' : 'std'}`}
+          carry={editing === 'new' ? carry : undefined}
+          onSwitchMode={editing === 'new' ? switchAddMode : undefined}
           expense={editing === 'new' ? null : editing.expense}
           archivedPeriodStart={editing !== 'new' && editing.kind === 'archived' ? editing.periodStart : undefined}
           focusAmount={editing !== 'new' && editing.kind === 'live' ? editing.focusAmount : undefined}
@@ -462,6 +502,8 @@ export function ShoppingPage() {
 
 function ExpenseDialog({
   expense,
+  carry,
+  onSwitchMode,
   archivedPeriodStart,
   focusAmount = false,
   currentPeriod,
@@ -471,6 +513,10 @@ function ExpenseDialog({
   onClose,
 }: {
   expense: Expense | null
+  /** 從多日新增切回來時帶過來的名稱、分類等 */
+  carry?: AddExpenseCarry
+  /** 新增時才有：切換單筆／多日／固定週期 */
+  onSwitchMode?: (mode: AddExpenseMode, carry: AddExpenseCarry) => void
   archivedPeriodStart?: string
   focusAmount?: boolean
   currentPeriod: BillingPeriod
@@ -503,7 +549,19 @@ function ExpenseDialog({
   const toggleExpense = useAppStore((s) => s.toggleExpense)
   const [draft, setDraft] = useState<Draft>(() => {
     // 新增記帳預設記在「現在」，晚上記的晚餐不會跑到中午
-    if (!expense) return { title: '', amt: 0, store: '', cat: 'food', customCat: '', date: toLocalISO(), time: nowHHMM(), bgColor: '#ffffff' }
+    if (!expense)
+      return {
+        title: carry?.title ?? '',
+        amt: 0,
+        store: '',
+        cat: carry?.cat ?? 'food',
+        customCat: carry?.customCat ?? '',
+        date: toLocalISO(),
+        time: nowHHMM(),
+        bgColor: '#ffffff',
+        ...(carry?.payment && { payment: carry.payment }),
+        ...(carry?.note && { note: carry.note }),
+      }
     const { id: _id, done: _done, ...rest } = expense
     void _id
     void _done
@@ -526,11 +584,28 @@ function ExpenseDialog({
   const [error, setError] = useState('')
   // 「更多選項」：編輯時填過數量單價、商店、備註或改過顏色就預設展開，新增時收起來
   const [moreOpen, setMoreOpen] = useState(
-    () => !!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor),
+    () =>
+      (!!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || !!expense.payment || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor)) ||
+      (!expense && !!(carry?.payment || carry?.note)),
   )
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   // 收起時在標題旁簡短列出已填的內容，不用展開也知道有填
-  const moreSummary = [draft.store.trim(), draft.note?.trim()].filter(Boolean).join(' · ')
+  const moreSummary = [draft.store.trim(), draft.payment?.trim(), draft.note?.trim()].filter(Boolean).join(' · ')
+  // 沿用上次（只有新增時）：帶入名稱、分類、付款方式與金額；日期維持今天，由使用者確認，不沿用舊日期
+  const last = useMemo(() => (expense ? null : lastExpenseInput(shopping, archives)), [expense, shopping, archives])
+  const [reused, setReused] = useState(false)
+  const reuseLast = () => {
+    if (!last) return
+    set({ title: last.title, cat: last.cat, customCat: last.customCat ?? '', payment: last.payment })
+    if (last.amt > 0) {
+      setAmt(String(last.amt))
+      setUnit('')
+    }
+    if (last.currency) setCurChoice(last.currency)
+    if (last.payment) setMoreOpen(true)
+    setReused(true)
+    setError('')
+  }
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
   const submit = (e: FormEvent) => {
@@ -546,6 +621,7 @@ function ExpenseDialog({
       title,
       store: draft.store.trim(),
       note: draft.note?.trim() || undefined,
+      payment: draft.payment?.trim() || undefined,
       amt: Number(amt) || 0,
       customCat,
       currency: cur,
@@ -576,6 +652,25 @@ function ExpenseDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={expense ? t('shopping.form.editTitle') : t('shopping.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
+        {onSwitchMode && (
+          <AddModeTabs
+            value="single"
+            onChange={(m) => onSwitchMode(m, { title: draft.title, cat: draft.cat, customCat: draft.customCat, payment: draft.payment, note: draft.note })}
+          />
+        )}
+        {last && (
+          <div className="-mb-1 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-reuse-last
+              onClick={reuseLast}
+              className="inline-flex min-h-8 max-w-full items-center gap-1 truncate rounded-full border border-line bg-oat px-3 text-xs font-bold text-sage-dark hover:border-sage"
+            >
+              {t('shopping.reuse.button', { title: last.title })}
+            </button>
+            {reused && <p role="status" className="text-[length:calc(11px*var(--fs))] text-muted">{t('shopping.reuse.applied')}</p>}
+          </div>
+        )}
         <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount} />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
@@ -652,6 +747,7 @@ function ExpenseDialog({
             <Field label={t('common.withCurrency', { label: t('shopping.form.unit'), sym })} type="number" inputMode="decimal" min={0} step="any" placeholder="0" value={unit} onChange={(e) => onQtyUnit(qty, e.target.value)} />
           </div>
           <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} value={draft.store} onChange={(e) => set({ store: e.target.value })} />
+          <PaymentField value={draft.payment ?? ''} onChange={(payment) => set({ payment })} />
           <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
           <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} actual={expenseCardColors(draft)} onChange={set} />
           </div>

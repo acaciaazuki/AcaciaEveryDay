@@ -417,7 +417,9 @@
       "notePlaceholder": "Optional",
       "pastPeriodHint": "This date is earlier than the current period — saving will automatically file it into “{{start}} – {{end}}” in the Yearly Ledger below, where you can tap it anytime to edit.",
       "archivedToPastToast": "Filed into past ledger ({{start}} – {{end}}) and expanded below",
-      "more": "More options (quantity, store, note, colors)"
+      "more": "More options (quantity & unit price, store, payment, note, color)",
+      "payment": "Payment method",
+      "paymentPlaceholder": "e.g. credit card, cash, Apple Pay"
     },
     "promptAmountToast": "Marked “{{title}}” bought — want to enter the amount spent?",
     "promptAmountAction": "Enter amount",
@@ -481,6 +483,64 @@
       "done": "Purchased",
       "clearCategory": "Clear category filter",
       "emptyFiltered": "No items match the current filter"
+    },
+    "addMode": {
+      "label": "How to add",
+      "single": "Single",
+      "multi": "Multiple days",
+      "recurring": "Recurring",
+      "singleHint": "Record one expense on one day.",
+      "multiHint": "Pick several dates and create a separate expense for each day. You can edit each one on its own later.",
+      "recurringHint": "Long-term, regular payments (subscriptions, rent, installments) become a template you add each period."
+    },
+    "reuse": {
+      "button": "Use last “{{title}}”",
+      "applied": "Filled in the last name, category, payment method and amount. The date stays today, please check it.",
+      "appliedMulti": "Filled in the last name, category, payment method and amount. Please pick the dates again."
+    },
+    "multi": {
+      "name": "Expense name",
+      "namePlaceholder": "e.g. Lunch, Parking",
+      "dates": "Dates",
+      "datesPick": "Pick dates",
+      "datesRange": "Date range",
+      "rangeStart": "Start date",
+      "rangeEnd": "End date",
+      "rangeDays": "Only on these days",
+      "selected": "{{count}} days selected",
+      "selectedList": "Selected dates",
+      "removeDate": "Remove {{date}}",
+      "amountMode": "Amount",
+      "amountSame": "Same for each",
+      "amountDiff": "Different per day",
+      "amountEach": "Amount each",
+      "amountFor": "Amount on {{date}}",
+      "copyPrev": "Same",
+      "copyPrevLabel": "Copy previous amount to {{date}}",
+      "pickDatesFirst": "Pick dates first, then each day’s amount appears here.",
+      "extra": "Payment method and note",
+      "summary": "Creates {{count}} · Total {{total}}",
+      "summaryEmpty": "No dates selected yet",
+      "preview": "Preview {{count}}",
+      "previewTitle": "Add {{count}} expenses",
+      "previewList": "Expenses to create",
+      "previewHint": "Each day gets its own entry. Nothing is set to recur, and editing one entry won’t change the other days.",
+      "totalCount": "{{count}} in total",
+      "sameTitleWarn": "{{dates}} already have an entry with the same name. Make sure this isn’t a duplicate.",
+      "back": "Back to edit",
+      "confirm": "Add {{count}}",
+      "created": "Added {{count}} × “{{title}}”",
+      "undo": "Undo",
+      "undone": "Undone: the {{count}} new entries were deleted",
+      "err": {
+        "titleRequired": "Enter an expense name",
+        "datesRequired": "Pick at least one date",
+        "tooMany": "You can add up to {{max}} at a time. Please shorten the date range",
+        "amountRequired": "Enter each amount (greater than 0)",
+        "amountMissing": "Some days have no valid amount (greater than 0): {{dates}}",
+        "rangeInvalid": "The end date can’t be before the start date",
+        "invalid": "Something was wrong with the data, so nothing was added. Please check and try again."
+      }
     }
   },
   "settings": {

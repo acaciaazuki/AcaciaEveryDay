@@ -417,7 +417,9 @@
       "notePlaceholder": "選填",
       "pastPeriodHint": "此日期早於本期，儲存後會自動歸入下方年度記帳本的「{{start}} – {{end}}」週期，可直接點擊修改。",
       "archivedToPastToast": "已歸入歷史帳本（{{start}} – {{end}}），已在下方為你展開",
-      "more": "更多選項（數量單價、商店、備註、顏色）"
+      "more": "更多選項（數量單價、商店、付款方式、備註、顏色）",
+      "payment": "付款方式",
+      "paymentPlaceholder": "例如：信用卡、現金、LINE Pay"
     },
     "promptAmountToast": "已買完「{{title}}」— 要順手記下實際花費金額嗎？",
     "promptAmountAction": "填寫金額",
@@ -481,6 +483,64 @@
       "done": "已購",
       "clearCategory": "清除分類篩選",
       "emptyFiltered": "沒有符合目前篩選條件的項目"
+    },
+    "addMode": {
+      "label": "新增方式",
+      "single": "單筆",
+      "multi": "多日",
+      "recurring": "固定週期",
+      "singleHint": "記錄某一天的一筆支出。",
+      "multiHint": "選好幾個日期，每一天各建立一筆獨立的支出，之後可以單獨修改。",
+      "recurringHint": "長期、有規律的款項（月費、房租、分期）建立成範本，每期再帶入。"
+    },
+    "reuse": {
+      "button": "沿用上次「{{title}}」",
+      "applied": "已帶入上次的名稱、分類、付款方式與金額，日期維持今天，請確認。",
+      "appliedMulti": "已帶入上次的名稱、分類、付款方式與金額，請重新選擇日期。"
+    },
+    "multi": {
+      "name": "支出名稱",
+      "namePlaceholder": "例如：午餐、停車費",
+      "dates": "日期",
+      "datesPick": "點選日期",
+      "datesRange": "日期區間",
+      "rangeStart": "開始日期",
+      "rangeEnd": "結束日期",
+      "rangeDays": "只在這幾天",
+      "selected": "已選 {{count}} 天",
+      "selectedList": "已選的日期",
+      "removeDate": "移除 {{date}}",
+      "amountMode": "金額",
+      "amountSame": "每筆相同",
+      "amountDiff": "每筆不同",
+      "amountEach": "每筆金額",
+      "amountFor": "{{date}} 的金額",
+      "copyPrev": "同上",
+      "copyPrevLabel": "{{date}} 沿用上一筆金額",
+      "pickDatesFirst": "先選日期，這裡會列出每一天的金額。",
+      "extra": "付款方式與備註",
+      "summary": "將建立 {{count}} 筆 · 合計 {{total}}",
+      "summaryEmpty": "還沒選日期",
+      "preview": "預覽 {{count}} 筆",
+      "previewTitle": "確認新增 {{count}} 筆支出",
+      "previewList": "即將建立的支出",
+      "previewHint": "每一天會各自建立一筆記帳，不會設成固定週期；之後修改其中一筆，不會影響其他天。",
+      "totalCount": "共 {{count}} 筆",
+      "sameTitleWarn": "{{dates}} 已經有同名的記帳，確認不是重複記錄再新增。",
+      "back": "返回修改",
+      "confirm": "確認新增 {{count}} 筆",
+      "created": "已新增 {{count}} 筆「{{title}}」",
+      "undo": "復原",
+      "undone": "已復原，剛才新增的 {{count}} 筆已刪除",
+      "err": {
+        "titleRequired": "請輸入支出名稱",
+        "datesRequired": "請至少選一個日期",
+        "tooMany": "一次最多新增 {{max}} 筆，請縮短日期區間",
+        "amountRequired": "請填寫每筆金額（需大於 0）",
+        "amountMissing": "這幾天的金額還沒填好（需大於 0）：{{dates}}",
+        "rangeInvalid": "結束日期不能早於開始日期",
+        "invalid": "資料有誤，這次沒有新增任何一筆，請檢查後再試一次。"
+      }
     }
   },
   "settings": {
