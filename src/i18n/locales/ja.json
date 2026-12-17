@@ -477,9 +477,7 @@
       "done": "購入済み",
       "clearCategory": "カテゴリ絞り込みを解除",
       "emptyFiltered": "現在の条件に一致する項目はありません"
-    },
-    "quickAdd": "買う物をすばやく追加",
-    "quickAddPlaceholder": "何を買う？Enter で買う物に追加"
+    }
   },
   "settings": {
     "title": "設定",

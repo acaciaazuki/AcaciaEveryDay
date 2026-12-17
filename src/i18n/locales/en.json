@@ -477,9 +477,7 @@
       "done": "Purchased",
       "clearCategory": "Clear category filter",
       "emptyFiltered": "No items match the current filter"
-    },
-    "quickAdd": "Quick add to buy",
-    "quickAddPlaceholder": "What to buy? Press Enter to add"
+    }
   },
   "settings": {
     "title": "Settings",

@@ -477,9 +477,7 @@
       "done": "Acheté",
       "clearCategory": "Effacer le filtre de catégorie",
       "emptyFiltered": "Aucun élément ne correspond au filtre actuel"
-    },
-    "quickAdd": "Ajout rapide à acheter",
-    "quickAddPlaceholder": "Quoi acheter ? Entrée pour ajouter"
+    }
   },
   "settings": {
     "title": "Réglages",

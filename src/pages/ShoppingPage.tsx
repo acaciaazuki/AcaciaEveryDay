@@ -39,36 +39,6 @@ type EditingTarget =
   | { kind: 'live'; expense: Expense; focusAmount?: boolean }
   | { kind: 'archived'; periodStart: string; expense: Expense }
 
-/**
- * 清單上方的快速新增：邊想邊記要買的東西，打字按 Enter 就加一筆「待買」（今天、其他分類、沒有金額），
- * 要填金額、分類或商店時再點開那一筆編輯
- */
-function ShoppingQuickAdd() {
-  const { t } = useTranslation()
-  const addExpense = useAppStore((s) => s.addExpense)
-  const currency = useCurrency()
-  const [title, setTitle] = useState('')
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const v = title.trim()
-    if (!v) return
-    addExpense({ title: v, amt: 0, store: '', cat: 'other', date: toLocalISO(), time: nowHHMM(), currency })
-    setTitle('')
-  }
-  return (
-    <form data-shopping-quick-add onSubmit={submit} className="mb-3 flex gap-2">
-      <input
-        aria-label={t('shopping.quickAdd')}
-        placeholder={t('shopping.quickAddPlaceholder')}
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm outline-none focus:border-sage"
-      />
-      <Button type="submit">{t('common.add')}</Button>
-    </form>
-  )
-}
-
 export function ShoppingPage() {
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
@@ -281,7 +251,6 @@ export function ShoppingPage() {
             <span className="text-xs text-muted">{t('shopping.count', { count: filteredVisible.length })}</span>
           </div>
         </div>
-        <ShoppingQuickAdd />
         {visible.length === 0 ? (
           <p className="py-4 text-center text-muted">{t('shopping.empty')}</p>
         ) : filteredVisible.length === 0 ? (
