@@ -137,24 +137,18 @@ describe('緩緩：無壓力重排、回收桶與色彩防呆', () => {
     expect(screen.getByText(`已建立下一期（${addDays(today(), 7)}）`)).toBeInTheDocument()
   })
 
-  it('已移除柔和色票組；自訂顏色對比不足時溫和提示，並可自動調整文字深淺', () => {
+  it('已移除柔和色票組與自訂選色器；只有 10 色，任何搭配都清楚易讀，不需要對比提示', () => {
     renderTasks()
     fireEvent.click(screen.getByText('＋ 新增緩緩'))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).queryByRole('button', { name: '松針深綠' })).toBeNull()
+    expect(within(dialog).queryByLabelText('自訂背景色')).toBeNull()
     fireEvent.change(within(dialog).getByLabelText('待辦事項'), { target: { value: '練琴' } })
-    fireEvent.change(within(dialog).getByLabelText('自訂背景色'), { target: { value: '#2f4f43' } })
-    fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#ffffff' } })
-    expect(dialog.querySelector('[data-contrast-warning]')).toBeNull()
-
-    fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#3a5a4d' } })
-    expect(within(dialog).getByText(/目前文字與背景較接近，閱讀可能吃力/)).toBeInTheDocument()
-    fireEvent.click(within(dialog).getByText('✨ 自動調整文字深淺'))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林綠' }))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: '橄欖' }))
     expect(dialog.querySelector('[data-contrast-warning]')).toBeNull()
     fireEvent.click(within(dialog).getByText('儲存'))
-    const saved = useAppStore.getState().tasks[0]
-    expect(saved.bgColor).toBe('#2f4f43')
-    expect(saved.titleColor).not.toBe('#3a5a4d')
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#2f5d4a', titleColor: '#f1edc6' })
   })
 })
 

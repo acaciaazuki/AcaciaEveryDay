@@ -144,20 +144,20 @@ describe('庫存卡片顏色', () => {
     useAppStore.setState({ ...emptyAppData(), inventorySeeded: true })
   })
 
-  it('可以自訂卡片背景色與文字顏色，存檔後用品卡套用', () => {
+  it('可以從 10 色選卡片背景色，存檔後用品卡套用', () => {
     renderPage()
     fireEvent.click(screen.getByText('＋ 新增用品'))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('用品名稱'), { target: { value: '洗碗精' } })
-    fireEvent.change(within(dialog).getByLabelText('自訂背景色'), { target: { value: '#2f4f43' } })
-    fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#ffffff' } })
+    // 只選背景色時，文字自動用同色系的淺色版
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林綠' }))
     expect(within(dialog).getByTestId('card-color-preview')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByText('儲存'))
     const [saved] = useAppStore.getState().inventory
     const li = cardOf('洗碗精')
-    expect(saved).toMatchObject({ bgColor: '#2f4f43', titleColor: '#ffffff' })
-    expect(li).toHaveStyle({ color: 'rgb(255, 255, 255)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 79, 67\)/)
+    expect(saved).toMatchObject({ bgColor: '#2f5d4a', titleColor: '#d5efe1' })
+    expect(li).toHaveStyle({ color: 'rgb(213, 239, 225)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 93, 74\)/)
   })
 
 })

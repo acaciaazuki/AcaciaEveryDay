@@ -66,8 +66,8 @@ export const LEGACY_PLACE_CATEGORY: Record<string, PlaceCategory> = {
 }
 
 /**
- * 卡片配色：前 6 組是舊版的色票（順序不變，已儲存的顏色照常顯示），
- * 後 6 組是新增的低彩度粉彩色，文字色都與背景維持 4.5 以上的對比。
+ * 舊版卡片配色（已不在選色器裡出現，選色器改用 core/cardPalette.ts 的 10 色）。
+ * 留著是因為舊資料可能存著這些顏色：畫面上會自動對應到 10 色裡最接近的一色。
  */
 export const THEME_COLORS = [
   { key: 'white', bg: '#ffffff', txt: '#263633' },
@@ -84,7 +84,7 @@ export const THEME_COLORS = [
   { key: 'sand', bg: '#f0e6d8', txt: '#7a5a38' }, // 暖沙
 ] as const
 
-/** 文字顏色（十種）：中等偏深、低飽和的莫蘭迪色，疊在上面任何一個卡片背景都清楚（對比 ≥ 4.5，測試會檢查） */
+/** 舊版文字顏色（已不在選色器裡出現）：DEFAULT_TEXT_COLOR 與 DEFAULT_EVENT_TEXT 仍是頁面與新行程的預設文字色 */
 export const TEXT_COLORS = [
   { color: '#263633', key: 'ink' },
   { color: '#2f5d4a', key: 'forest' },

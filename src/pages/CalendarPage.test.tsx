@@ -32,12 +32,14 @@ describe('CalendarPage', () => {
     expect(ev[0].dateISO < ev[1].dateISO).toBe(true)
   })
 
-  it('批次新增可選十種文字顏色與整天', () => {
+  it('批次新增先選背景色才能選十種文字顏色，也可設整天', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: '批次' }))
     fireEvent.click(screen.getByRole('menuitem', { name: '批次新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('行程名稱'), { target: { value: '旅行' } })
+    expect(within(dialog).queryByRole('radiogroup', { name: '文字顏色' })).toBeNull()
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林綠' }))
     const textColors = within(dialog).getByRole('radiogroup', { name: '文字顏色' })
     expect(within(textColors).getAllByRole('radio')).toHaveLength(10)
     fireEvent.click(within(textColors).getByRole('radio', { name: '青碧' }))
@@ -45,7 +47,7 @@ describe('CalendarPage', () => {
     expect(within(dialog).queryByText('開始')).not.toBeInTheDocument()
     fireEvent.click(within(dialog).getAllByRole('button', { pressed: false })[4])
     fireEvent.click(within(dialog).getByText('加入 1 天'))
-    expect(useAppStore.getState().events[0]).toMatchObject({ title: '旅行', start: '', end: '', titleColor: '#2c5e66', bgColor: '#eaf6ef' })
+    expect(useAppStore.getState().events[0]).toMatchObject({ title: '旅行', start: '', end: '', titleColor: '#d0edf0', bgColor: '#2f5d4a' })
   })
 
   it('新增行程可設整天，取消整天會還原時間', () => {
@@ -110,12 +112,14 @@ describe('CalendarPage', () => {
     fireEvent.click(screen.getByText('＋ 新增行程'))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '看展' } })
-    expect(within(dialog).getAllByRole('radio', { name: /^(深灰黑|森林綠|暖棕咖|磚紅|海軍藍|梅紫|灰藍|橄欖棕|青碧|焦糖棕)$/ })).toHaveLength(10)
-    fireEvent.click(within(dialog).getByRole('radio', { name: '薰衣草' }))
-    fireEvent.click(within(dialog).getByRole('radio', { name: '磚紅' }))
-    expect(within(dialog).getByText('看展', { selector: 'div' })).toHaveStyle({ background: '#ebe6f6', color: '#8f3f3a' })
+    const bg = within(dialog).getByRole('radiogroup', { name: '卡片背景色' })
+    expect(within(bg).getAllByRole('radio', { name: /^(森林綠|青碧|海洋藍|靛藍|紫羅蘭|梅紫|磚紅|琥珀|橄欖|石板灰)$/ })).toHaveLength(10)
+    fireEvent.click(within(bg).getByRole('radio', { name: '紫羅蘭' }))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: '磚紅' }))
+    // 淺色模式：深色版底配淺色版字
+    expect(within(dialog).getByText('看展', { selector: 'div' })).toHaveStyle({ background: '#54428a', color: '#fbdfda' })
     fireEvent.click(within(dialog).getByText('儲存'))
-    expect(useAppStore.getState().events[0]).toMatchObject({ bgColor: '#ebe6f6', titleColor: '#8f3f3a' })
+    expect(useAppStore.getState().events[0]).toMatchObject({ bgColor: '#54428a', titleColor: '#fbdfda' })
   })
   it('沒有右側當日面板，月曆佔滿版面；點日期打開「這一天」，可以查看、編輯與新增', () => {
     const d = toLocalISO()

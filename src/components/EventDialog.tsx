@@ -96,7 +96,7 @@ export function EventDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={dialogTitle}>
       <form onSubmit={submit} className="grid gap-4">
-        <div className="flex items-center gap-2.5 truncate rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.fg(draft.titleColor) }))(tc.card(draft.bgColor, draft.titleColor))}>
+        <div className="flex items-center gap-2.5 truncate rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.accent(draft.bgColor, draft.titleColor, draft.titleColor || '#75b799') }))(tc.pick(draft.bgColor, draft.titleColor, '#eaf6ef', '#263633'))}>
           <EventPreviewIcon title={draft.title} icon={draft.icon} />
           {draft.title.trim() || t('event.preview')}
         </div>

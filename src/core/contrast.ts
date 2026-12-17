@@ -17,7 +17,7 @@ export function parseHex(hex: string | undefined): RGB | null {
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB
 }
 
-const toHex = (rgb: RGB) => `#${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}`
+export const toHex = (rgb: RGB) => `#${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}`
 
 /** 相對亮度（0 黑 – 1 白） */
 export function relativeLuminance(rgb: RGB): number {
@@ -91,7 +91,7 @@ export const DARK_PALETTE: Readonly<Record<string, { bg: string; txt: string }>>
   '#2f4f43': { bg: '#2f4f43', txt: '#f1f7f2' }, // 松針深綠（本來就是深色）
 }
 
-function rgbToHsl([r, g, b]: RGB): [number, number, number] {
+export function rgbToHsl([r, g, b]: RGB): [number, number, number] {
   const [R, G, B] = [r / 255, g / 255, b / 255]
   const max = Math.max(R, G, B)
   const min = Math.min(R, G, B)

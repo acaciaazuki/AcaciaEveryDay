@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { THEME_COLORS } from '../core/categories'
+import { CARD_PALETTE } from '../core/cardPalette'
 import { emptyAppData } from '../core/schema'
 import i18n from '../i18n'
 import de from '../i18n/locales/de.json'
@@ -34,9 +34,9 @@ describe('名稱一致與記帳清單細節', () => {
 
   it('每個卡片背景色都有六語色名，不會用色碼當名稱', () => {
     for (const [lng, d] of Object.entries(LOCALES)) {
-      for (const c of THEME_COLORS) {
-        const name = (d.colors.bg as Record<string, string>)[c.key]
-        expect(name, `${lng} colors.bg.${c.key}`).toBeTruthy()
+      for (const c of CARD_PALETTE) {
+        const name = (d.colors.palette as Record<string, string>)[c.key]
+        expect(name, `${lng} colors.palette.${c.key}`).toBeTruthy()
         expect(name).not.toMatch(/^#/)
       }
     }
@@ -70,9 +70,9 @@ describe('名稱一致與記帳清單細節', () => {
     fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     const dialog = await screen.findByRole('dialog', { name: '新增購物記帳' })
     fireEvent.change(within(dialog).getByPlaceholderText('買了什麼？'), { target: { value: '咖啡' } })
-    fireEvent.click(within(dialog).getByRole('radio', { name: '蜜桃' }))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '琥珀' }))
     fireEvent.click(within(dialog).getByText('儲存'))
-    expect(useAppStore.getState().shopping[0]).toMatchObject({ title: '咖啡', bgColor: '#ffe9dc' })
+    expect(useAppStore.getState().shopping[0]).toMatchObject({ title: '咖啡', bgColor: '#7f4a1a', titleColor: '#fbe6d0' })
     expect(useAppStore.getState().shopping[0]).not.toHaveProperty('key')
   })
 })

@@ -300,16 +300,13 @@
       "color": "卡片背景色",
       "titleRequired": "請輸入待辦事項",
       "textColor": "文字顏色",
+      "textColorHint": "先選卡片背景色，才能選文字顏色。",
       "preview": "預覽",
       "duration": "預估時長",
       "durationNone": "不設定",
       "minutes": "{{count}} 分鐘",
       "durationHint": "只填時間時，今天頁先以 30 分鐘計算已安排的時數。",
       "recurrence": "重複",
-      "customBg": "自訂背景色",
-      "customText": "自訂文字色",
-      "lowContrast": "目前文字與背景較接近，閱讀可能吃力（對比 {{ratio}}:1，建議至少 {{min}}:1）",
-      "autoContrast": "✨ 自動調整文字深淺",
       "note": "備註（選填）",
       "notePlaceholder": "可貼上繳費網址、聯絡電話或單號…"
     },
@@ -740,31 +737,21 @@
     "syncNowHint": "點擊立即與雲端同步"
   },
   "colors": {
-    "text": {
-      "ink": "深灰黑",
-      "forest": "森林綠",
-      "brown": "暖棕咖",
-      "brick": "磚紅",
-      "navy": "海軍藍",
-      "plum": "梅紫",
-      "slate": "灰藍",
-      "olive": "橄欖棕",
-      "teal": "青碧",
-      "caramel": "焦糖棕"
-    },
     "bg": {
-      "white": "純白",
-      "mint": "薄荷綠",
-      "butter": "鵝黃",
-      "blush": "淡珊瑚",
-      "mist": "霧藍",
-      "lilac": "淡紫",
-      "cream": "奶油米",
-      "peach": "蜜桃",
-      "sky": "天空藍",
-      "lavender": "薰衣草",
-      "matcha": "抹茶綠",
-      "sand": "暖沙"
+      "none": "預設（不設定顏色）",
+      "noneShort": "預設"
+    },
+    "palette": {
+      "forest": "森林綠",
+      "teal": "青碧",
+      "ocean": "海洋藍",
+      "indigo": "靛藍",
+      "violet": "紫羅蘭",
+      "plum": "梅紫",
+      "brick": "磚紅",
+      "amber": "琥珀",
+      "olive": "橄欖",
+      "slate": "石板灰"
     }
   },
   "reminders": {

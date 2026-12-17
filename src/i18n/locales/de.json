@@ -300,16 +300,13 @@
       "color": "Kartenfarbe",
       "titleRequired": "Bitte gib eine Aufgabe ein",
       "textColor": "Textfarbe",
+      "textColorHint": "Wähle zuerst eine Kartenfarbe, dann kannst du die Textfarbe wählen.",
       "preview": "Vorschau",
       "duration": "Geschätzte Dauer",
       "durationNone": "Nicht festgelegt",
       "minutes": "{{count}} Min.",
       "durationHint": "Nur mit Uhrzeit rechnet die Heute-Seite mit 30 Minuten.",
       "recurrence": "Wiederholen",
-      "customBg": "Eigener Hintergrund",
-      "customText": "Eigene Textfarbe",
-      "lowContrast": "Text und Hintergrund sind sich sehr ähnlich und schwer lesbar (Kontrast {{ratio}}:1, empfohlen mindestens {{min}}:1)",
-      "autoContrast": "✨ Textton automatisch anpassen",
       "note": "Notizen (optional)",
       "notePlaceholder": "Zahlungslink, Telefonnummer oder Referenznummer einfügen…"
     },
@@ -740,31 +737,21 @@
     "syncNowHint": "Klicken, um jetzt mit der Cloud zu synchronisieren"
   },
   "colors": {
-    "text": {
-      "ink": "Anthrazit",
-      "forest": "Waldgrün",
-      "brown": "Warmes Braun",
-      "brick": "Ziegelrot",
-      "navy": "Marineblau",
-      "plum": "Pflaume",
-      "slate": "Schieferblau",
-      "olive": "Olivbraun",
-      "teal": "Petrol",
-      "caramel": "Karamell"
-    },
     "bg": {
-      "white": "Weiß",
-      "mint": "Minze",
-      "butter": "Butter",
-      "blush": "Zartkoralle",
-      "mist": "Nebelblau",
-      "lilac": "Flieder",
-      "cream": "Creme",
-      "peach": "Pfirsich",
-      "sky": "Himmelblau",
-      "lavender": "Lavendel",
-      "matcha": "Matcha",
-      "sand": "Sand"
+      "none": "Standard (keine Farbe)",
+      "noneShort": "—"
+    },
+    "palette": {
+      "forest": "Waldgrün",
+      "teal": "Petrol",
+      "ocean": "Ozeanblau",
+      "indigo": "Indigo",
+      "violet": "Violett",
+      "plum": "Pflaume",
+      "brick": "Ziegelrot",
+      "amber": "Bernstein",
+      "olive": "Oliv",
+      "slate": "Schiefergrau"
     }
   },
   "reminders": {

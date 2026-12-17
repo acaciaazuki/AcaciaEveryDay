@@ -168,10 +168,7 @@ export function LedgerBook({
                         {[...p.expenses]
                           .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
                           .map((e) => {
-                            const rowColors = tc.card(
-                              e.bgColor && e.bgColor !== '#ffffff' ? e.bgColor : EXPENSE_STYLE[e.cat].bg,
-                              e.titleColor && e.titleColor !== '#263633' ? e.titleColor : EXPENSE_STYLE[e.cat].fg,
-                            )
+                            const rowColors = tc.picked(e.bgColor, e.titleColor) ?? tc.card(EXPENSE_STYLE[e.cat].bg, EXPENSE_STYLE[e.cat].fg)
                             const content = (
                               <>
                                 <span className="min-w-0">
@@ -191,6 +188,7 @@ export function LedgerBook({
                                 key={e.id}
                                 data-expense={e.id}
                                 className={`rounded-lg text-[length:calc(13px*var(--fs))] ${e.id === focusId ? 'ring-2 ring-sage' : ''}`}
+                                {...tc.pickedAttr(e.bgColor, e.titleColor)}
                                 style={{ background: rowColors.bg, color: rowColors.text }}
                               >
                                 {onEditExpense ? (

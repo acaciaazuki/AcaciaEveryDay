@@ -80,21 +80,21 @@ describe('訂閱與續費頁', () => {
     expect(screen.getByText(/7 天內沒有要扣款的訂閱/)).toBeInTheDocument()
   })
 
-  it('可以自訂卡片背景色與文字顏色，存檔後清單卡片套用', () => {
+  it('可以從 10 色選卡片背景色，存檔後清單卡片套用', () => {
     renderPage({ fixtures: false })
     fireEvent.click(screen.getByText('＋ 新增訂閱'))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('服務名稱'), { target: { value: '影音' } })
     fireEvent.change(within(dialog).getByLabelText('金額（NT$）'), { target: { value: '300' } })
-    fireEvent.change(within(dialog).getByLabelText('自訂背景色'), { target: { value: '#2f4f43' } })
-    fireEvent.change(within(dialog).getByLabelText('自訂文字色'), { target: { value: '#ffffff' } })
+    // 只選背景色時，文字自動用同色系的淺色版
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林綠' }))
     expect(within(dialog).getByTestId('card-color-preview')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByText('儲存'))
     const [saved] = useAppStore.getState().subscriptions
     const li = within(list()).getByText('影音').closest('li')!
-    expect(saved).toMatchObject({ bgColor: '#2f4f43', titleColor: '#ffffff' })
-    expect(li).toHaveStyle({ color: 'rgb(255, 255, 255)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 79, 67\)/)
+    expect(saved).toMatchObject({ bgColor: '#2f5d4a', titleColor: '#d5efe1' })
+    expect(li).toHaveStyle({ color: 'rgb(213, 239, 225)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 93, 74\)/)
   })
 
   it('標記狀態：暫停的訂閱不列入統計', () => {

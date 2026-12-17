@@ -8,7 +8,7 @@ import { Icon } from './AcaciaIcons'
 
 /** 待辦卡片的配色：沒自訂背景時用淡米色，跟今天頁時間軸一致 */
 function useTaskColors(task: Task) {
-  return useThemedColors().card(task.bgColor && task.bgColor !== '#ffffff' ? task.bgColor : '#f6f5f0', task.titleColor)
+  return useThemedColors().pick(task.bgColor, task.titleColor, '#f6f5f0')
 }
 
 const taskHref = (task: Task) => `/tasks?open=${encodeURIComponent(task.id)}`
@@ -61,9 +61,10 @@ export function PhoneTaskChip({ task }: { task: Task }) {
 export function TaskDayCard({ task, onToggle }: { task: Task; onToggle: (task: Task) => void }) {
   const { t } = useTranslation()
   const c = useTaskColors(task)
+  const tc = useThemedColors()
   const timeText = useTaskTime()
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] px-3 py-2.5" style={{ background: c.bg }}>
+    <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] px-3 py-2.5" {...tc.pickedAttr(task.bgColor, task.titleColor)} style={{ background: c.bg, color: c.text }}>
       <button
         type="button"
         aria-label={`${t('tasks.markDone')}：${task.title}`}

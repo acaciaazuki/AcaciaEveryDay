@@ -28,7 +28,7 @@ describe('記帳表單精簡', () => {
     const details = more(dialog)
     expect(details.open).toBe(false)
     expect(details).toContainElement(within(dialog).getByLabelText('數量'))
-    expect(details).toContainElement(within(dialog).getByRole('radio', { name: '蜜桃' }))
+    expect(details).toContainElement(within(dialog).getByRole('radio', { name: '琥珀' }))
     expect(details).not.toContainElement(amount)
     expect(details).not.toContainElement(within(dialog).getByRole('radio', { name: '已付款' }))
   })

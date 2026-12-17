@@ -208,7 +208,7 @@ export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: R
             {sorted.map((r) => {
               const st = EXPENSE_STYLE[r.cat]
               const colors = expenseCardColors(r)
-              const sc = tc.card(colors.bg, colors.text)
+              const sc = tc.picked(r.bgColor, r.titleColor) ?? tc.card(colors.bg, colors.text)
               const prog = progressOf(r)
               const times = batchCountOf(r)
               return (
@@ -217,6 +217,7 @@ export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: R
                     type="button"
                     onClick={() => onEdit(r)}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl border border-l-4 border-line p-3 text-left transition hover:-translate-y-px ${r.done ? 'opacity-60 grayscale' : ''}`}
+                    {...tc.pickedAttr(r.bgColor, r.titleColor)}
                     style={{ background: sc.bg, color: sc.text, borderLeftColor: tc.fg(st.fg) }}
                   >
                     <span className="min-w-0">
