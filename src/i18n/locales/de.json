@@ -417,7 +417,9 @@
       "notePlaceholder": "Optional",
       "pastPeriodHint": "Dieses Datum liegt vor dem aktuellen Zeitraum – beim Speichern wird es automatisch unter „{{start}} – {{end}}“ im Jahres-Haushaltsbuch unten eingeordnet und bleibt dort anklickbar bearbeitbar.",
       "archivedToPastToast": "Im Archiv ({{start}} – {{end}}) gespeichert und unten aufgeklappt",
-      "more": "Weitere Optionen (Menge, Geschäft, Notiz, Farben)"
+      "more": "Weitere Optionen (Menge und Stückpreis, Geschäft, Zahlungsart, Notiz, Farbe)",
+      "payment": "Zahlungsart",
+      "paymentPlaceholder": "z. B. Kreditkarte, bar, Apple Pay"
     },
     "promptAmountToast": "„{{title}}“ abgehakt – möchtest du gleich den Betrag eintragen?",
     "promptAmountAction": "Betrag eingeben",
@@ -481,6 +483,64 @@
       "done": "Gekauft",
       "clearCategory": "Kategoriefilter löschen",
       "emptyFiltered": "Keine Einträge entsprechen dem aktuellen Filter"
+    },
+    "addMode": {
+      "label": "Art des Hinzufügens",
+      "single": "Einzeln",
+      "multi": "Mehrere Tage",
+      "recurring": "Wiederkehrend",
+      "singleHint": "Eine Ausgabe an einem Tag erfassen.",
+      "multiHint": "Mehrere Daten wählen und für jeden Tag eine eigene Ausgabe anlegen. Jede lässt sich später einzeln bearbeiten.",
+      "recurringHint": "Langfristige, regelmäßige Zahlungen (Abos, Miete, Raten) werden zur Vorlage, die du jede Periode übernimmst."
+    },
+    "reuse": {
+      "button": "Letztes „{{title}}“ übernehmen",
+      "applied": "Name, Kategorie, Zahlungsart und Betrag vom letzten Mal übernommen. Das Datum bleibt heute, bitte prüfen.",
+      "appliedMulti": "Name, Kategorie, Zahlungsart und Betrag vom letzten Mal übernommen. Bitte die Daten neu wählen."
+    },
+    "multi": {
+      "name": "Name der Ausgabe",
+      "namePlaceholder": "z. B. Mittagessen, Parken",
+      "dates": "Daten",
+      "datesPick": "Daten wählen",
+      "datesRange": "Zeitraum",
+      "rangeStart": "Startdatum",
+      "rangeEnd": "Enddatum",
+      "rangeDays": "Nur an diesen Tagen",
+      "selected": "{{count}} Tage gewählt",
+      "selectedList": "Gewählte Daten",
+      "removeDate": "{{date}} entfernen",
+      "amountMode": "Betrag",
+      "amountSame": "Überall gleich",
+      "amountDiff": "Pro Tag verschieden",
+      "amountEach": "Betrag je Eintrag",
+      "amountFor": "Betrag am {{date}}",
+      "copyPrev": "Wie oben",
+      "copyPrevLabel": "Vorherigen Betrag für {{date}} übernehmen",
+      "pickDatesFirst": "Wähle zuerst Daten, dann erscheint hier der Betrag jedes Tages.",
+      "extra": "Zahlungsart und Notiz",
+      "summary": "{{count}} werden angelegt · Summe {{total}}",
+      "summaryEmpty": "Noch keine Daten gewählt",
+      "preview": "Vorschau ({{count}})",
+      "previewTitle": "{{count}} Ausgaben hinzufügen",
+      "previewList": "Anzulegende Ausgaben",
+      "previewHint": "Jeder Tag bekommt einen eigenen Eintrag. Nichts wird wiederkehrend, und das Bearbeiten eines Eintrags ändert die anderen Tage nicht.",
+      "totalCount": "{{count}} insgesamt",
+      "sameTitleWarn": "Am {{dates}} gibt es bereits einen Eintrag mit diesem Namen. Prüfe, ob es kein Duplikat ist.",
+      "back": "Zurück zum Bearbeiten",
+      "confirm": "{{count}} hinzufügen",
+      "created": "{{count}} × „{{title}}“ hinzugefügt",
+      "undo": "Rückgängig",
+      "undone": "Rückgängig gemacht: Die {{count}} neuen Einträge wurden gelöscht",
+      "err": {
+        "titleRequired": "Gib einen Namen für die Ausgabe ein",
+        "datesRequired": "Wähle mindestens ein Datum",
+        "tooMany": "Du kannst höchstens {{max}} auf einmal hinzufügen. Bitte verkürze den Zeitraum",
+        "amountRequired": "Gib jeden Betrag ein (größer als 0)",
+        "amountMissing": "Einige Tage haben keinen gültigen Betrag (größer als 0): {{dates}}",
+        "rangeInvalid": "Das Enddatum darf nicht vor dem Startdatum liegen",
+        "invalid": "Die Daten waren fehlerhaft, daher wurde nichts hinzugefügt. Bitte prüfen und erneut versuchen."
+      }
     }
   },
   "settings": {

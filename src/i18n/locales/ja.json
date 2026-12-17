@@ -417,7 +417,9 @@
       "notePlaceholder": "任意",
       "pastPeriodHint": "今期より前の日付のため、保存すると下の年間家計簿「{{start}} – {{end}}」に自動で分類されます（タップしていつでも編集可能）。",
       "archivedToPastToast": "過去の家計簿（{{start}} – {{end}}）に記録し、下に展開しました",
-      "more": "その他のオプション（数量・単価、店舗、メモ、色）"
+      "more": "その他（数量・単価、店舗、支払い方法、メモ、色）",
+      "payment": "支払い方法",
+      "paymentPlaceholder": "例：クレジットカード、現金、PayPay"
     },
     "promptAmountToast": "「{{title}}」を購入済みにしました — 実際の金額も記録しますか？",
     "promptAmountAction": "金額を入力",
@@ -481,6 +483,64 @@
       "done": "購入済み",
       "clearCategory": "カテゴリ絞り込みを解除",
       "emptyFiltered": "現在の条件に一致する項目はありません"
+    },
+    "addMode": {
+      "label": "追加方法",
+      "single": "1件",
+      "multi": "複数日",
+      "recurring": "定期",
+      "singleHint": "ある日の支出を1件記録します。",
+      "multiHint": "複数の日付を選び、日ごとに独立した支出を1件ずつ作成します。あとから個別に編集できます。",
+      "recurringHint": "長期的で規則的な支払い（月額、家賃、分割）はテンプレートにして毎期取り込みます。"
+    },
+    "reuse": {
+      "button": "前回の「{{title}}」を使う",
+      "applied": "前回の名前・分類・支払い方法・金額を入れました。日付は今日のままです。確認してください。",
+      "appliedMulti": "前回の名前・分類・支払い方法・金額を入れました。日付を選び直してください。"
+    },
+    "multi": {
+      "name": "支出名",
+      "namePlaceholder": "例：ランチ、駐車料金",
+      "dates": "日付",
+      "datesPick": "日付を選ぶ",
+      "datesRange": "期間",
+      "rangeStart": "開始日",
+      "rangeEnd": "終了日",
+      "rangeDays": "この曜日だけ",
+      "selected": "{{count}} 日選択中",
+      "selectedList": "選択した日付",
+      "removeDate": "{{date}} を外す",
+      "amountMode": "金額",
+      "amountSame": "すべて同じ",
+      "amountDiff": "日ごとに違う",
+      "amountEach": "1件あたりの金額",
+      "amountFor": "{{date}} の金額",
+      "copyPrev": "同上",
+      "copyPrevLabel": "{{date}} に前の金額をコピー",
+      "pickDatesFirst": "日付を選ぶと、ここに日ごとの金額が表示されます。",
+      "extra": "支払い方法とメモ",
+      "summary": "{{count}} 件作成 · 合計 {{total}}",
+      "summaryEmpty": "日付が未選択です",
+      "preview": "{{count}} 件をプレビュー",
+      "previewTitle": "{{count}} 件の支出を追加",
+      "previewList": "作成される支出",
+      "previewHint": "日ごとに独立した記録を作成します。定期には設定されず、1件を編集してもほかの日には影響しません。",
+      "totalCount": "計 {{count}} 件",
+      "sameTitleWarn": "{{dates}} には同じ名前の記録がすでにあります。重複でないか確認してください。",
+      "back": "戻って修正",
+      "confirm": "{{count}} 件を追加",
+      "created": "「{{title}}」を {{count}} 件追加しました",
+      "undo": "元に戻す",
+      "undone": "元に戻しました。追加した {{count}} 件を削除しました",
+      "err": {
+        "titleRequired": "支出名を入力してください",
+        "datesRequired": "日付を1つ以上選んでください",
+        "tooMany": "一度に追加できるのは {{max}} 件までです。期間を短くしてください",
+        "amountRequired": "各金額を入力してください（0より大きい値）",
+        "amountMissing": "金額が未入力の日があります（0より大きい値）：{{dates}}",
+        "rangeInvalid": "終了日は開始日より前にできません",
+        "invalid": "データに問題があるため、1件も追加しませんでした。確認してもう一度お試しください。"
+      }
     }
   },
   "settings": {

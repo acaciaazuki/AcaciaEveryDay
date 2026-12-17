@@ -417,7 +417,9 @@
       "notePlaceholder": "Facultatif",
       "pastPeriodHint": "Cette date précède la période actuelle : elle sera classée automatiquement dans « {{start}} – {{end}} » du livre annuel ci-dessous, où vous pourrez la modifier en un clic.",
       "archivedToPastToast": "Classé dans l’archive ({{start}} – {{end}}) et déplié ci-dessous",
-      "more": "Plus d’options (quantité, magasin, note, couleurs)"
+      "more": "Plus d’options (quantité et prix unitaire, magasin, paiement, note, couleur)",
+      "payment": "Moyen de paiement",
+      "paymentPlaceholder": "ex. carte bancaire, espèces, Apple Pay"
     },
     "promptAmountToast": "« {{title}} » coché — souhaitez-vous saisir le montant payé ?",
     "promptAmountAction": "Saisir le montant",
@@ -481,6 +483,64 @@
       "done": "Acheté",
       "clearCategory": "Effacer le filtre de catégorie",
       "emptyFiltered": "Aucun élément ne correspond au filtre actuel"
+    },
+    "addMode": {
+      "label": "Mode d’ajout",
+      "single": "Unique",
+      "multi": "Plusieurs jours",
+      "recurring": "Récurrent",
+      "singleHint": "Enregistrer une dépense pour un jour.",
+      "multiHint": "Choisissez plusieurs dates : une dépense distincte est créée pour chaque jour, modifiable séparément ensuite.",
+      "recurringHint": "Les paiements réguliers à long terme (abonnements, loyer, échéances) deviennent un modèle à ajouter à chaque période."
+    },
+    "reuse": {
+      "button": "Reprendre « {{title}} »",
+      "applied": "Nom, catégorie, moyen de paiement et montant précédents repris. La date reste aujourd’hui, vérifiez-la.",
+      "appliedMulti": "Nom, catégorie, moyen de paiement et montant précédents repris. Choisissez à nouveau les dates."
+    },
+    "multi": {
+      "name": "Nom de la dépense",
+      "namePlaceholder": "ex. Déjeuner, Parking",
+      "dates": "Dates",
+      "datesPick": "Choisir des dates",
+      "datesRange": "Période",
+      "rangeStart": "Date de début",
+      "rangeEnd": "Date de fin",
+      "rangeDays": "Seulement ces jours",
+      "selected": "{{count}} jours sélectionnés",
+      "selectedList": "Dates sélectionnées",
+      "removeDate": "Retirer {{date}}",
+      "amountMode": "Montant",
+      "amountSame": "Identique",
+      "amountDiff": "Différent par jour",
+      "amountEach": "Montant par dépense",
+      "amountFor": "Montant du {{date}}",
+      "copyPrev": "Idem",
+      "copyPrevLabel": "Copier le montant précédent pour le {{date}}",
+      "pickDatesFirst": "Choisissez d’abord des dates ; le montant de chaque jour s’affichera ici.",
+      "extra": "Moyen de paiement et note",
+      "summary": "{{count}} à créer · Total {{total}}",
+      "summaryEmpty": "Aucune date sélectionnée",
+      "preview": "Aperçu ({{count}})",
+      "previewTitle": "Ajouter {{count}} dépenses",
+      "previewList": "Dépenses à créer",
+      "previewHint": "Chaque jour reçoit sa propre écriture. Rien n’est rendu récurrent, et modifier une écriture ne change pas les autres jours.",
+      "totalCount": "{{count}} au total",
+      "sameTitleWarn": "{{dates}} ont déjà une écriture du même nom. Vérifiez qu’il ne s’agit pas d’un doublon.",
+      "back": "Revenir modifier",
+      "confirm": "Ajouter {{count}}",
+      "created": "{{count}} × « {{title}} » ajoutées",
+      "undo": "Annuler",
+      "undone": "Annulé : les {{count}} nouvelles écritures ont été supprimées",
+      "err": {
+        "titleRequired": "Saisissez un nom de dépense",
+        "datesRequired": "Choisissez au moins une date",
+        "tooMany": "Vous pouvez en ajouter {{max}} au maximum à la fois. Raccourcissez la période",
+        "amountRequired": "Saisissez chaque montant (supérieur à 0)",
+        "amountMissing": "Certains jours n’ont pas de montant valide (supérieur à 0) : {{dates}}",
+        "rangeInvalid": "La date de fin ne peut pas précéder la date de début",
+        "invalid": "Les données comportaient une erreur, rien n’a été ajouté. Vérifiez puis réessayez."
+      }
     }
   },
   "settings": {

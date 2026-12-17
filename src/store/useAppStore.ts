@@ -11,6 +11,7 @@ import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, s
 import { isDangerousKey } from '../core/importGuard'
 import { DEFAULT_BUDGET, DEFAULT_CYCLE_START_DAY, normalizeCycleDay, normalizeMonthlyBudget } from '../core/expenses'
 import { isSubscriptionLogged, subscriptionToExpense } from '../core/subscriptions'
+import { validateExpenseBatch } from '../core/multiDayExpenses'
 import { purgeExpiredEvents } from '../core/trash'
 import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
 import { toLocalISO } from '../core/date'
@@ -20,6 +21,8 @@ import { DEFAULT_CURRENCY, emptyAppData, newId, type AppData, type FontSize, typ
 
 type TaskInput = Omit<Task, 'id' | 'done'>
 type ExpenseInput = Omit<Expense, 'id' | 'done'>
+/** 多日新增的結果：ok 時帶回新記帳的 id（duplicate 表示這個提交代號已經新增過，沒有再建立） */
+export type AddExpensesResult = { ok: true; ids: string[]; duplicate: boolean } | { ok: false; error: 'invalid' }
 type EventInput = Omit<CalendarEvent, 'id'>
 type PlaceInput = Omit<Place, 'id'>
 type ReminderInput = Omit<Reminder, 'id'>
@@ -84,6 +87,11 @@ interface Actions {
    */
   rescheduleOverdue: (mode: 'today' | 'unscheduled', todayISO: string, ids?: readonly string[] | null) => number
   addExpense: (input: ExpenseInput) => string
+  /**
+   * 多日新增：一次寫入好幾筆「各自獨立」的記帳（見 core/multiDayExpenses.ts），全部成功或全部不寫入。
+   * submitKey 是表單打開時產生的提交代號：同一個代號再送一次（連點、重送）不會重複建立，直接回傳上次建立的 id。
+   */
+  addExpenses: (items: Omit<Expense, 'id'>[], submitKey: string) => AddExpensesResult
   updateExpense: (id: string, patch: Partial<ExpenseInput>) => void
   /** 直接修改已歸檔歷史帳本中的單筆記帳（若改了日期跨越週期，會自動移往對應週期或回當期清單） */
   updateArchivedExpense: (periodStart: string, expenseId: string, patch: Partial<ExpenseInput>) => void
@@ -181,6 +189,13 @@ export const monthlyBudgetOf = (settings: Pick<AppData['settings'], 'monthlyBudg
  * 只在 purgeTrash 執行的那一次 setState 期間有值。
  */
 let weakRemovals: ReadonlySet<string> | null = null
+
+/**
+ * 多日新增已經用過的提交代號 → 當時建立的記帳 id。只放在記憶體：用途是擋掉同一次表單的連點與重送，
+ * 不需要同步或保存；保留最近 50 個就夠了。
+ */
+const submittedBatches = new Map<string, string[]>()
+const SUBMITTED_BATCH_LIMIT = 50
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -373,6 +388,19 @@ export const useAppStore = create<AppState>()(
         const id = newId()
         setState((s) => ({ shopping: [{ ...input, id, done: false }, ...s.shopping], ...touch() }))
         return id
+      },
+      addExpenses: (items, submitKey) => {
+        const prev = submittedBatches.get(submitKey)
+        if (prev) return { ok: true, ids: prev, duplicate: true }
+        const created: Expense[] = items.map((x) => ({ ...x, id: newId() }))
+        // 先整批檢查再寫入：任何一筆不合格就一筆都不寫，不會出現只新增一部分的情況
+        if (!validateExpenseBatch(created)) return { ok: false, error: 'invalid' }
+        const ids = created.map((e) => e.id)
+        submittedBatches.set(submitKey, ids)
+        if (submittedBatches.size > SUBMITTED_BATCH_LIMIT) submittedBatches.delete(submittedBatches.keys().next().value!)
+        // 跟單筆新增一樣放在清單最前面（日期早的排後面，畫面上仍依清單順序顯示）
+        setState((s) => ({ shopping: [...[...created].reverse(), ...s.shopping], ...touch() }))
+        return { ok: true, ids, duplicate: false }
       },
       updateExpense: (id, patch) =>
         setState((s) => ({ shopping: s.shopping.map((x) => (x.id === id ? { ...x, ...patch } : x)), ...touch() })),

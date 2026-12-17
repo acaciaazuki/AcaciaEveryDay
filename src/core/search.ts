@@ -136,6 +136,7 @@ export function searchAll(data: SearchData, query: string, scope: SearchScope, f
             ['title', s.title],
             ['store', s.store],
             ['note', s.note ?? ''],
+            ['payment', s.payment ?? ''],
             ['cat', fmt.expenseCat(s)],
           ],
         },

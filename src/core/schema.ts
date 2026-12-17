@@ -137,6 +137,11 @@ export const expenseSchema = z.object({
   bgColor: color,
   /** 備註（選填）。從固定支出批次帶入時可以填，例如「本期含漫遊費」 */
   note: z.string().optional(),
+  /**
+   * 付款方式（選填，自由輸入，例如「信用卡」「LINE Pay」「現金」）。舊資料沒有這個欄位，畫面上當作未填；
+   * 格式壞掉時當作沒有，不讓整份資料讀取失敗。多日新增時每一筆各自存一份，之後可以單獨修改
+   */
+  payment: z.string().optional().catch(undefined),
   /** 從哪一個固定支出範本帶入；手動新增的記帳沒有 */
   recurringId: z.string().optional(),
   /** 帶入的是哪一期（週期開始日）。「範本 id＋週期」用來判斷本期是否已加入，避免重複 */
