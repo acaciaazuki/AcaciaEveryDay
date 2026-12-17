@@ -31,7 +31,16 @@ describe('側邊欄的「＋ 新增行程」主按鈕', () => {
   })
 
   it('最愛地點排在庫存補給正下方、防遺漏提醒正上方，連結與圖示不變', () => {
-    useAppStore.setState({ ...emptyAppData(), settings: { ...emptyAppData().settings, navOrder: { collect: ['shopping', 'inventory', 'reminders', 'subscriptions'] } } })
+    // 沒存過順序時的預設，以及舊版已自訂過順序（沒有最愛地點）的使用者，結果都一樣
+    for (const navOrder of [undefined, { collect: ['shopping', 'inventory', 'reminders', 'subscriptions'] }]) {
+      useAppStore.setState({ ...emptyAppData(), settings: { ...emptyAppData().settings, navOrder } })
+      const { unmount } = render(<RouterProvider router={createMemoryRouter([{ path: '/', Component: Layout, children: [{ path: 'tasks', element: null }] }], { initialEntries: ['/tasks'] })} />)
+      const labels = within(screen.getByRole('complementary')).getAllByRole('link').map((a) => a.textContent ?? '')
+      const idx = (label: string) => labels.findIndex((l) => l.startsWith(label))
+      expect(idx('最愛地點')).toBe(idx('庫存補給') + 1)
+      expect(idx('防遺漏提醒')).toBe(idx('最愛地點') + 1)
+      unmount()
+    }
     const aside = renderAt('/tasks')
     const links = within(aside).getAllByRole('link').map((a) => a.textContent ?? '')
     const at = (label: string) => links.findIndex((l) => l.startsWith(label))
