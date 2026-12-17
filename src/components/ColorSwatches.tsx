@@ -2,7 +2,15 @@ import { useTranslation } from 'react-i18next'
 import { CARD_PALETTE, isUnsetBg, nearestPaletteEntry, storedBg, storedText } from '../core/cardPalette'
 import { useThemedColors } from '../theme/useThemedColors'
 
-const swatch = (on: boolean) => `grid size-8 place-items-center rounded-full border text-xs font-bold ${on ? 'border-sage ring-2 ring-sage/30' : 'border-line'}`
+const swatch = (on: boolean) => `grid size-8 place-items-center rounded-full border text-xs font-bold ${on ? 'border-sage ring-2 ring-sage/40 ring-offset-2 ring-offset-paper' : 'border-line'}`
+
+/** 選中的色票中間打勾，勾用同色系另一版的顏色，深淺色票上都看得到 */
+const Check = ({ on, color }: { on: boolean; color: string }) =>
+  on ? (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+    </svg>
+  ) : null
 
 /**
  * 卡片背景色：「預設」加 10 色。顯示目前主題實際的樣子（淺色模式是深色版、深色模式是淺色版），
@@ -41,9 +49,10 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
             title={t(`colors.palette.${e.key}`)}
             onClick={() => onChange({ bg: storedBg(e), txt: storedText(e) })}
             className={swatch(on)}
-            style={{ background: shown.bg, color: shown.text }}
+            // 圈圈直接用卡片背景色本身填滿
+            style={{ background: shown.bg }}
           >
-            A
+            <Check on={on} color={shown.text} />
           </button>
         )
       })}
@@ -51,8 +60,8 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
   )
 }
 
-/** 文字顏色：10 色，顯示目前主題實際的樣子（淺色模式是淺色版、深色模式是深色版）；需要先選背景色 */
-export function TextColorSwatches({ value, bgColor, onChange, label }: { value?: string; bgColor?: string; onChange: (color: string) => void; label: string }) {
+/** 文字顏色：10 色，圈圈用文字色本身填滿（淺色模式是淺色版、深色模式是深色版）；需要先選背景色 */
+export function TextColorSwatches({ value, onChange, label }: { value?: string; onChange: (color: string) => void; label: string }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
   const current = nearestPaletteEntry(value)
@@ -60,7 +69,8 @@ export function TextColorSwatches({ value, bgColor, onChange, label }: { value?:
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {CARD_PALETTE.map((e) => {
         const on = current?.key === e.key
-        const shown = tc.picked(bgColor, storedText(e))
+        // 同色系在目前主題的樣子：text 是這個文字色實際顯示的顏色，bg 是同色系另一版（拿來畫勾）
+        const shown = tc.picked(storedBg(e), storedText(e))!
         return (
           <button
             key={e.key}
@@ -71,9 +81,10 @@ export function TextColorSwatches({ value, bgColor, onChange, label }: { value?:
             title={t(`colors.palette.${e.key}`)}
             onClick={() => onChange(storedText(e))}
             className={swatch(on)}
-            style={shown ? { background: shown.bg, color: shown.text } : undefined}
+            // 圈圈直接用文字色本身填滿
+            style={{ background: shown.text }}
           >
-            A
+            <Check on={on} color={shown.bg} />
           </button>
         )
       })}

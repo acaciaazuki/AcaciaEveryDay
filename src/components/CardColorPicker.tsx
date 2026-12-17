@@ -41,7 +41,7 @@ export function CardColorPicker({
         {unset ? (
           <p data-text-color-hint className="font-normal">{t('tasks.form.textColorHint')}</p>
         ) : (
-          <TextColorSwatches label={t('tasks.form.textColor')} value={titleColor} bgColor={bgColor} onChange={(c) => onChange({ titleColor: c })} />
+          <TextColorSwatches label={t('tasks.form.textColor')} value={titleColor} onChange={(c) => onChange({ titleColor: c })} />
         )}
       </div>
       {showPreview && (
