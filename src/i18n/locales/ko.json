@@ -321,7 +321,6 @@
       "expand": "펼치기",
       "collapse": "접기"
     },
-    "quickAdd": "할 일 빠르게 추가",
     "completedCount": "완료 ({{count}})",
     "clearCompleted": "완료한 일 휴지통으로",
     "storage": {

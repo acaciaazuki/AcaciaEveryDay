@@ -281,7 +281,7 @@
   },
   "tasks": {
     "title": "緩緩",
-    "add": "＋ 新增待辦",
+    "add": "＋ 新增緩緩",
     "empty": "今天還很寬敞，想到什麼再隨時記下來就好。",
     "pending": "待完成",
     "completed": "已完成",
@@ -321,7 +321,6 @@
       "expand": "展開",
       "collapse": "收合"
     },
-    "quickAdd": "快速新增待辦",
     "completedCount": "已完成 ({{count}})",
     "clearCompleted": "清理已完成（移到回收桶）",
     "storage": {

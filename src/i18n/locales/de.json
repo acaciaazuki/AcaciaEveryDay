@@ -321,7 +321,6 @@
       "expand": "Anzeigen",
       "collapse": "Ausblenden"
     },
-    "quickAdd": "Aufgabe schnell hinzufügen",
     "completedCount": "Erledigt ({{count}})",
     "clearCompleted": "Erledigte in den Papierkorb",
     "storage": {

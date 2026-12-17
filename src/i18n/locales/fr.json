@@ -321,7 +321,6 @@
       "expand": "Afficher",
       "collapse": "Masquer"
     },
-    "quickAdd": "Ajout rapide d’une tâche",
     "completedCount": "Terminées ({{count}})",
     "clearCompleted": "Mettre les terminées à la corbeille",
     "storage": {

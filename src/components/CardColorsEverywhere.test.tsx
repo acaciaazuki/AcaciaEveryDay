@@ -100,7 +100,7 @@ describe('所有卡片顏色設定都有對比提醒與一鍵調整', () => {
     return screen.getByRole('dialog')
   }
 
-  it('緩緩', () => expectContrastGuard(openFrom(<TasksPage />, '＋ 新增待辦')))
+  it('緩緩', () => expectContrastGuard(openFrom(<TasksPage />, '＋ 新增緩緩')))
   it('購物記帳', () => expectContrastGuard(openFrom(<ShoppingPage />, '＋ 新增記帳')))
   it('最愛地點', () => expectContrastGuard(openFrom(<PlacesPage />, '＋ 新增地點')))
   it('防遺漏提醒', () => expectContrastGuard(openFrom(<RemindersPage />, '＋ 新增')))

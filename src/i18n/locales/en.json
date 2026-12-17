@@ -321,7 +321,6 @@
       "expand": "Show",
       "collapse": "Hide"
     },
-    "quickAdd": "Quick add a task",
     "completedCount": "Done ({{count}})",
     "clearCompleted": "Move completed to trash",
     "storage": {
