@@ -117,13 +117,13 @@ describe('深度使用者回饋', () => {
     }
   })
 
-  it('購物清單可以直接打字加一筆待買', () => {
+  it('購物清單的新增入口只有右上角的「新增記帳」，記帳清單裡沒有另一個快速新增框', () => {
     wrap(<ShoppingPage />)
-    const input = screen.getByLabelText('快速新增待買')
-    fireEvent.change(input, { target: { value: '牛奶' } })
-    fireEvent.submit(input.closest('form')!)
-    expect(useAppStore.getState().shopping[0]).toMatchObject({ title: '牛奶', amt: 0, done: false, date: today(), cat: 'other' })
-    expect(input).toHaveValue('')
+    expect(document.querySelector('[data-shopping-quick-add]')).toBeNull()
+    expect(screen.queryByPlaceholderText(/要買什麼/)).not.toBeInTheDocument()
+    expect(screen.getByText('尚無記帳紀錄')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('庫存頁說清楚側邊欄的數字：同一件又要汰換又要補貨只算一次', () => {

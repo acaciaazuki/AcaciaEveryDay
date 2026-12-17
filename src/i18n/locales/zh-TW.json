@@ -477,9 +477,7 @@
       "done": "已購",
       "clearCategory": "清除分類篩選",
       "emptyFiltered": "沒有符合目前篩選條件的項目"
-    },
-    "quickAdd": "快速新增待買",
-    "quickAddPlaceholder": "要買什麼？按 Enter 加入待買"
+    }
   },
   "settings": {
     "title": "設定",
