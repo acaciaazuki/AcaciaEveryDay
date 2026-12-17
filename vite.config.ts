@@ -4,10 +4,15 @@ import tailwindcss from '@tailwindcss/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { acaciaPwa } from './scripts/vite-pwa.ts'
+import { forbidInlineFontsPlugin, shouldInlineAsset } from './scripts/assets-inline.ts'
 
 const isTest = Boolean(process.env.VITEST)
 
 export default defineConfig({
+  build: {
+    // 字型一律輸出成同源檔案，不內嵌成 data: 網址（CSP font-src 'self' 不允許 data:，見 scripts/assets-inline.ts）
+    assetsInlineLimit: shouldInlineAsset,
+  },
   plugins: [
     react(),
     // 只在開發與正式建置時對含 React 元件（.tsx）與自訂 Hook（src/hooks、src/theme）的檔案執行 React Compiler；
@@ -22,6 +27,7 @@ export default defineConfig({
       : []),
     tailwindcss(),
     acaciaPwa(),
+    forbidInlineFontsPlugin(),
   ],
   optimizeDeps: {
     // 啟動本機開發伺服器時預先打包核心相依套件，避免切換頁面時臨時重新打包重整
