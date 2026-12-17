@@ -9,7 +9,7 @@ import { Field } from '../components/Field'
 import { TimeField } from '../components/TimeField'
 import { WeekDayPicker } from '../components/WeekDayPicker'
 import { useWeekDaysText } from '../hooks/useWeekDaysText'
-import { WEEKDAYS_MON_FRI, isMonFri, weekDaysToSave } from '../core/weekDays'
+import { WEEKDAYS_MON_FRI, WEEKENDS_SAT_SUN, isMonFri, isWeekend, weekDaysToSave } from '../core/weekDays'
 import { PageHead } from '../components/PageHead'
 import { SavedPlaceChips } from '../components/SavedPlaceChips'
 import { StorageBadge } from '../components/StorageBadge'
@@ -21,6 +21,9 @@ import { toLocalISO } from '../core/date'
 import { useNow } from '../hooks/useNow'
 import { DEFAULT_TEXT_COLOR } from '../core/categories'
 import { newId, TASK_RECURRENCES, type Subtask, type Task, type TaskRecurrence } from '../core/schema'
+
+/** 重複週期選項：平日、週末存成「每週」加指定星期幾 */
+const TASK_REPEAT_CHOICES = [...TASK_RECURRENCES.slice(0, 3), 'weekdays', 'weekends', ...TASK_RECURRENCES.slice(3)] as const
 import { cleanSubtasks, isOverdue, liveTasks, overdueTasks, subtaskProgress, TASK_DURATION_OPTIONS, trashedTasks } from '../core/tasks'
 import { trashDaysLeft } from '../core/trash'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
@@ -558,18 +561,30 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
             {t('tasks.form.recurrence')}
             <select
               className={selectClass}
-              value={draft.recurrence === 'weekly' && isMonFri(draft.weekDays) ? 'weekdays' : (draft.recurrence ?? 'none')}
+              value={
+                draft.recurrence === 'weekly' && isMonFri(draft.weekDays)
+                  ? 'weekdays'
+                  : draft.recurrence === 'weekly' && isWeekend(draft.weekDays)
+                    ? 'weekends'
+                    : (draft.recurrence ?? 'none')
+              }
               onChange={(e) => {
-                const v = e.target.value as TaskRecurrence | 'weekdays'
-                set(v === 'weekdays' ? { recurrence: 'weekly', weekDays: [...WEEKDAYS_MON_FRI] } : { recurrence: v, weekDays: undefined })
+                const v = e.target.value as TaskRecurrence | 'weekdays' | 'weekends'
+                set(
+                  v === 'weekdays'
+                    ? { recurrence: 'weekly', weekDays: [...WEEKDAYS_MON_FRI] }
+                    : v === 'weekends'
+                      ? { recurrence: 'weekly', weekDays: [...WEEKENDS_SAT_SUN] }
+                      : { recurrence: v, weekDays: undefined },
+                )
               }}
             >
-              {TASK_RECURRENCES.map((r) => (
+              {/* 不重複、每天、每週、平日、週末、每月、每年（跟行程的重複週期一樣） */}
+              {TASK_REPEAT_CHOICES.map((r) => (
                 <option key={r} value={r}>
                   {t(`tasks.recurrence.${r}`)}
                 </option>
               ))}
-              <option value="weekdays">{t('repeat.weekdays')}</option>
             </select>
           </label>
         </div>

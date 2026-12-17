@@ -78,6 +78,12 @@ describe('重複週期', () => {
     expect(nextOccurrence('2026-12-15', 'monthly', TODAY)).toBe('2027-01-15')
   })
 
+  it('每年重複推到明年同一天；2/29 在平年用 2/28，逾期很久才完成時推到今天或之後', () => {
+    expect(nextOccurrence(TODAY, 'yearly', TODAY)).toBe('2027-11-29')
+    expect(nextOccurrence('2024-02-29', 'yearly', '2024-02-29')).toBe('2025-02-28')
+    expect(nextOccurrence('2020-03-01', 'yearly', TODAY)).toBe('2027-03-01')
+  })
+
   it('每月：沒有那一天的月份用月底，之後回到原本的日期（不會越推越早）', () => {
     expect(addMonthsClamped('2027-01-31', 1)).toBe('2027-02-28')
     expect(addMonthsClamped('2028-01-31', 1)).toBe('2028-02-29')

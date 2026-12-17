@@ -349,7 +349,10 @@
       "none": "Does not repeat",
       "daily": "Daily",
       "weekly": "Weekly",
+      "weekdays": "Weekdays",
+      "weekends": "Weekends",
       "monthly": "Monthly",
+      "yearly": "Yearly",
       "created": "Next one created ({{date}})"
     },
     "subtasks": {
@@ -604,6 +607,8 @@
       "none": "Never",
       "daily": "Daily",
       "weekly": "Weekly",
+      "weekdays": "Weekdays",
+      "weekends": "Weekends",
       "monthly": "Monthly",
       "yearly": "Yearly"
     },

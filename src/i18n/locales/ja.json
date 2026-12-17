@@ -349,7 +349,10 @@
       "none": "繰り返さない",
       "daily": "毎日",
       "weekly": "毎週",
+      "weekdays": "平日",
+      "weekends": "週末",
       "monthly": "毎月",
+      "yearly": "毎年",
       "created": "次回分を作成しました（{{date}}）"
     },
     "subtasks": {
@@ -604,6 +607,8 @@
       "none": "なし",
       "daily": "毎日",
       "weekly": "毎週",
+      "weekdays": "平日",
+      "weekends": "週末",
       "monthly": "毎月",
       "yearly": "毎年"
     },

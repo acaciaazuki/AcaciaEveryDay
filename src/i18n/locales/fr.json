@@ -349,7 +349,10 @@
       "none": "Ne se répète pas",
       "daily": "Chaque jour",
       "weekly": "Chaque semaine",
+      "weekdays": "En semaine",
+      "weekends": "Le week-end",
       "monthly": "Chaque mois",
+      "yearly": "Chaque année",
       "created": "Prochaine occurrence créée ({{date}})"
     },
     "subtasks": {
@@ -604,6 +607,8 @@
       "none": "Jamais",
       "daily": "Chaque jour",
       "weekly": "Chaque semaine",
+      "weekdays": "En semaine",
+      "weekends": "Le week-end",
       "monthly": "Chaque mois",
       "yearly": "Chaque année"
     },

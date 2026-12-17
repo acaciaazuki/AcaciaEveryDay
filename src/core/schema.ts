@@ -59,7 +59,7 @@ export const eventSchema = z.object({
 })
 
 /** 待辦的重複週期：none 等同沒設定 */
-export const TASK_RECURRENCES = ['none', 'daily', 'weekly', 'monthly'] as const
+export const TASK_RECURRENCES = ['none', 'daily', 'weekly', 'monthly', 'yearly'] as const
 export type TaskRecurrence = (typeof TASK_RECURRENCES)[number]
 /** 預估時長的上限（分鐘）：一整天 */
 export const TASK_DURATION_MAX = 24 * 60
@@ -95,7 +95,7 @@ export const taskSchema = z.object({
   durationMinutes: z.number().int().min(1).max(TASK_DURATION_MAX).optional().catch(undefined),
   /** 細項清單；卡片上顯示「✓ 2/4」 */
   subtasks: z.array(subtaskSchema).optional().catch(undefined),
-  /** 重複週期：完成時自動建立下一期 */
+  /** 重複週期（每天／每週／每月／每年；平日、週末存成每週加 weekDays）：完成時自動建立下一期 */
   recurrence: z.enum(TASK_RECURRENCES).optional().catch(undefined),
   /** 每週重複時在哪幾天（同行程的 weekDays）；沒有時跟原本的日期同一天 */
   weekDays: weekDaysField,
