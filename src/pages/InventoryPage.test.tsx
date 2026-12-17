@@ -43,11 +43,41 @@ describe('庫存與提醒頁', () => {
     expect(useAppStore.getState().inventory).toHaveLength(4)
     for (const n of ['洗碗海綿', '牙刷', '抽取式衛生紙', '沐浴乳']) expect(within(list()).getByText(n)).toBeInTheDocument()
     expect(within(cardOf('牙刷')).getAllByText('已逾期 5 天').length).toBeGreaterThan(0)
-    // 即期 3 項、待補貨 2 項、總數 4 項
+    // 即期 3 項、待補貨 2 項、需要注意 4 項
     const board = screen.getByRole('heading', { name: '慢慢來，一切都會剛剛好' }).closest('section')!
     expect(within(board).getByText('3 項')).toBeInTheDocument()
     expect(within(board).getByText('2 項')).toBeInTheDocument()
     expect(within(board).getByText('4 項')).toBeInTheDocument()
+  })
+
+  it('依急迫程度排序：同時要汰換與補貨的排最前面並標示「最優先」，期限與庫存兩種狀態都看得到', () => {
+    renderPage()
+    const names = within(list())
+      .getAllByRole('listitem')
+      .filter((li) => li.parentElement === list())
+      .map((li) => li.querySelector('strong')!.textContent)
+    // 洗碗海綿（4 天後該換＋待補貨）→ 牙刷（逾期 5 天）→ 沐浴乳（3 天後到期）→ 衛生紙（只缺貨）
+    expect(names).toEqual(['洗碗海綿', '牙刷', '沐浴乳', '抽取式衛生紙'])
+    const sponge = cardOf('洗碗海綿')
+    expect(sponge).toHaveAttribute('data-top-priority', 'true')
+    expect(within(sponge).getByText('最優先')).toBeInTheDocument()
+    expect(within(sponge).getByText('即將到期')).toBeInTheDocument()
+    expect(within(sponge).getByText('待補貨')).toBeInTheDocument()
+    expect(within(cardOf('牙刷')).queryByText('最優先')).toBeNull()
+    expect(cardOf('牙刷')).not.toHaveAttribute('data-top-priority')
+    // 清單標題與排序說明
+    expect(screen.getByRole('heading', { name: '優先處理' })).toBeInTheDocument()
+    expect(screen.getByText('依急迫程度')).toBeInTheDocument()
+  })
+
+  it('摘要區：總數說明、需要注意的用品卡與重複計算說明', () => {
+    renderPage()
+    expect(document.querySelector('[data-attention-summary]')).toHaveTextContent('4 項用品需要注意')
+    expect(document.querySelector('[data-attention-summary]')).toHaveTextContent('有 1 項同時需要汰換與補貨')
+    const total = screen.getByRole('button', { name: /^需要注意的用品/ })
+    expect(total).toHaveAttribute('aria-pressed', 'true')
+    expect(within(total).getByText('全部 4 項用品')).toBeInTheDocument()
+    expect(document.querySelector('[data-overlap-note]')).toHaveTextContent('兩格相加（5 項）會多於需要注意的 4 項')
   })
 
   it('加入購物清單：寫入建議數量、跳出提示、按鈕變成已在購物清單中，不會重複加入', () => {
@@ -293,7 +323,7 @@ describe('用品單位', () => {
     fireEvent.change(input, { target: { value: ' 罐 ' } })
     fireEvent.click(within(d).getByRole('button', { name: '儲存' }))
     expect(useAppStore.getState().inventory[0]).toMatchObject({ name: '鮪魚罐頭', unit: '罐' })
-    expect(within(cardOf('鮪魚罐頭')).getByText(/罐 · 安全庫存/)).toBeInTheDocument()
+    expect(within(cardOf('鮪魚罐頭')).getByText('安全庫存 1 罐')).toBeInTheDocument()
 
     // 再新增一項：用過的自訂單位直接在選單裡
     fireEvent.click(screen.getByRole('button', { name: '＋ 新增用品' }))

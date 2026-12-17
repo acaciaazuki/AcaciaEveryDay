@@ -100,12 +100,14 @@ function AppShell() {
   const wide = pathname.startsWith('/calendar')
   // 今天頁（儀表板）跟行事曆一樣最寬 2000px，寬螢幕不會在右邊空一大塊
   const dashboard = pathname === '/'
+  // 庫存與提醒頁套用自己的清爽色調（index.css 的 [data-page='inventory']）；其他頁面不受影響
+  const inventory = pathname.startsWith('/inventory')
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
   return (
-    <div className="min-h-dvh">
+    <div className={`min-h-dvh ${inventory ? 'bg-oat' : ''}`} data-page={inventory ? 'inventory' : undefined}>
       <PageLoadingBar />
-      <aside className="fixed inset-y-0 left-0 z-10 hidden w-60 flex-col border-r border-line bg-paper px-4 py-6 min-[681px]:flex">
+      <aside className={`fixed inset-y-0 left-0 z-10 hidden w-60 flex-col border-r border-line px-4 py-6 min-[681px]:flex ${inventory ? 'bg-(--inv-sidebar)' : 'bg-paper'}`}>
         <BrandLogo name={t('app.name')} className="px-2.5 pb-6" />
         <Button size="page" onClick={() => setAdding(true)} className="mb-3 w-full">
           {t('today.addEvent')}

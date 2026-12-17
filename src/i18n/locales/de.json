@@ -1037,10 +1037,12 @@
       "text": "Was ersetzt werden muss und was zur Neige geht – für dich notiert.",
       "due": "Ersetzen / läuft ab",
       "low": "Wenig Bestand / auffüllen",
-      "total": "Erfasste Artikel",
       "unit": "{{count}}",
-      "attention": "{{count}} Artikel brauchen Aufmerksamkeit (die Zahl in der Seitenleiste).",
-      "both": "{{count}} davon müssen ersetzt und nachgekauft werden und zählen in beiden Feldern oben."
+      "attention": "{{count}} Artikel brauchen Aufmerksamkeit",
+      "both": "{{count}} müssen ersetzt und nachgekauft werden",
+      "attentionCard": "Artikel mit Handlungsbedarf",
+      "ofTotal": "{{count}} Artikel insgesamt",
+      "overlap": "Ein Artikel kann sowohl bei „Ersetzen“ als auch bei „Nachkaufen“ zählen – beide Felder zusammen ({{sum}}) können daher mehr ergeben als die {{count}} Artikel mit Handlungsbedarf."
     },
     "list": {
       "title": "Vorräte",
@@ -1051,7 +1053,10 @@
       "noMatch": "Keine passenden Artikel",
       "catFilter": "Nach Kategorie filtern",
       "allCats": "Alle Kategorien",
-      "clearFilter": "Filter aufheben"
+      "clearFilter": "Filter aufheben",
+      "priority": "Zuerst erledigen",
+      "urgencyTag": "Nach Dringlichkeit",
+      "sortHint": "Artikel, die ersetzt und nachgekauft werden müssen, stehen ganz oben; die übrigen sind nach Überfälligkeit bzw. Nähe der Frist sortiert."
     },
     "filter": {
       "all": "Alle",
@@ -1061,7 +1066,8 @@
     },
     "badge": {
       "low": "Auffüllen",
-      "enough": "Genug vorrätig"
+      "enough": "Genug vorrätig",
+      "top": "Höchste Priorität"
     },
     "due": {
       "replace": "Nächster Wechsel",
@@ -1072,7 +1078,8 @@
       "overdue": "{{count}} Tage überfällig",
       "today": "Heute fällig",
       "inDays": "Noch {{count}} Tage",
-      "progress": "Fortschritt des Wechselintervalls für {{name}}"
+      "progress": "Fortschritt des Wechselintervalls für {{name}}",
+      "soon": "Bald fällig"
     },
     "stock": {
       "label": "Bestand",

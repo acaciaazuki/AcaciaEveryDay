@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureInventory } from '../test/fixtures'
-import { dueDates, dueTone, inventoryFor, isDue, isLow, lowStockReminders, matchesFilter, nextReplace, paoDate, restockQty, shoppingLink, sortInventory, toggleShoppingStock, unitOptions } from './inventory'
+import { dueDates, dueTone, inventoryFor, isDue, isLow, isTopPriority, lowStockReminders, matchesFilter, nextReplace, paoDate, restockQty, shoppingLink, sortInventory, toggleShoppingStock, unitOptions } from './inventory'
 import type { Expense, InventoryItem } from './schema'
 
 const today = '2026-11-22'
@@ -75,6 +75,18 @@ describe('庫存與到期計算', () => {
     const b = item({ id: 'b', name: 'B', stock: 0 })
     const c = item({ id: 'c', name: 'C', expiry: '2026-11-23' })
     expect(sortInventory([a, b, c], today).map((x) => x.id)).toEqual(['c', 'b', 'a'])
+  })
+
+  it('排序：同時要汰換與補貨的排最前面，其餘依逾期天數與距離期限由近到遠', () => {
+    const both = item({ id: 'both', name: 'Both', stock: 0, expiry: '2026-11-25' })
+    const late = item({ id: 'late', name: 'Late', expiry: '2026-11-01' })
+    const soon = item({ id: 'soon', name: 'Soon', expiry: '2026-11-24' })
+    const low = item({ id: 'low', name: 'Low', stock: 0 })
+    const ok = item({ id: 'ok', name: 'Ok' })
+    expect(sortInventory([ok, low, soon, late, both], today).map((x) => x.id)).toEqual(['both', 'late', 'soon', 'low', 'ok'])
+    expect(isTopPriority(both, today)).toBe(true)
+    expect(isTopPriority(late, today)).toBe(false)
+    expect(isTopPriority(low, today)).toBe(false)
   })
 
   it('固定用品 4 筆涵蓋即期、逾期、待補貨', () => {

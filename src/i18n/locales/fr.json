@@ -1037,10 +1037,12 @@
       "text": "Ce qu’il faut remplacer et ce qui s’épuise, noté pour vous.",
       "due": "À remplacer / bientôt périmé",
       "low": "Stock bas / à racheter",
-      "total": "Articles suivis",
       "unit": "{{count}}",
-      "attention": "{{count}} articles demandent votre attention (le chiffre du menu latéral).",
-      "both": "{{count}} d’entre eux sont à remplacer et à réapprovisionner : ils comptent dans les deux cases ci-dessus."
+      "attention": "{{count}} articles demandent votre attention",
+      "both": "{{count}} sont à remplacer et à racheter",
+      "attentionCard": "Articles à surveiller",
+      "ofTotal": "{{count}} articles au total",
+      "overlap": "Un même article peut compter à la fois dans « Remplacer » et « Racheter » : le total des deux cases ({{sum}}) peut donc dépasser les {{count}} articles à surveiller."
     },
     "list": {
       "title": "Fournitures",
@@ -1051,7 +1053,10 @@
       "noMatch": "Aucun article ne correspond",
       "catFilter": "Filtrer par catégorie",
       "allCats": "Toutes les catégories",
-      "clearFilter": "Effacer le filtre"
+      "clearFilter": "Effacer le filtre",
+      "priority": "À traiter en premier",
+      "urgencyTag": "Par urgence",
+      "sortHint": "Les articles à remplacer et à racheter passent en premier ; les autres sont classés selon leur retard ou la proximité de leur échéance."
     },
     "filter": {
       "all": "Tous",
@@ -1061,7 +1066,8 @@
     },
     "badge": {
       "low": "À racheter",
-      "enough": "Stock suffisant"
+      "enough": "Stock suffisant",
+      "top": "Priorité absolue"
     },
     "due": {
       "replace": "Prochain remplacement",
@@ -1072,7 +1078,8 @@
       "overdue": "{{count}} jour(s) de retard",
       "today": "Échéance aujourd’hui",
       "inDays": "{{count}} jour(s) restant(s)",
-      "progress": "Progression du cycle de remplacement de {{name}}"
+      "progress": "Progression du cycle de remplacement de {{name}}",
+      "soon": "Bientôt échu"
     },
     "stock": {
       "label": "Stock",
