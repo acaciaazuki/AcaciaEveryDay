@@ -96,7 +96,7 @@ export function BatchEventsDialog({
         />
         <EventIconPicker value={icon} onChange={setIcon} />
         <fieldset className="grid gap-2 rounded-xl border border-line p-3">
-          <legend className="px-1 text-xs font-semibold text-muted">{t('calendar.batchForm.pickDates')}</legend>
+          <legend className="px-1 text-xs font-medium text-muted">{t('calendar.batchForm.pickDates')}</legend>
           <MonthNav year={ym.year} month={ym.month} onShift={(d) => setYm(shiftMonth(ym.year, ym.month, d))} />
           <div className="grid grid-cols-7 gap-1 text-center">
             {weekdayNames(i18n.resolvedLanguage).map((w, i) => (

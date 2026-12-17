@@ -157,7 +157,7 @@ export function InventoryPage() {
         </div>
 
         {items.length === 0 ? (
-          <p className="py-6 text-center text-muted">{t('inv.list.empty')}</p>
+          <p className="font-wenkai py-6 text-center text-muted">{t('inv.list.empty')}</p>
         ) : shown.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line py-8 text-center text-[length:calc(13px*var(--fs))] text-muted">{t('inv.list.noMatch')}</p>
         ) : (
@@ -491,7 +491,7 @@ function UnitSelect({ value, custom, options, onPick, onCustom }: { value: strin
   const shown = custom ? CUSTOM_UNIT : value.trim() || t('inv.defaultUnit')
   const list = options.includes(shown) || shown === CUSTOM_UNIT ? options : [...options, shown]
   return (
-    <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+    <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
       {t('inv.form.unit')}
       <select className={selectClass} value={shown} onChange={(e) => (e.target.value === CUSTOM_UNIT ? onCustom() : onPick(e.target.value))}>
         {list.map((u) => (

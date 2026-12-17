@@ -207,7 +207,7 @@ export function PlacesPage() {
         再用 order 把「調整順序」排在「自訂順序」之後，所有按鈕維持同樣的 gap 並垂直置中。
       */}
       <div data-place-sort-row className="mb-3 flex flex-wrap items-center gap-2">
-        <span id="place-sort-label" className="text-xs font-semibold text-muted">
+        <span id="place-sort-label" className="text-xs font-medium text-muted">
           {t('places.sort.label')}
         </span>
         <div role="radiogroup" aria-labelledby="place-sort-label" className="contents">
@@ -236,7 +236,7 @@ export function PlacesPage() {
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-(--radius-card) bg-paper p-10 text-center text-muted shadow-card">{t('places.empty')}</div>
+        <div className="font-wenkai rounded-(--radius-card) bg-paper p-10 text-center text-muted shadow-card">{t('places.empty')}</div>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-4">
           {shown.map((p) => {
@@ -253,7 +253,7 @@ export function PlacesPage() {
                     <strong className="block truncate text-[length:calc(15px*var(--fs))]">{p.name}</strong>
                     {/* 種類、距離、營業狀態與「編輯」同一列（省卡片高度）；窄螢幕放不下時自動換行，編輯維持靠右 */}
                     <div data-place-meta className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                      <small className="text-[length:calc(11px*var(--fs))] font-semibold text-muted" style={subtle(cs)}>{t(`placeCat.${p.cat}`)}</small>
+                      <small className="text-[length:calc(11px*var(--fs))] font-medium text-muted" style={subtle(cs)}>{t(`placeCat.${p.cat}`)}</small>
                       {distances && <span className="rounded-full bg-sage-light px-2 py-0.5 text-[length:calc(11px*var(--fs))] font-bold text-sage-dark">{distanceText(p.id)}</span>}
                       {statuses?.get(p.id) && (
                         <span className={`rounded-full px-2 py-0.5 text-[length:calc(11px*var(--fs))] font-bold ${OPEN_BADGE[statuses.get(p.id)!.state]}`}>{openText(statuses.get(p.id)!)}</span>

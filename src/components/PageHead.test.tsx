@@ -6,7 +6,7 @@ describe('PageHead', () => {
   it('主標題用全站統一的 13px（跟著字體設定縮放），沒傳 eyebrow 就不輸出任何小字', () => {
     const { container } = render(<PageHead title="標題" />)
     const h1 = screen.getByRole('heading', { level: 1 })
-    expect(PAGE_TITLE_SIZE).toBe('text-[length:calc(13px*var(--fs))]')
+    expect(PAGE_TITLE_SIZE).toBe('text-[length:calc(18px*var(--fs))]')
     expect(h1).toHaveClass(PAGE_TITLE_SIZE)
     expect(h1).not.toHaveClass('text-2xl')
     // 標題區塊裡只有標題本身，沒有留下空的小字列

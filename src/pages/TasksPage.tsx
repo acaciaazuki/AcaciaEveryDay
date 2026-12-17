@@ -298,7 +298,7 @@ function EmptyState() {
   return (
     <section data-tasks-empty className="grid justify-items-center gap-4 rounded-(--radius-card) bg-paper px-6 py-10 text-center shadow-card">
       <EmptyArt />
-      <p className="max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-5f6b65)]">{t('tasks.empty')}</p>
+      <p className="font-wenkai max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-5f6b65)]">{t('tasks.empty')}</p>
     </section>
   )
 }
@@ -417,7 +417,7 @@ function LowStockSection() {
           <span className="min-w-0 flex-1">
             {t('tasks.lowStock.title')} · {list.length}
           </span>
-          <span className="text-[length:calc(11px*var(--fs))] font-semibold text-muted">{open ? t('tasks.lowStock.collapse') : t('tasks.lowStock.expand')}</span>
+          <span className="text-[length:calc(11px*var(--fs))] font-medium text-muted">{open ? t('tasks.lowStock.collapse') : t('tasks.lowStock.expand')}</span>
         </button>
       </h2>
       {open && (
@@ -529,7 +529,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
           <Field label={t('tasks.form.loc')} value={draft.loc} onChange={(e) => set({ loc: e.target.value })} />
           <SavedPlaceChips selectedName={draft.loc} onPick={(loc) => set({ loc })} />
         </div>
-        <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+        <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
           {t('tasks.form.note')}
           <textarea
             rows={2}
@@ -544,7 +544,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
           <TimeField optional label={t('tasks.form.time')} value={draft.time} onChange={(time) => set({ time })} />
         </div>
         <div className="grid gap-3 min-[30rem]:grid-cols-2">
-          <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+          <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
             {t('tasks.form.duration')}
             <select className={selectClass} value={draft.durationMinutes ?? ''} onChange={(e) => set({ durationMinutes: e.target.value ? Number(e.target.value) : undefined })}>
               <option value="">{t('tasks.form.durationNone')}</option>
@@ -557,7 +557,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
                 ))}
             </select>
           </label>
-          <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+          <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
             {t('tasks.form.recurrence')}
             <select
               className={selectClass}
@@ -589,7 +589,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
           </label>
         </div>
         {draft.recurrence === 'weekly' && (
-          <div className="-mt-2 grid gap-1.5 text-xs font-semibold text-muted">
+          <div className="-mt-2 grid gap-1.5 text-xs font-medium text-muted">
             {t('repeat.daysLabel')}
             <WeekDayPicker baseISO={draft.date || toLocalISO()} value={draft.weekDays} onChange={(weekDays) => set({ weekDays })} />
           </div>
@@ -597,7 +597,7 @@ function TaskDialog({ task, onClose, onDeleted }: { task: Task | null; onClose: 
         {draft.time && !draft.durationMinutes && <p className="-mt-2 text-[length:calc(11px*var(--fs))] text-muted">{t('tasks.form.durationHint')}</p>}
 
         <fieldset className="grid gap-2">
-          <legend className="mb-1.5 text-xs font-semibold text-muted">{t('tasks.subtasks.title')}</legend>
+          <legend className="mb-1.5 text-xs font-medium text-muted">{t('tasks.subtasks.title')}</legend>
           {subtasks.length > 0 && (
             <ul className="grid gap-1.5">
               {subtasks.map((s, i) => (

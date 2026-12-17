@@ -102,13 +102,13 @@ describe('外觀主題（Forest Night 森林夜色）', () => {
     useAppStore.setState({ ...emptyAppData(), tasks: [{ id: 'a', title: '杏桃色的待辦', loc: '', date: '', time: '', done: false, bgColor: '#fde9d9', titleColor: '#8a4b25' }] })
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
     const card = document.querySelector('[data-task="a"]') as HTMLElement
-    // 舊的杏桃色對應到「焦糖」：深色模式顯示深色底、淺色字
-    expect(card).toHaveStyle({ background: '#8a5e3b' })
-    expect(screen.getByText('杏桃色的待辦')).toHaveStyle({ color: '#fff6eb' })
+    // 舊的杏桃色對應到可可棕：深色模式顯示深色底、淺色字，色票名稱也用深色模式的名字
+    expect(card).toHaveStyle({ background: '#76513b' })
+    expect(screen.getByText('杏桃色的待辦')).toHaveStyle({ color: '#fff4e8' })
     fireEvent.click(screen.getByText('杏桃色的待辦'))
     const dialog = screen.getByRole('dialog')
-    expect(dialog.querySelector('[data-color-preview]')).toHaveStyle({ background: '#8a5e3b', color: '#fff6eb' })
-    expect(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '焦糖' })).toHaveAttribute('aria-checked', 'true')
+    expect(dialog.querySelector('[data-color-preview]')).toHaveStyle({ background: '#76513b', color: '#fff4e8' })
+    expect(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '可可棕' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#fde9d9', titleColor: '#8a4b25' })
   })

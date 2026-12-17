@@ -113,7 +113,7 @@ const zhTW: PolicyDoc = {
             'Google OAuth 使用者資訊 API：登入後取得帳號名稱與唯一識別碼，不載入外部頭像圖片（見 2.1）。',
             'Google Drive API：讀寫你 Drive 應用程式專用資料夾中的 ACACIA 檔案（見 3.2）。',
             '地點搜尋：在新增最愛地點且開啟「線上搜尋」時，輸入一般關鍵字按搜尋會將搜尋字詞從瀏覽器傳送到 App 設定的地點搜尋服務（架設在 Cloudflare Workers 上的網址 bold-cloud-4bb3.s3311453038.workers.dev，沿用自舊版 ACACIA），由它向 Google Places API 查詢地點名稱、地址與營業時間（服務有回傳時也包含座標）。會收到搜尋字詞的對象為：Cloudflare（Workers 平台）、該搜尋服務的營運者，以及 Google。傳送的只有搜尋字詞與一般連線資訊（例如 IP 位址），不包含你的位置或其他 ACACIA 資料。若貼上 Google 地圖網址或座標，App 會直接在你的裝置本機拆解店名與座標、不會連線；你也可以在新增地點視窗或設定頁隨時關閉「線上搜尋」，關閉後或改為手動輸入地點就不會傳送任何內容。',
-            '字型（站內自託管與系統字型）：英數字型 DM Sans（SIL Open Font License 1.1）已打包在網站內自託管，中日韓文字優先使用裝置系統內建字體；開啟網頁時不會連線至 Google Fonts（fonts.googleapis.com、fonts.gstatic.com），不會因此向第三方傳送你的 IP 位址或瀏覽器資訊。字型授權列在「第三方授權清單」。',
+            '字型（站內自託管）：介面字體 LINE Seed TW（以 Acacia Sans TW 名稱提供的子集化版本）、霞鶩文楷 TC 與思源黑體 TC（Noto Sans TC）都採 SIL Open Font License 1.1 授權，已打包在網站內，從本站自己的網址載入；韓文等其他文字使用裝置系統內建字體。開啟網頁時不會連線至 Google Fonts（fonts.googleapis.com、fonts.gstatic.com），不會因此向第三方傳送你的 IP 位址或瀏覽器資訊。字型授權列在「第三方授權清單」。',
             'Cloudflare Pages：網頁版的託管服務。如同一般網站，Cloudflare 可能為了安全與維運記錄連線資訊（例如 IP 位址、請求時間）。',
             'Google 地圖：只有在你點擊地點的地圖連結時，才會在新分頁開啟 Google 地圖。',
             '國定假日資料：台灣採用行政院人事行政總處「政府行政機關辦公日曆表」（政府資料開放平台），中國採用國務院辦公廳公告（經開源專案 holiday-cn 整理），韓國採用宇宙航空廳月曆要項（經開源專案 holidays-kr 整理），其他國家採用開源專案 date-holidays 依法定規則推算。這些資料在建置網站時就打包進 App，使用時不會連線到上述來源，因此不會有任何資料傳給它們。各來源的授權列在「第三方授權清單」。',

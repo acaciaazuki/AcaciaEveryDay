@@ -130,7 +130,7 @@ export function ShoppingPage() {
                   <TotalsText totals={totals} money={money} fallback={currency} />
                 </p>
                 {hasSplit && (
-                  <p data-testid="period-split" className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-muted tabular-nums">
+                  <p data-testid="period-split" className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[length:calc(10.5px*var(--fs))] font-medium text-muted tabular-nums">
                     <span>
                       {t('shopping.split.paid')}{' '}
                       <TotalsText totals={paidTotals} money={money} fallback={currency} />
@@ -252,7 +252,7 @@ export function ShoppingPage() {
           </div>
         </div>
         {visible.length === 0 ? (
-          <p className="py-4 text-center text-muted">{t('shopping.empty')}</p>
+          <p className="font-wenkai py-4 text-center text-muted">{t('shopping.empty')}</p>
         ) : filteredVisible.length === 0 ? (
           <p className="py-4 text-center text-muted">{t('shopping.filter.emptyFiltered')}</p>
         ) : (
@@ -598,7 +598,7 @@ function ExpenseDialog({
           <p className="col-span-full -mt-1.5 text-[length:calc(11px*var(--fs))] text-muted">{t('shopping.form.amtHint')}</p>
         </div>
         {!archivedPeriodStart && (
-          <div className="grid gap-1.5 text-xs font-semibold text-muted">
+          <div className="grid gap-1.5 text-xs font-medium text-muted">
             {t('shopping.form.status')}
             <div role="radiogroup" aria-label={t('shopping.form.status')} className="flex flex-wrap gap-1.5">
               {([true, false] as const).map((v) => {

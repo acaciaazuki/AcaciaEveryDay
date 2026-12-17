@@ -39,7 +39,7 @@ export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: 
         ev.stopPropagation()
         onOpen(entry)
       }}
-      className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${crossed ? 'line-through opacity-60' : paid ? 'opacity-80' : ''}`}
+      className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-medium ${crossed ? 'line-through opacity-60' : paid ? 'opacity-80' : ''}`}
       style={{ background: chip.bg, borderColor: tc.bg(SHOP_STYLE.border), color: chip.text }}
     >
       <Icon name="shopping" className="size-[1.3em] shrink-0" />
@@ -116,7 +116,7 @@ export function ShoppingDetailDialog({ entry, onClose }: { entry: ShoppingEntry;
       <dl className="mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="font-semibold text-muted">{k}</dt>
+            <dt className="font-medium text-muted">{k}</dt>
             <dd className="min-w-0 break-words">{v}</dd>
           </div>
         ))}

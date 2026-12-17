@@ -20,7 +20,7 @@ export function SavedPlaceChips({
 
   return (
     <div data-saved-place-chips className="grid gap-1.5">
-      <span className="text-[length:calc(11px*var(--fs))] font-semibold text-muted">{t('places.quickPick')}</span>
+      <span className="text-[length:calc(11px*var(--fs))] font-medium text-muted">{t('places.quickPick')}</span>
       <div className="flex flex-wrap gap-1.5">
         {places.slice(0, 12).map((p) => {
           const cat = PLACE_CATEGORIES[p.cat as PlaceCategory] ?? PLACE_CATEGORIES.other

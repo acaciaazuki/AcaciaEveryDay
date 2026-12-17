@@ -106,7 +106,7 @@ export function EventDialog({
         >
           <EventPreviewIcon title={draft.title} icon={draft.icon} />
           <span className="min-w-0 flex-1 truncate">{draft.title.trim() || t('event.preview')}</span>
-          <span className="shrink-0 text-xs font-semibold text-muted tabular-nums">{allDay ? t('event.allDay') : [times.start, times.end].filter(Boolean).join('–')}</span>
+          <span className="shrink-0 text-xs font-medium text-muted tabular-nums">{allDay ? t('event.allDay') : [times.start, times.end].filter(Boolean).join('–')}</span>
         </div>
         <Field label={t('event.title')} placeholder={t('event.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus />
         <div className="grid gap-3 min-[30rem]:grid-cols-2">
@@ -134,7 +134,7 @@ export function EventDialog({
             </div>
           )}
           {!allDay && (
-            <div className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+            <div className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
               <label htmlFor={remindId}>{t('event.remind.label')}</label>
               <select
                 id={remindId}
@@ -170,7 +170,7 @@ export function EventDialog({
             </p>
           )}
         </div>
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
+        <div className="grid gap-1.5 text-xs font-medium text-muted">
           {t('event.recurrence.label')}
           <div role="radiogroup" aria-label={t('event.recurrence.label')} className="flex flex-wrap gap-1.5">
             {REPEAT_CHOICES.map((r) => {

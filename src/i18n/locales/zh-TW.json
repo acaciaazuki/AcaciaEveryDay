@@ -748,15 +748,27 @@
     },
     "palette": {
       "forest": "森林綠",
-      "olive": "橄欖",
-      "ocean": "海洋藍",
-      "violet": "紫羅蘭",
-      "amber": "焦糖",
-      "slate": "石板藍",
-      "teal": "青碧",
-      "plum": "梅紫",
-      "gold": "金黃",
-      "pine": "松針綠"
+      "olive": "苔蘚綠",
+      "ocean": "海岸藍",
+      "violet": "霧灰紫",
+      "amber": "可可棕",
+      "slate": "岩石藍灰",
+      "teal": "尤加利綠",
+      "plum": "梅子紫",
+      "gold": "古金棕",
+      "pine": "深翡翠"
+    },
+    "paletteLight": {
+      "forest": "森林晨光",
+      "olive": "苔蘚晨霧",
+      "ocean": "海岸晨曦",
+      "violet": "薰衣草霧",
+      "amber": "奶油可可",
+      "slate": "岩石薄霧",
+      "teal": "尤加利葉",
+      "plum": "梅子奶霜",
+      "gold": "香草金棕",
+      "pine": "翡翠晨露"
     }
   },
   "reminders": {

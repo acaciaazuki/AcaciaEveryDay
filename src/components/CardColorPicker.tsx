@@ -32,11 +32,11 @@ export function CardColorPicker({
   const shown = tc.picked(bgColor, titleColor) ?? (actual ? tc.card(actual.bg, actual.text) : tc.card('#ffffff', undefined))
   return (
     <div data-card-colors className="grid gap-3">
-      <div className="grid gap-1.5 text-xs font-semibold text-muted">
+      <div className="grid gap-1.5 text-xs font-medium text-muted">
         {t('tasks.form.color')}
         <ColorSwatches label={t('tasks.form.color')} value={bgColor} onChange={(c) => onChange({ bgColor: c.bg, titleColor: c.txt })} />
       </div>
-      <div className="grid gap-1.5 text-xs font-semibold text-muted">
+      <div className="grid gap-1.5 text-xs font-medium text-muted">
         {t('tasks.form.textColor')}
         {unset ? (
           <p data-text-color-hint className="font-normal">{t('tasks.form.textColorHint')}</p>

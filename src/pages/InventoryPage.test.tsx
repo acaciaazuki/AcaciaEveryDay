@@ -150,14 +150,14 @@ describe('庫存卡片顏色', () => {
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('用品名稱'), { target: { value: '洗碗精' } })
     // 只選背景色時，文字自動用同色系的淺色版
-    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林綠' }))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林晨光' }))
     expect(within(dialog).getByTestId('card-color-preview')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByText('儲存'))
     const [saved] = useAppStore.getState().inventory
     const li = cardOf('洗碗精')
-    expect(saved).toMatchObject({ bgColor: '#2d6a4f', titleColor: '#e6f4ea' })
-    expect(li).toHaveStyle({ color: 'rgb(31, 61, 46)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(230, 244, 234\)/)
+    expect(saved).toMatchObject({ bgColor: '#285c48', titleColor: '#f0f6ef' })
+    expect(li).toHaveStyle({ color: 'rgb(37, 69, 54)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(231, 241, 232\)/)
   })
 
 })

@@ -747,16 +747,28 @@
       "noneShort": "—"
     },
     "palette": {
-      "forest": "Forest",
-      "olive": "Olive",
-      "ocean": "Ocean",
-      "violet": "Violet",
-      "amber": "Caramel",
-      "slate": "Slate blue",
-      "teal": "Teal",
-      "plum": "Plum",
-      "gold": "Gold",
-      "pine": "Pine"
+      "forest": "Forest green",
+      "olive": "Moss green",
+      "ocean": "Coastal blue",
+      "violet": "Misty purple",
+      "amber": "Cocoa brown",
+      "slate": "Rock blue-gray",
+      "teal": "Eucalyptus green",
+      "plum": "Plum purple",
+      "gold": "Antique gold",
+      "pine": "Deep jade"
+    },
+    "paletteLight": {
+      "forest": "Forest dawn",
+      "olive": "Moss mist",
+      "ocean": "Coastal sunrise",
+      "violet": "Lavender haze",
+      "amber": "Creamy cocoa",
+      "slate": "Rock mist",
+      "teal": "Eucalyptus leaf",
+      "plum": "Plum cream",
+      "gold": "Vanilla gold",
+      "pine": "Jade dew"
     }
   },
   "reminders": {

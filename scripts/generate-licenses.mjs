@@ -156,6 +156,15 @@ export const DATA_SOURCES = [
     repository: 'https://data.gov.tw/dataset/14718',
     text: 'scripts/data-licenses/tw-gov-open-data.txt',
   },
+  {
+    // 主要字體：以官方 LINE Seed TW 1.400 子集化並加入等寬數字的修改版，依 OFL 改名為 Acacia Sans TW（scripts/build-line-seed-font.py）
+    name: 'font: LINE Seed TW (modified as Acacia Sans TW)',
+    version: '1.400',
+    license: 'OFL-1.1',
+    copyright: 'Copyright (c) 2025, LY Corporation, with Reserved Font Name "LINE Seed TW"',
+    repository: 'https://seed.line.me/',
+    text: 'scripts/data-licenses/line-seed-tw-OFL.txt',
+  },
 ]
 
 export function collect(root = ROOT) {

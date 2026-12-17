@@ -112,7 +112,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
                 aria-label={t('reminders.form.fromFavorites')}
                 value=""
                 onChange={(e) => pickFavorite(e.target.value)}
-                className="min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-xs font-semibold text-muted outline-none focus:border-sage"
+                className="min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-xs font-medium text-muted outline-none focus:border-sage"
               >
                 <option value="">{t('reminders.form.fromFavorites')}</option>
                 {places.map((p) => (
@@ -129,7 +129,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
           {hasCoords(draft) ? (
             <p className="flex flex-wrap items-center gap-2 text-xs text-sage-dark">
               <Icon name="check" /> {t('reminders.form.coordsSet', { lat: draft.lat.toFixed(5), lng: draft.lng.toFixed(5) })}
-              <button type="button" className="font-semibold text-muted underline" onClick={() => set({ lat: undefined, lng: undefined })}>
+              <button type="button" className="font-medium text-muted underline" onClick={() => set({ lat: undefined, lng: undefined })}>
                 {t('reminders.form.clearCoords')}
               </button>
             </p>
@@ -140,17 +140,17 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
           {!hasCoords(draft) && !coordMsg && <p className="text-xs text-muted">{t('reminders.form.coordsMissing')}</p>}
         </div>
 
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
+        <div className="grid gap-1.5 text-xs font-medium text-muted">
           {t('reminders.form.radius')}
           <Group label={t('reminders.form.radius')} value={draft.radius} options={REMINDER_RADII.map((m) => ({ value: m, label: `${m}m` }))} onChange={(radius) => set({ radius })} />
         </div>
 
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
+        <div className="grid gap-1.5 text-xs font-medium text-muted">
           {t('reminders.form.trigger')}
           <Group label={t('reminders.form.trigger')} value={draft.trigger} options={triggerOptions} onChange={(trigger) => set({ trigger })} />
         </div>
 
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
+        <div className="grid gap-1.5 text-xs font-medium text-muted">
           {t('reminders.form.days')}
           <Group label={t('reminders.form.days')} value={draft.days} options={REMINDER_DAYS.map((d) => ({ value: d, label: t(`reminders.days.${d}`) }))} onChange={(d) => set({ days: d })} />
           {draft.days === 'custom' && (
@@ -181,7 +181,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
           <p className="text-[length:calc(11px*var(--fs))] text-muted">{t('reminders.form.timeHint')}</p>
         </div>
 
-        <div className="grid gap-1.5 text-xs font-semibold text-muted">
+        <div className="grid gap-1.5 text-xs font-medium text-muted">
           <label htmlFor="reminder-item">{t('reminders.form.items')}</label>
           <div className="flex gap-2">
             <input

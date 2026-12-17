@@ -90,7 +90,7 @@ export function EventIconPicker({ value, onChange }: { value: string | undefined
   const isCustom = normalized !== undefined && normalized !== EVENT_ICON_NONE && !isEventIconKey(normalized)
 
   return (
-    <div className="grid gap-2 text-xs font-semibold text-muted">
+    <div className="grid gap-2 text-xs font-medium text-muted">
       <span>{t('event.icon')}</span>
       <div role="radiogroup" aria-label={t('event.icon')} className="flex flex-wrap items-center gap-2">
         <button
@@ -126,7 +126,7 @@ export function EventIconPicker({ value, onChange }: { value: string | undefined
           className={`w-full rounded-(--radius-control) border px-3 py-1.5 text-xs font-normal text-ink outline-none transition focus:border-sage ${isCustom ? 'border-sage bg-sage-light/40 ring-2 ring-sage/25' : 'border-line bg-oat'}`}
         />
         {isCustom && (
-          <button type="button" onClick={() => onChange(undefined)} className="text-xs font-semibold text-muted hover:text-ink">
+          <button type="button" onClick={() => onChange(undefined)} className="text-xs font-medium text-muted hover:text-ink">
             {t('common.clear')}
           </button>
         )}

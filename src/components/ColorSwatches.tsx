@@ -4,6 +4,9 @@ import { useThemedColors } from '../theme/useThemedColors'
 
 const swatch = (on: boolean) => `grid size-8 place-items-center rounded-full border text-xs font-bold ${on ? 'border-sage ring-2 ring-sage/40 ring-offset-2 ring-offset-paper' : 'border-line'}`
 
+/** 色票名稱跟著外觀：深色模式用深色配色的名字（例如「森林綠」），淺色模式用淺色配色的名字（例如「森林晨光」） */
+const paletteNames = (theme: string) => (theme === 'light' ? 'colors.paletteLight' : 'colors.palette')
+
 /** 選中的色票中間打勾，勾用同色系的搭配色（底色圈用文字色、文字圈用底色），深淺色票上都看得到 */
 const Check = ({ on, color }: { on: boolean; color: string }) =>
   on ? (
@@ -21,6 +24,7 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
   const tc = useThemedColors()
   const unset = isUnsetBg(value)
   const current = unset ? undefined : nearestPaletteEntry(value)
+  const names = paletteNames(tc.theme)
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       <button
@@ -45,8 +49,8 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
             role="radio"
             aria-checked={on}
             // 用色名而不是色碼，螢幕報讀才不會念出一串代碼
-            aria-label={t(`colors.palette.${e.key}`)}
-            title={t(`colors.palette.${e.key}`)}
+            aria-label={t(`${names}.${e.key}`)}
+            title={t(`${names}.${e.key}`)}
             onClick={() => onChange({ bg: storedBg(e), txt: storedText(e) })}
             className={swatch(on)}
             // 圈圈直接用卡片背景色本身填滿；外框用同色系文字色淡淡描邊，淺色模式的淡色票也分得出來（選中時改成主色外框）
@@ -65,6 +69,7 @@ export function TextColorSwatches({ value, onChange, label }: { value?: string; 
   const { t } = useTranslation()
   const tc = useThemedColors()
   const current = nearestPaletteEntry(value)
+  const names = paletteNames(tc.theme)
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {CARD_PALETTE.map((e) => {
@@ -77,8 +82,8 @@ export function TextColorSwatches({ value, onChange, label }: { value?: string; 
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={t(`colors.palette.${e.key}`)}
-            title={t(`colors.palette.${e.key}`)}
+            aria-label={t(`${names}.${e.key}`)}
+            title={t(`${names}.${e.key}`)}
             onClick={() => onChange(storedText(e))}
             className={swatch(on)}
             // 圈圈直接用文字色本身填滿

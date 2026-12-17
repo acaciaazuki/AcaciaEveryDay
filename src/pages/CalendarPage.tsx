@@ -197,7 +197,7 @@ export function CalendarPage() {
         </ul>
       )}
       {dayItems.length === 0 && dayTasks.length === 0 ? (
-        <p className="py-2 text-[length:calc(13px*var(--fs))] text-muted">{t('calendar.dayEmpty')}</p>
+        <p className="font-wenkai py-2 text-[length:calc(13px*var(--fs))] text-muted">{t('calendar.dayEmpty')}</p>
       ) : managing ? (
         <ManageDayList
           items={dayItems}
@@ -283,7 +283,7 @@ export function CalendarPage() {
             {t('calendar.addOnDay')}
           </button>
           {orderByDay.has(selected) && (
-            <button type="button" data-reset-order onClick={() => clearDayOrder(selected)} className="text-xs font-semibold text-muted hover:text-ink">
+            <button type="button" data-reset-order onClick={() => clearDayOrder(selected)} className="text-xs font-medium text-muted hover:text-ink">
               {t('calendar.order.reset')}
             </button>
           )}
@@ -424,7 +424,7 @@ export function CalendarPage() {
                       ),
                       ...cellTasks.map((task) => <PhoneTaskChip key={task.id} task={task} />),
                     ].flatMap((chip, n, all) =>
-                      n < maxChips ? [chip] : n === maxChips ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold text-muted">{t('calendar.moreShort', { count: all.length - maxChips })}</span>] : [],
+                      n < maxChips ? [chip] : n === maxChips ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-medium text-muted">{t('calendar.moreShort', { count: all.length - maxChips })}</span>] : [],
                     )}
                   </div>
                   <div className="hidden gap-px sm:grid">
@@ -457,7 +457,7 @@ export function CalendarPage() {
                           setEditing(e)
                         }}
                         data-span={it.span.pos}
-                        className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold`}
+                        className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-medium`}
                         style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(e.bgColor, e.titleColor, '#eaf6ef', '#263633'))}
                       >
                         {/* 行事曆版面一律 24 小時制；圖示放在時間與標題之間（或整天行程最前面），尺寸與對齊完全比照國定假日標籤 */}
@@ -631,7 +631,7 @@ function PhoneChip({ label, colors, dashed = false, picked = false }: { label: s
   return (
     <span
       data-phone-chip
-      className={`block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold ${dashed ? 'border border-dashed' : ''} ${picked ? 'ring-1 ring-sage' : ''}`}
+      className={`block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-medium ${dashed ? 'border border-dashed' : ''} ${picked ? 'ring-1 ring-sage' : ''}`}
       style={{ background: c.bg, color: c.text, borderColor: dashed ? tc.bg(SHOP_STYLE.border) : undefined }}
     >
       {label}
@@ -656,7 +656,7 @@ function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: b
         ev.stopPropagation()
         onToggle()
       }}
-      className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${picked ? 'ring-1 ring-sage' : ''}`}
+      className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-medium ${picked ? 'ring-1 ring-sage' : ''}`}
       style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(bgColor, titleColor, '#eaf6ef', '#263633'))}
     >
       <span aria-hidden className={`mr-0.5 grid size-3 shrink-0 place-items-center rounded-sm border ${picked ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-b9c4be)] bg-paper'}`}>
@@ -698,7 +698,7 @@ function ManageDayList({
   return (
     <div className="grid gap-2">
       {pickable.length > 0 && (
-        <label className="flex items-center gap-2 text-xs font-semibold text-muted">
+        <label className="flex items-center gap-2 text-xs font-medium text-muted">
           <TriCheckbox state={dayState(pickable)} label={t('calendar.manage.selectDay', { date: dayLabel })} onChange={(on) => onPickDay(pickable, on)} />
           {t('calendar.manage.selectAllDay')}
         </label>

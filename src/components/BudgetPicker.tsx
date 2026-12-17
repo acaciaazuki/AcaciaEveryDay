@@ -56,7 +56,7 @@ export function BudgetConfigFields({
         <div className="grid gap-3 rounded-(--radius-control) border border-line bg-oat/50 p-3.5">
           <div className="grid gap-1.5">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor={inputId} className="text-xs font-semibold text-muted">
+              <label htmlFor={inputId} className="text-xs font-medium text-muted">
                 {t('shopping.budgetConfig.amount', { sym })}
               </label>
               <button

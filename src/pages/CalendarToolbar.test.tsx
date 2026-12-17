@@ -17,7 +17,7 @@ describe('行事曆頂部工具列', () => {
 
   it('頂部工具列：標題與其他頁 PageHead 主標題同字級，按鈕用較大的字級（跟著字體設定縮放）', () => {
     renderPage()
-    expect(screen.getByRole('heading', { level: 1, name: '行事曆' })).toHaveClass('text-[length:calc(13px*var(--fs))]')
+    expect(screen.getByRole('heading', { level: 1, name: '行事曆' })).toHaveClass('text-[length:calc(18px*var(--fs))]')
     for (const name of ['批次', '更多操作', '＋ 新增行程']) expect(screen.getByRole('button', { name })).toHaveClass('px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whitespace-nowrap')
   })
 
