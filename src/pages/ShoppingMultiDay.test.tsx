@@ -48,14 +48,16 @@ describe('購物記帳：多日新增', () => {
     expect(within(group).getByRole('button', { name: '單筆' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('固定週期打開的是固定支出範本表單，跟多日新增是不同功能', async () => {
+  it('固定週期分頁是固定支出範本表單，跟多日新增是不同功能，但留在同一個視窗、可以切回來', async () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     const dialog = await screen.findByRole('dialog', { name: '新增購物記帳' })
     fireEvent.click(within(dialog).getByRole('button', { name: '固定週期' }))
-    expect(screen.queryByRole('dialog', { name: '新增購物記帳' })).toBeNull()
+    const recurring = await screen.findByRole('dialog', { name: '新增購物記帳' })
     expect(document.querySelector('[data-multi-day-form]')).toBeNull()
-    expect(await screen.findByRole('dialog', { name: /固定支出/ })).toBeInTheDocument()
+    expect(within(recurring).getByLabelText('扣款頻率')).toBeInTheDocument()
+    fireEvent.click(within(recurring).getByRole('button', { name: '多日' }))
+    expect(document.querySelector('[data-multi-day-form]')).not.toBeNull()
   })
 
   it('每筆金額相同：預覽顯示筆數與總金額，確認後每天各建立一筆獨立記帳', async () => {

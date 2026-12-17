@@ -12,7 +12,7 @@ import { LedgerBook } from '../components/LedgerBook'
 import { AddModeTabs, MultiDayExpenseDialog, PaymentField, type AddExpenseCarry, type AddExpenseMode } from '../components/MultiDayExpenseDialog'
 import { lastExpenseInput } from '../core/multiDayExpenses'
 import { PageHead } from '../components/PageHead'
-import { RecurringFormDialog, RecurringImportDialog, RecurringListDialog, RecurringManageDialog } from '../components/RecurringDialogs'
+import { RecurringFormDialog, RecurringImportDialog, RecurringManageDialog, type RecurringCreated } from '../components/RecurringDialogs'
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { EXPENSE_CATEGORIES } from '../core/categories'
@@ -34,8 +34,8 @@ import { CARD_FRAME, CARD_GRID } from '../components/cardGrid'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Expense, 'id' | 'done'>
-/** 固定支出的彈窗：批次帶入、範本清單、編輯範本（back 是存檔後回到哪一個） */
-type RecurringView = 'import' | 'list' | 'manage' | { edit: Recurring | null; back: 'import' | 'list' }
+/** 固定支出的彈窗：範本清單兼批次帶入、批次管理、編輯範本（存檔後回到固定支出清單） */
+type RecurringView = 'import' | 'manage' | { edit: Recurring }
 type EditingTarget =
   | 'new'
   | { kind: 'live'; expense: Expense; focusAmount?: boolean }
@@ -57,29 +57,27 @@ export function ShoppingPage() {
   const [toast, setToast] = useState<{ message: string; action?: { label: string; onClick: () => void } } | null>(null)
   const showMsg = useCallback((message: string, action?: { label: string; onClick: () => void }) => setToast({ message, ...(action && { action }) }), [])
   const clearToast = useCallback(() => setToast(null), [])
-  // 新增記帳的方式：單筆或多日（固定週期另外開固定支出的範本表單）；切換時帶著已填的名稱與分類
-  const [addMode, setAddMode] = useState<'single' | 'multi'>('single')
+  // 新增記帳的方式：單筆、多日、固定週期（固定支出範本，存檔時一併帶入第一批）；三個分頁可以隨時互相切換，切換時帶著已填的名稱與分類
+  const [addMode, setAddMode] = useState<AddExpenseMode>('single')
   const [carry, setCarry] = useState<AddExpenseCarry | undefined>(undefined)
-  const openNew = () => {
-    setAddMode('single')
+  const openNew = (mode: AddExpenseMode = 'single') => {
+    setAddMode(mode)
     setCarry(undefined)
     setEditing('new')
   }
   const switchAddMode = (mode: AddExpenseMode, next: AddExpenseCarry) => {
-    if (mode === 'recurring') {
-      // 固定週期是另一個功能：長期、有規律的款項建立範本，之後每期帶入；不會跟多日新增混在一起
-      setEditing(null)
-      setRecView({ edit: null, back: 'import' })
-      return
-    }
     setCarry(next)
     setAddMode(mode)
   }
+  // 固定支出帶入後的提示；新增範本時沒有帶入（或都已加入）就只說範本已儲存
+  const importedMessage = (count: number, completed: string[], later: number) =>
+    [later > 0 ? t('recurring.importedLater', { count, later }) : t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' ')
+  const recurringCreatedMessage = (c: RecurringCreated) => (c.count > 0 ? importedMessage(c.count, c.completed, c.later) : t('recurring.saved', { name: c.name }))
   const openLive = useCallback((expense: Expense) => setEditing({ kind: 'live', expense }), [])
   useOpenFromUrl(shopping, openLive)
   // 搜尋結果是固定支出範本時，直接打開那個範本的編輯框
   const recurring = useAppStore((s) => s.recurring)
-  const openRecurring = useCallback((r: Recurring) => setRecView({ edit: r, back: 'list' }), [])
+  const openRecurring = useCallback((r: Recurring) => setRecView({ edit: r }), [])
   useOpenFromUrl(recurring, openRecurring, 'recurring')
   // 搜尋結果若是已歸檔的記帳，不開編輯框，改成在年度記帳本裡展開並標出那一筆
   const archived = useMemo(() => archives.flatMap((a) => a.expenses), [archives])
@@ -130,7 +128,7 @@ export function ShoppingPage() {
   return (
     <>
       {/*
-        頂部同一行：[標題] [本期記帳] [預算進度] …… [批次加入固定支出] [＋ 新增記帳]
+        頂部同一行：[標題] [本期記帳] [預算進度] …… [固定支出] [＋ 新增記帳]
         1280px 以上同一行垂直置中；較窄時本期記帳與預算移到第二行，寬度不夠再各自折行。
       */}
       <PageHead
@@ -223,7 +221,7 @@ export function ShoppingPage() {
               <Icon name="recurring" className="-my-1 size-[1.5em]" />
               {t('recurring.button')}
             </Button>
-            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={openNew}>{t('shopping.add')}</Button>
+            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => openNew()}>{t('shopping.add')}</Button>
           </>
         }
       />
@@ -440,18 +438,20 @@ export function ShoppingPage() {
         <RecurringImportDialog
           period={period}
           todayISO={todayISO}
-          onManage={() => setRecView('list')}
-          onAdd={() => setRecView({ edit: null, back: 'import' })}
+          onEdit={(r) => setRecView({ edit: r })}
+          onAdd={() => {
+            setRecView(null)
+            openNew('recurring')
+          }}
           onClose={() => setRecView(null)}
           onImported={(count, completed, later) =>
             count > 0 &&
-            showMsg([later > 0 ? t('recurring.importedLater', { count, later }) : t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' '))
+            showMsg(importedMessage(count, completed, later))
           }
         />
       )}
       {recView === 'manage' && <RecurringManageDialog period={period} onClose={() => setRecView(null)} onDone={(m) => showMsg(m)} />}
-      {recView === 'list' && <RecurringListDialog onEdit={(r) => setRecView({ edit: r, back: 'list' })} onBack={() => setRecView('import')} onClose={() => setRecView(null)} />}
-      {recView && typeof recView === 'object' && <RecurringFormDialog key={recView.edit?.id ?? 'new'} item={recView.edit} onDone={() => setRecView(recView.back)} />}
+      {recView && typeof recView === 'object' && <RecurringFormDialog key={recView.edit.id} item={recView.edit} onDone={() => setRecView('import')} />}
       {toast && <Toast message={toast.message} action={toast.action} duration={toast.action ? 8000 : 2600} onDone={clearToast} />}
 
       {editing === 'new' && addMode === 'multi' && (
@@ -470,7 +470,16 @@ export function ShoppingPage() {
           onClose={() => setEditing(null)}
         />
       )}
-      {editing && !(editing === 'new' && addMode === 'multi') && (
+      {editing === 'new' && addMode === 'recurring' && (
+        <RecurringFormDialog
+          item={null}
+          carry={carry}
+          onSwitchMode={switchAddMode}
+          onCreated={(c: RecurringCreated) => showMsg(recurringCreatedMessage(c))}
+          onDone={() => setEditing(null)}
+        />
+      )}
+      {editing && !(editing === 'new' && addMode !== 'single') && (
         <ExpenseDialog
           key={editing === 'new' ? 'new' : `${editing.kind}:${editing.expense.id}:${editing.kind === 'live' && editing.focusAmount ? 'amt' : 'std'}`}
           carry={editing === 'new' ? carry : undefined}

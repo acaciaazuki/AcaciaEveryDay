@@ -160,7 +160,7 @@ export const expenseSchema = z.object({
 
 /**
  * 週期固定支出範本：每期都要付的款項（手機月費、信用卡分期、貸款、管理費、保險月繳…）。
- * 範本本身不算支出，在記帳本按「批次加入固定支出」才會寫成本期的記帳。
+ * 範本本身不算支出，在「新增記帳」的「固定週期」分頁存檔時，或之後在記帳本的「固定支出」帶入，才會寫成記帳。
  */
 /** 固定支出的扣款頻率（順序就是表單選單的順序） */
 export const RECURRING_FREQS = ['weekly', 'biweekly', 'monthly', 'bimonthly', 'quarterly', 'semiannual', 'yearly'] as const

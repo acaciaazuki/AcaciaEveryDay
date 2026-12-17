@@ -15,7 +15,7 @@ import { billingPeriod } from '../core/expenses'
 import { buildImports } from '../core/recurring'
 import type { Recurring } from '../core/schema'
 import { BatchEventsDialog } from './BatchEventsDialog'
-import { RecurringFormDialog, RecurringListDialog } from './RecurringDialogs'
+import { RecurringFormDialog, RecurringImportDialog } from './RecurringDialogs'
 import { EventDialog } from './EventDialog'
 
 /** 在對話框裡從 10 色選背景色（海岸晨曦）與文字色（奶油可可） */
@@ -149,8 +149,8 @@ describe('固定支出的卡片顏色', () => {
     expect(useAppStore.getState().recurring[0]).toMatchObject({ name: '房租', bgColor: OCEAN_DEEP, titleColor: AMBER_PALE })
     unmount()
 
-    render(<RecurringListDialog onEdit={vi.fn()} onBack={vi.fn()} onClose={vi.fn()} />)
-    const card = screen.getByText('房租').closest('button')!
+    render(<RecurringImportDialog period={billingPeriod()} todayISO="2026-12-17" onEdit={vi.fn()} onAdd={vi.fn()} onClose={vi.fn()} onImported={vi.fn()} />)
+    const card = screen.getByText('房租').closest('li')!
     expect(card).toHaveStyle({ color: 'rgb(104, 72, 50)' })
     expect(card.getAttribute('style')).toMatch(/background: rgb\(230, 239, 247\)/)
   })

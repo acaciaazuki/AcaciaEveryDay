@@ -491,7 +491,7 @@
       "recurring": "Récurrent",
       "singleHint": "Enregistrer une dépense pour un jour.",
       "multiHint": "Choisissez plusieurs dates : une dépense distincte est créée pour chaque jour, modifiable séparément ensuite.",
-      "recurringHint": "Les paiements réguliers à long terme (abonnements, loyer, échéances) deviennent un modèle à ajouter à chaque période."
+      "recurringHint": "Les paiements réguliers à long terme (abonnements, loyer, échéances) deviennent un modèle. L’enregistrement ajoute ce lot ; ensuite, un clic dans « Frais fixes » suffit à chaque période."
     },
     "reuse": {
       "button": "Reprendre « {{title}} »",
@@ -1198,11 +1198,10 @@
     "minuteInvalid": "Saisissez des minutes entre 00 et 59"
   },
   "recurring": {
-    "button": "Ajouter les frais fixes",
-    "importTitle": "Ajouter les frais fixes",
-    "importHint": "Choisissez ce qu’il faut ajouter et ajustez montants ou notes. À partir de cette période ({{start}} – {{end}}), chaque élément ajoute le nombre de paiements défini ; sans paiement cette période, le décompte commence au suivant. Les paiements déjà ajoutés sont ignorés.",
+    "button": "Frais fixes",
+    "importTitle": "Frais fixes",
+    "importHint": "Cochez ce qu’il faut reprendre et ajoutez-le à la liste en une fois ; vous pouvez modifier le montant de cette fois directement sur la ligne. À partir de cette période ({{start}} – {{end}}), chaque élément ajoute le nombre de paiements défini ; sans paiement cette période, le décompte commence au suivant. Les paiements déjà ajoutés sont ignorés.",
     "empty": "Aucun frais fixe pour l’instant. Définissez ce que vous payez à chaque période (forfait téléphone, mensualités, prêts, assurances…) et ajoutez-les tous d’un geste à chaque période.",
-    "manage": "Gérer les frais fixes",
     "added": "Ajouté pour cette période",
     "due": "Échéance {{date}}",
     "amount": "Cette période",
@@ -1214,9 +1213,11 @@
     "allAdded": "Tous les frais fixes sont déjà dans cette période. Vous pourrez les ajouter de nouveau à la période suivante.",
     "imported": "{{count}} frais fixe(s) ajouté(s)",
     "importedLater": "{{count}} frais fixe(s) ajouté(s) ({{later}} pour des périodes suivantes, qui apparaîtront automatiquement dans la liste au début de celles-ci)",
-    "listTitle": "Modèles de frais fixes",
     "add": "+ Nouveau frais fixe",
-    "back": "Retour à l’ajout",
+    "edit": "Modifier",
+    "editNamed": "Modifier « {{name}} »",
+    "finished": "Éléments terminés ({{count}})",
+    "saved": "Frais fixe « {{name}} » enregistré",
     "dayLabel": "Le {{day}} de chaque mois",
     "done": "Terminé",
     "searchMeta": "{{schedule}} · {{amount}}",
@@ -1235,7 +1236,7 @@
       "installments": "Paiement échelonné",
       "total": "Nombre total d’échéances",
       "installmentHint": "L’ajout commence à la prochaine échéance ; ajouter plusieurs mois fait avancer le compteur. Après la dernière échéance, l’élément est marqué comme terminé.",
-      "done": "Terminé (masqué lors de l’ajout)",
+      "done": "Terminé (n’est plus ajouté)",
       "paid": "Payé jusqu’à l’échéance n°",
       "batchCount": "Paiements à ajouter à la fois",
       "batchHint": "Lors de l’ajout des frais fixes, ajoute ce nombre de paiements à partir de cette période (1–{{max}}) ; chacun crée une dépense, et les suivants apparaissent dans la liste au début de leur période. Les paiements déjà ajoutés sont ignorés.",
@@ -1248,7 +1249,8 @@
       "start": "Date du premier paiement",
       "startHint": "Se répète à partir de cette date : même jour de la semaine pour les fréquences hebdomadaires, sinon même jour du mois (ou le dernier jour des mois plus courts).",
       "startInvalid": "Choisissez la date du premier paiement",
-      "batchPreview": "Ajoute {{count}} dépenses : du {{from}} au {{to}}"
+      "batchPreview": "Ajoute {{count}} dépenses : du {{from}} au {{to}}",
+      "importNow": "Ajouter ces paiements dès l’enregistrement"
     },
     "addedBatch": "Tous ces paiements sont ajoutés",
     "dueMany": "{{count}} paiements : échéances {{dates}}",
@@ -1281,7 +1283,7 @@
       "button": "Gérer les ajouts",
       "title": "Gérer les frais fixes ajoutés",
       "hint": "Frais fixes ajoutés en lot et pas encore archivés (y compris les périodes suivantes). Sélectionnez-les pour modifier ensemble le montant ou la note, ou pour les supprimer ensemble.",
-      "empty": "Aucune dépense ajoutée en lot pour l’instant. Après « Ajouter les frais fixes », vous pourrez les modifier ou les supprimer ensemble ici.",
+      "empty": "Aucune dépense ajoutée en lot pour l’instant. Après un ajout depuis « Frais fixes », vous pourrez les modifier ou les supprimer ensemble ici.",
       "close": "Fermer",
       "selectGroup": "Tout sélectionner pour « {{name}} »",
       "noTemplate": "Modèle supprimé",
