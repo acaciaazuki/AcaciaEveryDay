@@ -106,7 +106,7 @@ describe('P1：側邊欄搜尋框、緩緩提示與庫存數字', () => {
     render(<MemoryRouter><TodayPage /></MemoryRouter>)
     const alert = document.querySelector('[data-inv-alert]') as HTMLElement
     expect(alert).toHaveTextContent('2 項用品庫存不足')
-    expect(alert.querySelector('[data-inv-alert-extra]')).toHaveTextContent('另有 1 項即將到期或該汰換，側邊欄「庫存與提醒」合計 3 項')
+    expect(alert.querySelector('[data-inv-alert-extra]')).toHaveTextContent('另有 1 項即將到期或該汰換，側邊欄「庫存補給」合計 3 項')
   })
 })
 
