@@ -490,6 +490,52 @@ html[data-theme='dark'] {
 /* hardcoded-colors:end */
 
 /*
+  「庫存與提醒」頁的頁面色調（app/Layout.tsx 在這一頁的根元素加上 data-page="inventory"）：
+  沿用同一組語意色，只在淺色模式把數值微調得更清爽——淡灰綠白頁面、暖綠白側欄、帶暖調的白卡片、沉穩鼠尾草綠主按鈕。
+  其他頁面與深色模式（森林夜色）完全不受影響。
+  對比：主要文字 #35443a 在頁面底 9.5:1；次要文字 #5f6b63 在摘要區、側欄、卡片上都 ≥ 4.6:1；白字疊 #587e6b 4.55:1。
+  --inv-* 是這一頁的提醒色：陶土色＝逾期／急迫（框線與色條用 #d9795b，文字用加深的 #9c4a2c 才達 AA）、薰衣草灰紫＝待補貨。
+  顏色只是輔助，每個狀態都有文字標籤。
+*/
+[data-page='inventory'] {
+  --inv-sidebar: #fbfcf8;
+  --inv-urgent: #d9795b;
+  --inv-urgent-bg: #fbeee7;
+  --inv-urgent-text: #9c4a2c;
+  --inv-restock: #a99bc8;
+  --inv-restock-bg: #efebf6;
+  --inv-restock-text: #5f5185;
+  --inv-enough-bg: #e5efe4;
+  --inv-enough-text: #3d604f;
+}
+html:not([data-theme='dark']) [data-page='inventory'] {
+  --color-oat: #f4f7f1;
+  --color-paper: #fffefb;
+  --color-surface: #f3f6f0;
+  --color-field: #f6f8f3;
+  --color-line: #e0e8dd;
+  --color-ink: #35443a;
+  --color-muted: #5f6b63;
+  --color-faint: #5f6b63;
+  --color-sage: #587e6b;
+  --color-sage-dark: #476b59;
+  --color-sage-light: #e3ede5;
+  --color-selected: #3d604f;
+  --color-mint: #e8f0e9;
+}
+html[data-theme='dark'] [data-page='inventory'] {
+  --inv-sidebar: var(--color-paper);
+  --inv-urgent: #b86f55;
+  --inv-urgent-bg: #372a20;
+  --inv-urgent-text: #e0a088;
+  --inv-restock: #7d6aa0;
+  --inv-restock-bg: #251c31;
+  --inv-restock-text: #bea9d7;
+  --inv-enough-bg: #254237;
+  --inv-enough-text: #b9ddca;
+}
+
+/*
  * 選了 10 色的卡片（data-picked，見 core/cardPalette.ts）：卡片裡原本的灰色小字（時間、地點、備註）
  * 改用卡片文字色、不再變淡，小字也維持 WCAG AA 對比 ≥ 4.5（測試會檢查）；層次靠字級與字重區分。
  * 不放在 @layer 裡，才蓋得過 text-muted 這類工具類別。

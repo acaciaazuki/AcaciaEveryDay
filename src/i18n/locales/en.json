@@ -1037,10 +1037,12 @@
       "text": "What needs replacing and what's running low, noted for you.",
       "due": "Replace / expiring",
       "low": "Low stock / restock",
-      "total": "Items tracked",
       "unit": "{{count}}",
-      "attention": "{{count}} items need attention (the number in the sidebar).",
-      "both": "{{count}} of them need both replacing and restocking, so they count in both boxes above."
+      "attention": "{{count}} items need attention",
+      "both": "{{count}} need both replacing and restocking",
+      "attentionCard": "Items needing attention",
+      "ofTotal": "{{count}} items in total",
+      "overlap": "An item can count in both “Replace” and “Restock”, so the two boxes together ({{sum}}) can add up to more than the {{count}} items needing attention."
     },
     "list": {
       "title": "Supplies",
@@ -1051,7 +1053,10 @@
       "noMatch": "No items match",
       "catFilter": "Filter by category",
       "allCats": "All categories",
-      "clearFilter": "Clear filter"
+      "clearFilter": "Clear filter",
+      "priority": "Handle first",
+      "urgencyTag": "By urgency",
+      "sortHint": "Items that need both replacing and restocking come first; the rest are ordered by how overdue or how close to their date they are."
     },
     "filter": {
       "all": "All",
@@ -1061,7 +1066,8 @@
     },
     "badge": {
       "low": "Restock",
-      "enough": "Well stocked"
+      "enough": "Well stocked",
+      "top": "Top priority"
     },
     "due": {
       "replace": "Next replacement",
@@ -1072,7 +1078,8 @@
       "overdue": "{{count}} days overdue",
       "today": "Due today",
       "inDays": "{{count}} days left",
-      "progress": "Replacement cycle progress for {{name}}"
+      "progress": "Replacement cycle progress for {{name}}",
+      "soon": "Due soon"
     },
     "stock": {
       "label": "Stock",

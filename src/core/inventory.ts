@@ -224,9 +224,23 @@ export function matchesQuery(x: InventoryItem, query: string, catLabel: string):
   return tokens.every((tk) => hay.includes(tk))
 }
 
-/** 排序：已到期的在前，再來是待補貨，其他依最近到期日 */
+/** 同時要汰換（或即期）又要補貨：清單上的「最優先」 */
+export const isTopPriority = (x: InventoryItem, todayISO: string) => isDue(x, todayISO) && isLow(x)
+
+/**
+ * 依急迫程度排序（只影響顯示順序，不改資料）：
+ * 1. 同時要汰換與補貨的（最優先）
+ * 2. 只有汰換／即期的
+ * 3. 只有待補貨的
+ * 4. 其他
+ * 同一層再依逾期天數或距離期限由近到遠（逾期越久越前面），最後依名稱
+ */
 export function sortInventory(items: InventoryItem[], todayISO: string): InventoryItem[] {
-  const rank = (x: InventoryItem) => (isDue(x, todayISO) ? 0 : isLow(x) ? 1 : 2)
+  const rank = (x: InventoryItem) => {
+    const due = isDue(x, todayISO)
+    const low = isLow(x)
+    return due && low ? 0 : due ? 1 : low ? 2 : 3
+  }
   const due = (x: InventoryItem) => nearestDue(x, todayISO)?.daysLeft ?? Number.POSITIVE_INFINITY
   return [...items].sort((a, b) => rank(a) - rank(b) || due(a) - due(b) || a.name.localeCompare(b.name))
 }
