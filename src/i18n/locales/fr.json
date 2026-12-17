@@ -29,10 +29,6 @@
     "add": "Ajouter",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Raccourci : touche N pour ajouter",
-    "sample": "Exemple",
-    "sampleNotice": "Éléments d’exemple : {{count}}. Supprimez-les d’un geste une fois le tour fait.",
-    "clearSamples": "Supprimer les exemples",
-    "samplesCleared": "Éléments d’exemple supprimés : {{count}}",
     "clear": "Effacer"
   },
   "today": {
@@ -904,8 +900,7 @@
     "list": {
       "title": "Tous les abonnements",
       "count": "{{count}} au total",
-      "empty": "Aucun abonnement pour l’instant. Ajoutez-en un, ou chargez les exemples pour voir la présentation.",
-      "loadSamples": "Charger des exemples",
+      "empty": "Aucun abonnement pour l’instant. Ajoutez le premier en haut à droite.",
       "filter": "Filtrer par statut",
       "all": "Tous",
       "next": "Prochain : {{date}}",
@@ -956,7 +951,6 @@
     },
     "planSuggest": "Pro|Plus|Étudiant|Essai|Partage familial|Forfait famille",
     "paymentSuggest": "Carte bancaire|Apple Pay|Google Pay|PayPal|Virement bancaire",
-    "samplePayment": "Carte bancaire",
     "recordExpense": "Noter la dépense",
     "recordedBadge": "Enregistré",
     "recordedToast": "« {{name}} » ajouté au livre de comptes ({{date}})",
@@ -988,8 +982,7 @@
       "count": "{{count}} au total",
       "search": "Rechercher des articles",
       "searchPlaceholder": "Rechercher par nom, catégorie ou note…",
-      "empty": "Aucun article pour l’instant. Ajoutez-en un, ou chargez les exemples pour jeter un œil.",
-      "loadSamples": "Charger des exemples",
+      "empty": "Aucun article pour l’instant. Ajoutez le premier en haut à droite.",
       "noMatch": "Aucun article ne correspond",
       "catFilter": "Filtrer par catégorie",
       "allCats": "Toutes les catégories",
@@ -1073,24 +1066,6 @@
       "note": "Note",
       "deleteConfirm": "Supprimer « {{name}} » ?",
       "minStockHint": "Quand le stock passe sous ce seuil, la page Plus tard vous rappelle de racheter"
-    },
-    "sample": {
-      "sponge": {
-        "name": "Éponge à vaisselle",
-        "unit": "pce"
-      },
-      "toothbrush": {
-        "name": "Brosse à dents",
-        "unit": "pce"
-      },
-      "tissue": {
-        "name": "Mouchoirs",
-        "unit": "paquet"
-      },
-      "bodywash": {
-        "name": "Gel douche",
-        "unit": "bouteille"
-      }
     },
     "cats": {
       "manage": "Catégories",

@@ -391,7 +391,7 @@ export function CalendarPage() {
                     openDay(iso)
                   }}
                   className={`min-h-0 cursor-pointer overflow-hidden rounded-lg border p-0.5 text-left transition [contain:size] sm:p-1.5 min-[1001px]:p-2! ${
-                    isSel ? `border-sage ${weekend ? 'bg-weekend' : 'bg-sage-light/60'}` : `border-transparent ${weekend ? 'bg-weekend hover:bg-weekend-hover' : 'hover:bg-oat'}`
+                    isSel ? `border-sage ${weekend ? 'bg-cal-weekend' : 'bg-sage-light/60'}` : `border-transparent ${weekend ? 'bg-cal-weekend hover:bg-cal-weekend-hover' : 'hover:bg-oat'}`
                   }`}
                 >
                   <div className="mb-px flex items-center gap-1 sm:mb-1">

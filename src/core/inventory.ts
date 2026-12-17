@@ -231,28 +231,6 @@ export function sortInventory(items: InventoryItem[], todayISO: string): Invento
   return [...items].sort((a, b) => rank(a) - rank(b) || due(a) - due(b) || a.name.localeCompare(b.name))
 }
 
-export type SampleKey = 'sponge' | 'toothbrush' | 'tissue' | 'bodywash'
-
-/**
- * 首次進入時帶入的 4 筆範例（日期相對今天，才看得到倒數與提醒）：
- * 洗碗海綿 4 天後該換＋待補貨、牙刷已逾期、衛生紙待補貨、沐浴乳開封後快到期
- */
-export function sampleInventory(todayISO: string, label: (key: SampleKey, field: 'name' | 'unit') => string): Omit<InventoryItem, 'id'>[] {
-  const base = { expiry: '', openedDate: '', paoMonths: 0, lastReplaced: '', cycleDays: 0, note: '' }
-  const item = (key: SampleKey, rest: Partial<Omit<InventoryItem, 'id'>> & Pick<InventoryItem, 'cat' | 'stock' | 'minStock'>) => ({
-    ...base,
-    name: label(key, 'name'),
-    unit: label(key, 'unit'),
-    ...rest,
-  })
-  return [
-    item('sponge', { cat: 'kitchen', stock: 1, minStock: 2, lastReplaced: addDays(todayISO, -26), cycleDays: 30 }),
-    item('toothbrush', { cat: 'personal', stock: 3, minStock: 1, lastReplaced: addDays(todayISO, -95), cycleDays: 90 }),
-    item('tissue', { cat: 'home', stock: 2, minStock: 4 }),
-    item('bodywash', { cat: 'personal', stock: 2, minStock: 1, openedDate: addDays(addMonths(todayISO, -6), 3), paoMonths: 6, expiry: addMonths(todayISO, 18) }),
-  ]
-}
-
 /** 自訂單位最多幾個字 */
 export const UNIT_MAX = 8
 

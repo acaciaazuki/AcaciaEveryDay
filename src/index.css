@@ -19,6 +19,9 @@
   --color-paper: #ffffff;
   --color-weekend: #fcf5d7;
   --color-weekend-hover: #f8eec3;
+  /* 行事曆週末格子：淺色跟 weekend 相同；深色模式另外提亮成暖色，跟平日（卡片底色）一眼分得出來 */
+  --color-cal-weekend: #fcf5d7;
+  --color-cal-weekend-hover: #f8eec3;
   --color-oat: #f7faf8;
   /* 浮層（對話框、⌘K 搜尋）：淺色跟卡片一樣是白色，深色模式比卡片再亮一階 */
   --color-elevated: #ffffff;
@@ -220,6 +223,8 @@ html[data-theme='dark'] {
   --color-on-sage: #0f1a16;
   --color-weekend: #24261c;
   --color-weekend-hover: #2c2e20;
+  --color-cal-weekend: #383220;
+  --color-cal-weekend-hover: #433c27;
   --color-moss: #1d2a26;
   --color-moss-deep: #22332d;
   --ink-faint: #6b8079;

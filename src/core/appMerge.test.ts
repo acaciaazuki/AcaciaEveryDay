@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canonical, mergeAppData, mergeAppDataWithDiff, sameAppData, sameContent, sampleId, TOMBSTONE_TTL, trackChanges } from './appMerge'
+import { canonical, mergeAppData, mergeAppDataWithDiff, sameAppData, sameContent, TOMBSTONE_TTL, withoutSamples, trackChanges } from './appMerge'
 import { emptyAppData, type AppData, type Subscription, type Task } from './schema'
 
 const task = (id: string, title = id, done = false): Task => ({ id, title, loc: '', date: '', time: '', done })
@@ -210,46 +210,28 @@ describe('效能：不必整份轉成字串比對', () => {
   })
 })
 
-describe('自動帶入的範例', () => {
+describe('範例資料一律移除', () => {
   const sub = (id: string, name = id): Subscription => ({ id, name, plan: '', cat: 'tools', cycle: 'monthly', amount: 100, currency: 'TWD', nextDate: '2026-12-10', payment: '', status: 'active', note: '' })
-  const samples = () => [sub(sampleId('sub', 0), '範例 A'), sub(sampleId('sub', 1), '範例 B')]
   const fresh = (): AppData => ({ ...emptyAppData(), updatedAt: T0, syncMeta: { base: T0, t: {}, del: {} } })
-  /** 跟 store 的 seedSubscriptions 一樣：帶入範例時修改時間記成「沒改過的範例」 */
-  function seeded(start: AppData, at: number): AppData {
-    const next = { ...start, subscriptions: [...start.subscriptions, ...samples()], subscriptionsSeeded: true, updatedAt: at }
-    return { ...next, syncMeta: trackChanges(start, next, at, { sample: (k) => k.startsWith('subscriptions:sample-') }) }
-  }
   const names = (d: AppData) => d.subscriptions.map((x) => x.name).sort()
 
-  it('兩台裝置各自帶入範例：id 固定，合併後只有一份', () => {
-    const merged = mergeAppData(seeded(fresh(), T0 + 10), seeded(fresh(), T0 + 20), T0 + 30)
-    expect(names(merged)).toEqual(['範例 A', '範例 B'])
-  })
-
-  it('雲端是舊版範例（id 不同）：訪客模式自動帶入、沒改過的範例不保留，自己新增的訂閱保留', () => {
-    const cloud = device(fresh()).edit(T0 + 10, { subscriptions: [sub('old-1', '舊範例')], subscriptionsSeeded: true }).data
-    const guest = device(seeded(fresh(), T0 + 20)).edit(T0 + 30, { subscriptions: [...samples(), sub('mine', '我的訂閱')] }).data
-    const r = mergeAppDataWithDiff(guest, cloud, T0 + 40)
-    expect(names(r.data)).toEqual(['我的訂閱', '舊範例'])
+  it('本機或雲端殘留的範例（含改過的）合併後都不保留，也不留刪除標記；自己的訂閱照常保留', () => {
+    const cloud = device(fresh()).edit(T0 + 10, { subscriptions: [sub('sample-sub-0', '舊範例'), sub('mine-cloud', '雲端訂閱')], subscriptionsSeeded: true }).data
+    const phone = device(fresh()).edit(T0 + 20, { subscriptions: [sub('sample-sub-abc', '改過的範例'), sub('mine', '我的訂閱')] }).data
+    const r = mergeAppDataWithDiff(phone, cloud, T0 + 30)
+    expect(names(r.data)).toEqual(['我的訂閱', '雲端訂閱'])
+    // 兩邊都跟結果不同：本機套用、雲端也會重新上傳乾淨的版本
     expect(r.sameAsLocal).toBe(false)
-    // 合併結果再跟任一邊合併一次，結果不變（不會來回增減）
-    expect(names(mergeAppData(r.data, cloud, T0 + 50))).toEqual(['我的訂閱', '舊範例'])
+    expect(r.sameAsRemote).toBe(false)
+    expect(Object.keys(r.data.syncMeta?.del ?? {}).some((k) => k.includes('sample-'))).toBe(false)
+    // 再合併一次結果不變
+    expect(names(mergeAppData(r.data, cloud, T0 + 40))).toEqual(['我的訂閱', '雲端訂閱'])
   })
 
-  it('雲端早就刪掉範例：新裝置又自動帶入，刪除勝出，範例不會復活', () => {
-    const cloud = device(seeded(fresh(), T0 + 10)).edit(T0 + 20, { subscriptions: [] }).data
-    const phone = seeded(fresh(), T0 + 100)
-    expect(mergeAppData(phone, cloud, T0 + 200).subscriptions).toEqual([])
-  })
-
-  it('改過的範例視為使用者自己的資料：保留', () => {
-    const cloud = device(fresh()).edit(T0 + 10, { subscriptions: [sub('old-1', '舊範例')], subscriptionsSeeded: true }).data
-    const edited = device(seeded(fresh(), T0 + 20)).edit(T0 + 30, { subscriptions: [sub(sampleId('sub', 0), '改成我的'), samples()[1]] }).data
-    expect(names(mergeAppData(edited, cloud, T0 + 40))).toEqual(['改成我的', '舊範例'])
-  })
-
-  it('雲端從沒帶入過範例：本機的範例照常保留', () => {
-    const cloud = device(fresh()).edit(T0 + 10, { tasks: [task('x')] }).data
-    expect(names(mergeAppData(seeded(fresh(), T0 + 20), cloud, T0 + 30))).toEqual(['範例 A', '範例 B'])
+  it('withoutSamples 移除範例訂閱與用品，沒有範例時回傳原物件', () => {
+    const d = { ...fresh(), subscriptions: [sub('sample-sub-0'), sub('a')] }
+    expect(withoutSamples(d).subscriptions.map((x) => x.id)).toEqual(['a'])
+    const clean = fresh()
+    expect(withoutSamples(clean)).toBe(clean)
   })
 })

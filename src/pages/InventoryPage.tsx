@@ -9,8 +9,6 @@ import { CustomCatEditor, InvCategoryDialog } from '../components/InvCategoryMan
 import { CardColorPicker } from '../components/CardColorPicker'
 import { PageHead } from '../components/PageHead'
 import { subtle, useCardStyle } from '../hooks/useCardStyle'
-import { SampleChip, SampleNotice } from '../components/SampleNotice'
-import { isSampleId } from '../core/appMerge'
 import { Toast } from '../components/Toast'
 import { toLocalISO } from '../core/date'
 import type { IconName } from '../core/icons'
@@ -22,13 +20,11 @@ import {
   matchesFilter,
   matchesQuery,
   restockQty,
-  sampleInventory,
   shoppingLink,
   sortInventory,
   type DueInfo,
   type DueTone,
   type InvFilter,
-  type SampleKey,
   UNIT_MAX,
   unitOptions,
 } from '../core/inventory'
@@ -61,8 +57,6 @@ export function InventoryPage() {
   const { t, i18n } = useTranslation()
   const items = useAppStore((s) => s.inventory)
   const shopping = useAppStore((s) => s.shopping)
-  const loadSampleInventory = useAppStore((s) => s.loadSampleInventory)
-  const removeInventory = useAppStore((s) => s.removeInventory)
   const [editing, setEditing] = useState<InventoryItem | 'new' | null>(null)
   const [filter, setFilter] = useState<InvFilter>('all')
   const [query, setQuery] = useState('')
@@ -76,14 +70,6 @@ export function InventoryPage() {
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
   const now = useNow()
   const todayISO = toLocalISO(now)
-  const samples = () => sampleInventory(todayISO, (k: SampleKey, f) => t(`inv.sample.${k}.${f}`))
-
-  // 範例不再自動帶入：清單空白時按「載入範例資料」才加入，卡片標示「範例」，可以一鍵清除
-  const sampleItems = items.filter((x) => isSampleId(x.id))
-  const clearSamples = () => {
-    for (const x of sampleItems) removeInventory(x.id)
-    setToast(t('common.samplesCleared', { count: sampleItems.length }))
-  }
 
   const catLabel = (x: InventoryItem) => cats.labelOf(x.cat)
   // 分類篩選：下拉選單列出所有分類（含自訂、依使用者排序）與各分類的用品數；選的分類被刪掉時回到全部
@@ -171,17 +157,11 @@ export function InventoryPage() {
         </div>
 
         {items.length === 0 ? (
-          <div className="grid justify-items-center gap-3 py-6 text-center text-muted">
-            <p>{t('inv.list.empty')}</p>
-            <Button variant="ghost" onClick={() => loadSampleInventory(samples())}>
-              {t('inv.list.loadSamples')}
-            </Button>
-          </div>
+          <p className="py-6 text-center text-muted">{t('inv.list.empty')}</p>
         ) : shown.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line py-8 text-center text-[length:calc(13px*var(--fs))] text-muted">{t('inv.list.noMatch')}</p>
         ) : (
           <>
-          <SampleNotice count={sampleItems.length} onClear={clearSamples} />
           <ul className={CARD_GRID} aria-label={t('inv.list.title')}>
             {shown.map((x) => (
               <ItemCard key={x.id} item={x} todayISO={todayISO} time={hhmm(now)} link={shoppingLink(x, shopping)} dateLabel={dateLabel} onEdit={() => setEditing(x)} onToast={setToast} />
@@ -259,7 +239,6 @@ function ItemCard({
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onEdit}>
           <strong className="flex min-w-0 items-center gap-1.5 text-sm">
             <span className="truncate">{x.name}</span>
-            {isSampleId(x.id) && <SampleChip />}
           </strong>
           <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-muted" style={subtle(cs)}>{[st.label, x.note].filter(Boolean).join(' · ')}</small>
         </button>

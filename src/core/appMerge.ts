@@ -35,22 +35,19 @@ const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[]
 const FIELDS = ['subscriptionsSeeded', 'inventorySeeded', 'invCats'] as const
 
 /**
- * 自動帶入的範例（訂閱、庫存頁第一次打開時放進去的示範資料）：
- * - id 固定（`sample-sub-0`、`sample-inv-0`…），兩台裝置各自帶入時是同一筆，不會變兩份
- * - 剛帶入、還沒被改過時，修改時間記 SAMPLE_STAMP（0），比任何真正的修改或刪除都舊：
- *   另一台裝置刪過範例時，刪除一定勝出，範例不會復活
- * - 合併時，沒改過的範例只在一邊有、另一邊早就帶入過範例（例如雲端是舊版、範例 id 不同，或使用者刪掉了），
- *   就不保留這筆，避免訪客模式或新裝置自動帶入的範例跟雲端重複
+ * 範例資料（id 以 `sample-` 開頭：舊版自動帶入，或按「載入範例資料」加入的訂閱與用品）。
+ * App 已不再提供範例：讀取、匯入與合併時一律丟掉（不留刪除標記），本機或雲端殘留的範例會在下次同步時清掉。
  */
 export const SAMPLE_ID_PREFIX = 'sample-'
-export const SAMPLE_STAMP = 0
-export const sampleId = (kind: 'sub' | 'inv', index: number) => `${SAMPLE_ID_PREFIX}${kind}-${index}`
-/** 是否為範例資料（自動帶入或使用者按「載入範例資料」加入的），畫面用來標示「範例」與一鍵清除 */
 export const isSampleId = (id: string) => id.startsWith(SAMPLE_ID_PREFIX)
-/** 有自動範例的清單，以及記錄「是否已帶入過範例」的欄位 */
-const SEEDED_FLAG: Partial<Record<CollectionName, 'subscriptionsSeeded' | 'inventorySeeded'>> = {
-  subscriptions: 'subscriptionsSeeded',
-  inventory: 'inventorySeeded',
+/** 曾經有範例資料的清單 */
+const SAMPLE_COLLECTIONS: ReadonlySet<CollectionName> = new Set(['subscriptions', 'inventory'])
+const noSamples = <T extends { id: string }>(items: T[]) => (items.some((x) => isSampleId(x.id)) ? items.filter((x) => !isSampleId(x.id)) : items)
+/** 移除主資料裡的範例訂閱與用品；沒有範例時回傳原物件 */
+export function withoutSamples<T extends Pick<AppData, 'subscriptions' | 'inventory'>>(data: T): T {
+  const subscriptions = noSamples(data.subscriptions)
+  const inventory = noSamples(data.inventory)
+  return subscriptions === data.subscriptions && inventory === data.inventory ? data : { ...data, subscriptions, inventory }
 }
 
 /** 刪除標記保留多久：超過就清掉（離線超過這麼久的裝置，刪掉的資料可能會回來） */
@@ -105,8 +102,6 @@ export interface TrackOptions {
    * 沒有人還原時，刪除標記跟紀錄時間相同，刪除優先，照樣清掉。
    */
   weakRemoval?: (key: string) => boolean
-  /** 自動帶入的範例：新增時修改時間記 SAMPLE_STAMP（見上方 SAMPLE_ID_PREFIX 的說明），之後真的修改才記現在 */
-  sample?: (key: string) => boolean
 }
 
 /**
@@ -130,7 +125,7 @@ export function trackChanges(prev: AppData, next: AppData, now: number, options:
   /** 這筆紀錄目前記錄的修改時間（沒記的用 base） */
   const known = (key: string) => before.t[key] ?? before.base
   const touch = (key: string) => {
-    const stamp = options.sample?.(key) ? SAMPLE_STAMP : Math.max(now, known(key) + 1)
+    const stamp = Math.max(now, known(key) + 1)
     if (t[key] === stamp && !(key in del)) return
     own()
     t[key] = stamp
@@ -202,16 +197,6 @@ function decide(key: string, a: Side, aHas: boolean, aValue: unknown, b: Side, b
   return { keep: canonical(aValue) > canonical(bValue) ? 'a' : 'b', time: at }
 }
 
-/**
- * 這筆是不是「多餘的範例」：只在一邊有（onlyOneSide）、是自動帶入且從沒改過的範例，
- * 而另一邊早就帶入過範例、也沒有這筆的刪除標記（有刪除標記時交給 decide，刪除會勝出並保留標記）。
- */
-function isRedundantSample(name: CollectionName, id: string, key: string, owner: Side, otherData: AppData, other: Side, onlyOneSide: boolean): boolean {
-  const flag = SEEDED_FLAG[name]
-  if (!flag || !onlyOneSide || !id.startsWith(SAMPLE_ID_PREFIX)) return false
-  return owner.time(key) === SAMPLE_STAMP && otherData[flag] === true && other.deleted(key) === undefined
-}
-
 /** 合併結果，加上「跟本機一樣嗎」「跟雲端一樣嗎」（不看 updatedAt），同步時用來決定要不要套用、要不要上傳 */
 export interface MergeResult {
   data: AppData
@@ -260,8 +245,8 @@ export function mergeAppDataWithDiff(local: AppData, remote: AppData, now: numbe
       const key = `${name}:${id}`
       const aHas = aById.has(id)
       const bHas = bById.has(id)
-      if (isRedundantSample(name, id, key, aHas ? a : b, aHas ? remote : local, aHas ? b : a, aHas !== bHas)) {
-        // 不保留，也不留刪除標記（另一邊本來就沒有這筆）
+      if (SAMPLE_COLLECTIONS.has(name) && isSampleId(id)) {
+        // 範例資料一律不保留，也不留刪除標記（見 SAMPLE_ID_PREFIX）
         if (aHas) sameAsLocal = false
         else sameAsRemote = false
         continue

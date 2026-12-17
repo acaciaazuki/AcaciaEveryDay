@@ -3,20 +3,18 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toLocalISO } from '../core/date'
-import { sampleInventory, type SampleKey } from '../core/inventory'
 import { emptyAppData } from '../core/schema'
 import i18n from '../i18n'
 import { useAppStore } from '../store/useAppStore'
+import { fixtureInventory } from '../test/fixtures'
 import { InventoryPage } from './InventoryPage'
 
 /**
- * 範例不再自動帶入；多數測試沿用範例資料，所以清單是空的（且沒載入過範例）時先替使用者按「載入範例資料」。
- * 要測空白狀態請傳 { samples: false }。
+ * 多數測試沿用 4 筆固定用品（見 test/fixtures.ts），清單是空的時先放進去。
+ * 要測空白狀態請傳 { fixtures: false }。
  */
-const renderPage = ({ samples = true } = {}) => {
-  const s = useAppStore.getState()
-  if (samples && !s.inventorySeeded && s.inventory.length === 0)
-    s.loadSampleInventory(sampleInventory(toLocalISO(), (k: SampleKey, f) => i18n.t(`inv.sample.${k}.${f}`)))
+const renderPage = ({ fixtures = true } = {}) => {
+  if (fixtures && useAppStore.getState().inventory.length === 0) useAppStore.setState({ inventory: fixtureInventory(toLocalISO()) })
   return render(
     <MemoryRouter>
       <InventoryPage />
@@ -33,30 +31,14 @@ describe('庫存與提醒頁', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('第一次進入不自動帶入範例；按「載入範例資料」才出現，卡片標示範例，可以一鍵清除', () => {
-    renderPage({ samples: false })
+  it('沒有任何範例資料：第一次進入清單是空的，也沒有載入範例的按鈕', () => {
+    renderPage({ fixtures: false })
     expect(useAppStore.getState().inventory).toHaveLength(0)
-    fireEvent.click(screen.getByText('載入範例資料'))
-    expect(useAppStore.getState().inventory).toHaveLength(4)
-    expect(within(cardOf('牙刷')).getByText('範例')).toBeInTheDocument()
-    expect(screen.getByRole('note')).toHaveTextContent('有 4 筆範例資料')
-    fireEvent.click(screen.getByRole('button', { name: '清除範例' }))
-    expect(useAppStore.getState().inventory).toHaveLength(0)
-    expect(screen.getByText('已清除 4 筆範例資料')).toBeInTheDocument()
+    expect(screen.getByText(/還沒有用品/)).toBeInTheDocument()
+    expect(screen.queryByText('載入範例資料')).toBeNull()
   })
 
-  it('自己新增的用品不標示範例，清除範例時也不會被刪掉', () => {
-    renderPage()
-    act(() => {
-      const { id: _id, ...sample } = useAppStore.getState().inventory[0]!
-      useAppStore.getState().addInventory({ ...sample, name: '我的洗髮精' })
-    })
-    expect(within(cardOf('我的洗髮精')).queryByText('範例')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '清除範例' }))
-    expect(useAppStore.getState().inventory.map((x) => x.name)).toEqual(['我的洗髮精'])
-  })
-
-  it('載入範例後，儀表板顯示統計', () => {
+  it('儀表板顯示統計', () => {
     renderPage()
     expect(useAppStore.getState().inventory).toHaveLength(4)
     for (const n of ['洗碗海綿', '牙刷', '抽取式衛生紙', '沐浴乳']) expect(within(list()).getByText(n)).toBeInTheDocument()
@@ -143,8 +125,7 @@ describe('庫存與提醒頁', () => {
   })
 
   it('新增用品', () => {
-    useAppStore.setState({ inventorySeeded: true })
-    renderPage()
+    renderPage({ fixtures: false })
     fireEvent.click(screen.getByText('＋ 新增用品'))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('用品名稱'), { target: { value: '洗碗精' } })

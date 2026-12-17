@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Subscription } from './schema'
-import { addMonths, chargeDates, daysBetween, monthTotals, nextCharge, sampleSubscriptions, upcoming, yearlyTotals } from './subscriptions'
+import { addMonths, chargeDates, daysBetween, monthTotals, nextCharge, upcoming, yearlyTotals } from './subscriptions'
 
 const sub = (p: Partial<Subscription>): Subscription => ({
   id: p.name ?? 'x',
@@ -77,10 +77,5 @@ describe('統計', () => {
       ['d', '2026-12-10'],
       ['a', '2026-12-05'],
     ].sort((x, y) => x[1]!.localeCompare(y[1]!)))
-  })
-  it('範例資料有 3 筆，扣款日都在 30 天內', () => {
-    const s = sampleSubscriptions(today, '信用卡')
-    expect(s).toHaveLength(3)
-    expect(upcoming(s.map((x, i) => ({ id: String(i), ...x })), today, 30)).toHaveLength(3)
   })
 })
