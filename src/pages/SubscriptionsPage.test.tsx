@@ -92,9 +92,9 @@ describe('訂閱與續費頁', () => {
     fireEvent.click(within(dialog).getByText('儲存'))
     const [saved] = useAppStore.getState().subscriptions
     const li = within(list()).getByText('影音').closest('li')!
-    expect(saved).toMatchObject({ bgColor: '#2f5d4a', titleColor: '#d5efe1' })
-    expect(li).toHaveStyle({ color: 'rgb(213, 239, 225)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 93, 74\)/)
+    expect(saved).toMatchObject({ bgColor: '#2d6a4f', titleColor: '#e6f4ea' })
+    expect(li).toHaveStyle({ color: 'rgb(31, 61, 46)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(230, 244, 234\)/)
   })
 
   it('標記狀態：暫停的訂閱不列入統計', () => {

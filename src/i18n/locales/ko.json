@@ -748,15 +748,15 @@
     },
     "palette": {
       "forest": "포레스트 그린",
-      "teal": "틸",
-      "ocean": "오션 블루",
-      "indigo": "인디고",
-      "violet": "바이올렛",
-      "plum": "플럼",
-      "brick": "브릭 레드",
-      "amber": "앰버",
       "olive": "올리브",
-      "slate": "슬레이트 그레이"
+      "ocean": "오션 블루",
+      "violet": "바이올렛",
+      "amber": "캐러멜",
+      "slate": "슬레이트 블루",
+      "teal": "틸",
+      "plum": "플럼",
+      "gold": "골드",
+      "pine": "파인 그린"
     }
   },
   "reminders": {

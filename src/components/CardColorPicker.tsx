@@ -6,7 +6,7 @@ import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
 /**
  * 卡片顏色設定（行程、緩緩、購物記帳、固定支出、最愛地點、訂閱、庫存、防遺漏提醒共用）：
  * 背景色「預設」加 10 色、文字 10 色（見 core/cardPalette.ts）。
- * 淺色模式是深色卡片配淺色字、深色模式是淺色卡片配深色字，任何搭配對比都 ≥ 4.5，不需要對比提示或自訂選色器。
+ * 深色模式是深色卡片配淺色字、淺色模式是淺色卡片配深色字，任何搭配對比都 ≥ 4.5，不需要對比提示或自訂選色器。
  */
 export function CardColorPicker({
   bgColor,
@@ -45,7 +45,7 @@ export function CardColorPicker({
         )}
       </div>
       {showPreview && (
-        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" data-color-preview data-testid="card-color-preview" style={{ background: shown.bg, color: shown.text }}>
+        <div className="rounded-(--radius-control) border border-line px-4 py-3 text-sm font-bold" data-color-preview data-testid="card-color-preview" {...tc.pickedAttr(bgColor, titleColor)} style={{ background: shown.bg, color: shown.text }}>
           {previewText || t('tasks.form.preview')}
         </div>
       )}

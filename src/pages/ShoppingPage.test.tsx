@@ -64,13 +64,13 @@ describe('ShoppingPage', () => {
     fireEvent.change(screen.getByLabelText('總金額（NT$）'), { target: { value: '120' } })
     const dialog = screen.getByRole('dialog')
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '橄欖' }))
-    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: '琥珀' }))
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: '焦糖' }))
     fireEvent.click(screen.getByText('儲存'))
     const saved = useAppStore.getState().shopping[0]
-    expect(saved).toMatchObject({ amt: 120, bgColor: '#575320', titleColor: '#fbe6d0' })
+    expect(saved).toMatchObject({ amt: 120, bgColor: '#506a43', titleColor: '#fff6eb' })
     expect(saved.quantity).toBeUndefined()
     expect(saved.unitPrice).toBeUndefined()
-    expect(screen.getByText('拿鐵').closest('li')).toHaveStyle({ background: '#575320', color: '#fbe6d0' })
+    expect(screen.getByText('拿鐵').closest('li')).toHaveStyle({ background: '#f0f7ea', color: '#8a5e3b' })
   })
 
   it('舊記帳（沒有數量單價）照常顯示，且保留分類文字色', () => {

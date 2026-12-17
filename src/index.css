@@ -439,10 +439,10 @@ html[data-theme='dark'] {
 
 /*
  * 選了 10 色的卡片（data-picked，見 core/cardPalette.ts）：卡片裡原本的灰色小字（時間、地點、備註）
- * 改跟著卡片文字色、稍微淡一點。淺色模式疊在深色卡片、深色模式疊在淺色卡片都清楚（對比 ≥ 4.5，測試會檢查）。
+ * 改用卡片文字色、不再變淡，小字也維持 WCAG AA 對比 ≥ 4.5（測試會檢查）；層次靠字級與字重區分。
  * 不放在 @layer 裡，才蓋得過 text-muted 這類工具類別。
  */
 [data-picked] .text-muted {
   color: inherit;
-  opacity: 0.92;
+  opacity: 1;
 }

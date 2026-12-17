@@ -148,7 +148,7 @@ describe('緩緩：無壓力重排、回收桶與色彩防呆', () => {
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: '橄欖' }))
     expect(dialog.querySelector('[data-contrast-warning]')).toBeNull()
     fireEvent.click(within(dialog).getByText('儲存'))
-    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#2f5d4a', titleColor: '#f1edc6' })
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#2d6a4f', titleColor: '#f0f7ed' })
   })
 })
 

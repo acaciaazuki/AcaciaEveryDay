@@ -155,9 +155,9 @@ describe('庫存卡片顏色', () => {
     fireEvent.click(within(dialog).getByText('儲存'))
     const [saved] = useAppStore.getState().inventory
     const li = cardOf('洗碗精')
-    expect(saved).toMatchObject({ bgColor: '#2f5d4a', titleColor: '#d5efe1' })
-    expect(li).toHaveStyle({ color: 'rgb(213, 239, 225)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 93, 74\)/)
+    expect(saved).toMatchObject({ bgColor: '#2d6a4f', titleColor: '#e6f4ea' })
+    expect(li).toHaveStyle({ color: 'rgb(31, 61, 46)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(230, 244, 234\)/)
   })
 
 })

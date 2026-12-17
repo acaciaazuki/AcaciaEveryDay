@@ -46,15 +46,15 @@ describe('TasksPage', () => {
     expect(within(text).getByRole('radio', { name: '海洋藍' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(text).getByRole('radio', { name: '梅紫' }))
     fireEvent.click(screen.getByText('儲存'))
-    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#2d5480', titleColor: '#f6dff0' })
-    expect(screen.getByText('寄信')).toHaveStyle({ color: '#f6dff0' })
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#2e5b8f', titleColor: '#f6e8ff' })
+    expect(screen.getByText('寄信')).toHaveStyle({ color: '#4b2d6b' })
   })
 
   it('舊資料沒有文字色時沿用預設；今天頁不套用卡片顏色', () => {
     useAppStore.setState({
       tasks: [
         { id: 'old', title: '舊待辦', loc: '', date: '', time: '', done: false },
-        { id: 'new', title: '新待辦', loc: '', date: '', time: '', done: false, bgColor: '#54428a', titleColor: '#d9e8fa' },
+        { id: 'new', title: '新待辦', loc: '', date: '', time: '', done: false, bgColor: '#6b5ca7', titleColor: '#eaf2ff' },
       ],
     })
     const { unmount } = render(<MemoryRouter><TasksPage /></MemoryRouter>)

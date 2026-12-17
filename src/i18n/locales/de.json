@@ -748,15 +748,15 @@
     },
     "palette": {
       "forest": "Waldgrün",
-      "teal": "Petrol",
-      "ocean": "Ozeanblau",
-      "indigo": "Indigo",
-      "violet": "Violett",
-      "plum": "Pflaume",
-      "brick": "Ziegelrot",
-      "amber": "Bernstein",
       "olive": "Oliv",
-      "slate": "Schiefergrau"
+      "ocean": "Ozeanblau",
+      "violet": "Violett",
+      "amber": "Karamell",
+      "slate": "Schieferblau",
+      "teal": "Petrol",
+      "plum": "Pflaume",
+      "gold": "Gold",
+      "pine": "Kieferngrün"
     }
   },
   "reminders": {

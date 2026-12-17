@@ -1,7 +1,7 @@
 import { useThemedColors } from '../theme/useThemedColors'
 
 /**
- * 卡片實際的背景色與文字色（10 色，淺色模式深底淺字、深色模式淺底深字，見 core/cardPalette.ts）；
+ * 卡片實際的背景色與文字色（10 色，深色模式深底淺字、淺色模式淺底深字，見 core/cardPalette.ts）；
  * 沒選背景色時回傳 undefined，維持原本的樣式。
  * 訂閱、庫存、防遺漏提醒的卡片共用。
  */

@@ -47,7 +47,7 @@ describe('CalendarPage', () => {
     expect(within(dialog).queryByText('開始')).not.toBeInTheDocument()
     fireEvent.click(within(dialog).getAllByRole('button', { pressed: false })[4])
     fireEvent.click(within(dialog).getByText('加入 1 天'))
-    expect(useAppStore.getState().events[0]).toMatchObject({ title: '旅行', start: '', end: '', titleColor: '#d0edf0', bgColor: '#2f5d4a' })
+    expect(useAppStore.getState().events[0]).toMatchObject({ title: '旅行', start: '', end: '', titleColor: '#e7f6f2', bgColor: '#2d6a4f' })
   })
 
   it('新增行程可設整天，取消整天會還原時間', () => {
@@ -113,13 +113,15 @@ describe('CalendarPage', () => {
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '看展' } })
     const bg = within(dialog).getByRole('radiogroup', { name: '卡片背景色' })
-    expect(within(bg).getAllByRole('radio', { name: /^(森林綠|青碧|海洋藍|靛藍|紫羅蘭|梅紫|磚紅|琥珀|橄欖|石板灰)$/ })).toHaveLength(10)
+    expect(within(bg).getAllByRole('radio', { name: /^(森林綠|橄欖|海洋藍|紫羅蘭|焦糖|石板藍|青碧|梅紫|金黃|松針綠)$/ })).toHaveLength(10)
     fireEvent.click(within(bg).getByRole('radio', { name: '紫羅蘭' }))
-    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: '磚紅' }))
-    // 淺色模式：深色版底配淺色版字
-    expect(within(dialog).getByText('看展', { selector: 'div' })).toHaveStyle({ background: '#54428a', color: '#fbdfda' })
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: '焦糖' }))
+    // 淺色模式：淺色底配深色字；預覽跟月曆卡片一樣顯示時間
+    const preview = dialog.querySelector('[data-event-preview]') as HTMLElement
+    expect(preview).toHaveTextContent('看展')
+    expect(preview).toHaveStyle({ background: '#f6eef9', color: '#8a5e3b' })
     fireEvent.click(within(dialog).getByText('儲存'))
-    expect(useAppStore.getState().events[0]).toMatchObject({ bgColor: '#54428a', titleColor: '#fbdfda' })
+    expect(useAppStore.getState().events[0]).toMatchObject({ bgColor: '#6b5ca7', titleColor: '#fff6eb' })
   })
   it('沒有右側當日面板，月曆佔滿版面；點日期打開「這一天」，可以查看、編輯與新增', () => {
     const d = toLocalISO()
