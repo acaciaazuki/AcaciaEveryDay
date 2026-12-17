@@ -748,15 +748,15 @@
     },
     "palette": {
       "forest": "森林綠",
-      "teal": "青碧",
-      "ocean": "海洋藍",
-      "indigo": "靛藍",
-      "violet": "紫羅蘭",
-      "plum": "梅紫",
-      "brick": "磚紅",
-      "amber": "琥珀",
       "olive": "橄欖",
-      "slate": "石板灰"
+      "ocean": "海洋藍",
+      "violet": "紫羅蘭",
+      "amber": "焦糖",
+      "slate": "石板藍",
+      "teal": "青碧",
+      "plum": "梅紫",
+      "gold": "金黃",
+      "pine": "松針綠"
     }
   },
   "reminders": {

@@ -18,14 +18,14 @@ import { BatchEventsDialog } from './BatchEventsDialog'
 import { RecurringFormDialog, RecurringListDialog } from './RecurringDialogs'
 import { EventDialog } from './EventDialog'
 
-/** 在對話框裡從 10 色選背景色（海洋藍）與文字色（琥珀） */
-const pickColors = (dialog: HTMLElement, bg = '海洋藍', text = '琥珀') => {
+/** 在對話框裡從 10 色選背景色（海洋藍）與文字色（焦糖） */
+const pickColors = (dialog: HTMLElement, bg = '海洋藍', text = '焦糖') => {
   fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: bg }))
   fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '文字顏色' })).getByRole('radio', { name: text }))
 }
 // 存的一律是淺色模式的值：背景存深色版、文字存淺色版
-const OCEAN_DEEP = '#2d5480'
-const AMBER_PALE = '#fbe6d0'
+const OCEAN_DEEP = '#2e5b8f'
+const AMBER_PALE = '#fff6eb'
 
 describe('所有卡片顏色設定都只有 10 色可選', () => {
   beforeEach(async () => {
@@ -44,7 +44,7 @@ describe('所有卡片顏色設定都只有 10 色可選', () => {
     expect(useAppStore.getState().shopping[0]).toMatchObject({ title: '晚餐', bgColor: OCEAN_DEEP, titleColor: AMBER_PALE })
   })
 
-  it('最愛地點：存檔後卡片套用背景色與文字色（淺色模式是深底淺字）', () => {
+  it('最愛地點：存檔後卡片套用背景色與文字色（淺色模式是淺底深字）', () => {
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
     fireEvent.click(screen.getByText('＋ 新增地點'))
     const dialog = screen.getByRole('dialog')
@@ -53,8 +53,8 @@ describe('所有卡片顏色設定都只有 10 色可選', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
     expect(useAppStore.getState().places[0]).toMatchObject({ name: '咖啡店', bgColor: OCEAN_DEEP, titleColor: AMBER_PALE })
     const li = screen.getByText('咖啡店').closest('li')!
-    expect(li).toHaveStyle({ color: 'rgb(251, 230, 208)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(45, 84, 128\)/)
+    expect(li).toHaveStyle({ color: 'rgb(138, 94, 59)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(232, 240, 251\)/)
   })
 
   it('最愛地點：沒選顏色的卡片維持原本的白底', () => {
@@ -151,8 +151,8 @@ describe('固定支出的卡片顏色', () => {
 
     render(<RecurringListDialog onEdit={vi.fn()} onBack={vi.fn()} onClose={vi.fn()} />)
     const card = screen.getByText('房租').closest('button')!
-    expect(card).toHaveStyle({ color: 'rgb(251, 230, 208)' })
-    expect(card.getAttribute('style')).toMatch(/background: rgb\(45, 84, 128\)/)
+    expect(card).toHaveStyle({ color: 'rgb(138, 94, 59)' })
+    expect(card.getAttribute('style')).toMatch(/background: rgb\(232, 240, 251\)/)
   })
 
   it('沒選顏色時用分類配色；批次帶入的記帳沿用範本選的顏色', () => {

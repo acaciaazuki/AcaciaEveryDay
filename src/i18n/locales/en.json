@@ -748,15 +748,15 @@
     },
     "palette": {
       "forest": "Forest",
-      "teal": "Teal",
-      "ocean": "Ocean",
-      "indigo": "Indigo",
-      "violet": "Violet",
-      "plum": "Plum",
-      "brick": "Brick",
-      "amber": "Amber",
       "olive": "Olive",
-      "slate": "Slate"
+      "ocean": "Ocean",
+      "violet": "Violet",
+      "amber": "Caramel",
+      "slate": "Slate blue",
+      "teal": "Teal",
+      "plum": "Plum",
+      "gold": "Gold",
+      "pine": "Pine"
     }
   },
   "reminders": {

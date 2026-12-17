@@ -748,15 +748,15 @@
     },
     "palette": {
       "forest": "Forêt",
-      "teal": "Sarcelle",
-      "ocean": "Océan",
-      "indigo": "Indigo",
-      "violet": "Violette",
-      "plum": "Prune",
-      "brick": "Brique",
-      "amber": "Ambre",
       "olive": "Olive",
-      "slate": "Ardoise"
+      "ocean": "Océan",
+      "violet": "Violette",
+      "amber": "Caramel",
+      "slate": "Bleu ardoise",
+      "teal": "Sarcelle",
+      "plum": "Prune",
+      "gold": "Or",
+      "pine": "Pin"
     }
   },
   "reminders": {

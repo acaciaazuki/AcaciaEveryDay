@@ -184,7 +184,7 @@ describe('TodayPage', () => {
   })
   it('時間軸不套用行程的卡片背景色與文字顏色，維持固定的柔和樣式', () => {
     const d = toLocalISO()
-    useAppStore.setState({ events: [{ id: 'c', title: '看展', dateISO: d, start: '10:00', end: '11:00', note: '', bgColor: '#2d5480', titleColor: '#fbe6d0' }] })
+    useAppStore.setState({ events: [{ id: 'c', title: '看展', dateISO: d, start: '10:00', end: '11:00', note: '', bgColor: '#2e5b8f', titleColor: '#fff6eb' }] })
     renderPage()
     const title = screen.getByRole('heading', { level: 3, name: '看展' })
     const card = title.closest('button')!

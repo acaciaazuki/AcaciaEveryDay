@@ -4,7 +4,7 @@ import { useThemedColors } from '../theme/useThemedColors'
 
 const swatch = (on: boolean) => `grid size-8 place-items-center rounded-full border text-xs font-bold ${on ? 'border-sage ring-2 ring-sage/40 ring-offset-2 ring-offset-paper' : 'border-line'}`
 
-/** 選中的色票中間打勾，勾用同色系另一版的顏色，深淺色票上都看得到 */
+/** 選中的色票中間打勾，勾用同色系的搭配色（底色圈用文字色、文字圈用底色），深淺色票上都看得到 */
 const Check = ({ on, color }: { on: boolean; color: string }) =>
   on ? (
     <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
@@ -13,8 +13,8 @@ const Check = ({ on, color }: { on: boolean; color: string }) =>
   ) : null
 
 /**
- * 卡片背景色：「預設」加 10 色。顯示目前主題實際的樣子（淺色模式是深色版、深色模式是淺色版），
- * 存的一律是淺色模式的值（見 core/cardPalette.ts），換模式時自動換成同色系的另一版。
+ * 卡片背景色：「預設」加 10 色。顯示目前主題實際的樣子（淺色模式是淺色底、深色模式是深色底），
+ * 存的值兩種模式都一樣（見 core/cardPalette.ts），換模式時自動換成同色系的另一套。
  */
 export function ColorSwatches({ value, onChange, label }: { value?: string; onChange: (c: { bg: string; txt: string }) => void; label: string }) {
   const { t } = useTranslation()
@@ -49,8 +49,8 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
             title={t(`colors.palette.${e.key}`)}
             onClick={() => onChange({ bg: storedBg(e), txt: storedText(e) })}
             className={swatch(on)}
-            // 圈圈直接用卡片背景色本身填滿
-            style={{ background: shown.bg }}
+            // 圈圈直接用卡片背景色本身填滿；外框用同色系文字色淡淡描邊，淺色模式的淡色票也分得出來（選中時改成主色外框）
+            style={{ background: shown.bg, ...(on ? {} : { borderColor: `${shown.text}59` }) }}
           >
             <Check on={on} color={shown.text} />
           </button>
@@ -60,7 +60,7 @@ export function ColorSwatches({ value, onChange, label }: { value?: string; onCh
   )
 }
 
-/** 文字顏色：10 色，圈圈用文字色本身填滿（淺色模式是淺色版、深色模式是深色版）；需要先選背景色 */
+/** 文字顏色：10 色，圈圈用文字色本身填滿（淺色模式是深色字、深色模式是淺色字）；需要先選背景色 */
 export function TextColorSwatches({ value, onChange, label }: { value?: string; onChange: (color: string) => void; label: string }) {
   const { t } = useTranslation()
   const tc = useThemedColors()

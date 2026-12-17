@@ -72,7 +72,7 @@
   root.dataset.theme = theme
   root.style.colorScheme = theme
   var meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#131917' : '#f7faf8')
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#131917' : '#eaf0e9')
 })();
 
 

@@ -92,9 +92,9 @@ describe('防遺漏提醒頁', () => {
     fireEvent.click(within(dialog).getByText('儲存'))
     const [saved] = useAppStore.getState().reminders
     const li = screen.getByRole('heading', { name: /健身房/ }).closest('li')!
-    expect(saved).toMatchObject({ bgColor: '#2f5d4a', titleColor: '#d5efe1' })
-    expect(li).toHaveStyle({ color: 'rgb(213, 239, 225)' })
-    expect(li.getAttribute('style')).toMatch(/background: rgb\(47, 93, 74\)/)
+    expect(saved).toMatchObject({ bgColor: '#2d6a4f', titleColor: '#e6f4ea' })
+    expect(li).toHaveStyle({ color: 'rgb(31, 61, 46)' })
+    expect(li.getAttribute('style')).toMatch(/background: rgb\(230, 244, 234\)/)
   })
 
   it('自訂星期、預設通知範圍 300m，驗證必填欄位', () => {

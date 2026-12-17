@@ -97,9 +97,16 @@ export function EventDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={dialogTitle}>
       <form onSubmit={submit} className="grid gap-4">
-        <div className="flex items-center gap-2.5 truncate rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.accent(draft.bgColor, draft.titleColor, draft.titleColor || '#75b799') }))(tc.pick(draft.bgColor, draft.titleColor, '#eaf6ef', '#263633'))}>
+        {/* 預覽：跟月曆上的行程卡片一樣的底色、文字色與時間，儲存前就看得到實際效果 */}
+        <div
+          data-event-preview
+          {...tc.pickedAttr(draft.bgColor, draft.titleColor)}
+          className="flex items-center gap-2.5 rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold"
+          style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.accent(draft.bgColor, draft.titleColor, draft.titleColor || '#75b799') }))(tc.pick(draft.bgColor, draft.titleColor, '#eaf6ef', '#263633'))}
+        >
           <EventPreviewIcon title={draft.title} icon={draft.icon} />
-          {draft.title.trim() || t('event.preview')}
+          <span className="min-w-0 flex-1 truncate">{draft.title.trim() || t('event.preview')}</span>
+          <span className="shrink-0 text-xs font-semibold text-muted tabular-nums">{allDay ? t('event.allDay') : [times.start, times.end].filter(Boolean).join('–')}</span>
         </div>
         <Field label={t('event.title')} placeholder={t('event.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus />
         <div className="grid gap-3 min-[30rem]:grid-cols-2">
