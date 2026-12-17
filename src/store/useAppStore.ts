@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { SAMPLE_ID_PREFIX, sampleId, trackChanges } from '../core/appMerge'
+import { trackChanges, withoutSamples } from '../core/appMerge'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { bindMemory, mergingStorage } from './crossWindow'
 import { archiveCurrent, archiveEnded, periodOf, restoreArchive as restoreArchiveData } from '../core/archive'
@@ -7,7 +7,7 @@ import { clearCountry, importSets, type HolidayFile, type ImportResult } from '.
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
 import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from '../core/inventory'
 import { migrate } from '../core/migrate'
-import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions } from '../core/sanitize'
+import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions } from '../core/sanitize'
 import { isDangerousKey } from '../core/importGuard'
 import { DEFAULT_BUDGET, DEFAULT_CYCLE_START_DAY, normalizeCycleDay, normalizeMonthlyBudget } from '../core/expenses'
 import { isSubscriptionLogged, subscriptionToExpense } from '../core/subscriptions'
@@ -101,13 +101,6 @@ interface Actions {
   removeSubscription: (id: string) => void
   /** 將一筆訂閱的指定扣款日寫進記帳清單（已結清）；若該扣款日已入帳則回傳 null 不重複新增 */
   recordSubscriptionExpense: (subId: string, chargeDate: string) => Expense | null
-  /**
-   * 第一次進入訂閱頁時帶入範例。不更新 updatedAt：範例不算使用者的修改，
-   * 新裝置登入時雲端資料仍然會優先。
-   */
-  seedSubscriptions: (inputs: SubscriptionInput[]) => void
-  /** 使用者按「載入範例資料」：加入範例訂閱（id 帶範例前綴，畫面會標示「範例」），算使用者的修改 */
-  loadSampleSubscriptions: (inputs: SubscriptionInput[]) => void
   addInventory: (input: InventoryInput) => void
   updateInventory: (id: string, patch: Partial<InventoryInput>) => void
   removeInventory: (id: string) => void
@@ -122,10 +115,6 @@ interface Actions {
   addInventoryToShopping: (id: string, todayISO: string, time: string) => number
   /** 購物清單那一筆已打勾：把買到的數量補進庫存，並解除連結。回傳補進的數量 */
   restockFromShopping: (id: string) => number
-  /** 第一次進入庫存頁時帶入範例；跟訂閱一樣不更新 updatedAt */
-  seedInventory: (inputs: InventoryInput[]) => void
-  /** 使用者按「載入範例資料」：加入範例用品，跟訂閱一樣 */
-  loadSampleInventory: (inputs: InventoryInput[]) => void
   /** 新增自訂庫存分類（名稱請先用 validateCatName 驗證），回傳新分類 id */
   addInvCategory: (name: string) => string
   /** 刪除自訂庫存分類，原本屬於它的用品改歸「其他」；回傳改歸的用品數。內建分類不可刪 */
@@ -148,6 +137,10 @@ interface Actions {
   clearHolidays: (country: string) => void
   /** 匯入國定假日用的國家 */
   setHolidayCountry: (country: string) => void
+  /** 記錄行事曆某一天的手動排序（傳入當天全部項目的順序） */
+  setDayOrder: (date: string, ids: string[]) => void
+  /** 清除某一天的手動排序，恢復依時間排序 */
+  clearDayOrder: (date: string) => void
   setFontSize: (size: FontSize) => void
   /** 預設貨幣（三碼 ISO，例如 TWD、USD）。只影響顯示與新增時的預設值，不改動已存的資料 */
   setCurrency: (currency: string) => void
@@ -188,11 +181,6 @@ export const monthlyBudgetOf = (settings: Pick<AppData['settings'], 'monthlyBudg
  * 只在 purgeTrash 執行的那一次 setState 期間有值。
  */
 let weakRemovals: ReadonlySet<string> | null = null
-/**
- * 自動帶入範例時要記成「沒改過的範例」的紀錄 key（見 core/appMerge.ts 的 SAMPLE_ID_PREFIX）。
- * 只在 seedSubscriptions／seedInventory 執行的那一次 setState 期間有值。
- */
-let sampleKeys: ReadonlySet<string> | null = null
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -207,7 +195,6 @@ export const useAppStore = create<AppState>()(
           const next = { ...s, ...patch }
           const syncMeta = trackChanges(s, next, Date.now(), {
             ...(weakRemovals && { weakRemoval: (k: string) => weakRemovals!.has(k) }),
-            ...(sampleKeys && { sample: (k: string) => sampleKeys!.has(k) }),
           })
           // 資料沒變（例如只改了畫面狀態）時沿用原本的修改紀錄，不重建
           return syncMeta === s.syncMeta ? patch : { ...patch, syncMeta }
@@ -504,28 +491,6 @@ export const useAppStore = create<AppState>()(
         setState((s) => ({ shopping: [created, ...s.shopping], ...touch() }))
         return created
       },
-      seedSubscriptions: (inputs) => {
-        const samples = inputs.map((i, n) => ({ id: sampleId('sub', n), ...i }))
-        sampleKeys = new Set(samples.map((x) => `subscriptions:${x.id}`))
-        try {
-          setState((s) => (s.subscriptionsSeeded ? {} : { subscriptions: [...s.subscriptions, ...samples], subscriptionsSeeded: true }))
-        } finally {
-          sampleKeys = null
-        }
-      },
-
-      loadSampleSubscriptions: (inputs) =>
-        setState((s) => ({
-          subscriptions: [...inputs.map((i) => ({ id: `${SAMPLE_ID_PREFIX}sub-${newId()}`, ...i })), ...s.subscriptions],
-          subscriptionsSeeded: true,
-          ...touch(),
-        })),
-      loadSampleInventory: (inputs) =>
-        setState((s) => ({
-          inventory: [...inputs.map((i) => ({ id: `${SAMPLE_ID_PREFIX}inv-${newId()}`, ...i })), ...s.inventory],
-          inventorySeeded: true,
-          ...touch(),
-        })),
 
       addInventory: (input) =>
         setState((s) => ({ inventory: [{ id: newId(), ...input }, ...s.inventory], inventorySeeded: true, ...touch() })),
@@ -578,15 +543,6 @@ export const useAppStore = create<AppState>()(
         }))
         return qty
       },
-      seedInventory: (inputs) => {
-        const samples = inputs.map((i, n) => ({ id: sampleId('inv', n), ...i }))
-        sampleKeys = new Set(samples.map((x) => `inventory:${x.id}`))
-        try {
-          setState((s) => (s.inventorySeeded ? {} : { inventory: [...s.inventory, ...samples], inventorySeeded: true }))
-        } finally {
-          sampleKeys = null
-        }
-      },
       addInvCategory: (name) => {
         const id = `c_${newId()}`
         setState((s) => ({ invCats: addCustomCat(s.invCats, name, id), ...touch() }))
@@ -607,6 +563,10 @@ export const useAppStore = create<AppState>()(
         return result
       },
       clearHolidays: (country) => setState((s) => ({ holidays: clearCountry(s.holidays, country), ...touch() })),
+      setDayOrder: (date, ids) =>
+        setState((s) => ({ dayOrders: [...s.dayOrders.filter((o) => o.date !== date), { date, ids: [...ids] }], ...touch() })),
+      clearDayOrder: (date) =>
+        setState((s) => (s.dayOrders.some((o) => o.date === date) ? { dayOrders: s.dayOrders.filter((o) => o.date !== date), ...touch() } : s)),
       setHolidayCountry: (holidayCountry) => setState((s) => ({ settings: { ...s.settings, holidayCountry }, ...touch() })),
 
       setFontSize: (fontSize) => setState((s) => ({ settings: { ...s.settings, fontSize }, ...touch() })),
@@ -680,8 +640,8 @@ export const useAppStore = create<AppState>()(
 
       importData: (raw) => setState(migrate(raw)),
       exportData: () => {
-        const { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, updatedAt, syncMeta } = getState()
-        return { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, updatedAt, ...(syncMeta && { syncMeta }) }
+        const { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, updatedAt, syncMeta } = getState()
+        return { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, updatedAt, ...(syncMeta && { syncMeta }) }
       },
     }
     },
@@ -702,10 +662,11 @@ export const useAppStore = create<AppState>()(
           ...(p.events && { events: sanitizeEvents(p.events) }),
           ...(p.tasks && { tasks: sanitizeTasks(p.tasks) }),
           ...(p.shopping && { shopping: sanitizeShopping(p.shopping) }),
-          ...(p.inventory && { inventory: sanitizeInventory(p.inventory) }),
-          ...(p.subscriptions && { subscriptions: sanitizeSubscriptions(p.subscriptions) }),
+          ...(p.inventory && { inventory: withoutSamples({ subscriptions: [], inventory: sanitizeInventory(p.inventory) }).inventory }),
+          ...(p.subscriptions && { subscriptions: withoutSamples({ subscriptions: sanitizeSubscriptions(p.subscriptions), inventory: [] }).subscriptions }),
           ...(p.places && { places: sanitizePlaces(p.places) }),
           ...(p.reminders && { reminders: sanitizeReminders(p.reminders) }),
+          ...(p.dayOrders && { dayOrders: sanitizeDayOrders(p.dayOrders) }),
           settings: sanitizeSettings({ ...current.settings, ...p.settings }),
         }
       },

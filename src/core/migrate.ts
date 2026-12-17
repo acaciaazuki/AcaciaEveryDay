@@ -1,3 +1,4 @@
+import { withoutSamples } from './appMerge'
 import { LEGACY_EXPENSE_CATEGORY, LEGACY_PLACE_CATEGORY } from './categories'
 import { sanitizeImported } from './importGuard'
 import { appDataSchema, emptyAppData, SCHEMA_VERSION, type AppData } from './schema'
@@ -25,7 +26,8 @@ export function migrate(input: unknown): AppData {
   if (raw.schemaVersion === SCHEMA_VERSION) {
     const parsed = appDataSchema.safeParse(raw)
     if (!parsed.success) throw new MigrationError(parsed.error.message)
-    return parsed.data
+    // App 已不再提供範例資料：匯入的備份、雲端或快照裡殘留的範例訂閱與用品一併丟掉（見 core/appMerge.ts）
+    return withoutSamples(parsed.data)
   }
 
   if (raw.schemaVersion !== undefined) {

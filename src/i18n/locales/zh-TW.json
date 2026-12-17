@@ -29,10 +29,6 @@
     "add": "新增",
     "withCurrency": "{{label}}（{{sym}}）",
     "quickAddShortcut": "快捷鍵：按 N 快速新增",
-    "sample": "範例",
-    "sampleNotice": "有 {{count}} 筆範例資料，看完版面可以一鍵清除。",
-    "clearSamples": "清除範例",
-    "samplesCleared": "已清除 {{count}} 筆範例資料",
     "clear": "清除"
   },
   "today": {
@@ -167,7 +163,15 @@
     "batchMenu": "批次",
     "moreMenu": "更多操作",
     "prevDay": "前一天",
-    "nextDay": "後一天"
+    "nextDay": "後一天",
+    "order": {
+      "pin": "置頂：{{title}}",
+      "unpin": "取消置頂：{{title}}",
+      "up": "上移：{{title}}",
+      "down": "下移：{{title}}",
+      "reset": "恢復依時間排序",
+      "pinned": "已置頂"
+    }
   },
   "places": {
     "title": "最愛地點",
@@ -896,8 +900,7 @@
     "list": {
       "title": "訂閱清單",
       "count": "共 {{count}} 筆",
-      "empty": "還沒有訂閱。新增一筆，或先載入範例看看版面。",
-      "loadSamples": "載入範例資料",
+      "empty": "還沒有訂閱。按右上角新增第一筆。",
       "filter": "篩選狀態",
       "all": "全部",
       "next": "下次扣款 {{date}}",
@@ -948,7 +951,6 @@
     },
     "planSuggest": "Pro|Plus|學生|試用|親友分享|家庭方案",
     "paymentSuggest": "信用卡|Apple Pay|Google Pay|LINE Pay|街口支付|銀行轉帳",
-    "samplePayment": "信用卡",
     "recordExpense": "記進帳本",
     "recordedBadge": "已記帳",
     "recordedToast": "已將「{{name}}」記進記帳本（{{date}}）",
@@ -980,8 +982,7 @@
       "count": "共 {{count}} 項",
       "search": "搜尋用品",
       "searchPlaceholder": "搜尋名稱、分類或備註…",
-      "empty": "還沒有用品。新增一項，或先載入範例看看。",
-      "loadSamples": "載入範例資料",
+      "empty": "還沒有用品。按右上角新增第一項。",
       "noMatch": "沒有符合條件的用品",
       "catFilter": "依分類篩選",
       "allCats": "所有分類",
@@ -1065,24 +1066,6 @@
       "note": "備註",
       "deleteConfirm": "確定要刪除「{{name}}」嗎？",
       "minStockHint": "庫存低於這個數量時，會在「緩緩」提醒你安排採購"
-    },
-    "sample": {
-      "sponge": {
-        "name": "洗碗海綿",
-        "unit": "個"
-      },
-      "toothbrush": {
-        "name": "牙刷",
-        "unit": "支"
-      },
-      "tissue": {
-        "name": "抽取式衛生紙",
-        "unit": "包"
-      },
-      "bodywash": {
-        "name": "沐浴乳",
-        "unit": "瓶"
-      }
     },
     "cats": {
       "manage": "分類設定",

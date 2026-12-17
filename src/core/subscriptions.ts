@@ -184,11 +184,3 @@ export function subscriptionToExpense(sub: Subscription, chargeDate: string): Om
   }
 }
 
-/** 首次進入時帶入的範例（扣款日相對今天，版面才看得到即將扣款） */
-export function sampleSubscriptions(todayISO: string, payment: string): Omit<Subscription, 'id'>[] {
-  return [
-    { name: 'Google Gemini', plan: 'Advanced', cat: 'tools', cycle: 'monthly', amount: 650, currency: 'TWD', nextDate: addDays(todayISO, 5), payment, status: 'active', note: '' },
-    { name: 'Claude', plan: 'Pro', cat: 'work', cycle: 'monthly', amount: 20, currency: 'USD', nextDate: addDays(todayISO, 12), payment, status: 'active', note: '' },
-    { name: 'Google One', plan: '2 TB', cat: 'life', cycle: 'yearly', amount: 3300, currency: 'TWD', nextDate: addDays(todayISO, 26), payment, status: 'active', note: '' },
-  ]
-}

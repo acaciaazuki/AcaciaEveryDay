@@ -29,10 +29,6 @@
     "add": "追加",
     "withCurrency": "{{label}}（{{sym}}）",
     "quickAddShortcut": "ショートカット：N キーで新規追加",
-    "sample": "サンプル",
-    "sampleNotice": "サンプルデータが {{count}} 件あります。画面を確認したらまとめて削除できます。",
-    "clearSamples": "サンプルを削除",
-    "samplesCleared": "サンプルデータを {{count}} 件削除しました",
     "clear": "クリア"
   },
   "today": {
@@ -167,7 +163,15 @@
     "batchMenu": "一括",
     "moreMenu": "その他の操作",
     "prevDay": "前の日",
-    "nextDay": "次の日"
+    "nextDay": "次の日",
+    "order": {
+      "pin": "ピン留め：{{title}}",
+      "unpin": "ピン留めを解除：{{title}}",
+      "up": "上へ移動：{{title}}",
+      "down": "下へ移動：{{title}}",
+      "reset": "時間順に戻す",
+      "pinned": "ピン留め中"
+    }
   },
   "places": {
     "title": "お気に入りの場所",
@@ -896,8 +900,7 @@
     "list": {
       "title": "サブスク一覧",
       "count": "{{count}} 件",
-      "empty": "まだサブスクがありません。追加するか、サンプルでレイアウトを確認しましょう。",
-      "loadSamples": "サンプルを読み込む",
+      "empty": "まだサブスクがありません。右上から最初の1件を追加しましょう。",
       "filter": "状態で絞り込む",
       "all": "すべて",
       "next": "次回 {{date}}",
@@ -948,7 +951,6 @@
     },
     "planSuggest": "Pro|Plus|学割|お試し|ファミリー共有|家族プラン",
     "paymentSuggest": "クレジットカード|Apple Pay|Google Pay|PayPay|LINE Pay|口座振替",
-    "samplePayment": "クレジットカード",
     "recordExpense": "家計簿に記録",
     "recordedBadge": "記録済み",
     "recordedToast": "「{{name}}」を家計簿に記録しました（{{date}}）",
@@ -980,8 +982,7 @@
       "count": "全 {{count}} 件",
       "search": "アイテムを検索",
       "searchPlaceholder": "名前・カテゴリ・メモで検索…",
-      "empty": "まだアイテムがありません。追加するか、サンプルを読み込んでみてください。",
-      "loadSamples": "サンプルを読み込む",
+      "empty": "まだアイテムがありません。右上から最初の1つを追加しましょう。",
       "noMatch": "条件に合うアイテムがありません",
       "catFilter": "カテゴリで絞り込み",
       "allCats": "すべてのカテゴリ",
@@ -1065,24 +1066,6 @@
       "note": "メモ",
       "deleteConfirm": "「{{name}}」を削除しますか？",
       "minStockHint": "在庫がこの数を下回ると「あとでやる」でお知らせします"
-    },
-    "sample": {
-      "sponge": {
-        "name": "食器用スポンジ",
-        "unit": "個"
-      },
-      "toothbrush": {
-        "name": "歯ブラシ",
-        "unit": "本"
-      },
-      "tissue": {
-        "name": "ボックスティッシュ",
-        "unit": "箱"
-      },
-      "bodywash": {
-        "name": "ボディソープ",
-        "unit": "本"
-      }
     },
     "cats": {
       "manage": "カテゴリ設定",

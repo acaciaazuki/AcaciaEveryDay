@@ -8,8 +8,6 @@ import { IconSelect } from '../components/IconSelect'
 import { CardColorPicker } from '../components/CardColorPicker'
 import { PageHead } from '../components/PageHead'
 import { subtle, useCardStyle } from '../hooks/useCardStyle'
-import { SampleChip, SampleNotice } from '../components/SampleNotice'
-import { isSampleId } from '../core/appMerge'
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { toLocalISO } from '../core/date'
@@ -23,7 +21,6 @@ import {
   missedCharges,
   monthTotals,
   nextCharge,
-  sampleSubscriptions,
   SUB_STYLE,
   upcoming,
   UPCOMING_WINDOWS,
@@ -52,8 +49,6 @@ export function SubscriptionsPage() {
   const tc = useThemedColors()
   const cardStyle = useCardStyle()
   const subs = useAppStore((s) => s.subscriptions)
-  const loadSampleSubscriptions = useAppStore((s) => s.loadSampleSubscriptions)
-  const removeSubscription = useAppStore((s) => s.removeSubscription)
   const updateSubscription = useAppStore((s) => s.updateSubscription)
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
@@ -89,13 +84,6 @@ export function SubscriptionsPage() {
   const dueLabel = (days: number) => (days === 0 ? t('subs.soon.today') : days === 1 ? t('subs.soon.tomorrow') : t('subs.soon.inDays', { count: days }))
   const dateLabel = (iso: string) => new Intl.DateTimeFormat(lng, { month: 'short', day: 'numeric', weekday: 'short' }).format(new Date(`${iso}T00:00`))
 
-  // 範例不再自動帶入：清單空白時按「載入範例資料」才加入，卡片標示「範例」，可以一鍵清除
-  const loadSamples = () => loadSampleSubscriptions(sampleSubscriptions(todayISO, t('subs.samplePayment')))
-  const sampleSubs = subs.filter((s) => isSampleId(s.id))
-  const clearSamples = () => {
-    for (const s of sampleSubs) removeSubscription(s.id)
-    setToast(t('common.samplesCleared', { count: sampleSubs.length }))
-  }
 
   return (
     <>
@@ -227,15 +215,9 @@ export function SubscriptionsPage() {
           </div>
 
           {subs.length === 0 ? (
-            <div className="grid justify-items-center gap-3 py-6 text-center text-muted">
-              <p>{t('subs.list.empty')}</p>
-              <Button variant="ghost" onClick={loadSamples}>
-                {t('subs.list.loadSamples')}
-              </Button>
-            </div>
+            <p className="py-6 text-center text-muted">{t('subs.list.empty')}</p>
           ) : (
             <>
-            <SampleNotice count={sampleSubs.length} onClear={clearSamples} />
             <ul className="grid gap-2.5">
               {shown.map((s) => {
                 const st = SUB_STYLE[s.cat]
@@ -251,7 +233,6 @@ export function SubscriptionsPage() {
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(s)}>
                       <strong className={`flex flex-wrap items-center gap-1.5 text-sm ${s.status === 'cancelled' ? 'line-through' : ''}`}>
                         {s.name}
-                        {isSampleId(s.id) && <SampleChip />}
                         {s.plan && <span className="rounded-md bg-mint px-1.5 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark no-underline">{s.plan}</span>}
                       </strong>
                       <small className="mt-1 block text-[length:calc(11px*var(--fs))] text-muted" style={subtle(cs)}>

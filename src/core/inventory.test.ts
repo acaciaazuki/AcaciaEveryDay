@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { dueDates, dueTone, inventoryFor, isDue, isLow, lowStockReminders, matchesFilter, nextReplace, paoDate, restockQty, sampleInventory, shoppingLink, sortInventory, toggleShoppingStock, unitOptions } from './inventory'
+import { fixtureInventory } from '../test/fixtures'
+import { dueDates, dueTone, inventoryFor, isDue, isLow, lowStockReminders, matchesFilter, nextReplace, paoDate, restockQty, shoppingLink, sortInventory, toggleShoppingStock, unitOptions } from './inventory'
 import type { Expense, InventoryItem } from './schema'
 
 const today = '2026-11-22'
@@ -76,11 +77,11 @@ describe('庫存與到期計算', () => {
     expect(sortInventory([a, b, c], today).map((x) => x.id)).toEqual(['c', 'b', 'a'])
   })
 
-  it('範例 4 筆涵蓋即期、逾期、待補貨', () => {
-    const s = sampleInventory(today, (k, f) => `${k}.${f}`).map((x, i) => ({ ...x, id: String(i) }))
+  it('固定用品 4 筆涵蓋即期、逾期、待補貨', () => {
+    const s = fixtureInventory(today)
     expect(s).toHaveLength(4)
     expect(s.filter((x) => isDue(x, today))).toHaveLength(3)
-    expect(s.filter(isLow).map((x) => x.name)).toEqual(['sponge.name', 'tissue.name'])
+    expect(s.filter(isLow).map((x) => x.name)).toEqual(['洗碗海綿', '抽取式衛生紙'])
     expect(dueDates(s[1]!, today)[0]!.daysLeft).toBe(-5)
   })
 })

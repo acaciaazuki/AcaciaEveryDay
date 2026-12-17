@@ -29,10 +29,6 @@
     "add": "Hinzufügen",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Kurzbefehl: Taste N zum Hinzufügen",
-    "sample": "Beispiel",
-    "sampleNotice": "Beispieleinträge: {{count}}. Lösch sie mit einem Tipp, wenn du dich umgesehen hast.",
-    "clearSamples": "Beispiele löschen",
-    "samplesCleared": "Beispieleinträge gelöscht: {{count}}",
     "clear": "Löschen"
   },
   "today": {
@@ -167,7 +163,15 @@
     "batchMenu": "Stapel",
     "moreMenu": "Weitere Aktionen",
     "prevDay": "Vorheriger Tag",
-    "nextDay": "Nächster Tag"
+    "nextDay": "Nächster Tag",
+    "order": {
+      "pin": "Anheften: {{title}}",
+      "unpin": "Lösen: {{title}}",
+      "up": "Nach oben: {{title}}",
+      "down": "Nach unten: {{title}}",
+      "reset": "Wieder nach Uhrzeit sortieren",
+      "pinned": "Angeheftet"
+    }
   },
   "places": {
     "title": "Lieblingsorte",
@@ -896,8 +900,7 @@
     "list": {
       "title": "Alle Abos",
       "count": "Gesamt: {{count}}",
-      "empty": "Noch keine Abos. Füge eines hinzu oder lade die Beispiele, um das Layout zu sehen.",
-      "loadSamples": "Beispieldaten laden",
+      "empty": "Noch keine Abos. Füge oben rechts dein erstes hinzu.",
       "filter": "Nach Status filtern",
       "all": "Alle",
       "next": "Nächste: {{date}}",
@@ -948,7 +951,6 @@
     },
     "planSuggest": "Pro|Plus|Student|Testphase|Familienfreigabe|Familientarif",
     "paymentSuggest": "Kreditkarte|Apple Pay|Google Pay|PayPal|Überweisung",
-    "samplePayment": "Kreditkarte",
     "recordExpense": "Ins Haushaltsbuch",
     "recordedBadge": "Gebucht",
     "recordedToast": "„{{name}}“ ins Haushaltsbuch eingetragen ({{date}})",
@@ -980,8 +982,7 @@
       "count": "Gesamt: {{count}}",
       "search": "Artikel suchen",
       "searchPlaceholder": "Nach Name, Kategorie oder Notiz suchen…",
-      "empty": "Noch keine Artikel. Füge einen hinzu oder lade die Beispiele zum Ansehen.",
-      "loadSamples": "Beispieldaten laden",
+      "empty": "Noch keine Artikel. Füge oben rechts deinen ersten hinzu.",
       "noMatch": "Keine passenden Artikel",
       "catFilter": "Nach Kategorie filtern",
       "allCats": "Alle Kategorien",
@@ -1065,24 +1066,6 @@
       "note": "Notiz",
       "deleteConfirm": "„{{name}}“ löschen?",
       "minStockHint": "Fällt der Bestand darunter, erinnert dich die Seite „Später“ ans Auffüllen"
-    },
-    "sample": {
-      "sponge": {
-        "name": "Spülschwamm",
-        "unit": "Stk."
-      },
-      "toothbrush": {
-        "name": "Zahnbürste",
-        "unit": "Stk."
-      },
-      "tissue": {
-        "name": "Taschentücher",
-        "unit": "Packung"
-      },
-      "bodywash": {
-        "name": "Duschgel",
-        "unit": "Flasche"
-      }
     },
     "cats": {
       "manage": "Kategorien",

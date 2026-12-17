@@ -3,7 +3,7 @@ import { isNativeApp } from '../adapters/kv'
 import { webStorage } from '../adapters/storage'
 import { mergeAppDataWithDiff } from '../core/appMerge'
 import { isDangerousKey } from '../core/importGuard'
-import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeSubscriptions, sanitizeTasks } from '../core/sanitize'
+import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeSubscriptions, sanitizeTasks } from '../core/sanitize'
 import { emptyAppData, type AppData } from '../core/schema'
 
 /**
@@ -178,7 +178,7 @@ async function handle(msg: Envelope) {
 // ---------- 合併 ----------
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
-const COLLECTIONS = ['events', 'tasks', 'shopping', 'places', 'favorites', 'reminders', 'archives', 'subscriptions', 'inventory', 'recurring', 'holidays'] as const
+const COLLECTIONS = ['events', 'tasks', 'shopping', 'places', 'favorites', 'reminders', 'archives', 'subscriptions', 'inventory', 'recurring', 'holidays', 'dayOrders'] as const
 
 /** 存的資料補齊缺少的欄位（舊版 App 寫的資料），格式壞掉的選用欄位清掉，才能安全地逐筆合併 */
 function normalize(state: unknown): AppData {
@@ -194,6 +194,7 @@ function normalize(state: unknown): AppData {
   out.subscriptions = sanitizeSubscriptions(out.subscriptions)
   out.places = sanitizePlaces(out.places)
   out.reminders = sanitizeReminders(out.reminders)
+  out.dayOrders = sanitizeDayOrders(out.dayOrders)
   if (typeof out.updatedAt !== 'number' || !Number.isFinite(out.updatedAt)) out.updatedAt = 0
   return out
 }

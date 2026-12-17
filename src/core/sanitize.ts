@@ -230,3 +230,14 @@ export function sanitizeReminders<T>(reminders: T): T {
   })
   return (changed ? out : reminders) as T
 }
+
+/** 行事曆每天的手動排序：只留日期格式正確、ids 是字串陣列的紀錄，同一天重複時保留最後一筆 */
+export function sanitizeDayOrders<T>(orders: T): T {
+  if (!Array.isArray(orders)) return [] as unknown as T
+  const valid = orders.filter(
+    (o: unknown) => isObj(o) && typeof o.date === 'string' && ISO_DATE.test(o.date) && Array.isArray(o.ids) && o.ids.every((x) => typeof x === 'string'),
+  ) as { date: string }[]
+  const last = new Map(valid.map((o) => [o.date, o]))
+  const out = [...last.values()]
+  return (out.length === orders.length ? orders : out) as unknown as T
+}

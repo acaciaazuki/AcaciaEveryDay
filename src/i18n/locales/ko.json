@@ -29,10 +29,6 @@
     "add": "추가",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "단축키: N 키로 빠른 추가",
-    "sample": "예시",
-    "sampleNotice": "예시 데이터가 {{count}}개 있어요. 화면을 둘러본 뒤 한 번에 지울 수 있어요.",
-    "clearSamples": "예시 지우기",
-    "samplesCleared": "예시 데이터 {{count}}개를 지웠어요",
     "clear": "지우기"
   },
   "today": {
@@ -167,7 +163,15 @@
     "batchMenu": "일괄",
     "moreMenu": "더 많은 작업",
     "prevDay": "이전 날",
-    "nextDay": "다음 날"
+    "nextDay": "다음 날",
+    "order": {
+      "pin": "상단 고정: {{title}}",
+      "unpin": "고정 해제: {{title}}",
+      "up": "위로 이동: {{title}}",
+      "down": "아래로 이동: {{title}}",
+      "reset": "시간순으로 되돌리기",
+      "pinned": "고정됨"
+    }
   },
   "places": {
     "title": "즐겨찾는 장소",
@@ -896,8 +900,7 @@
     "list": {
       "title": "구독 목록",
       "count": "총 {{count}}건",
-      "empty": "아직 구독이 없어요. 하나 추가하거나 예시 데이터를 불러와 화면을 먼저 살펴보세요.",
-      "loadSamples": "예시 데이터 불러오기",
+      "empty": "아직 구독이 없어요. 오른쪽 위에서 첫 구독을 추가해 보세요.",
       "filter": "상태 필터",
       "all": "전체",
       "next": "다음 결제 {{date}}",
@@ -948,7 +951,6 @@
     },
     "planSuggest": "Pro|Plus|학생|체험판|가족·지인 공유|패밀리 요금제",
     "paymentSuggest": "신용카드|Apple Pay|Google Pay|LINE Pay|JKOPAY|계좌 이체",
-    "samplePayment": "신용카드",
     "recordExpense": "가계부에 기록",
     "recordedBadge": "기록됨",
     "recordedToast": "\"{{name}}\" 항목을 가계부에 기록했습니다 ({{date}})",
@@ -980,8 +982,7 @@
       "count": "총 {{count}}개",
       "search": "물품 검색",
       "searchPlaceholder": "이름, 분류, 메모 검색…",
-      "empty": "아직 물품이 없어요. 하나 추가하거나 예시 데이터를 먼저 불러와 보세요.",
-      "loadSamples": "예시 데이터 불러오기",
+      "empty": "아직 물품이 없어요. 오른쪽 위에서 첫 물품을 추가해 보세요.",
       "noMatch": "조건에 맞는 물품이 없어요",
       "catFilter": "분류별 필터",
       "allCats": "모든 분류",
@@ -1065,24 +1066,6 @@
       "note": "메모",
       "deleteConfirm": "'{{name}}'을(를) 삭제할까요?",
       "minStockHint": "재고가 이 수량보다 적어지면 '나중에 할 일'에서 구매 계획을 알려 드려요"
-    },
-    "sample": {
-      "sponge": {
-        "name": "설거지 수세미",
-        "unit": "개"
-      },
-      "toothbrush": {
-        "name": "칫솔",
-        "unit": "자루"
-      },
-      "tissue": {
-        "name": "미용 티슈",
-        "unit": "팩"
-      },
-      "bodywash": {
-        "name": "바디워시",
-        "unit": "병"
-      }
     },
     "cats": {
       "manage": "분류 설정",

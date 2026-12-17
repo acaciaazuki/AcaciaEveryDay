@@ -29,10 +29,6 @@
     "add": "Add",
     "withCurrency": "{{label}} ({{sym}})",
     "quickAddShortcut": "Shortcut: press N to quick-add",
-    "sample": "Sample",
-    "sampleNotice": "Sample items: {{count}}. Clear them in one tap once you have had a look.",
-    "clearSamples": "Clear samples",
-    "samplesCleared": "Sample items cleared: {{count}}",
     "clear": "Clear"
   },
   "today": {
@@ -167,7 +163,15 @@
     "batchMenu": "Batch",
     "moreMenu": "More actions",
     "prevDay": "Previous day",
-    "nextDay": "Next day"
+    "nextDay": "Next day",
+    "order": {
+      "pin": "Pin: {{title}}",
+      "unpin": "Unpin: {{title}}",
+      "up": "Move up: {{title}}",
+      "down": "Move down: {{title}}",
+      "reset": "Sort by time again",
+      "pinned": "Pinned"
+    }
   },
   "places": {
     "title": "Favorite places",
@@ -896,8 +900,7 @@
     "list": {
       "title": "All subscriptions",
       "count": "{{count}} total",
-      "empty": "No subscriptions yet. Add one, or load the samples to see the layout.",
-      "loadSamples": "Load sample data",
+      "empty": "No subscriptions yet. Add your first one from the top right.",
       "filter": "Filter by status",
       "all": "All",
       "next": "Next {{date}}",
@@ -948,7 +951,6 @@
     },
     "planSuggest": "Pro|Plus|Student|Trial|Family share|Family plan",
     "paymentSuggest": "Credit card|Apple Pay|Google Pay|PayPal|Bank transfer",
-    "samplePayment": "Credit card",
     "recordExpense": "Log expense",
     "recordedBadge": "Logged",
     "recordedToast": "Logged \"{{name}}\" to ledger ({{date}})",
@@ -980,8 +982,7 @@
       "count": "{{count}} total",
       "search": "Search items",
       "searchPlaceholder": "Search by name, category or note…",
-      "empty": "No items yet. Add one, or load the samples to take a look.",
-      "loadSamples": "Load sample data",
+      "empty": "No items yet. Add your first one from the top right.",
       "noMatch": "No items match",
       "catFilter": "Filter by category",
       "allCats": "All categories",
@@ -1065,24 +1066,6 @@
       "note": "Note",
       "deleteConfirm": "Delete \"{{name}}\"?",
       "minStockHint": "When stock drops below this, the Later page will remind you to restock"
-    },
-    "sample": {
-      "sponge": {
-        "name": "Dish sponge",
-        "unit": "pcs"
-      },
-      "toothbrush": {
-        "name": "Toothbrush",
-        "unit": "pcs"
-      },
-      "tissue": {
-        "name": "Facial tissues",
-        "unit": "pack"
-      },
-      "bodywash": {
-        "name": "Body wash",
-        "unit": "bottle"
-      }
     },
     "cats": {
       "manage": "Categories",
