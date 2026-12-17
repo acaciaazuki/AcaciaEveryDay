@@ -75,7 +75,7 @@ export const subtaskSchema = z.object({
 })
 
 /**
- * 待辦（稍後辦）。新增的欄位全部是選填：舊資料沒有這些欄位不用遷移，
+ * 待辦（緩緩）。新增的欄位全部是選填：舊資料沒有這些欄位不用遷移，
  * 格式壞掉時當作沒有（.catch），不讓整份資料讀取失敗。
  */
 export const taskSchema = z.object({

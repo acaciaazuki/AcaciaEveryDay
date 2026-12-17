@@ -16,7 +16,7 @@ const today = () => toLocalISO()
 const task = (p: Partial<Task> & { id: string }): Task => ({ title: p.id, loc: '', date: '', time: '', done: false, ...p })
 const renderTasks = () => render(<MemoryRouter><TasksPage /></MemoryRouter>)
 
-describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
+describe('緩緩：無壓力重排、回收桶與色彩防呆', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
@@ -25,17 +25,21 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('空白狀態可以直接快速新增（不限期）', () => {
+  it('新增入口只有右上角的「新增緩緩」：沒有另一個快速新增框，空白狀態與有待辦時都一樣', () => {
     renderTasks()
-    fireEvent.change(screen.getByLabelText('快速新增待辦'), { target: { value: '回覆信件' } })
-    fireEvent.click(screen.getByText('新增'))
-    expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '回覆信件', date: '', time: '' })
-    expect(screen.queryByText('今天還很寬敞，想到什麼再隨時記下來就好。')).not.toBeInTheDocument()
-    // 有待辦之後快速新增框仍在，可以接著記下一件
-    fireEvent.change(screen.getByLabelText('快速新增待辦'), { target: { value: '買牛奶' } })
-    fireEvent.submit(screen.getByLabelText('快速新增待辦'))
-    expect(useAppStore.getState().tasks.map((x) => x.title)).toEqual(expect.arrayContaining(['回覆信件', '買牛奶']))
-    expect(screen.getByLabelText('快速新增待辦')).toHaveValue('')
+    expect(screen.getByText('今天還很寬敞，想到什麼再隨時記下來就好。')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(document.querySelector('[data-tasks-quick-add]')).toBeNull()
+    // 用按鈕新增第一件，有待辦之後同樣沒有快速新增框
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增緩緩' }))
+    const dialog = screen.getByRole('dialog', { name: '新增待辦' })
+    fireEvent.change(within(dialog).getByLabelText('待辦事項'), { target: { value: '回覆信件' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '回覆信件' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('回覆信件')).toBeInTheDocument()
+    expect(document.querySelector('[data-tasks-quick-add]')).toBeNull()
+    expect(screen.getAllByRole('button', { name: '＋ 新增緩緩' })).toHaveLength(1)
   })
 
   it('顯示資料儲存狀態：未登入是本機、登入後是雲端同步', () => {
@@ -62,7 +66,7 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
     renderTasks()
     fireEvent.click(within(document.querySelector('[data-task="b"]') as HTMLElement).getByText('改到今天'))
     expect(useAppStore.getState().tasks.find((t) => t.id === 'b')!.date).toBe(today())
-    fireEvent.click(screen.getByText('退回不限期稍後辦'))
+    fireEvent.click(screen.getByText('退回不限期的「緩緩」'))
     expect(useAppStore.getState().tasks.find((t) => t.id === 'a')).toMatchObject({ date: '', time: '' })
   })
 
@@ -105,7 +109,7 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
 
   it('新增細項與重複週期；卡片顯示細項進度，完成後自動建立下一期', () => {
     renderTasks()
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('待辦事項'), { target: { value: '大掃除' } })
     fireEvent.change(within(dialog).getByLabelText('日期'), { target: { value: today() } })
@@ -135,7 +139,7 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
 
   it('已移除柔和色票組；自訂顏色對比不足時溫和提示，並可自動調整文字深淺', () => {
     renderTasks()
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).queryByRole('button', { name: '松針深綠' })).toBeNull()
     fireEvent.change(within(dialog).getByLabelText('待辦事項'), { target: { value: '練琴' } })

@@ -72,7 +72,7 @@ describe('六大日常使用體驗升級整合驗證', () => {
       places: [{ id: 'p1', name: '家醫科診所', cat: 'clinic', address: '', hours: '', note: '', url: '' }],
     })
     const { unmount } = render(<MemoryRouter><TasksPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
     const dlg = screen.getByRole('dialog')
     fireEvent.change(within(dlg).getByLabelText('待辦事項'), { target: { value: '回診拿藥' } })
     // 從最愛地點一鍵帶入地點

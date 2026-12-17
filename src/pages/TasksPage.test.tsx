@@ -18,7 +18,7 @@ describe('TasksPage', () => {
   it('新增、完成一筆待辦', () => {
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
     expect(screen.getByText('今天還很寬敞，想到什麼再隨時記下來就好。')).toBeInTheDocument()
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
     fireEvent.change(screen.getByLabelText('待辦事項'), { target: { value: '買牛奶' } })
     fireEvent.click(screen.getByText('儲存'))
     expect(screen.getByText('買牛奶')).toBeInTheDocument()
@@ -29,7 +29,7 @@ describe('TasksPage', () => {
 
   it('沒有標題時不能儲存', () => {
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
     fireEvent.click(screen.getByText('儲存'))
     expect(screen.getByText('請輸入待辦事項')).toBeInTheDocument()
     expect(useAppStore.getState().tasks).toHaveLength(0)
@@ -37,7 +37,7 @@ describe('TasksPage', () => {
 
   it('背景色與文字色可以分開選，並同步到今天頁', () => {
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
     fireEvent.change(screen.getByLabelText('待辦事項'), { target: { value: '寄信' } })
     const dialog = screen.getByRole('dialog')
     fireEvent.click(within(dialog).getByRole('radio', { name: '天空藍' }))

@@ -116,6 +116,12 @@
   max-height: calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
+/* 手機底部彈出面板的最大高度：同樣先寫 vh 當後備，再用 dvh；寫在同一條規則裡，後者才保證蓋過前者 */
+@utility sheet-max-h {
+  max-height: calc(85vh - env(safe-area-inset-top));
+  max-height: calc(85dvh - env(safe-area-inset-top));
+}
+
 /* 舊版瀏覽器（iOS 15.3 以前等）不認得 dvh：退回 vh，至少有高度，不會整個塌掉 */
 @supports not (height: 100dvh) {
   .min-h-dvh {

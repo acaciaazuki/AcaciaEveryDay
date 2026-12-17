@@ -34,7 +34,7 @@ export function Dialog({
           data-sheet={sheet || undefined}
           className={
             sheet
-              ? 'fixed inset-x-0 bottom-0 z-50 max-h-[85vh] max-h-[85dvh] overflow-y-auto rounded-t-(--radius-card) bg-elevated px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-card'
+              ? 'fixed inset-x-0 bottom-0 z-50 sheet-max-h overflow-y-auto rounded-t-(--radius-card) bg-elevated px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-card'
               : `fixed top-1/2 left-1/2 z-50 dialog-max-h ${wide ? 'w-[min(720px,calc(100vw-32px))]' : 'w-[min(440px,calc(100vw-32px))]'} -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-(--radius-card) bg-elevated p-6 shadow-card`
           }
         >

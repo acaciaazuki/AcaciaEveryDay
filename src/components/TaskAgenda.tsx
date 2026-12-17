@@ -22,7 +22,7 @@ function useTaskTime() {
   }
 }
 
-/** 月曆格子裡的待辦小標籤（虛線框、前面有待辦圖示），點了前往稍後辦編輯 */
+/** 月曆格子裡的待辦小標籤（虛線框、前面有待辦圖示），點了前往緩緩編輯 */
 export function TaskChip({ task }: { task: Task }) {
   const c = useTaskColors(task)
   const label = `${task.time ? `${task.time} ` : ''}${task.title}`
@@ -57,7 +57,7 @@ export function PhoneTaskChip({ task }: { task: Task }) {
   )
 }
 
-/** 當日清單裡的待辦卡片：左邊一鍵完成，點文字前往稍後辦編輯 */
+/** 當日清單裡的待辦卡片：左邊一鍵完成，點文字前往緩緩編輯 */
 export function TaskDayCard({ task, onToggle }: { task: Task; onToggle: (task: Task) => void }) {
   const { t } = useTranslation()
   const c = useTaskColors(task)

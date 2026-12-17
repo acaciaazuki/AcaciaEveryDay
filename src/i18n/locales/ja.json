@@ -321,7 +321,6 @@
       "expand": "開く",
       "collapse": "閉じる"
     },
-    "quickAdd": "タスクをすばやく追加",
     "completedCount": "完了 ({{count}})",
     "clearCompleted": "完了をまとめてごみ箱へ",
     "storage": {

@@ -31,7 +31,7 @@ import { QuickParseHint } from '../components/QuickParseHint'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type View = 'day' | 'week' | 'two'
-/** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往稍後辦） */
+/** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往緩緩） */
 type TimelineItem = AgendaItem | { kind: 'task'; id: string; start: string; entry: ScheduledTask }
 /** 單日時間軸的一列：再加上平日固定上班時段（開始的淡色區段與下班的小節點） */
 type FlowItem = TimelineItem | { kind: 'work'; id: 'work'; start: string; end: string } | { kind: 'workEnd'; id: 'work-end'; start: string }
@@ -606,7 +606,7 @@ function RangeList({
 }
 
 /**
- * 時間軸上排了時間的待辦：標示來源「待辦」與預估時段，左側可直接一鍵打勾完成，點文字前往稍後辦編輯。
+ * 時間軸上排了時間的待辦：標示來源「待辦」與預估時段，左側可直接一鍵打勾完成，點文字前往緩緩編輯。
  */
 function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: ScheduledTask; compact?: boolean; onToggle: (task: Task) => void }) {
   const { t } = useTranslation()

@@ -16,8 +16,6 @@ import { StorageBadge } from '../components/StorageBadge'
 import { Toast } from '../components/Toast'
 import { externalLinkProps, safeExternalUrl } from '../core/safeUrl'
 import { lowStockReminders } from '../core/inventory'
-import { parseQuickTask } from '../core/quickParse'
-import { QuickParseHint } from '../components/QuickParseHint'
 import { useInvCategories } from '../hooks/useInvCategories'
 import { toLocalISO } from '../core/date'
 import { useNow } from '../hooks/useNow'
@@ -43,7 +41,7 @@ const readDoneOpen = () => {
     return false
   }
 }
-/** 稍後辦頂端「庫存不足」區塊的展開狀態：預設收成一行，不擠掉待辦 */
+/** 緩緩頂端「庫存不足」區塊的展開狀態：預設收成一行，不擠掉待辦 */
 const LOW_OPEN_KEY = 'acacia_tasks_lowstock_open'
 const readLowOpen = () => {
   try {
@@ -73,7 +71,7 @@ export function TasksPage() {
   const clearToast = useCallback(() => setToast(null), [])
   const [doneOpen, setDoneOpen] = useState(readDoneOpen)
   useOpenFromUrl(tasks, setEditing)
-  // 進到稍後辦時順便清掉回收桶滿 30 天的待辦（App 啟動與同步時也會清）
+  // 進到緩緩時順便清掉回收桶滿 30 天的待辦（App 啟動與同步時也會清）
   useEffect(() => purgeTrashNow(), [])
 
   const now = useNow()
@@ -115,8 +113,6 @@ export function TasksPage() {
         <EmptyState />
       ) : (
         <div className="grid gap-6">
-          {/* 清單有東西之後也保留快速新增，想到什麼打一行按 Enter 就好 */}
-          <QuickAddForm className="w-full" />
           {overdue.length > 0 && (
             <section
               data-overdue-triage
@@ -289,45 +285,13 @@ function TaskList({
   )
 }
 
-/** 快速新增：只填名稱、按 Enter 就加進不限期的稍後辦（空白狀態與清單上方共用） */
-function QuickAddForm({ className = '' }: { className?: string }) {
-  const { t } = useTranslation()
-  const addTask = useAppStore((s) => s.addTask)
-  const [title, setTitle] = useState('')
-  // 「明天下午三點去郵局」這類寫法直接排好日期與時間；認不出來就是不限期的待辦
-  const parsed = parseQuickTask(title)
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (!title.trim()) return
-    addTask({ title: parsed.title, loc: '', date: parsed.date ?? '', time: parsed.time ?? '' })
-    setTitle('')
-  }
-  return (
-    <div className={className}>
-      <form data-tasks-quick-add onSubmit={submit} className="flex gap-2">
-        <input
-          aria-label={t('tasks.quickAdd')}
-          aria-describedby={parsed.date ? 'tasks-quick-parse' : undefined}
-          placeholder={t('tasks.form.titlePlaceholder')}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm outline-none focus:border-sage"
-        />
-        <Button type="submit">{t('common.add')}</Button>
-      </form>
-      <QuickParseHint parsed={parsed} id="tasks-quick-parse" />
-    </div>
-  )
-}
-
-/** 第一次進來、還沒有任何待辦時：溫柔的空白狀態＋快速新增 */
+/** 第一次進來、還沒有任何待辦時：溫柔的空白狀態（新增一律用右上角的「新增緩緩」） */
 function EmptyState() {
   const { t } = useTranslation()
   return (
     <section data-tasks-empty className="grid justify-items-center gap-4 rounded-(--radius-card) bg-paper px-6 py-10 text-center shadow-card">
       <EmptyArt />
       <p className="max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-5f6b65)]">{t('tasks.empty')}</p>
-      <QuickAddForm className="w-full max-w-[420px]" />
     </section>
   )
 }

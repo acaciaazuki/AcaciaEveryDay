@@ -51,7 +51,7 @@ describe('重複週期：平日與自訂星期', () => {
 
   it('待辦選「平日」後卡片顯示「平日（一到五）」', () => {
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
     fireEvent.change(screen.getByLabelText('待辦事項'), { target: { value: '吃藥' } })
     fireEvent.change(screen.getByLabelText('重複'), { target: { value: 'weekdays' } })
     expect(screen.getByRole('group', { name: '在星期幾重複' })).toBeInTheDocument()

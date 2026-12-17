@@ -76,7 +76,7 @@ describe('PWA manifest', () => {
     expect(html).toMatch(/<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png/)
   })
 
-  it('長按圖示的捷徑直達稍後辦與行事曆', () => {
+  it('長按圖示的捷徑直達緩緩與行事曆', () => {
     expect(m.shortcuts.map((s) => s.url)).toEqual(['/tasks', '/calendar'])
     for (const s of m.shortcuts) expect(s.name).toBeTruthy()
   })

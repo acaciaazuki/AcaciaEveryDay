@@ -196,7 +196,7 @@ export function toggleShoppingStock(
   return { shopping: setExpense({ done }), inventory }
 }
 
-/** 稍後辦的庫存不足提醒：不另外存，每次依庫存與購物清單即時算出來 */
+/** 緩緩的庫存不足提醒：不另外存，每次依庫存與購物清單即時算出來 */
 export interface LowStockReminder {
   item: InventoryItem
   /** 還差多少才補到安全庫存 */

@@ -9,7 +9,6 @@ import { useAppStore } from '../store/useAppStore'
 import { CalendarPage } from './CalendarPage'
 import { InventoryPage } from './InventoryPage'
 import { ShoppingPage } from './ShoppingPage'
-import { TasksPage } from './TasksPage'
 import { TodayPage } from './TodayPage'
 
 const today = () => toLocalISO()
@@ -102,12 +101,13 @@ describe('深度使用者回饋', () => {
     expect(within(sheet).getByText('行程0')).toBeInTheDocument()
   })
 
-  it('稍後辦快速新增認出日期時間，輸入時先提示會排在哪天', () => {
+  it('今天頁的快速新增認出日期時間，輸入時先提示會排在哪天', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 11, 8, 10, 0))
     try {
-      wrap(<TasksPage />)
-      const input = screen.getByLabelText('快速新增待辦')
+      wrap(<TodayPage />)
+      fireEvent.click(screen.getByText('＋ 新增待辦'))
+      const input = screen.getByLabelText('輸入待辦事項按 Enter…')
       fireEvent.change(input, { target: { value: '明天下午三點去郵局寄包裹' } })
       expect(screen.getByText('會排在 12/9 15:00：去郵局寄包裹')).toBeInTheDocument()
       fireEvent.submit(input.closest('form')!)

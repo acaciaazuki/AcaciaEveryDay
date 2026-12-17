@@ -5,7 +5,7 @@ import { useThemedColors } from '../theme/useThemedColors'
 import { ColorSwatches, TextColorSwatches } from './ColorSwatches'
 
 /**
- * 卡片顏色設定（行程、稍後辦、購物記帳、最愛地點、訂閱、庫存、防遺漏提醒共用）：
+ * 卡片顏色設定（行程、緩緩、購物記帳、最愛地點、訂閱、庫存、防遺漏提醒共用）：
  * 卡片背景色與文字顏色的預設色票、自訂選色器、對比不足提示（可一鍵調整）與預覽。
  * 存的是日間色碼；深色模式下預覽與對比檢查用實際看到的夜間配色。
  */

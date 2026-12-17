@@ -7,7 +7,7 @@ import { useConsentStore } from '../store/useConsentStore'
 import { Layout } from './Layout'
 
 function renderAt(path: string) {
-  const router = createMemoryRouter([{ path: '/', Component: Layout, children: [{ path: 'tasks', element: <p>稍後辦內容</p> }] }], { initialEntries: [path] })
+  const router = createMemoryRouter([{ path: '/', Component: Layout, children: [{ path: 'tasks', element: <p>緩緩內容</p> }] }], { initialEntries: [path] })
   render(<RouterProvider router={router} />)
   return screen.getByRole('complementary')
 }

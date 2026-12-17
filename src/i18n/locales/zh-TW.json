@@ -7,13 +7,13 @@
     "today": "今天",
     "calendar": "行事曆",
     "places": "最愛地點",
-    "tasks": "稍後辦",
+    "tasks": "緩緩",
     "shopping": "購物清單",
     "settings": "設定",
     "sectionCollect": "收集與整理",
     "mobile": {
       "places": "地點",
-      "tasks": "稍後辦",
+      "tasks": "緩緩",
       "shopping": "購物",
       "more": "更多",
       "moreTitle": "更多功能"
@@ -280,8 +280,8 @@
     }
   },
   "tasks": {
-    "title": "稍後辦",
-    "add": "＋ 新增待辦",
+    "title": "緩緩",
+    "add": "＋ 新增緩緩",
     "empty": "今天還很寬敞，想到什麼再隨時記下來就好。",
     "pending": "待完成",
     "completed": "已完成",
@@ -321,7 +321,6 @@
       "expand": "展開",
       "collapse": "收合"
     },
-    "quickAdd": "快速新增待辦",
     "completedCount": "已完成 ({{count}})",
     "clearCompleted": "清理已完成（移到回收桶）",
     "storage": {
@@ -337,13 +336,13 @@
     },
     "overdue": {
       "title": "☁️ 有 {{count}} 件前幾天的事還沒完成，想怎麼安排？",
-      "hint": "沒關係，慢慢來。可以一起移到今天，或先放回不限期的稍後辦。",
+      "hint": "沒關係，慢慢來。可以一起移到今天，或先放回不限期的「緩緩」。",
       "moveToday": "移到今天",
-      "unschedule": "退回不限期稍後辦",
+      "unschedule": "退回不限期的「緩緩」",
       "moveOneToday": "改到今天",
       "badge": "前幾天的事",
       "movedToday": "已把 {{count}} 件移到今天",
-      "unscheduled": "已把 {{count}} 件放回不限期的稍後辦"
+      "unscheduled": "已把 {{count}} 件放回不限期的「緩緩」"
     },
     "recurrence": {
       "none": "不重複",
@@ -650,7 +649,7 @@
     "scopes": {
       "all": "全部",
       "events": "行事曆",
-      "tasks": "稍後辦",
+      "tasks": "緩緩",
       "shopping": "購物記帳",
       "places": "最愛地點",
       "subscriptions": "訂閱",
@@ -1067,7 +1066,7 @@
       "paoPlaceholder": "例如 6、12",
       "note": "備註",
       "deleteConfirm": "確定要刪除「{{name}}」嗎？",
-      "minStockHint": "庫存低於這個數量時，會在稍後辦提醒你安排採購"
+      "minStockHint": "庫存低於這個數量時，會在「緩緩」提醒你安排採購"
     },
     "sample": {
       "sponge": {

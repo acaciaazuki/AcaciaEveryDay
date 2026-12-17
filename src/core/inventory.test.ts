@@ -88,7 +88,7 @@ describe('庫存與到期計算', () => {
 describe('庫存不足提醒與購物清單自動入庫', () => {
   const exp = (p: Partial<Expense> = {}): Expense => ({ id: 'e1', title: '牙刷', amt: 0, store: '', cat: 'housing', date: today, time: '', done: false, ...p })
 
-  it('低於安全庫存才出現在稍後辦，已在購物清單的標示出來並排在後面', () => {
+  it('低於安全庫存才出現在緩緩，已在購物清單的標示出來並排在後面', () => {
     const inv = [item({ id: 'a', name: '衛生紙', stock: 1, minStock: 4, shoppingId: 'e1' }), item({ id: 'b', name: '牙刷', stock: 0, minStock: 1 }), item({ id: 'c', name: '海綿', stock: 2, minStock: 2 })]
     const r = lowStockReminders(inv, [exp({ title: '衛生紙', quantity: 3 })])
     expect(r.map((x) => [x.item.id, x.need, x.pending?.id])).toEqual([

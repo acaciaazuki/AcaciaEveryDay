@@ -41,7 +41,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
   <div class="text">
     <div class="eyebrow">ACACIA EVERYDAY</div>
     <h1>你的日常，<br>慢慢來就好。</h1>
-    <p>行事曆、今天的空檔、稍後辦、<br>購物記帳與最愛地點。<br>資料只存在你的裝置與自己的 Google Drive。</p>
+    <p>行事曆、今天的空檔、緩緩、<br>購物記帳與最愛地點。<br>資料只存在你的裝置與自己的 Google Drive。</p>
   </div>
   <div class="url">acaciaeveryday.pages.dev</div>
   <div class="art">${toSvg(branchArt(2), { width: 430, height: 215 })}</div>

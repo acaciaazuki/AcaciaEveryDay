@@ -2080,7 +2080,7 @@
  },
  {
   "name": "minimatch",
-  "version": "11.0.9",
+  "version": "11.0.13",
   "license": "BlueOak-1.0.0",
   "category": "permissive",
   "scope": "dev",

@@ -8,7 +8,7 @@ import { Layout } from './Layout'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(
-    [{ path: '/', Component: Layout, children: [{ path: 'calendar', element: <p>行事曆內容</p> }, { path: 'tasks', element: <p>稍後辦內容</p> }] }],
+    [{ path: '/', Component: Layout, children: [{ path: 'calendar', element: <p>行事曆內容</p> }, { path: 'tasks', element: <p>緩緩內容</p> }] }],
     { initialEntries: [path] },
   )
   render(<RouterProvider router={router} />)
