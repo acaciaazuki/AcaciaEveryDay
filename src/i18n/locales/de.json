@@ -349,7 +349,10 @@
       "none": "Keine Wiederholung",
       "daily": "Täglich",
       "weekly": "Wöchentlich",
+      "weekdays": "Werktags",
+      "weekends": "Am Wochenende",
       "monthly": "Monatlich",
+      "yearly": "Jährlich",
       "created": "Nächster Termin angelegt ({{date}})"
     },
     "subtasks": {

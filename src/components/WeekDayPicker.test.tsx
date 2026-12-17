@@ -73,4 +73,16 @@ describe('重複週期：平日與自訂星期', () => {
     expect(useAppStore.getState().tasks[0]).toMatchObject({ recurrence: 'weekly', weekDays: [1, 2, 3, 4, 5] })
     expect(screen.getByText(/平日（一到五）/)).toBeInTheDocument()
   })
+
+  it('待辦的重複選單跟行程一樣：不重複、每天、每週、平日、週末、每月、每年；選「週末」存成每週六、日', () => {
+    render(<MemoryRouter><TasksPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
+    fireEvent.change(screen.getByLabelText('待辦事項'), { target: { value: '大掃除' } })
+    const select = screen.getByLabelText('重複') as HTMLSelectElement
+    expect([...select.options].map((o) => o.textContent)).toEqual(['不重複', '每天', '每週', '平日', '週末', '每月', '每年'])
+    fireEvent.change(select, { target: { value: 'weekends' } })
+    expect(select.value).toBe('weekends')
+    fireEvent.click(screen.getByText('儲存'))
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ recurrence: 'weekly', weekDays: [0, 6] })
+  })
 })

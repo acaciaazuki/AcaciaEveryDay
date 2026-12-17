@@ -16,7 +16,7 @@ export const DEFAULT_TASK_MINUTES = 30
 export const TASK_DURATION_OPTIONS = [15, 30, 45, 60, 90, 120, 180] as const
 
 const validTime = (t: unknown): t is number => typeof t === 'number' && Number.isFinite(t) && t >= 0
-const isRepeating = (r: TaskRecurrence | undefined): r is Exclude<TaskRecurrence, 'none'> => r === 'daily' || r === 'weekly' || r === 'monthly'
+const isRepeating = (r: TaskRecurrence | undefined): r is Exclude<TaskRecurrence, 'none'> => r === 'daily' || r === 'weekly' || r === 'monthly' || r === 'yearly'
 
 /** 還沒刪除（不在回收桶）的待辦 */
 export const isLiveTask = (t: Pick<Task, 'deletedAt'>) => t.deletedAt === undefined
@@ -93,7 +93,8 @@ export function nextOccurrence(baseISO: string, recurrence: TaskRecurrence | und
     }
     return null
   }
-  const step = (k: number) => (recurrence === 'daily' ? addDays(base, k) : recurrence === 'weekly' ? addDays(base, 7 * k) : addMonthsClamped(base, k))
+  const step = (k: number) =>
+    recurrence === 'daily' ? addDays(base, k) : recurrence === 'weekly' ? addDays(base, 7 * k) : addMonthsClamped(base, recurrence === 'yearly' ? 12 * k : k)
   let k = 1
   let next = step(k)
   // 上限避免壞資料造成無窮迴圈（每天重複、日期是很久以前：最多推 40 年）

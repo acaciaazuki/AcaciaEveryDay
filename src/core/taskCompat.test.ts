@@ -18,7 +18,7 @@ describe('待辦新欄位的向後相容', () => {
     const data = migrate(
       base([
         { id: 'ok', title: '好', loc: '', date: '', time: '', done: false, durationMinutes: 45, recurrence: 'weekly', subtasks: [{ id: 's', title: '細項', done: true }], deletedAt: 123, nextId: 'n' },
-        { id: 'bad', title: '壞', loc: '', date: '', time: '', done: false, durationMinutes: -3, recurrence: 'yearly', subtasks: 'x', deletedAt: 'yesterday' },
+        { id: 'bad', title: '壞', loc: '', date: '', time: '', done: false, durationMinutes: -3, recurrence: 'hourly', subtasks: 'x', deletedAt: 'yesterday' },
       ]),
     )
     expect(data.tasks[0]).toMatchObject({ durationMinutes: 45, recurrence: 'weekly', subtasks: [{ id: 's', title: '細項', done: true }], deletedAt: 123, nextId: 'n' })
