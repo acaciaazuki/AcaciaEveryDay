@@ -20,7 +20,8 @@
     },
     "reminders": "防遺漏提醒",
     "subscriptions": "訂閱與續費",
-    "inventory": "庫存與提醒"
+    "inventory": "庫存與提醒",
+    "tasksHint": "待辦清單"
   },
   "common": {
     "save": "儲存",
@@ -49,7 +50,6 @@
     "timeline": "今天的時間軸",
     "fullSchedule": "查看完整日程 →",
     "timelineEmpty": "今天還沒有安排，點擊新增 ＋",
-    "addOne": "＋ 加一個行程",
     "rhythm": "今天的節奏",
     "rhythmRange": "起床到就寢",
     "busy": "已安排 {{h}} 小時",
@@ -96,7 +96,11 @@
     "workBand": "上班時段",
     "rhythmExtended": "已依行程延伸（作息 {{wake}}–{{sleep}}）",
     "workEnd": "下班",
-    "passed": "已過 {{h}} 小時"
+    "passed": "已過 {{h}} 小時",
+    "dueStock": "{{count}} 項用品即將到期或該汰換，記得檢查",
+    "dueStockAlso": "另有 {{count}} 項即將到期或該汰換，側邊欄「庫存與提醒」合計 {{total}} 項",
+    "freeBasis": "自由時間＝作息 {{range}} 扣掉已安排的時間",
+    "freeBasisToday": "剩餘自由時間＝作息 {{range}} 扣掉已安排與已經過去的時間"
   },
   "calendar": {
     "title": "行事曆",
@@ -374,7 +378,12 @@
       "movedMany": "已把 {{count}} 件已完成的待辦移到回收桶",
       "moveTo": "移到回收桶"
     },
-    "quickParsed": "會排在 {{when}}：{{title}}"
+    "quickParsed": "會排在 {{when}}：{{title}}",
+    "pastTime": {
+      "badge": "已過指定時間",
+      "postpone": "順延到 {{time}}",
+      "postponed": "已把「{{title}}」順延到 {{time}}"
+    }
   },
   "shopping": {
     "title": "購物清單 & 記帳本",
@@ -541,6 +550,16 @@
         "rangeInvalid": "結束日期不能早於開始日期",
         "invalid": "資料有誤，這次沒有新增任何一筆，請檢查後再試一次。"
       }
+    },
+    "recurringTag": "固定",
+    "day": {
+      "subtotal": "當日小計",
+      "noDate": "未排日期"
+    },
+    "soon": {
+      "title": "即將到來的預排支出",
+      "summary": "共 {{count}} 筆 · 預估",
+      "hint": "今天之後才會發生的款項（例如固定支出、多日預先排好的項目）先收在這裡；切到「待買」可以完整檢視。"
     }
   },
   "settings": {
@@ -700,7 +719,7 @@
   },
   "search": {
     "title": "搜尋",
-    "button": "搜尋你的 ACACIA",
+    "button": "搜尋 ACACIA…",
     "placeholder": "搜尋任務、備註、行程或地點…",
     "empty": "找不到相符的內容",
     "hint": "依任務名稱、備註、行程或地點搜尋",
@@ -774,7 +793,7 @@
     "resumeAction": "繼續同步",
     "keepSignedIn": "保持登入",
     "keepSignedInHint": "這台裝置會記得你登入過，重新打開網站時按一下就能繼續同步；登出後就不再保持。",
-    "standby": "保持登入中・雲端可能有新資料",
+    "standby": "雲端可能有新資料",
     "resumePrompt": "修改已存在這台裝置，要同步到雲端嗎？",
     "resumeLater": "稍後",
     "cloudManage": {
@@ -1134,7 +1153,8 @@
       "deleteConfirm": "要刪除分類「{{name}}」嗎？",
       "deleteConfirmMove": "要刪除分類「{{name}}」嗎？目前有 {{count}} 個用品屬於這個分類，刪除後會改歸「{{other}}」。",
       "done": "完成"
-    }
+    },
+    "navBadgeDetail": "{{count}} 項用品需要注意：庫存不足 {{low}} 項、即將到期或該汰換 {{due}} 項"
   },
   "licenses": {
     "link": "第三方授權清單",

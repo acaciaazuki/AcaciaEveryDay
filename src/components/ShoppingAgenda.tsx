@@ -7,14 +7,25 @@ import { Icon, IconBadge } from './AcaciaIcons'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { useThemedColors } from '../theme/useThemedColors'
+import { EXPENSE_STYLE } from '../core/expenses'
+import type { Expense } from '../core/schema'
 
-function Tag() {
+/** 這一筆記帳在行事曆上用的圖示：依分類（交通是車子、食是餐點），不再一律是購物車 */
+const entryIcon = (e: Pick<Expense, 'cat'>) => (EXPENSE_STYLE[e.cat] ?? EXPENSE_STYLE.other).icon
+
+/** 標籤文字：分類名稱（自訂分類顯示自訂名稱）；「其他」沒有自訂名稱時維持「購物」 */
+function useEntryTag() {
   const { t } = useTranslation()
+  return (e: Pick<Expense, 'cat' | 'customCat'>) => (e.cat === 'other' ? e.customCat || t('calendar.shopping.tag') : t(`expenseCat.${e.cat}`))
+}
+
+function Tag({ expense }: { expense: Expense }) {
+  const tagLabel = useEntryTag()
   const tag = useThemedColors().card(SHOP_STYLE.tagBg, SHOP_STYLE.fg)
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[length:calc(10px*var(--fs))] font-bold" style={{ background: tag.bg, color: tag.text }}>
-      <Icon name="shopping" className="size-[1.3em]" />
-      {t('calendar.shopping.tag')}
+    <span data-entry-tag={expense.cat} className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[length:calc(10px*var(--fs))] font-bold" style={{ background: tag.bg, color: tag.text }}>
+      <Icon name={entryIcon(expense)} className="size-[1.3em]" />
+      {tagLabel(expense)}
     </span>
   )
 }
@@ -42,7 +53,7 @@ export function ShoppingChip({ entry, onOpen }: { entry: ShoppingEntry; onOpen: 
       className={`flex items-center gap-0.5 truncate rounded border border-dashed px-1 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium ${crossed ? 'line-through opacity-60' : paid ? 'opacity-80' : ''}`}
       style={{ background: chip.bg, borderColor: tc.bg(SHOP_STYLE.border), color: chip.text }}
     >
-      <Icon name="shopping" className="size-[1.3em] shrink-0" />
+      <Icon name={entryIcon(entry.expense)} className="size-[1.3em] shrink-0" />
       {/* 格子很窄，省略時間讓名稱先露出來；順序已經依時間排好，時間在右側清單與詳情看得到 */}
       <span className="truncate">{label(entry)}</span>
     </button>
@@ -65,7 +76,7 @@ export function ShoppingCard({ entry, onOpen, compact = false }: { entry: Shoppi
       style={{ background: card.bg, borderColor: tc.bg(SHOP_STYLE.border) }}
     >
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-        <Tag />
+        <Tag expense={entry.expense} />
         <strong className={`min-w-0 break-words text-[length:calc(13px*var(--fs))] ${crossed ? 'line-through' : ''}`} style={{ color: card.text }}>
           {label(entry)}
         </strong>
@@ -80,8 +91,10 @@ export function ShoppingCard({ entry, onOpen, compact = false }: { entry: Shoppi
   )
 }
 
-/** 時間軸左側的圓形購物徽章 */
-export const ShoppingBadge = ({ className = '' }: { className?: string }) => <IconBadge name="shopping" bg={SHOP_STYLE.tagBg} className={className} />
+/** 時間軸左側的圓形記帳徽章：有傳記帳時依分類換圖示（交通、餐點…），沒傳時是購物車 */
+export const ShoppingBadge = ({ className = '', expense }: { className?: string; expense?: Pick<Expense, 'cat'> }) => (
+  <IconBadge name={expense ? entryIcon(expense) : 'shopping'} bg={SHOP_STYLE.tagBg} className={className} />
+)
 
 /** 點購物行程時的唯讀詳情：不能在行事曆修改或刪除，只提供前往購物清單 */
 export function ShoppingDetailDialog({ entry, onClose }: { entry: ShoppingEntry; onClose: () => void }) {
@@ -108,7 +121,7 @@ export function ShoppingDetailDialog({ entry, onClose }: { entry: ShoppingEntry;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('calendar.shopping.linkedTitle')}>
       <div className="mb-4 flex items-start gap-3 rounded-xl border border-dashed p-3" style={{ background: note.bg, borderColor: tc.bg(SHOP_STYLE.border) }}>
-        <ShoppingBadge />
+        <ShoppingBadge expense={e} />
         <p className="text-[length:calc(12px*var(--fs))] leading-relaxed" style={{ color: note.text }}>
           {entry.archived ? t('calendar.shopping.archivedHint') : t('calendar.shopping.readOnlyHint')}
         </p>

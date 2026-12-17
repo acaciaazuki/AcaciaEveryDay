@@ -9,6 +9,7 @@ import { TimeField } from '../components/TimeField'
 import { CurrencyPicker } from '../components/CurrencyPicker'
 import { IconSelect } from '../components/IconSelect'
 import { LedgerBook } from '../components/LedgerBook'
+import { ExpenseDayCard } from '../components/ExpenseDayCard'
 import { AddModeTabs, MultiDayExpenseDialog, PaymentField, type AddExpenseCarry, type AddExpenseMode } from '../components/MultiDayExpenseDialog'
 import { lastExpenseInput } from '../core/multiDayExpenses'
 import { PageHead } from '../components/PageHead'
@@ -21,19 +22,20 @@ import { toLocalISO } from '../core/date'
 import { BudgetButton } from '../components/BudgetPicker'
 import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
-import { billingPeriod, categoryKey, expenseCardColors, expenseCurrency, formatQty, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod } from '../core/expenses'
+import { billingPeriod, categoryKey, currencyTotals, expenseCardColors, expenseCurrency, groupExpensesByDay, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod, type ExpenseDay } from '../core/expenses'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
 import type { Expense, Recurring } from '../core/schema'
 import type { StockChange } from '../core/inventory'
-import { formatTime, nowHHMM } from '../core/time'
+import { nowHHMM } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
-import { CARD_FRAME, CARD_GRID } from '../components/cardGrid'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Expense, 'id' | 'done'>
+/** 每日收據小卡的排版：桌面版（1024px 起）雙欄、窄螢幕單欄；items-start 讓左右兩欄的卡片各自貼合內容高度 */
+const DAY_GRID = 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'
 /** 固定支出的彈窗：範本清單兼批次帶入、批次管理、編輯範本（存檔後回到固定支出清單） */
 type RecurringView = 'import' | 'manage' | { edit: Recurring }
 type EditingTarget =
@@ -115,7 +117,6 @@ export function ShoppingPage() {
   const percent = showBudget ? Math.min((budgetUsed / monthlyBudget) * 100, 100) : 0
   const over = showBudget && budgetUsed > monthlyBudget
   const hasSplit = paidTotals.length > 0 && pendingTotals.length > 0
-  const catLabel = (e: Pick<Expense, 'cat' | 'customCat'>) => (e.cat === 'other' && e.customCat ? e.customCat : t(`expenseCat.${e.cat}`))
   const keyLabel = (k: string) => (k.startsWith('custom:') ? k.slice(7) : t(`expenseCat.${k}`))
   // 若目前選取的分類已不在本期小計裡，自動恢復為不限分類
   const activeCatFilter = catFilter && byCategory.some(([k]) => k === catFilter) ? catFilter : null
@@ -124,97 +125,46 @@ export function ShoppingPage() {
       (statusFilter === 'all' ? true : statusFilter === 'done' ? s.done : !s.done) &&
       (activeCatFilter === null || categoryKey(s) === activeCatFilter),
   )
+  // 「全部」檢視時，今天之後才會發生的預排款項（例如固定支出、多日預先排好的午餐與計程車）收進頂部可展開的橫幅；
+  // 「待買」「已購」檢視完整展開，方便一次檢視與管理
+  const [showSoon, setShowSoon] = useState(false)
+  const isSoon = (e: Expense) => statusFilter === 'all' && Boolean(e.date) && e.date > todayISO
+  const soonList = filteredVisible.filter(isSoon)
+  const soonDays = groupExpensesByDay(soonList).reverse()
+  const soonCount = soonList.length
+  const soonTotals = currencyTotals(soonList, currency)
+  const listDays = groupExpensesByDay(filteredVisible.filter((e) => !isSoon(e)))
+  const handleToggle = (s: Expense) => {
+    const wasUndone = !s.done
+    const wasZero = s.amt === 0 && !s.recurringId
+    // 對得到庫存用品時會自動補進（取消打勾則扣回）庫存，用提示告訴使用者；若金額仍為 0，順手附上「填寫金額」按鈕
+    const c = toggleExpense(s.id)
+    const fillAction =
+      wasUndone && wasZero
+        ? {
+            label: t('shopping.promptAmountAction'),
+            onClick: () => {
+              const latest = useAppStore.getState().shopping.find((x) => x.id === s.id)
+              if (latest) setEditing({ kind: 'live', expense: latest, focusAmount: true })
+            },
+          }
+        : undefined
+    if (c) {
+      const unit = c.item.unit || t('inv.defaultUnit')
+      showMsg(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }), fillAction)
+    } else if (fillAction) {
+      showMsg(t('shopping.promptAmountToast', { title: s.title }), fillAction)
+    }
+  }
+  const renderDay = (d: ExpenseDay) => (
+    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggle={handleToggle} onEdit={(e) => setEditing({ kind: 'live', expense: e })} />
+  )
 
   return (
     <>
-      {/*
-        頂部同一行：[標題] [本期記帳] [預算進度] …… [固定支出] [＋ 新增記帳]
-        1280px 以上同一行垂直置中；較窄時本期記帳與預算移到第二行，寬度不夠再各自折行。
-      */}
+      {/* 第一列：標題 …… [固定支出] [＋ 新增記帳] */}
       <PageHead
         title={t('shopping.title')}
-        asideFill
-        aside={
-          <div className="flex flex-wrap items-stretch gap-3">
-            {/* 本期記帳：週期、總額、分類小計 */}
-            <section aria-labelledby="shopping-period" className="flex min-w-0 flex-[1_1_280px] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-2.5 shadow-soft">
-              <div className="shrink-0">
-                <div className="flex items-center gap-1">
-                  <h2 id="shopping-period" className="text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap text-[color:var(--hc-text-78867f)]">
-                    {t('shopping.period', { start: period.start.slice(5).replace('-', '/'), end: period.end.slice(5).replace('-', '/') })}
-                  </h2>
-                  <CycleDayButton />
-                </div>
-                <p className={`mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:calc(20px*var(--fs))] leading-tight font-extrabold tracking-tight tabular-nums ${over ? 'text-[color:var(--hc-text-ef4444)]' : ''}`} data-testid="period-total">
-                  <TotalsText totals={totals} money={money} fallback={currency} />
-                </p>
-                {hasSplit && (
-                  <p data-testid="period-split" className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[length:calc(10.5px*var(--fs))] font-medium text-muted tabular-nums">
-                    <span>
-                      {t('shopping.split.paid')}{' '}
-                      <TotalsText totals={paidTotals} money={money} fallback={currency} />
-                    </span>
-                    <span aria-hidden>·</span>
-                    <span>
-                      {t('shopping.split.pending')}{' '}
-                      <TotalsText totals={pendingTotals} money={money} fallback={currency} />
-                    </span>
-                  </p>
-                )}
-              </div>
-              {/* 1280px 以上跟標題同一行：分類小計維持單行、可左右捲動，卡片不會被撐高；較窄時有整行可用，照常折行；點選可篩選該分類 */}
-              {byCategory.length > 0 && (
-                <ul aria-label={t('shopping.byCategory')} className="flex min-w-0 flex-1 flex-wrap gap-1.5 min-[1280px]:flex-nowrap min-[1280px]:overflow-x-auto min-[1280px]:[scrollbar-width:none] min-[1280px]:pr-4 min-[1280px]:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
-                  {byCategory.map(([k, v]) => {
-                    const selected = activeCatFilter === k
-                    return (
-                      <li key={k}>
-                        <button
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => setCatFilter((prev) => (prev === k ? null : k))}
-                          className={`rounded-full border px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold whitespace-nowrap transition ${
-                            selected
-                              ? 'border-sage bg-sage-light text-selected ring-1 ring-sage/25'
-                              : 'border-line bg-[color:var(--hc-bg-f9f8f4)] text-[color:var(--hc-text-55645d)] hover:border-sage'
-                          }`}
-                        >
-                          {keyLabel(k)}:{' '}
-                          <span className="inline-flex flex-wrap gap-x-1">
-                            <TotalsText totals={v} money={money} fallback={currency} />
-                          </span>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </section>
-            {/* 預算進度：百分比、進度條（使用者隱藏預算進度條時，只留設定預算的按鈕）；「歸檔本期」移到年度記帳本標題旁，避免誤按 */}
-            <div className={`flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-2.5 shadow-soft ${showBudget ? 'flex-[1_1_230px] min-[1280px]:flex-[0_1_250px]' : 'shrink-0'}`}>
-              {showBudget ? (
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1">
-                    <p className="text-[length:calc(11px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-7d8882)]">{t('shopping.budget', { percent: percent.toFixed(1) })}</p>
-                    <BudgetButton />
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
-                    <div className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-ef4444)]' : 'bg-sage'}`} style={{ width: `${percent}%` }} />
-                  </div>
-                  {/* 還沒自己設定過預算時，說清楚百分比是跟預設值比，免得不知道 0.6% 從哪來 */}
-                  {settings.monthlyBudget === undefined && (
-                    <p data-budget-default-hint className="mt-1 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">
-                      {t('shopping.budgetDefaultHint', { amount: money(monthlyBudget, currency) })}
-                    </p>
-                  )}
-                  {hasForeign && <p className="mt-1 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">{t('shopping.budgetOnly', { sym: currencySymbol(currency, lng) })}</p>}
-                </div>
-              ) : (
-                <BudgetButton pill />
-              )}
-            </div>
-          </div>
-        }
         actions={
           <>
             <Button variant="ghost" size="page" className="inline-flex items-center gap-1" onClick={() => setRecView('import')}>
@@ -225,6 +175,88 @@ export function ShoppingPage() {
           </>
         }
       />
+
+      {/* 第二列：本期記帳總額卡、預算進度卡；桌面版雙欄等高並排，手機上下堆疊 */}
+      <div data-shopping-summary className="-mt-1 mb-5 grid grid-cols-1 items-stretch gap-3 md:grid-cols-2">
+        {/* 本期記帳：週期、總額、已購／待買、分類小計（點選可篩選該分類） */}
+        <section aria-labelledby="shopping-period" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-paper px-4 py-3 shadow-soft">
+          <div>
+            <div className="flex items-center gap-1">
+              <h2 id="shopping-period" className="text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap text-[color:var(--hc-text-78867f)]">
+                {t('shopping.period', { start: period.start.slice(5).replace('-', '/'), end: period.end.slice(5).replace('-', '/') })}
+              </h2>
+              <CycleDayButton />
+            </div>
+            <p className={`mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:calc(22px*var(--fs))] leading-tight font-extrabold tracking-tight tabular-nums ${over ? 'text-[color:var(--hc-text-c87a68)]' : ''}`} data-testid="period-total">
+              <TotalsText totals={totals} money={money} fallback={currency} />
+            </p>
+            {hasSplit && (
+              <p data-testid="period-split" className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[length:calc(10.5px*var(--fs))] font-medium text-muted tabular-nums">
+                <span>
+                  {t('shopping.split.paid')}{' '}
+                  <TotalsText totals={paidTotals} money={money} fallback={currency} />
+                </span>
+                <span aria-hidden>·</span>
+                <span>
+                  {t('shopping.split.pending')}{' '}
+                  <TotalsText totals={pendingTotals} money={money} fallback={currency} />
+                </span>
+              </p>
+            )}
+          </div>
+          {byCategory.length > 0 && (
+            <ul aria-label={t('shopping.byCategory')} className="flex min-w-0 flex-wrap gap-2">
+              {byCategory.map(([k, v]) => {
+                const selected = activeCatFilter === k
+                const dot = EXPENSE_STYLE[(k.startsWith('custom:') ? 'other' : k) as keyof typeof EXPENSE_STYLE] ?? EXPENSE_STYLE.other
+                return (
+                  <li key={k}>
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setCatFilter((prev) => (prev === k ? null : k))}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold whitespace-nowrap transition ${
+                        selected
+                          ? 'border-sage bg-sage-light text-selected ring-1 ring-sage/25'
+                          : 'border-receipt-line bg-receipt text-[color:var(--hc-text-55645d)] hover:border-sage'
+                      }`}
+                    >
+                      <span aria-hidden data-cat-dot className="size-2 shrink-0 rounded-full" style={{ background: tc.fg(dot.fg), opacity: 0.55 }} />
+                      {keyLabel(k)}{' '}
+                      <span className="inline-flex flex-wrap gap-x-1 font-medium text-muted tabular-nums">
+                        <TotalsText totals={v} money={money} fallback={currency} />
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+        {/* 預算進度：百分比、進度條（使用者隱藏預算進度條時，只留設定預算的按鈕）；「歸檔本期」在年度記帳本標題旁，避免誤按 */}
+        <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-3 shadow-soft">
+          {showBudget ? (
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1">
+                <p className="text-[length:calc(11px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-7d8882)]">{t('shopping.budget', { percent: percent.toFixed(1) })}</p>
+                <BudgetButton />
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
+                <div data-over={over || undefined} className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-c87a68)]' : 'bg-sage'}`} style={{ width: `${percent}%` }} />
+              </div>
+              {/* 還沒自己設定過預算時，說清楚百分比是跟預設值比，免得不知道 0.6% 從哪來 */}
+              {settings.monthlyBudget === undefined && (
+                <p data-budget-default-hint className="mt-1.5 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">
+                  {t('shopping.budgetDefaultHint', { amount: money(monthlyBudget, currency) })}
+                </p>
+              )}
+              {hasForeign && <p className="mt-1 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">{t('shopping.budgetOnly', { sym: currencySymbol(currency, lng) })}</p>}
+            </div>
+          ) : (
+            <BudgetButton pill />
+          )}
+        </div>
+      </div>
 
       <section className="rounded-(--radius-card) bg-paper p-5 shadow-card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -275,78 +307,47 @@ export function ShoppingPage() {
         ) : filteredVisible.length === 0 ? (
           <p className="py-4 text-center text-muted">{t('shopping.filter.emptyFiltered')}</p>
         ) : (
-          // 跟「庫存與提醒」的用品清單共用網格：手機 1 欄、一般筆電 2 欄、寬螢幕 3 欄
-          <ul className={CARD_GRID} aria-label={t('shopping.list')}>
-            {filteredVisible.map((s) => {
-              const st = EXPENSE_STYLE[s.cat]
-              const cur = expenseCurrency(s, currency)
-              const colors = expenseCardColors(s)
-              // 沒金額的打勾＝購物清單買完了，變灰劃掉；有金額的已付款是帳目，只淡一點、不劃線，免得看起來像作廢
-              const crossed = s.done && s.amt === 0
-              return (
-                <li
-                  key={s.id}
-                  className={`flex items-center justify-between gap-3 ${CARD_FRAME} ${crossed ? 'opacity-60 grayscale' : s.done ? 'opacity-80' : ''}`}
-                  {...tc.pickedAttr(s.bgColor, s.titleColor)}
-                  style={{ ...(({ bg, text }) => ({ background: bg, color: text }))((tc.picked(s.bgColor, s.titleColor) ?? tc.card(colors.bg, colors.text))), borderLeftColor: tc.fg(st.fg) }}
+          <>
+            {/* 「全部」檢視：今天之後才會發生的預排款項先收合，避免一打開就被幾十筆未發生的重複項目洗版 */}
+            {soonDays.length > 0 && (
+              <div data-soon className="mb-4 rounded-2xl border border-[color:var(--hc-line-d9d5ca)] bg-[color:var(--hc-bg-eef1ef)]">
+                <button
+                  type="button"
+                  aria-expanded={showSoon}
+                  aria-controls="shopping-soon"
+                  onClick={() => setShowSoon((v) => !v)}
+                  className="flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 px-4 py-2.5 text-left text-[length:calc(12.5px*var(--fs))] font-bold text-[color:var(--hc-text-55645d)]"
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <button
-                      type="button"
-                      aria-label={s.done ? t('shopping.markUndone') : t('shopping.markDone')}
-                      onClick={() => {
-                        const wasUndone = !s.done
-                        const wasZero = s.amt === 0 && !s.recurringId
-                        // 對得到庫存用品時會自動補進（取消打勾則扣回）庫存，用提示告訴使用者；若金額仍為 0，順手附上「填寫金額」按鈕
-                        const c = toggleExpense(s.id)
-                        const fillAction =
-                          wasUndone && wasZero
-                            ? {
-                                label: t('shopping.promptAmountAction'),
-                                onClick: () => {
-                                  const latest = useAppStore.getState().shopping.find((x) => x.id === s.id)
-                                  if (latest) setEditing({ kind: 'live', expense: latest, focusAmount: true })
-                                },
-                              }
-                            : undefined
-                        if (c) {
-                          const unit = c.item.unit || t('inv.defaultUnit')
-                          showMsg(
-                            c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }),
-                            fillAction,
-                          )
-                        } else if (fillAction) {
-                          showMsg(t('shopping.promptAmountToast', { title: s.title }), fillAction)
-                        }
-                      }}
-                      className={`tap-target grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] ${s.done ? 'border-[color:var(--hc-line-888)] bg-[color:var(--hc-bg-888)] text-white' : 'border-current'}`}
-                    >
-                      {s.done && <Icon name="check" className="size-[1.3em]" />}
-                    </button>
-                    <button type="button" className="min-w-0 text-left" onClick={() => setEditing({ kind: 'live', expense: s })}>
-                      <strong className={`text-sm ${crossed ? 'line-through' : ''}`}>
-                        {s.title}
-                      </strong>
-                      <small className="mt-1 block text-[length:calc(11px*var(--fs))] opacity-80">
-                        {s.store && `${s.store} · `}<Icon name={st.icon} className="size-[1.5em]" /> {catLabel(s)} · {s.date} {formatTime(s.time)}
-                        {s.unitPrice != null && ` · ${formatQty(s.quantity)} × ${money(s.unitPrice, cur)}`}
-                        {s.unitPrice == null && s.quantity != null && s.quantity !== 1 && ` · ${t('shopping.qtyOnly', { count: s.quantity })}`}
-                        {s.recurringId && (
-                          <>
-                            {' · '}
-                            <Icon name="recurring" className="size-[1.5em]" title={t('search.badge.recurring')} />
-                          </>
-                        )}
-                        {s.payment && ` · ${s.payment}`}
-                        {s.note && ` · ${s.note}`}
-                      </small>
-                    </button>
+                  <Icon name="recurring" className="size-[1.4em] shrink-0" />
+                  <span>{t('shopping.soon.title')}</span>
+                  <span className="inline-flex flex-wrap items-baseline gap-x-1 font-medium text-muted tabular-nums">
+                    {t('shopping.soon.summary', { count: soonCount })} <TotalsText totals={soonTotals} money={money} fallback={currency} />
+                  </span>
+                  <span aria-hidden className={`ml-auto inline-block text-base leading-none transition-transform ${showSoon ? '-rotate-90' : 'rotate-90'}`}>
+                    ›
+                  </span>
+                </button>
+                {showSoon && (
+                  <div id="shopping-soon" className="px-3 pb-3">
+                    <p className="mb-3 px-1 text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">{t('shopping.soon.hint')}</p>
+                    <ul className={DAY_GRID} aria-label={t('shopping.soon.title')}>
+                      {soonDays.map((d) => (
+                        <li key={d.date}>{renderDay(d)}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <span className="shrink-0 font-bold">{money(s.amt, cur)}</span>
-                </li>
-              )
-            })}
-          </ul>
+                )}
+              </div>
+            )}
+            {/* 每日收據小卡：桌面版雙欄、窄螢幕單欄；items-start 讓每張卡貼合自己的高度 */}
+            {listDays.length > 0 && (
+              <ul className={DAY_GRID} aria-label={t('shopping.list')}>
+                {listDays.map((d) => (
+                  <li key={d.date || 'none'}>{renderDay(d)}</li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
 
         {upcoming.length > 0 && (

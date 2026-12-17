@@ -29,7 +29,7 @@ describe('ShoppingPage', () => {
     fireEvent.change(screen.getByLabelText('自訂分類名稱'), { target: { value: '寵物' } })
     fireEvent.click(screen.getByText('儲存'))
     expect(useAppStore.getState().shopping[0]).toMatchObject({ title: '貓砂', amt: 300, cat: 'other', customCat: '寵物' })
-    expect(screen.getByText(fullText('寵物: NT$300'))).toBeInTheDocument()
+    expect(screen.getByText(fullText('寵物 NT$300'))).toBeInTheDocument()
   })
 
   it('數量與單價自動算出總金額，改總金額時單價清空、不互相覆蓋', () => {
@@ -70,7 +70,10 @@ describe('ShoppingPage', () => {
     expect(saved).toMatchObject({ amt: 120, bgColor: '#526b4a', titleColor: '#fff4e8' })
     expect(saved.quantity).toBeUndefined()
     expect(saved.unitPrice).toBeUndefined()
-    expect(screen.getByText('拿鐵').closest('li')).toHaveStyle({ background: '#eaf0e1', color: '#684832' })
+    // 自訂顏色只套在左側的分類圖示徽章，整列維持白底，不再整張塗色
+    const row = screen.getByText('拿鐵').closest('li') as HTMLElement
+    expect(row.querySelector('[data-expense-badge]')).toHaveStyle({ background: '#eaf0e1', color: '#684832' })
+    expect(row.getAttribute('style')).toBeNull()
   })
 
   it('舊記帳（沒有數量單價）照常顯示，且保留分類文字色', () => {
@@ -98,24 +101,38 @@ describe('ShoppingPage', () => {
     expect(screen.getByText('2025-12-10 – 2026-01-09')).toBeInTheDocument()
   })
 
-  it('頂部同一行：標題 → 本期記帳 → 預算進度 → 固定支出、＋ 新增記帳', () => {
+  it('頂部雙層：第一列標題與「固定支出」「＋ 新增記帳」，第二列本期記帳與預算進度雙卡等高並排', () => {
     useAppStore.setState({ shopping: [ex('午餐', toLocalISO(), 120)] })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const head = screen.getByRole('heading', { level: 1 }).closest('[data-page-head]') as HTMLElement
     expect(head).toHaveClass('flex', 'flex-wrap', 'items-center', 'justify-between')
-    const [title, aside, actions] = [...head.children] as HTMLElement[]
+    const [title, actions] = [...head.children] as HTMLElement[]
+    expect(head.children).toHaveLength(2)
     expect(title).toHaveTextContent('購物清單')
-    // 中間撐滿、可縮小，不擠壓右側按鈕；1279px 以下移到第二行
-    expect(aside).toHaveClass('min-w-0', 'order-last', 'w-full', 'min-[1280px]:order-none', 'min-[1280px]:flex-1')
-    const period = within(aside).getByRole('region', { name: /^本期/ })
-    expect(within(period).getByTestId('period-total')).toHaveTextContent('120')
-    expect(within(period).getByRole('list', { name: '分類小計' })).toHaveTextContent('食: NT$120')
-    expect(within(aside).getByRole('progressbar')).toBeInTheDocument()
-    // 「歸檔本期」不放在預算旁邊（容易誤按），改到年度記帳本標題旁
-    expect(within(aside).queryByRole('button', { name: '歸檔本期' })).toBeNull()
-    expect(within(screen.getByRole('region', { name: '年度記帳本' })).getByRole('button', { name: '歸檔本期' })).toBeInTheDocument()
     expect([...actions.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['固定支出', '＋ 新增記帳'])
-    expect(actions).toHaveClass('ml-auto')
+    // 第二列：手機上下堆疊、768px 起雙欄等高
+    const summary = document.querySelector('[data-shopping-summary]') as HTMLElement
+    expect(summary).toHaveClass('grid', 'grid-cols-1', 'md:grid-cols-2', 'items-stretch')
+    const period = within(summary).getByRole('region', { name: /^本期/ })
+    expect(within(period).getByTestId('period-total')).toHaveTextContent('120')
+    // 分類小計是帶粉彩小圓點的膠囊標籤
+    const cats = within(period).getByRole('list', { name: '分類小計' })
+    expect(cats).toHaveTextContent('食 NT$120')
+    expect(cats.querySelector('[data-cat-dot]')).not.toBeNull()
+    expect(within(summary).getByRole('progressbar')).toBeInTheDocument()
+    // 「歸檔本期」不放在預算旁邊（容易誤按），改到年度記帳本標題旁
+    expect(within(summary).queryByRole('button', { name: '歸檔本期' })).toBeNull()
+    expect(within(screen.getByRole('region', { name: '年度記帳本' })).getByRole('button', { name: '歸檔本期' })).toBeInTheDocument()
+  })
+
+  it('超出預算時進度條改用溫潤的暖赤陶色，不再是刺眼的正紅', () => {
+    useAppStore.setState({ settings: { fontSize: 'md', currency: 'TWD', monthlyBudget: 100 }, shopping: [ex('大採購', toLocalISO(), 500)] })
+    render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+    const bar = screen.getByRole('progressbar').firstElementChild as HTMLElement
+    expect(bar).toHaveAttribute('data-over')
+    expect(bar.className).toContain('--hc-bg-c87a68')
+    expect(bar.className).not.toContain('ef4444')
+    expect(screen.getByTestId('period-total').className).toContain('--hc-text-c87a68')
   })
 
   it('立即歸檔本期：確認後清空本期，記帳本出現新的一期，可還原', () => {
@@ -181,7 +198,7 @@ describe('ShoppingPage', () => {
       useAppStore.setState({ shopping: [ex('a', start, 1200), ex('b', start, 15, 'USD'), ex('c', start, 300, 'TWD'), ex('d', start, 0, 'JPY')] })
       render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
       expect(screen.getByTestId('period-total').textContent).toBe('NT$1,500+US$15')
-      expect(screen.getByText(fullText('食: NT$1,500+US$15'))).toBeInTheDocument()
+      expect(screen.getByText(fullText('食 NT$1,500+US$15'))).toBeInTheDocument()
       // 金額 0 的日圓項目只是購物清單，不會多出 ¥0
       expect(screen.getByTestId('period-total').textContent).not.toContain('¥')
       expect(screen.getByText('預算進度 7.5%')).toBeInTheDocument()
@@ -210,25 +227,27 @@ describe('ShoppingPage', () => {
       expect(screen.getByText(fullText('共 2 期 · NT$700+€25.5'))).toBeInTheDocument()
     })
   })
-  it('記帳清單跟用品清單共用網格：手機 1 欄、1001px 起 2 欄、1360px 起 3 欄，打勾、編輯、刪除照常', async () => {
+  it('記帳清單是雙欄的每日收據小卡：窄螢幕單欄、1024px 起雙欄、各自貼合高度，打勾、編輯、刪除照常', () => {
     const d = toLocalISO()
     useAppStore.setState({ shopping: [ex('牛奶', d), ex('麵包', d), ex('雞蛋', d)] })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const list = screen.getByRole('list', { name: '記帳清單' })
-    expect(list).toHaveClass('grid', 'gap-3', 'min-[1001px]:grid-cols-2', 'min-[1360px]:grid-cols-3')
+    expect(list).toHaveClass('grid', 'grid-cols-1', 'lg:grid-cols-2', 'items-start', 'gap-4')
     expect(list.className).not.toMatch(/(^|\s)grid-cols-3/)
-    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+    // 同一天的三筆收在同一張日卡裡
+    const days = list.querySelectorAll('[data-expense-day]')
+    expect(days).toHaveLength(1)
+    expect(days[0]!.querySelectorAll('[data-expense-row]')).toHaveLength(3)
+    expect(days[0]).toHaveTextContent('今天')
 
-    // 庫存頁的用品清單使用同一組排版
-    const { InventoryPage } = await import('./InventoryPage')
-    const { fixtureInventory } = await import('../test/fixtures')
-    useAppStore.setState({ inventory: fixtureInventory(d) })
-    const inv = render(<MemoryRouter><InventoryPage /></MemoryRouter>)
-    expect(within(inv.container).getByRole('list', { name: '用品清單' }).className).toBe(list.className)
-    inv.unmount()
-
-    fireEvent.click(within(list).getAllByRole('button', { name: '標記為已購' })[0]!)
+    // 同一天、同一時間時先記的排前面（清單資料是新記的在前）
+    expect([...days[0]!.querySelectorAll('[data-expense-row] strong')].map((x) => x.textContent)).toEqual(['雞蛋', '麵包', '牛奶'])
+    const milk = within(list).getByText('牛奶').closest('li') as HTMLElement
+    fireEvent.click(within(milk).getByRole('button', { name: '標記為已購' }))
     expect(useAppStore.getState().shopping.find((x) => x.id === '牛奶')?.done).toBe(true)
+    // 已購的一列：勾選框變鼠尾草綠實心打勾、內容降彩
+    expect(milk).toHaveAttribute('data-done')
+    expect(within(milk).getByRole('button', { name: '標記為待購' })).toHaveClass('bg-sage')
     fireEvent.click(within(list).getByText('麵包'))
     const dialog = screen.getByRole('dialog')
     fireEvent.click(within(dialog).getByText('刪除'))

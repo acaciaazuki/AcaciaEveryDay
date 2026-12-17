@@ -1,5 +1,6 @@
 import type { Archive, CalendarEvent, Expense } from './schema'
 import { coversDay, spanOn, type DaySpan } from './span'
+import { dayPartRank } from './expenses'
 
 /**
  * 購物記帳 → 行事曆的單向唯讀連動。
@@ -46,8 +47,17 @@ const rank = (i: AgendaItem) => RANK[i.kind]
 // 跨日行程排在最前面、依開始日排：月曆上相鄰幾天的橫條才會盡量在同一列接起來
 const multi = (i: AgendaItem) => (i.kind === 'event' && i.span.pos !== 'single' ? 0 : 1)
 const firstDay = (i: AgendaItem) => (i.kind === 'event' ? i.event.dateISO : '')
+// 同一時間的兩筆記帳（例如都沒填時間）依「上班 → 一般 → 下班」排，避免下班的計程車排在上班前面
+const part = (i: AgendaItem) => (i.kind === 'shopping' ? dayPartRank(i.entry.expense.title) : 1)
 const sortAgenda = (items: AgendaItem[]) =>
-  items.sort((a, b) => multi(a) - multi(b) || (multi(a) === 0 ? firstDay(a).localeCompare(firstDay(b)) || a.id.localeCompare(b.id) : 0) || a.start.localeCompare(b.start) || rank(a) - rank(b))
+  items.sort(
+    (a, b) =>
+      multi(a) - multi(b) ||
+      (multi(a) === 0 ? firstDay(a).localeCompare(firstDay(b)) || a.id.localeCompare(b.id) : 0) ||
+      a.start.localeCompare(b.start) ||
+      rank(a) - rank(b) ||
+      part(a) - part(b),
+  )
 
 /**
  * 某天要顯示的行程與購物記帳，依開始時間排序。

@@ -20,7 +20,8 @@
     },
     "reminders": "Don’t forget",
     "subscriptions": "Subscriptions",
-    "inventory": "Supplies & reminders"
+    "inventory": "Supplies & reminders",
+    "tasksHint": "To-do list"
   },
   "common": {
     "save": "Save",
@@ -49,7 +50,6 @@
     "timeline": "Today's timeline",
     "fullSchedule": "Full schedule →",
     "timelineEmpty": "Nothing planned yet. Tap to add +",
-    "addOne": "+ Add a plan",
     "rhythm": "Today's rhythm",
     "rhythmRange": "Wake to bedtime",
     "busy": "{{h}} h planned",
@@ -96,7 +96,11 @@
     "workBand": "Work hours",
     "rhythmExtended": "Extended to fit your events (routine {{wake}}–{{sleep}})",
     "workEnd": "Off work",
-    "passed": "{{h}} h passed"
+    "passed": "{{h}} h passed",
+    "dueStock": "{{count}} items expiring soon or due for replacement — take a look",
+    "dueStockAlso": "Plus {{count}} expiring or due for replacement ({{total}} in total under “Supplies & reminders”)",
+    "freeBasis": "Free time = your day {{range}} minus scheduled time",
+    "freeBasisToday": "Free time left = your day {{range}} minus scheduled and elapsed time"
   },
   "calendar": {
     "title": "Calendar",
@@ -374,7 +378,12 @@
       "movedMany": "Moved {{count}} completed tasks to trash",
       "moveTo": "Move to trash"
     },
-    "quickParsed": "Will be scheduled {{when}}: {{title}}"
+    "quickParsed": "Will be scheduled {{when}}: {{title}}",
+    "pastTime": {
+      "badge": "Time has passed",
+      "postpone": "Push to {{time}}",
+      "postponed": "Moved “{{title}}” to {{time}}"
+    }
   },
   "shopping": {
     "title": "Shopping & budget",
@@ -541,6 +550,16 @@
         "rangeInvalid": "The end date can’t be before the start date",
         "invalid": "Something was wrong with the data, so nothing was added. Please check and try again."
       }
+    },
+    "recurringTag": "Recurring",
+    "day": {
+      "subtotal": "Day total",
+      "noDate": "No date"
+    },
+    "soon": {
+      "title": "Upcoming scheduled expenses",
+      "summary": "{{count}} items · est.",
+      "hint": "Expenses dated after today (recurring costs, items added for several days) are tucked away here. Switch to “To buy” to see them all."
     }
   },
   "settings": {
@@ -700,7 +719,7 @@
   },
   "search": {
     "title": "Search",
-    "button": "Search ACACIA",
+    "button": "Search…",
     "placeholder": "Search tasks, notes, events or places…",
     "empty": "No matches",
     "hint": "Search by task name, note, event or place",
@@ -774,7 +793,7 @@
     "resumeAction": "Resume sync",
     "keepSignedIn": "Signed in",
     "keepSignedInHint": "This device remembers that you signed in, so after reopening the site one tap resumes syncing. Signing out turns this off.",
-    "standby": "Staying signed in · The cloud may have newer data",
+    "standby": "Cloud may have new data",
     "resumePrompt": "Your changes are saved on this device. Sync them to the cloud?",
     "resumeLater": "Later",
     "cloudManage": {
@@ -1134,7 +1153,8 @@
       "deleteConfirm": "Delete the category “{{name}}”?",
       "deleteConfirmMove": "Delete the category “{{name}}”? {{count}} item(s) in it will move to “{{other}}”.",
       "done": "Done"
-    }
+    },
+    "navBadgeDetail": "{{count}} items need attention: {{low}} running low, {{due}} expiring or due for replacement"
   },
   "licenses": {
     "link": "Third-party licenses",

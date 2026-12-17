@@ -20,7 +20,8 @@
     },
     "reminders": "Nicht vergessen",
     "subscriptions": "Abos",
-    "inventory": "Vorräte & Erinnerungen"
+    "inventory": "Vorräte & Erinnerungen",
+    "tasksHint": "To-do-Liste"
   },
   "common": {
     "save": "Speichern",
@@ -49,7 +50,6 @@
     "timeline": "Heutiger Ablauf",
     "fullSchedule": "Ganzer Plan →",
     "timelineEmpty": "Noch nichts geplant. Tippe zum Hinzufügen +",
-    "addOne": "+ Plan hinzufügen",
     "rhythm": "Heutiger Rhythmus",
     "rhythmRange": "Vom Aufstehen bis zum Schlafen",
     "busy": "{{h}} Std. verplant",
@@ -96,7 +96,11 @@
     "workBand": "Arbeitszeit",
     "rhythmExtended": "An Termine angepasst (Rhythmus {{wake}}–{{sleep}})",
     "workEnd": "Feierabend",
-    "passed": "{{h}} Std. vergangen"
+    "passed": "{{h}} Std. vergangen",
+    "dueStock": "{{count}} Artikel laufen bald ab oder sollten ersetzt werden – bitte prüfen",
+    "dueStockAlso": "Dazu {{count}} ablaufend oder zu ersetzen (insgesamt {{total}} unter „Vorräte & Erinnerungen“)",
+    "freeBasis": "Freie Zeit = dein Tag {{range}} abzüglich geplanter Zeit",
+    "freeBasisToday": "Verbleibende freie Zeit = dein Tag {{range}} abzüglich geplanter und vergangener Zeit"
   },
   "calendar": {
     "title": "Kalender",
@@ -374,7 +378,12 @@
       "movedMany": "{{count}} erledigte Aufgaben in den Papierkorb verschoben",
       "moveTo": "In den Papierkorb"
     },
-    "quickParsed": "Geplant für {{when}}: {{title}}"
+    "quickParsed": "Geplant für {{when}}: {{title}}",
+    "pastTime": {
+      "badge": "Uhrzeit verstrichen",
+      "postpone": "Auf {{time}} verschieben",
+      "postponed": "„{{title}}“ auf {{time}} verschoben"
+    }
   },
   "shopping": {
     "title": "Einkäufe & Budget",
@@ -541,6 +550,16 @@
         "rangeInvalid": "Das Enddatum darf nicht vor dem Startdatum liegen",
         "invalid": "Die Daten waren fehlerhaft, daher wurde nichts hinzugefügt. Bitte prüfen und erneut versuchen."
       }
+    },
+    "recurringTag": "Fix",
+    "day": {
+      "subtotal": "Tagessumme",
+      "noDate": "Ohne Datum"
+    },
+    "soon": {
+      "title": "Anstehende geplante Ausgaben",
+      "summary": "{{count}} Einträge · geschätzt",
+      "hint": "Ausgaben nach dem heutigen Tag (Fixkosten, für mehrere Tage angelegte Einträge) sind hier gesammelt. Unter „Offen“ siehst du alle."
     }
   },
   "settings": {
@@ -700,7 +719,7 @@
   },
   "search": {
     "title": "Suche",
-    "button": "ACACIA durchsuchen",
+    "button": "Suchen…",
     "placeholder": "Aufgaben, Notizen, Termine oder Orte suchen…",
     "empty": "Keine Treffer",
     "hint": "Suche nach Aufgabe, Notiz, Termin oder Ort",
@@ -774,7 +793,7 @@
     "resumeAction": "Synchronisierung fortsetzen",
     "keepSignedIn": "Angemeldet bleiben",
     "keepSignedInHint": "Dieses Gerät merkt sich deine Anmeldung, sodass nach dem erneuten Öffnen ein Tippen genügt, um weiter zu synchronisieren. Beim Abmelden wird das beendet.",
-    "standby": "Angemeldet bleiben aktiv · Die Cloud hat eventuell neuere Daten",
+    "standby": "Evtl. neue Daten in der Cloud",
     "resumePrompt": "Deine Änderungen sind auf diesem Gerät gespeichert. In die Cloud synchronisieren?",
     "resumeLater": "Später",
     "cloudManage": {
@@ -1134,7 +1153,8 @@
       "deleteConfirm": "Kategorie „{{name}}“ löschen?",
       "deleteConfirmMove": "Kategorie „{{name}}“ löschen? Die Artikel darin ({{count}}) werden nach „{{other}}“ verschoben.",
       "done": "Fertig"
-    }
+    },
+    "navBadgeDetail": "{{count}} Artikel zu beachten: {{low}} mit geringem Bestand, {{due}} ablaufend oder zu ersetzen"
   },
   "licenses": {
     "link": "Drittanbieter-Lizenzen",

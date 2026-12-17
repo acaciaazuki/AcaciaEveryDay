@@ -20,7 +20,8 @@
     },
     "reminders": "À ne pas oublier",
     "subscriptions": "Abonnements",
-    "inventory": "Fournitures et rappels"
+    "inventory": "Fournitures et rappels",
+    "tasksHint": "Liste de tâches"
   },
   "common": {
     "save": "Enregistrer",
@@ -49,7 +50,6 @@
     "timeline": "Le fil de la journée",
     "fullSchedule": "Programme complet →",
     "timelineEmpty": "Rien de prévu pour l’instant. Touchez pour ajouter +",
-    "addOne": "+ Ajouter un programme",
     "rhythm": "Le rythme du jour",
     "rhythmRange": "Du lever au coucher",
     "busy": "{{h}} h prévue(s)",
@@ -96,7 +96,11 @@
     "workBand": "Heures de travail",
     "rhythmExtended": "Étendu selon vos événements (rythme {{wake}}–{{sleep}})",
     "workEnd": "Fin du travail",
-    "passed": "{{h}} h écoulées"
+    "passed": "{{h}} h écoulées",
+    "dueStock": "{{count}} article(s) bientôt périmé(s) ou à remplacer, pensez à vérifier",
+    "dueStockAlso": "Plus {{count}} bientôt périmé(s) ou à remplacer ({{total}} au total dans « Fournitures et rappels »)",
+    "freeBasis": "Temps libre = votre journée {{range}} moins le temps planifié",
+    "freeBasisToday": "Temps libre restant = votre journée {{range}} moins le temps planifié et écoulé"
   },
   "calendar": {
     "title": "Calendrier",
@@ -374,7 +378,12 @@
       "movedMany": "{{count}} tâche(s) terminée(s) mise(s) à la corbeille",
       "moveTo": "Mettre à la corbeille"
     },
-    "quickParsed": "Prévu le {{when}} : {{title}}"
+    "quickParsed": "Prévu le {{when}} : {{title}}",
+    "pastTime": {
+      "badge": "Heure dépassée",
+      "postpone": "Reporter à {{time}}",
+      "postponed": "« {{title}} » reporté à {{time}}"
+    }
   },
   "shopping": {
     "title": "Achats et budget",
@@ -541,6 +550,16 @@
         "rangeInvalid": "La date de fin ne peut pas précéder la date de début",
         "invalid": "Les données comportaient une erreur, rien n’a été ajouté. Vérifiez puis réessayez."
       }
+    },
+    "recurringTag": "Récurrent",
+    "day": {
+      "subtotal": "Total du jour",
+      "noDate": "Sans date"
+    },
+    "soon": {
+      "title": "Dépenses prévues à venir",
+      "summary": "{{count}} éléments · estimé",
+      "hint": "Les dépenses datées après aujourd’hui (frais récurrents, éléments ajoutés sur plusieurs jours) sont regroupées ici. Passez à « À acheter » pour tout voir."
     }
   },
   "settings": {
@@ -700,7 +719,7 @@
   },
   "search": {
     "title": "Recherche",
-    "button": "Rechercher dans ACACIA",
+    "button": "Rechercher…",
     "placeholder": "Rechercher des tâches, notes, événements ou lieux…",
     "empty": "Aucun résultat",
     "hint": "Recherchez par nom de tâche, note, événement ou lieu",
@@ -774,7 +793,7 @@
     "resumeAction": "Reprendre la synchro",
     "keepSignedIn": "Connexion conservée",
     "keepSignedInHint": "Cet appareil se souvient de votre connexion : après avoir rouvert le site, un seul geste relance la synchronisation. Se déconnecter désactive cette option.",
-    "standby": "Connexion conservée · Le cloud a peut-être des données plus récentes",
+    "standby": "Nouvelles données possibles",
     "resumePrompt": "Vos modifications sont enregistrées sur cet appareil. Les synchroniser dans le cloud ?",
     "resumeLater": "Plus tard",
     "cloudManage": {
@@ -1134,7 +1153,8 @@
       "deleteConfirm": "Supprimer la catégorie « {{name}} » ?",
       "deleteConfirmMove": "Supprimer la catégorie « {{name}} » ? Les {{count}} article(s) qu’elle contient seront déplacés vers « {{other}} ».",
       "done": "Terminé"
-    }
+    },
+    "navBadgeDetail": "{{count}} articles à surveiller : {{low}} bientôt épuisé(s), {{due}} bientôt périmé(s) ou à remplacer"
   },
   "licenses": {
     "link": "Licences tierces",

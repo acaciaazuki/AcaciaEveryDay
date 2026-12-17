@@ -199,7 +199,7 @@ describe('TodayPage', () => {
     renderPage()
     expect(screen.getByText('21:00', { selector: 'time' })).toBeInTheDocument()
     expect(screen.getByText(/21:00–21:45/)).toBeInTheDocument()
-    expect(screen.getByText(/07:00/)).toBeInTheDocument()
+    expect(screen.getAllByText(/07:00/).length).toBeGreaterThan(0)
     expect(document.body.textContent).not.toMatch(/AM|PM|上午|下午/)
   })
   it('時間軸不顯示批次新增自動加上的「批次建立」，自己寫的備註照常顯示', () => {
@@ -248,13 +248,16 @@ describe('TodayPage', () => {
     expect(screen.getByRole('group', { name: '切換日期' })).toHaveClass(t14)
     // 橫幅不放「查看月曆」：手機從底部導覽列、平板以上從側邊欄進入行事曆
     expect(screen.queryByRole('link', { name: /查看月曆/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '＋ 新增行程' })).toHaveClass(t14, 'whitespace-nowrap')
+    expect(screen.getAllByRole('button', { name: '＋ 新增行程' })[0]).toHaveClass(t14, 'whitespace-nowrap')
     // 摘要數字清楚但不過度強調（20px、中等字重），說明文字在下方
     const stat = screen.getByText('個行程').closest('li')!
     expect(stat.querySelector('b')).toHaveClass('text-[length:calc(20px*var(--fs))]', 'font-medium')
     for (const b of within(screen.getByRole('group', { name: '檢視範圍' })).getAllByRole('button')) expect(b).toHaveClass(t14)
     for (const name of ['查看完整日程 →', '全部 →']) expect(screen.getByRole('link', { name })).toHaveClass(t14)
-    for (const name of ['＋ 新增待辦', '＋ 加一個行程']) expect(screen.getByRole('button', { name })).toHaveClass(t14)
+    expect(screen.getByRole('button', { name: '＋ 新增待辦' })).toHaveClass(t14)
+    // 時間軸底部的新增入口跟上方「＋ 新增行程」功能相同，文字也一致
+    expect(screen.queryByRole('button', { name: '＋ 加一個行程' })).toBeNull()
+    expect(screen.getAllByRole('button', { name: '＋ 新增行程' }).some((b) => b.classList.contains(t14))).toBe(true)
   })
 
   it('卡片順序：節奏整合進橫幅，右欄第一張是順手完成；1280px 以上時間軸在左欄', () => {

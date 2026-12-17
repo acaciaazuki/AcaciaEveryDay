@@ -17,15 +17,15 @@ import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
 import { busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, remainingFree, rhythmTimes, workHoursOn } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
-import { isLow } from '../core/inventory'
-import { formatTime, formatTimeRange } from '../core/time'
+import { isDue, isLow } from '../core/inventory'
+import { formatTime, formatTimeRange, nowHHMM as nowHHMMOf } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useShoppingByDate } from '../hooks/useShoppingAgenda'
 import { useHolidaysByDate } from '../hooks/useHolidays'
 import type { HolidayEntry } from '../core/holidays'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
-import { liveTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
+import { isPastTime, liveTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
 import { parseQuickTask } from '../core/quickParse'
 import { QuickParseHint } from '../components/QuickParseHint'
 import { useThemedColors } from '../theme/useThemedColors'
@@ -71,7 +71,7 @@ const cardTitle = 'text-[length:calc(17px*var(--fs))] font-bold tracking-wide'
  */
 const BATCH_NOTES = new Set(ALL_BATCH_NOTES)
 const shownNote = (note: string) => (BATCH_NOTES.has(note.trim()) ? '' : note)
-/** 卡片右上角與底部的小連結（查看完整日程、加一個行程、調整、全部、新增待辦），跟著字體設定縮放 */
+/** 卡片右上角與底部的小連結（查看完整日程、新增行程、調整、全部、新增待辦），跟著字體設定縮放 */
 const linkBtn = 'text-[length:calc(14px*var(--fs))] font-semibold text-sage hover:text-sage-dark'
 /** 字級 14px（跟著字體設定縮放） */
 const TEXT_14 = 'text-[length:calc(14px*var(--fs))]'
@@ -217,6 +217,8 @@ export function TodayPage() {
                 // 今天已經過去、沒排行程的時間：不算進去的話，「已安排 2 小時」跟「還有 0.6 小時空檔」會對不起來
                 ...(passedMinutes > 0 ? { passedMinutes, passedText: t('today.passed', { h: hours(passedMinutes) }) } : {}),
                 freeText: t('today.free', { h: hours(viewFreeMinutes) }),
+                // 計算基準說清楚：作息區間扣掉已安排（今天再扣掉已經過去的時間），就是自由時間
+                basisText: t(passedMinutes > 0 ? 'today.freeBasisToday' : 'today.freeBasis', { range: `${formatTime(rhythm.start)}–${formatTime(rhythm.end)}` }),
                 onEdit: () => setEditingRhythm(true),
               }
             : undefined
@@ -390,7 +392,7 @@ export function TodayPage() {
                       return (
                         <li key={it.id} className={`${ROW} items-start`}>
                           <TimelineTime hhmm={it.start} />
-                          <ShoppingBadge className="relative z-10 ring-4 ring-paper" />
+                          <ShoppingBadge className="relative z-10 ring-4 ring-paper" expense={it.entry.expense} />
                           {line}
                           <ShoppingCard entry={it.entry} onOpen={setViewingShop} />
                         </li>
@@ -454,7 +456,7 @@ export function TodayPage() {
               }}
               className={`${linkBtn} mt-6`}
             >
-              {t('today.addOne')}
+              {t('today.addEvent')}
             </button>
           )}
         </section>
@@ -620,6 +622,9 @@ function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: Schedul
   const { t } = useTranslation()
   const { task, start, end } = entry
   const tc = useThemedColors()
+  // 今天有指定時間、時間已過還沒完成：標上「已過指定時間」，看起來不像一般的靜態文字
+  const now = useNow()
+  const pastTime = isPastTime(task, toLocalISO(now), nowHHMMOf(now))
   return (
     <div
       className={`flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-4 py-3.5'}`}
@@ -644,6 +649,12 @@ function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: Schedul
         <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: 'var(--color-ink)' }}>
           {task.title}
         </strong>
+        {pastTime && (
+          <span data-past-time className="mt-1 inline-flex items-center gap-1 rounded-full bg-[color:var(--hc-bg-f3ecdf)] px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-[color:var(--hc-text-7d6a48)]">
+            <Icon name="clock" className="size-[1.3em]" />
+            {t('tasks.pastTime.badge')}
+          </span>
+        )}
         <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
           {formatTime(start)}–{formatTime(end)}
           {task.loc && ` · ${task.loc}`}
@@ -669,6 +680,9 @@ function QuickTasks({ className = '' }: { className?: string }) {
   const top = tasks.filter((x) => !x.done).slice(0, 5)
   const inventory = useAppStore((s) => s.inventory)
   const lowCount = inventory.filter(isLow).length
+  // 側邊欄「庫存與提醒」的數字還包含即將到期／該汰換的用品；這裡把差額說清楚，兩邊數字才對得起來
+  const todayISO = toLocalISO(useNow())
+  const dueCount = inventory.filter((x) => !isLow(x) && isDue(x, todayISO)).length
 
   // 沒寫日期就排今天；寫了「明天下午三點」就照寫的排
   const parsed = parseQuickTask(title)
@@ -688,14 +702,21 @@ function QuickTasks({ className = '' }: { className?: string }) {
           {t('today.all')}
         </Link>
       </div>
-      {lowCount > 0 && (
-        <Link to="/inventory" className="mb-2 flex items-center gap-2 rounded-xl bg-[color:var(--hc-bg-eef6f0)] px-3.5 py-2.5 text-[length:calc(12px*var(--fs))] font-semibold text-sage-dark hover:bg-sage-light">
-          <Icon name="box" className="size-[1.4em] shrink-0" />
-          {t('today.lowStock', { count: lowCount })}
+      {lowCount + dueCount > 0 && (
+        <Link data-inv-alert to="/inventory" className="mb-2 flex items-start gap-2 rounded-xl bg-[color:var(--hc-bg-eef6f0)] px-3.5 py-2.5 text-[length:calc(12px*var(--fs))] font-semibold text-sage-dark hover:bg-sage-light">
+          <Icon name="box" className="mt-px size-[1.4em] shrink-0" />
+          <span className="min-w-0">
+            {lowCount > 0 ? t('today.lowStock', { count: lowCount }) : t('today.dueStock', { count: dueCount })}
+            {lowCount > 0 && dueCount > 0 && (
+              <small data-inv-alert-extra className="mt-0.5 block text-[length:calc(11px*var(--fs))] font-medium text-muted">
+                {t('today.dueStockAlso', { count: dueCount, total: lowCount + dueCount })}
+              </small>
+            )}
+          </span>
         </Link>
       )}
       {top.length === 0 ? (
-        lowCount === 0 && <p className="py-2.5 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-a5b0aa)]">{t('today.quickEmpty')}</p>
+        lowCount + dueCount === 0 && <p className="py-2.5 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-a5b0aa)]">{t('today.quickEmpty')}</p>
       ) : (
         <ul>
           {top.map((task) => (

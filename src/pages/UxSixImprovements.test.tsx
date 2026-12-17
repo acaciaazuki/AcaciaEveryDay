@@ -36,18 +36,18 @@ describe('六大日常使用體驗升級整合驗證', () => {
 
     // 待買／已購篩選切換
     const list = screen.getByRole('list', { name: '記帳清單' })
-    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    expect(list.querySelectorAll('[data-expense-row]')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: '待買' }))
-    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    expect(list.querySelectorAll('[data-expense-row]')).toHaveLength(1)
     expect(within(list).getByText('想買外套')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '全部' }))
 
     // 點選上方分類小計膠囊篩選該分類
-    fireEvent.click(screen.getByRole('button', { name: /食:/ }))
-    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: /^食 / }))
+    expect(list.querySelectorAll('[data-expense-row]')).toHaveLength(1)
     expect(within(list).getByText('超市買菜')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '清除分類篩選' }))
-    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    expect(list.querySelectorAll('[data-expense-row]')).toHaveLength(2)
 
     // 調整每月預算為 1,000 並開啟「只將已購項目計入預算進度」：600 / 1000 = 60.0%
     fireEvent.click(screen.getByRole('button', { name: '調整每月預算' }))

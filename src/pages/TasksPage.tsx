@@ -24,10 +24,10 @@ import { newId, TASK_RECURRENCES, type Subtask, type Task, type TaskRecurrence }
 
 /** 重複週期選項：平日、週末存成「每週」加指定星期幾 */
 const TASK_REPEAT_CHOICES = [...TASK_RECURRENCES.slice(0, 3), 'weekdays', 'weekends', ...TASK_RECURRENCES.slice(3)] as const
-import { cleanSubtasks, isOverdue, liveTasks, overdueTasks, subtaskProgress, TASK_DURATION_OPTIONS, trashedTasks } from '../core/tasks'
+import { cleanSubtasks, isOverdue, isPastTime, liveTasks, nextHalfHour, overdueTasks, subtaskProgress, TASK_DURATION_OPTIONS, trashedTasks } from '../core/tasks'
 import { trashDaysLeft } from '../core/trash'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
-import { formatTime } from '../core/time'
+import { formatTime, nowHHMM as toHHMMNow } from '../core/time'
 import { useAppStore } from '../store/useAppStore'
 import { purgeTrashNow } from '../store/trashPurge'
 import { useThemedColors } from '../theme/useThemedColors'
@@ -68,6 +68,7 @@ export function TasksPage() {
   const tasks = liveTasks(allTasks)
   const toggleTask = useAppStore((s) => s.toggleTask)
   const rescheduleOverdue = useAppStore((s) => s.rescheduleOverdue)
+  const updateTask = useAppStore((s) => s.updateTask)
   const removeTasks = useAppStore((s) => s.removeTasks)
   const [editing, setEditing] = useState<Task | 'new' | null>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -161,6 +162,11 @@ export function TasksPage() {
                 onMoveToday={(task) => {
                   if (rescheduleOverdue('today', todayISO, [task.id]) > 0) setToast(t('tasks.overdue.movedToday', { count: 1 }))
                 }}
+                nowHHMM={toHHMMNow(now)}
+                onPostpone={(task, time) => {
+                  updateTask(task.id, { time })
+                  setToast(t('tasks.pastTime.postponed', { title: task.title, time }))
+                }}
               />
             </section>
           )}
@@ -205,12 +211,18 @@ function TaskList({
   onToggle,
   onEdit,
   onMoveToday,
+  nowHHMM = '',
+  onPostpone,
 }: {
   list: Task[]
   todayISO: string
   onToggle: (task: Task) => void
   onEdit: (task: Task) => void
   onMoveToday?: (task: Task) => void
+  /** 現在時間 "HH:mm"：今天有指定時間、時間已過的待辦會標上「已過指定時間」 */
+  nowHHMM?: string
+  /** 一鍵順延到下一個整點或半點 */
+  onPostpone?: (task: Task, time: string) => void
 }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
@@ -220,6 +232,8 @@ function TaskList({
       {list.map((task) => {
         const progress = subtaskProgress(task)
         const late = isOverdue(task, todayISO)
+        const pastTime = Boolean(nowHHMM) && isPastTime(task, todayISO, nowHHMM)
+        const slot = pastTime ? nextHalfHour(nowHHMM) : null
         const repeat = task.recurrence && task.recurrence !== 'none' ? task.recurrence : null
         // 選了顏色就用 10 色在目前主題的樣子；沒選就維持原本的白卡（文字沿用頁面預設）
         const picked = tc.picked(task.bgColor, task.titleColor)
@@ -275,6 +289,20 @@ function TaskList({
                   note={task.note}
                   color={picked?.text}
                 />
+              )}
+              {pastTime && (
+                // 今天的時段已經過了：溫和的提示＋一鍵順延，跟一般未過期的靜態文字區分開來
+                <div data-past-time className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--hc-bg-f3ecdf)] px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-[color:var(--hc-text-7d6a48)]">
+                    <Icon name="clock" className="size-[1.3em]" />
+                    {t('tasks.pastTime.badge')}
+                  </span>
+                  {slot && onPostpone && (
+                    <button type="button" onClick={() => onPostpone(task, slot)} className="text-[length:calc(11.5px*var(--fs))] font-bold text-sage hover:text-sage-dark">
+                      {t('tasks.pastTime.postpone', { time: slot })}
+                    </button>
+                  )}
+                </div>
               )}
               {late && onMoveToday && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">

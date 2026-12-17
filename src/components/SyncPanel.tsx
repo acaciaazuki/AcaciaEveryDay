@@ -112,13 +112,14 @@ export function SyncPanel({ showHelp = false }: { showHelp?: boolean }) {
               disabled={syncingNow}
               onClick={() => void (status === 'standby' ? resume() : push())}
               title={t('sync.syncNowHint')}
-              className="group flex max-w-full items-center gap-1 rounded text-left text-[length:calc(11px*var(--fs))] text-muted hover:text-sage-dark disabled:cursor-wait"
+              // 側欄只有 240px：狀態文字可以換行，不截斷成「雲端可…」；「立即同步」不夠放時整個移到下一行
+              className="group flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 rounded text-left text-[length:calc(11px*var(--fs))] leading-snug text-muted hover:text-sage-dark disabled:cursor-wait"
             >
               <Icon name="recurring" className={`size-[1.2em] shrink-0 ${syncingNow ? 'animate-spin text-sage' : ''}`} />
-              <span role="status" className="truncate">
+              <span role="status" className="min-w-0 break-words">
                 {statusText}
               </span>
-              {!syncingNow && <span className="shrink-0 font-bold text-sage group-hover:text-sage-dark">· {t('sync.syncNow')}</span>}
+              {!syncingNow && <span className="shrink-0 font-bold whitespace-nowrap text-sage group-hover:text-sage-dark">· {t('sync.syncNow')}</span>}
             </button>
           ) : (
             <small role="status" className="block text-[length:calc(11px*var(--fs))] text-muted">

@@ -68,6 +68,7 @@ function AppShell() {
   const openTasks = useAppStore((s) => openTaskList(s.tasks).length)
   const todayISO = toLocalISO(useNow())
   // 側邊欄提示：要汰換／即期或待補貨的用品數
+  const invLow = useAppStore((s) => s.inventory.filter(isLow).length)
   const invAlerts = useAppStore((s) => s.inventory.filter((x) => isLow(x) || isDue(x, todayISO)).length)
   const collect = useNavOrder('collect')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -120,9 +121,19 @@ function AppShell() {
         </button>
         <nav className="grid gap-1">
           {MAIN.map((n) => (
-            <NavLink key={n.to} to={n.to} end={'end' in n} className={linkClass}>
+            <NavLink key={n.to} to={n.to} end={'end' in n} className={linkClass} title={n.key === 'tasks' ? t('nav.tasksHint') : undefined}>
               <Icon name={n.ico} className="size-[1.9em]" />
-              {t(`nav.${n.key}`)}
+              {n.key === 'tasks' ? (
+                // 「緩緩」保留品牌名稱，下方補一行「待辦清單」讓第一次使用的人一看就懂；只是視覺提示，連結名稱維持「緩緩」
+                <span className="flex min-w-0 flex-col leading-tight">
+                  {t('nav.tasks')}
+                  <span aria-hidden data-nav-hint className="text-[length:calc(10px*var(--fs))] font-medium text-muted">
+                    {t('nav.tasksHint')}
+                  </span>
+                </span>
+              ) : (
+                t(`nav.${n.key}`)
+              )}
               {n.key === 'tasks' && (
                 <span className="ml-auto rounded-full bg-[color:var(--hc-bg-f1f4f2)] px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-8c9993)]">{openTasks}</span>
               )}
@@ -147,7 +158,7 @@ function AppShell() {
               <Icon name={n.ico} className="size-[1.9em]" />
               {t(`nav.${n.key}`)}
               {n.key === 'inventory' && invAlerts > 0 && (
-                <span className="ml-auto rounded-full bg-[color:var(--hc-bg-ffe6d1)] px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-b4532a)]" title={t('inv.navBadge', { count: invAlerts })}>
+                <span className="ml-auto rounded-full bg-[color:var(--hc-bg-ffe6d1)] px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-[color:var(--hc-text-b4532a)]" title={t('inv.navBadgeDetail', { count: invAlerts, low: invLow, due: invAlerts - invLow })}>
                   {invAlerts}
                 </span>
               )}
