@@ -604,6 +604,8 @@
       "none": "不重複",
       "daily": "每天",
       "weekly": "每週",
+      "weekdays": "平日",
+      "weekends": "週末",
       "monthly": "每月",
       "yearly": "每年"
     },

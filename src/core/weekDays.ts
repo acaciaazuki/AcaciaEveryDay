@@ -6,6 +6,8 @@
 
 /** 平日：星期一到星期五 */
 export const WEEKDAYS_MON_FRI: readonly number[] = [1, 2, 3, 4, 5]
+/** 週末：星期六與星期日 */
+export const WEEKENDS_SAT_SUN: readonly number[] = [0, 6]
 /** 畫面上的顯示順序：從星期一排到星期日 */
 export const WEEK_ORDER: readonly number[] = [1, 2, 3, 4, 5, 6, 0]
 
@@ -23,6 +25,7 @@ export function normalizeWeekDays(v: unknown): number[] | undefined {
 }
 
 export const isMonFri = (days: readonly number[] | undefined) => !!days && days.length === 5 && WEEKDAYS_MON_FRI.every((d) => days.includes(d))
+export const isWeekend = (days: readonly number[] | undefined) => !!days && days.length === 2 && WEEKENDS_SAT_SUN.every((d) => days.includes(d))
 
 /**
  * 存檔用：只剩開始日那一天時不用存（舊版 App 看得懂，結果也一樣），其他情況存整理過的清單。

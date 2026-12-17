@@ -18,8 +18,10 @@ describe('重複週期：平日與自訂星期', () => {
     const { unmount } = render(<EventDialog event={null} date="2026-12-07" onClose={() => {}} />)
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('要做什麼？'), { target: { value: '晨會' } })
-    fireEvent.click(within(dialog).getByRole('radio', { name: '平日（一到五）' }))
-    expect(within(dialog).getByRole('radio', { name: '平日（一到五）' })).toHaveAttribute('aria-checked', 'true')
+    const choices = within(dialog).getByRole('radiogroup', { name: '重複週期' })
+    expect(within(choices).getAllByRole('radio').map((r) => r.textContent)).toEqual(['不重複', '每天', '每週', '平日', '週末', '每月', '每年'])
+    fireEvent.click(within(dialog).getByRole('radio', { name: '平日' }))
+    expect(within(dialog).getByRole('radio', { name: '平日' })).toHaveAttribute('aria-checked', 'true')
     expect(within(dialog).getByRole('radio', { name: '每週' })).toHaveAttribute('aria-checked', 'false')
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(useAppStore.getState().events[0]).toMatchObject({ recurrence: 'weekly', weekDays: [1, 2, 3, 4, 5] })
@@ -37,6 +39,18 @@ describe('重複週期：平日與自訂星期', () => {
     fireEvent.click(within(picker).getByRole('button', { name: '週五' }))
     fireEvent.click(within(d2).getByText('儲存'))
     expect(useAppStore.getState().events.find((e) => e.title === '游泳')).toMatchObject({ recurrence: 'weekly', weekDays: [1, 3, 5] })
+  })
+
+  it('行程選「週末」存成每週六、日，只亮「週末」', () => {
+    render(<EventDialog event={null} date="2026-12-12" onClose={() => {}} />)
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('要做什麼？'), { target: { value: '爬山' } })
+    fireEvent.click(within(dialog).getByRole('radio', { name: '週末' }))
+    expect(within(dialog).getByRole('radio', { name: '週末' })).toHaveAttribute('aria-checked', 'true')
+    expect(within(dialog).getByRole('radio', { name: '每週' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(dialog).getByRole('radio', { name: '平日' })).toHaveAttribute('aria-checked', 'false')
+    fireEvent.click(within(dialog).getByText('儲存'))
+    expect(useAppStore.getState().events[0]).toMatchObject({ recurrence: 'weekly', weekDays: [0, 6] })
   })
 
   it('只選開始日那一天的每週行程不額外存星期（跟舊版一樣）', () => {

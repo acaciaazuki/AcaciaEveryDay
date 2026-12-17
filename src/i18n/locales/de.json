@@ -604,6 +604,8 @@
       "none": "Nie",
       "daily": "Täglich",
       "weekly": "Wöchentlich",
+      "weekdays": "Werktags",
+      "weekends": "Am Wochenende",
       "monthly": "Monatlich",
       "yearly": "Jährlich"
     },

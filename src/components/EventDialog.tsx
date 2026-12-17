@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DEFAULT_EVENT_TEXT } from '../core/categories'
 import { toLocalISO } from '../core/date'
 import { EVENT_RECURRENCES, type CalendarEvent } from '../core/schema'
-import { WEEKDAYS_MON_FRI, isMonFri, weekDaysToSave } from '../core/weekDays'
+import { WEEKDAYS_MON_FRI, WEEKENDS_SAT_SUN, isMonFri, isWeekend, weekDaysToSave } from '../core/weekDays'
 import { REMIND_OPTIONS } from '../core/eventReminders'
 import { notifyState, requestNotify } from '../adapters/notify'
 import { useAppStore } from '../store/useAppStore'
@@ -21,7 +21,8 @@ import { TimeField } from './TimeField'
 import { WeekDayPicker } from './WeekDayPicker'
 
 /** 重複週期的選項：「平日」是每週重複＋星期一到五，畫面上單獨列出方便選 */
-const REPEAT_CHOICES = [...EVENT_RECURRENCES.slice(0, 3), 'weekdays', ...EVENT_RECURRENCES.slice(3)] as const
+/** 重複週期選項：不重複、每天、每週、平日、週末、每月、每年（平日、週末存成「每週」加指定星期幾） */
+const REPEAT_CHOICES = [...EVENT_RECURRENCES.slice(0, 3), 'weekdays', 'weekends', ...EVENT_RECURRENCES.slice(3)] as const
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<CalendarEvent, 'id'>
@@ -167,7 +168,14 @@ export function EventDialog({
           <div role="radiogroup" aria-label={t('event.recurrence.label')} className="flex flex-wrap gap-1.5">
             {REPEAT_CHOICES.map((r) => {
               const weekly = draft.recurrence === 'weekly'
-              const on = r === 'weekdays' ? weekly && isMonFri(draft.weekDays) : r === 'weekly' ? weekly && !isMonFri(draft.weekDays) : (draft.recurrence ?? 'none') === r
+              const on =
+                r === 'weekdays'
+                  ? weekly && isMonFri(draft.weekDays)
+                  : r === 'weekends'
+                    ? weekly && isWeekend(draft.weekDays)
+                    : r === 'weekly'
+                      ? weekly && !isMonFri(draft.weekDays) && !isWeekend(draft.weekDays)
+                      : (draft.recurrence ?? 'none') === r
               return (
                 <button
                   key={r}
@@ -178,14 +186,16 @@ export function EventDialog({
                     set(
                       r === 'weekdays'
                         ? { recurrence: 'weekly', weekDays: [...WEEKDAYS_MON_FRI] }
-                        : r === 'none'
-                          ? { recurrence: undefined, weekDays: undefined }
-                          : { recurrence: r, weekDays: undefined },
+                        : r === 'weekends'
+                          ? { recurrence: 'weekly', weekDays: [...WEEKENDS_SAT_SUN] }
+                          : r === 'none'
+                            ? { recurrence: undefined, weekDays: undefined }
+                            : { recurrence: r, weekDays: undefined },
                     )
                   }
                   className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
                 >
-                  {r === 'weekdays' ? t('repeat.weekdays') : t(`event.recurrence.${r}`)}
+                  {t(`event.recurrence.${r}`)}
                 </button>
               )
             })}
