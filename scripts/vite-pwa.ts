@@ -29,11 +29,15 @@ export function cspSources(headers: string, directive: string): string[] {
  * - 第三方授權清單與授權全文（一般日常使用不會點開）
  * - 非預設語言翻譯檔（使用中的語言在啟動時已載入並快取）
  * - 各國國定假日資料檔（匯入該國假日時才載入）
+ * - 字體分片（.woff2／.woff）：中文字體依 unicode-range 切成數百個小檔，瀏覽器只下載畫面上用到的字；
+ *   全部預先下載會多出數十 MB。用到時由 Service Worker 的快取優先策略寫入快取，之後離線照樣可用
  */
 const ON_DEMAND_ASSET_RE = /^assets\/(?:texts|LicensesDialog|LICENSE_raw|en|ja|ko|fr|de|AU|CA|CN|GB|HK|JP|KR|SG|TW|US)-[A-Za-z0-9_-]+\.js$/
 
+const FONT_RE = /\.woff2?$/
+
 export function shouldPrecacheAsset(fileName: string): boolean {
-  return fileName.startsWith('assets/') && !fileName.endsWith('.map') && !ON_DEMAND_ASSET_RE.test(fileName)
+  return fileName.startsWith('assets/') && !fileName.endsWith('.map') && !FONT_RE.test(fileName) && !ON_DEMAND_ASSET_RE.test(fileName)
 }
 
 export function acaciaPwa(): Plugin {

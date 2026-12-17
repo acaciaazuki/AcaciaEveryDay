@@ -133,9 +133,9 @@ export function SettingsPage() {
           </h2>
           <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
             <h3 className="mb-3 font-bold">{t('settings.language')}</h3>
-            <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-1.5">
               {LANGUAGES.map((l) => (
-                <Button key={l.code} role="radio" aria-checked={i18n.resolvedLanguage === l.code} variant={i18n.resolvedLanguage === l.code ? 'primary' : 'ghost'} onClick={() => void i18n.changeLanguage(l.code)}>
+                <Button key={l.code} role="radio" aria-checked={i18n.resolvedLanguage === l.code} variant={i18n.resolvedLanguage === l.code ? 'primary' : 'ghost'} className="px-3!" onClick={() => void i18n.changeLanguage(l.code)}>
                   {l.label}
                 </Button>
               ))}

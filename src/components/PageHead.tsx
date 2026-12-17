@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-/** 全站頁面主標題字級：跟「今天」頁的問候一樣小（13px），跟著設定裡的字體大小縮放 */
-export const PAGE_TITLE_SIZE = 'text-[length:calc(13px*var(--fs))]'
+/** 全站頁面主標題字級：18px（字體規範的頁面主標題 18–20px），跟著設定裡的字體大小縮放 */
+export const PAGE_TITLE_SIZE = 'text-[length:calc(18px*var(--fs))]'
 
 /**
  * 頁面標頭：主標題、標題右側的附加區（aside，例如搜尋框）、右側操作。
@@ -36,7 +36,7 @@ export function PageHead({
     <div data-page-head className={`mt-4 mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 ${aside ? 'clear-right' : ''}`}>
       <div className="shrink-0">
         {eyebrow && <div className={`mb-1.5 tracking-wide text-muted ${eyebrowClassName}`}>{eyebrow}</div>}
-        <h1 className={`font-extrabold tracking-tight ${PAGE_TITLE_SIZE}`}>{title}</h1>
+        <h1 className={`font-bold ${PAGE_TITLE_SIZE}`}>{title}</h1>
       </div>
       {aside && (
         <div data-page-head-aside className={asideFill ? ASIDE_FILL : ASIDE_SEARCH}>

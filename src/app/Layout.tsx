@@ -38,7 +38,7 @@ const MAIN = [
 ] as const satisfies readonly { to: string; ico: IconName; key: string; end?: boolean }[]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex w-full items-center gap-3 rounded-(--radius-control) px-3 py-2.5 text-[length:calc(14px*var(--fs))] font-semibold transition-colors ${
+  `flex w-full items-center gap-3 rounded-(--radius-control) px-3 py-2.5 text-[length:calc(14px*var(--fs))] font-medium transition-colors ${
     isActive ? 'bg-sage-light text-sage-dark' : 'text-[color:var(--hc-text-78837e)] hover:bg-[color:var(--hc-bg-f4f3ee)] hover:text-[color:var(--hc-text-55655d)]'
   }`
 
@@ -115,7 +115,7 @@ function AppShell() {
           className="mb-4 flex items-center gap-2 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-left text-xs text-muted hover:border-sage"
         >
           <Icon name="search" className="text-sage" />
-          <span className="flex-1">{t('search.button')}</span>
+          <span className="min-w-0 flex-1 truncate">{t('search.button')}</span>
           <kbd className="rounded border border-line bg-paper px-1.5 text-[length:calc(10px*var(--fs))]">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
         <nav className="grid gap-1">
@@ -204,7 +204,7 @@ function AppShell() {
             key={n.to}
             to={n.to}
             end={n.end}
-            className={({ isActive }) => `grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-semibold ${isActive ? 'text-sage-dark' : 'text-[color:var(--hc-text-9aa6a0)]'}`}
+            className={({ isActive }) => `grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium ${isActive ? 'text-sage-dark' : 'text-[color:var(--hc-text-9aa6a0)]'}`}
           >
             <Icon name={n.ico} className="size-[2.4em]" />
             {n.label}

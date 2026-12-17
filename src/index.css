@@ -1,14 +1,25 @@
-@import '@fontsource-variable/dm-sans/wght.css';
+/* 字體全部站內自託管（WOFF2、font-display: swap、依 unicode-range 分片按需下載），開站零外部字型連線 */
+@import './assets/fonts/acacia-sans-tw.css';
+@import '@fontsource/noto-sans-tc/400.css';
+@import '@fontsource/noto-sans-tc/700.css';
+@import '@fontsource/lxgw-wenkai-tc/400.css';
+@import '@fontsource/lxgw-wenkai-tc/700.css';
 @import 'tailwindcss';
 
 /*
   ACACIA 色票：淺色主題整體是柔和的鼠尾草綠（頁面底 #eaf0e9、卡片淡綠白 #f5f8f3，不用刺眼的純白），整體低飽和、安靜。
   主色 #4b7461 疊白字對比 5.3:1、當文字疊頁面底 4.57:1，都符合 WCAG AA（4.5:1）。
   品牌主色 #527b67（分享預覽圖與圖示）不變；theme-color 用底色 #eaf0e9，讓手機狀態列跟頁面無縫融合。
-  字型：英數採用站內自託管 DM Sans Variable（OFL-1.1，開站零外部連線），中日韓優先使用各系統原生字體。
+  字型（全部 SIL OFL 1.1，站內自託管）：
+  - 主要字體 Acacia Sans TW：由 LINE Seed TW 子集化並加入等寬數字（tnum）的修改版（依 OFL 改名，見 scripts/build-line-seed-font.py）。
+    全站介面、導覽、行事曆、行程卡片、表單、按鈕、設定都用它；只有 Regular（400）與 Bold（700）兩個字重。
+  - 輔助字體霞鶩文楷 TC（font-wenkai）：只用在歡迎問候、生活感的鼓勵文字與空白頁提示。
+  - 備援字體思源黑體 TC（Noto Sans TC）：主要字體缺字時補上；韓文等其他文字再交給系統字體。
+  字重規範：400 一般內文、500 行程資訊與選單（顯示為 Regular）、600 標題與按鈕（顯示為 Bold）、700 頁面主標題與強調。
 */
 @theme {
-  --font-sans: 'DM Sans Variable', 'DM Sans', 'PingFang TC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK TC', 'Noto Sans TC', 'Noto Sans CJK JP', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Microsoft JhengHei', 'Yu Gothic UI', system-ui, sans-serif;
+  --font-sans: 'Acacia Sans TW', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Hiragino Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  --font-wenkai: 'LXGW WenKai TC', 'Acacia Sans TW', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
   --color-ink: #263633;
   --color-muted: #78827c;
   --color-sage: #4b7461;
@@ -153,6 +164,10 @@
     background: var(--color-oat);
     color: var(--color-ink);
     font-size: calc(14px * var(--fs));
+    /* 時間、日期、金額等數字一律用等寬數字（Acacia Sans TW 的 tnum），上下排列時位數對齊、跳動時不會左右晃 */
+    font-variant-numeric: tabular-nums;
+    /* 中英數混排：不額外緊縮字距 */
+    letter-spacing: normal;
     /* 手機橫放時不要自動把文字放大，版面維持一致 */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

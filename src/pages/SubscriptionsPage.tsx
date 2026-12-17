@@ -119,7 +119,7 @@ export function SubscriptionsPage() {
             </div>
           </div>
           {soon.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line py-8 text-center text-[length:calc(13px*var(--fs))] text-muted">{t('subs.soon.empty', { days: windowDays })}</p>
+            <p className="font-wenkai rounded-xl border border-dashed border-line py-8 text-center text-[length:calc(13px*var(--fs))] text-muted">{t('subs.soon.empty', { days: windowDays })}</p>
           ) : (
             <ul className="grid gap-2.5" aria-label={t('subs.soon.title')}>
               {soon.map(({ sub, date, daysLeft }) => {
@@ -215,7 +215,7 @@ export function SubscriptionsPage() {
           </div>
 
           {subs.length === 0 ? (
-            <p className="py-6 text-center text-muted">{t('subs.list.empty')}</p>
+            <p className="font-wenkai py-6 text-center text-muted">{t('subs.list.empty')}</p>
           ) : (
             <>
             <ul className="grid gap-2.5">
@@ -242,7 +242,7 @@ export function SubscriptionsPage() {
                     <div className="grid shrink-0 justify-items-end gap-1">
                       <span className="text-sm font-bold">
                         {money(s.amount, s.currency)}
-                        <small className="ml-0.5 font-semibold text-muted">{t(`subs.cycleShort.${s.cycle}`)}</small>
+                        <small className="ml-0.5 font-medium text-muted">{t(`subs.cycleShort.${s.cycle}`)}</small>
                       </span>
                       {s.cycle !== 'yearly' && <small className="text-[length:calc(10px*var(--fs))] text-muted">{t('subs.list.perYear', { amount: money((s.amount * 12) / CYCLE_MONTHS[s.cycle], s.currency) })}</small>}
                       <select
@@ -289,7 +289,7 @@ function Stat({ icon, bg, label, value }: { icon: IconName; bg: string; label: s
 
 function Select({ label, children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
   return (
-    <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+    <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
       {label}
       <select className="w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage" {...props}>
         {children}
@@ -300,7 +300,7 @@ function Select({ label, children, ...props }: SelectHTMLAttributes<HTMLSelectEl
 
 function Segmented<V extends string>({ label, value, options, onChange }: { label: string; value: V; options: readonly { value: V; label: string }[]; onChange: (v: V) => void }) {
   return (
-    <div className="grid gap-1.5 text-xs font-semibold text-muted">
+    <div className="grid gap-1.5 text-xs font-medium text-muted">
       <span>{label}</span>
       <div role="radiogroup" aria-label={label} className="flex w-fit flex-wrap rounded-full bg-oat p-0.5">
         {options.map((o) => (

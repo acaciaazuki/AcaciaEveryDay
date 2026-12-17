@@ -107,7 +107,7 @@ export function TodayHero({
           variant={night ? 'night' : 'day'}
           className={`-ml-1 w-[calc(56px*var(--fs))] drop-shadow-[0_6px_10px_#4f6b5c1a] min-[681px]:w-[calc(84px*var(--fs))] min-[1280px]:w-[calc(96px*var(--fs))]`}
         />
-        <h1 id="today-greeting" className={`text-[length:calc(30px*var(--fs))] leading-tight font-bold tracking-[0.12em] text-[color:var(--hc-text-2b3832)] min-[1280px]:text-[length:calc(36px*var(--fs))]`}>
+        <h1 id="today-greeting" className={`font-wenkai text-[length:calc(30px*var(--fs))] leading-tight font-bold tracking-[0.12em] text-[color:var(--hc-text-2b3832)] min-[1280px]:text-[length:calc(36px*var(--fs))]`}>
           {greeting}
         </h1>
       </div>
@@ -116,7 +116,7 @@ export function TodayHero({
       <span aria-hidden className={`hidden w-px self-stretch bg-[color:var(--hc-bg-b9c9bd)]/70 min-[1280px]:col-[2] min-[1280px]:row-[1] min-[1280px]:my-2 min-[1280px]:block`} />
 
       {/* 2. 鼓勵文字 */}
-      <div data-hero-message className={`-mt-1 text-[length:calc(14px*var(--fs))] leading-[1.7] text-[color:var(--hc-text-4c5b54)] min-[681px]:-mt-2 min-[681px]:text-[length:calc(15px*var(--fs))] min-[681px]:leading-[1.8] min-[681px]:col-[1] min-[681px]:row-[2] min-[1280px]:col-[3] min-[1280px]:row-[1] min-[1280px]:mt-0 min-[1280px]:text-[length:calc(16px*var(--fs))]`}>
+      <div data-hero-message className={`font-wenkai -mt-1 text-[length:calc(14px*var(--fs))] leading-[1.7] text-[color:var(--hc-text-4c5b54)] min-[681px]:-mt-2 min-[681px]:text-[length:calc(15px*var(--fs))] min-[681px]:leading-[1.8] min-[681px]:col-[1] min-[681px]:row-[2] min-[1280px]:col-[3] min-[1280px]:row-[1] min-[1280px]:mt-0 min-[1280px]:text-[length:calc(16px*var(--fs))]`}>
         <h2 className="font-semibold text-[color:var(--hc-text-36443e)]">{t('today.bannerTitle')}</h2>
         <p>{t(mood === 'empty' ? 'today.bannerTextEmpty' : mood === 'busy' ? 'today.bannerTextBusy' : 'today.bannerText')}</p>
       </div>

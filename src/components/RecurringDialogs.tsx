@@ -354,7 +354,7 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
           <CurrencyPicker value={curChoice} custom={customSym} options={options} onChange={setCurChoice} onCustomChange={setCustomSym} />
         </div>
         <div className="grid gap-2">
-          <label htmlFor="recurring-freq" className="text-xs font-semibold text-muted">
+          <label htmlFor="recurring-freq" className="text-xs font-medium text-muted">
             {t('recurring.form.freq')}
           </label>
           <select

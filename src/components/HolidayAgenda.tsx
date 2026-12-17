@@ -31,7 +31,7 @@ export function HolidayChip({ holiday }: { holiday: HolidayEntry }) {
     <span
       data-holiday={holiday.id}
       title={label(holiday)}
-      className="flex items-center gap-0.5 truncate rounded px-1 py-px text-[length:calc(10px*var(--fs))] leading-4 font-bold"
+      className="flex items-center gap-0.5 truncate rounded px-1 py-px text-[length:calc(10px*var(--fs))] leading-4 font-medium"
       style={{ background: tag.bg, color: tag.text }}
     >
       <Icon name={holiday.work ? 'work' : 'vacation'} className="size-[1.3em] shrink-0" />
@@ -46,7 +46,7 @@ export function PhoneHolidayChip({ holiday }: { holiday: HolidayEntry }) {
   const s = holidayStyle(holiday)
   const tag = useThemedColors().card(s.tagBg, s.fg)
   return (
-    <span data-phone-holiday={holiday.id} className="block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-bold" style={{ background: tag.bg, color: tag.text }}>
+    <span data-phone-holiday={holiday.id} className="block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-medium" style={{ background: tag.bg, color: tag.text }}>
       {label(holiday)}
     </span>
   )
@@ -149,7 +149,7 @@ export function HolidayImportDialog({ onClose }: { onClose: () => void }) {
       <div className="grid gap-4">
         <p className="rounded-xl bg-sage-light/60 p-3 text-[length:calc(12px*var(--fs))] leading-relaxed text-sage-dark">{t('holidays.intro')}</p>
 
-        <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+        <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
           {t('holidays.country')}
           <select className={selectClass} value={country} onChange={(e) => isHolidayCountry(e.target.value) && setCountry(e.target.value)}>
             {HOLIDAY_COUNTRIES.map((c) => (
@@ -170,7 +170,7 @@ export function HolidayImportDialog({ onClose }: { onClose: () => void }) {
         {loadError && <p className="text-xs text-[color:var(--hc-text-c2583d)]">{t('holidays.loadError')}</p>}
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+          <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
             {t('holidays.from')}
             <select className={selectClass} value={from} disabled={!file} onChange={(e) => setFrom(Number(e.target.value))}>
               {years.map((y) => (
@@ -180,7 +180,7 @@ export function HolidayImportDialog({ onClose }: { onClose: () => void }) {
               ))}
             </select>
           </label>
-          <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+          <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
             {t('holidays.to')}
             <select className={selectClass} value={to} disabled={!file} onChange={(e) => setTo(Number(e.target.value))}>
               {years.map((y) => (

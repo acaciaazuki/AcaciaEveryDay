@@ -38,6 +38,13 @@ describe('Service Worker 預快取篩選', () => {
     expect(shouldPrecacheAsset('assets/TW-CKDeY2n6.js')).toBe(false)
     expect(shouldPrecacheAsset('assets/index-abc123.js.map')).toBe(false)
   })
+
+  it('字體分片不預先下載（中文字體切成數百個小檔，只在畫面用到時才下載並寫入快取）', () => {
+    expect(shouldPrecacheAsset('assets/acacia-sans-tw-12-400-AbC123.woff2')).toBe(false)
+    expect(shouldPrecacheAsset('assets/noto-sans-tc-0-700-normal-XyZ.woff')).toBe(false)
+    expect(shouldPrecacheAsset('assets/lxgw-wenkai-tc-latin-400-normal-Qw.woff2')).toBe(false)
+    expect(shouldPrecacheAsset('assets/index-abc123.css')).toBe(true)
+  })
 })
 
 describe('iOS nativeKv 併發寫入排隊與 Drive 查詢跳脫', () => {

@@ -29,7 +29,7 @@ export function CurrencyPicker({
   }
   return (
     <>
-      <div className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+      <div className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
         {/* label 不包住 select，螢幕閱讀器才不會把選中的幣別也念進欄位名稱 */}
         <label htmlFor={id}>{t('currency.label')}</label>
         <select
@@ -47,7 +47,7 @@ export function CurrencyPicker({
         </select>
       </div>
       {value === CUSTOM_CURRENCY && (
-        <div className="col-span-full grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+        <div className="col-span-full grid min-w-0 gap-1.5 text-xs font-medium text-muted">
           <label className="grid min-w-0 gap-1.5">
             {t('currency.customLabel')}
             <input

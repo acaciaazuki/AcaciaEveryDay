@@ -33,7 +33,7 @@ export function TaskChip({ task }: { task: Task }) {
       title={label}
       aria-label={label}
       onClick={(e) => e.stopPropagation()}
-      className="flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded border border-dashed border-[color:var(--hc-line-cfdcd4)] px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold"
+      className="flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded border border-dashed border-[color:var(--hc-line-cfdcd4)] px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-medium"
       style={{ background: c.bg, color: c.text }}
     >
       {task.time && <span className="shrink-0">{task.time}</span>}
@@ -49,7 +49,7 @@ export function PhoneTaskChip({ task }: { task: Task }) {
   return (
     <span
       data-phone-task={task.id}
-      className="block truncate rounded-sm border border-dashed border-[color:var(--hc-line-cfdcd4)] px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-semibold"
+      className="block truncate rounded-sm border border-dashed border-[color:var(--hc-line-cfdcd4)] px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-medium"
       style={{ background: c.bg, color: c.text }}
     >
       {task.title}

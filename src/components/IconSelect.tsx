@@ -116,7 +116,7 @@ export function IconSelect<V extends string>({
   const meta = (o: IconOption<V>) => o.meta !== undefined && <span className="shrink-0 text-xs text-muted">{o.meta}</span>
 
   return (
-    <div ref={root} className="grid gap-1.5 text-xs font-semibold text-muted">
+    <div ref={root} className="grid gap-1.5 text-xs font-medium text-muted">
       <span id={labelId} className={hideLabel ? 'sr-only' : undefined}>
         {label}
       </span>

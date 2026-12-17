@@ -155,7 +155,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
             <Icon name="close" className="size-[1.4em]" />
           </button>
         )}
-        <RD.Close className="rounded-md border border-line px-2 py-1 text-[length:calc(11px*var(--fs))] font-semibold text-muted hover:bg-oat">{t('search.close')}</RD.Close>
+        <RD.Close className="rounded-md border border-line px-2 py-1 text-[length:calc(11px*var(--fs))] font-medium text-muted hover:bg-oat">{t('search.close')}</RD.Close>
       </div>
 
       <div role="tablist" aria-label={t('search.scope')} className="flex gap-1.5 overflow-x-auto border-b border-line px-3 py-2">

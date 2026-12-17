@@ -19,7 +19,7 @@ export const PAGE_ACTION_SIZE = 'px-5 py-3 text-[length:calc(14px*var(--fs))] wh
 const PRIMARY_PAGE_BORDER = 'border border-transparent'
 
 const sizes: Record<Size, string> = {
-  md: 'px-4 py-2.5 text-xs',
+  md: 'px-4 py-2.5 text-[length:calc(13px*var(--fs))]',
   page: PAGE_ACTION_SIZE,
 }
 

@@ -198,7 +198,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
   const digit = 'w-[2.2em] min-w-0 rounded-md bg-transparent px-0.5 py-0.5 text-center text-sm font-normal text-ink tabular-nums outline-none placeholder:text-[color:var(--hc-text-b8c2bd)] focus:bg-sage-light'
 
   return (
-    <div ref={root} role="group" aria-labelledby={labelId} className="relative grid min-w-0 gap-1.5 text-xs font-semibold text-muted">
+    <div ref={root} role="group" aria-labelledby={labelId} className="relative grid min-w-0 gap-1.5 text-xs font-medium text-muted">
       <span id={labelId}>{label}</span>
       <div
         className={`flex min-w-0 items-center gap-1 rounded-(--radius-control) border bg-oat px-2 py-1.5 focus-within:border-sage ${invalid ? 'border-[color:var(--hc-line-e0a493)]' : 'border-line'}`}

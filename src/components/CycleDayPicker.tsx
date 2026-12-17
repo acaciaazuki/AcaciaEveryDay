@@ -22,7 +22,7 @@ export function CycleDayPicker({ value, onChange, id = 'cycle-day' }: { value: n
   const preview = billingPeriod(now, value)
   return (
     <div className="grid gap-2">
-      <label htmlFor={id} className="text-xs font-semibold text-muted">
+      <label htmlFor={id} className="text-xs font-medium text-muted">
         {t('shopping.cycle.label')}
       </label>
       <select

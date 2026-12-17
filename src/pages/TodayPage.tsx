@@ -297,7 +297,7 @@ export function TodayPage() {
                 setEditingOccurrence(undefined)
                 setEditing('new')
               }}
-              className="w-full rounded-xl border border-dashed border-line py-8 text-center text-muted hover:bg-oat"
+              className="font-wenkai w-full rounded-xl border border-dashed border-line py-8 text-center text-muted hover:bg-oat"
             >
               {offset === 0 ? t('today.timelineEmpty') : t('today.timelineEmptyOther')}
             </button>

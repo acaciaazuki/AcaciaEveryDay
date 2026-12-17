@@ -119,7 +119,7 @@ export function LedgerBook({
       </div>
 
       {!active ? (
-        <p className="py-4 text-center text-muted">{t('shopping.ledger.empty')}</p>
+        <p className="font-wenkai py-4 text-center text-muted">{t('shopping.ledger.empty')}</p>
       ) : isSearching && displayedPeriods.length === 0 ? (
         <p className="py-4 text-center text-muted">{t('shopping.ledger.searchEmpty')}</p>
       ) : (

@@ -45,7 +45,7 @@ export function RemindersPage() {
       </section>
 
       {reminders.length === 0 ? (
-        <div className="rounded-(--radius-card) bg-paper p-10 text-center text-muted shadow-card">{t('reminders.empty')}</div>
+        <div className="font-wenkai rounded-(--radius-card) bg-paper p-10 text-center text-muted shadow-card">{t('reminders.empty')}</div>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
           {reminders.map((r) => {

@@ -178,7 +178,7 @@ export function PlaceDialog({
         {!place && (
           <div className="grid gap-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label htmlFor="place-search" className="text-xs font-semibold text-muted">
+              <label htmlFor="place-search" className="text-xs font-medium text-muted">
                 {onlineEnabled ? t('places.form.search') : t('places.form.localParseLabel')}
               </label>
               <button
@@ -187,7 +187,7 @@ export function PlaceDialog({
                 aria-checked={onlineEnabled}
                 data-testid="toggle-place-online-search"
                 onClick={toggleOnline}
-                className="inline-flex items-center gap-1.5 text-[length:calc(11px*var(--fs))] font-semibold text-muted hover:text-ink"
+                className="inline-flex items-center gap-1.5 text-[length:calc(11px*var(--fs))] font-medium text-muted hover:text-ink"
               >
                 <span>{t('places.form.onlineToggle')}</span>
                 <span aria-hidden className={`relative inline-block h-4 w-7 rounded-full transition-colors ${onlineEnabled ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}>
