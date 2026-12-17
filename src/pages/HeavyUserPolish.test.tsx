@@ -102,7 +102,7 @@ describe('深度使用者回饋', () => {
     expect(within(sheet).getByText('行程0')).toBeInTheDocument()
   })
 
-  it('稍後辦快速新增認出日期時間，輸入時先提示會排在哪天', () => {
+  it('緩緩快速新增認出日期時間，輸入時先提示會排在哪天', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 11, 8, 10, 0))
     try {

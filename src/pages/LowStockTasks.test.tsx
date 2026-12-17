@@ -26,13 +26,13 @@ const inv = (p: Partial<InventoryItem>): InventoryItem => ({
   ...p,
 })
 
-describe('庫存不足 → 稍後辦提醒 → 購物清單打勾自動入庫', () => {
+describe('庫存不足 → 緩緩提醒 → 購物清單打勾自動入庫', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState({ ...emptyAppData(), inventory: [inv({}), inv({ id: 'i2', name: '洗碗精', unit: '瓶', stock: 1, minStock: 1 })], inventorySeeded: true })
   })
 
-  it('稍後辦預設收成一行，展開後顯示低於安全庫存的用品（等於安全庫存不顯示），可直接加入購物清單並標示已在清單', () => {
+  it('緩緩預設收成一行，展開後顯示低於安全庫存的用品（等於安全庫存不顯示），可直接加入購物清單並標示已在清單', () => {
     localStorage.removeItem('acacia_tasks_lowstock_open')
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
     const section = screen.getByRole('region', { name: /庫存不足，記得安排採購/ })
@@ -54,7 +54,7 @@ describe('庫存不足 → 稍後辦提醒 → 購物清單打勾自動入庫', 
     expect(useAppStore.getState().tasks).toHaveLength(0)
   })
 
-  it('在購物清單打勾後自動入庫並跳出提示，稍後辦提醒消失；取消打勾扣回', () => {
+  it('在購物清單打勾後自動入庫並跳出提示，緩緩提醒消失；取消打勾扣回', () => {
     useAppStore.getState().addInventoryToShopping('i1', toLocalISO(), '10:00')
     const { unmount } = render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     fireEvent.click(screen.getByLabelText('標記為已購'))
@@ -72,7 +72,7 @@ describe('庫存不足 → 稍後辦提醒 → 購物清單打勾自動入庫', 
     expect(screen.getByRole('status')).toHaveTextContent('已取消打勾，庫存扣回：衛生紙 −3 包')
   })
 
-  it('今天頁的稍後辦卡片顯示庫存不足筆數，點了前往庫存頁（稍後辦那邊預設收合）', () => {
+  it('今天頁的緩緩卡片顯示庫存不足筆數，點了前往庫存頁（緩緩那邊預設收合）', () => {
     render(<MemoryRouter><TodayPage /></MemoryRouter>)
     expect(screen.getByRole('link', { name: '1 項用品庫存不足，記得安排採購' })).toHaveAttribute('href', '/inventory')
   })

@@ -84,7 +84,7 @@ describe('CommandPalette', () => {
     const box = () => screen.getByPlaceholderText('搜尋任務、備註、行程或地點…')
     fireEvent.change(box(), { target: { value: '公園' } })
     expect(title('秋紅谷公園')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: /稍後辦/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /緩緩/ }))
     expect(queryTitle('秋紅谷公園')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: /全部/ }))
     fireEvent.click(title('秋紅谷公園'))

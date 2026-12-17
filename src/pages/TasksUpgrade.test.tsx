@@ -16,7 +16,7 @@ const today = () => toLocalISO()
 const task = (p: Partial<Task> & { id: string }): Task => ({ title: p.id, loc: '', date: '', time: '', done: false, ...p })
 const renderTasks = () => render(<MemoryRouter><TasksPage /></MemoryRouter>)
 
-describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
+describe('緩緩：無壓力重排、回收桶與色彩防呆', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
@@ -62,7 +62,7 @@ describe('稍後辦：無壓力重排、回收桶與色彩防呆', () => {
     renderTasks()
     fireEvent.click(within(document.querySelector('[data-task="b"]') as HTMLElement).getByText('改到今天'))
     expect(useAppStore.getState().tasks.find((t) => t.id === 'b')!.date).toBe(today())
-    fireEvent.click(screen.getByText('退回不限期稍後辦'))
+    fireEvent.click(screen.getByText('退回不限期的「緩緩」'))
     expect(useAppStore.getState().tasks.find((t) => t.id === 'a')).toMatchObject({ date: '', time: '' })
   })
 

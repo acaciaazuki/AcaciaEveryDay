@@ -43,7 +43,7 @@ const readDoneOpen = () => {
     return false
   }
 }
-/** 稍後辦頂端「庫存不足」區塊的展開狀態：預設收成一行，不擠掉待辦 */
+/** 緩緩頂端「庫存不足」區塊的展開狀態：預設收成一行，不擠掉待辦 */
 const LOW_OPEN_KEY = 'acacia_tasks_lowstock_open'
 const readLowOpen = () => {
   try {
@@ -73,7 +73,7 @@ export function TasksPage() {
   const clearToast = useCallback(() => setToast(null), [])
   const [doneOpen, setDoneOpen] = useState(readDoneOpen)
   useOpenFromUrl(tasks, setEditing)
-  // 進到稍後辦時順便清掉回收桶滿 30 天的待辦（App 啟動與同步時也會清）
+  // 進到緩緩時順便清掉回收桶滿 30 天的待辦（App 啟動與同步時也會清）
   useEffect(() => purgeTrashNow(), [])
 
   const now = useNow()
@@ -289,7 +289,7 @@ function TaskList({
   )
 }
 
-/** 快速新增：只填名稱、按 Enter 就加進不限期的稍後辦（空白狀態與清單上方共用） */
+/** 快速新增：只填名稱、按 Enter 就加進不限期的緩緩（空白狀態與清單上方共用） */
 function QuickAddForm({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   const addTask = useAppStore((s) => s.addTask)

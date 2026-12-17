@@ -4,7 +4,7 @@ import { weekdayOf } from './weekDays'
 import type { Subtask, Task, TaskRecurrence } from './schema'
 
 /**
- * 稍後辦（待辦）的純函式：逾期重排、重複週期、回收桶、今天頁的時間計算。
+ * 緩緩（待辦）的純函式：逾期重排、重複週期、回收桶、今天頁的時間計算。
  * 不依賴 React 與 store，store 的動作與畫面都呼叫這裡，測試也直接測這裡。
  *
  * 回收桶跟行程的「最近刪除」用同一套規則（core/trash.ts）：deletedAt 是毫秒時間，滿 30 天自動永久刪除。

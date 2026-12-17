@@ -23,7 +23,7 @@ const PAGES: [string, ComponentType, string[]][] = [
   ['行事曆', CalendarPage, ['＋ 新增行程', '批次']],
   ['今天', TodayPage, ['＋ 新增行程']],
   ['最愛地點', PlacesPage, ['＋ 新增地點']],
-  ['稍後辦', TasksPage, ['＋ 新增待辦']],
+  ['緩緩', TasksPage, ['＋ 新增待辦']],
   ['購物清單與記帳本', ShoppingPage, ['＋ 新增記帳']],
   ['防遺漏提醒', RemindersPage, ['＋ 新增']],
   ['庫存與提醒', InventoryPage, ['＋ 新增用品']],
