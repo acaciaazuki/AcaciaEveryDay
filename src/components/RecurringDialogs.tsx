@@ -19,6 +19,7 @@ import { CurrencyPicker } from './CurrencyPicker'
 import { Dialog } from './Dialog'
 import { Field } from './Field'
 import { IconSelect } from './IconSelect'
+import { AddModeTabs, type AddExpenseCarry, type AddExpenseMode } from './MultiDayExpenseDialog'
 import { useThemedColors } from '../theme/useThemedColors'
 
 const catLabelOf = (t: (k: string) => string, r: Pick<Recurring, 'cat' | 'customCat'>) => (r.cat === 'other' && r.customCat ? r.customCat : t(`expenseCat.${r.cat}`))
@@ -33,24 +34,25 @@ const rangeOf = (plan: PlannedMonth[]) => {
 interface Row {
   checked: boolean
   amount: string
-  note: string
 }
 
 /**
- * 批次把固定支出帶入本期：預設勾選本期還沒加入的項目，可先微調金額與備註。
- * 本期已加入的項目（範本 id＋週期開始日比對）會標示且不能再勾。
+ * 固定支出：範本清單與批次帶入合併成同一個視窗。
+ * - 本期還沒加入的範本預設勾選，按一次「確認加入」就帶入；需要時可直接在列上改這次的金額
+ * - 點範本名稱旁的「編輯」改範本；已完成的範本收在最下方
+ * - 新增範本走「新增記帳」的「固定週期」分頁（存檔時就會帶入第一批），這裡不再另開一條流程
  */
 export function RecurringImportDialog({
   period,
   todayISO,
-  onManage,
+  onEdit,
   onAdd,
   onClose,
   onImported,
 }: {
   period: BillingPeriod
   todayISO: string
-  onManage: () => void
+  onEdit: (r: Recurring) => void
   onAdd: () => void
   onClose: () => void
   /** later：其中屬於之後各期的筆數（到期才出現在記帳清單） */
@@ -63,16 +65,18 @@ export function RecurringImportDialog({
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
   const importRecurring = useAppStore((s) => s.importRecurring)
-  const active = recurring.filter((r) => !r.done)
+  const active = useMemo(() => recurring.filter((r) => !r.done).sort((a, b) => a.day - b.day), [recurring])
+  const finished = recurring.filter((r) => r.done)
   const keys = useMemo(() => importedKeys(shopping, archives), [shopping, archives])
   // 每個範本這次會產生哪些扣款（依批次次數，略過已加入的）；空的代表都加過了
   const plans = useMemo(() => new Map(active.map((r) => [r.id, planImport(r, period, keys)])), [active, period, keys])
   const planOf = (r: Recurring) => plans.get(r.id) ?? []
   const [rows, setRows] = useState<Record<string, Row>>(() =>
-    Object.fromEntries(active.map((r) => [r.id, { checked: planOf(r).length > 0, amount: String(r.amount), note: r.note }])),
+    Object.fromEntries(active.map((r) => [r.id, { checked: planOf(r).length > 0, amount: String(r.amount) }])),
   )
-  const row = (r: Recurring): Row => rows[r.id] ?? { checked: false, amount: String(r.amount), note: r.note }
-  const setRow = (id: string, patch: Partial<Row>) => setRows((all) => ({ ...all, [id]: { ...(all[id] ?? { checked: false, amount: '', note: '' }), ...patch } }))
+  // 編輯完範本回來時金額跟著範本；新範本預設勾選
+  const row = (r: Recurring): Row => rows[r.id] ?? { checked: planOf(r).length > 0, amount: String(r.amount) }
+  const setRow = (r: Recurring, patch: Partial<Row>) => setRows((all) => ({ ...all, [r.id]: { ...row(r), ...patch } }))
   const available = active.filter((r) => planOf(r).length > 0)
   const picked = available.filter((r) => row(r).checked)
   const recordCount = picked.reduce((n, r) => n + planOf(r).length, 0)
@@ -81,16 +85,27 @@ export function RecurringImportDialog({
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const { count, completed, later } = importRecurring(
-      picked.map((r) => ({ id: r.id, amount: Number(row(r).amount) || 0, note: row(r).note })),
+      picked.map((r) => ({ id: r.id, amount: Number(row(r).amount) || 0, note: r.note })),
       todayISO,
     )
     onImported(count, completed, later)
     onClose()
   }
 
+  const editButton = (r: Recurring) => (
+    <button
+      type="button"
+      onClick={() => onEdit(r)}
+      aria-label={t('recurring.editNamed', { name: r.name })}
+      className="shrink-0 rounded-full border border-line bg-paper px-2.5 py-0.5 text-[length:calc(11px*var(--fs))] font-bold text-sage-dark hover:border-sage"
+    >
+      {t('recurring.edit')}
+    </button>
+  )
+
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('recurring.importTitle')}>
-      {active.length === 0 ? (
+      {recurring.length === 0 ? (
         <div className="grid gap-4">
           <p className="text-sm text-muted">{t('recurring.empty')}</p>
           <div className="flex gap-2">
@@ -103,52 +118,53 @@ export function RecurringImportDialog({
       ) : (
         <form onSubmit={submit} className="grid gap-4">
           <p className="-mt-1 text-[length:calc(12px*var(--fs))] text-muted">{t('recurring.importHint', { start: period.start, end: period.end })}</p>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button
-              variant="ghost"
-              disabled={available.length === 0}
-              onClick={() => setRows((all) => ({ ...all, ...Object.fromEntries(available.map((r) => [r.id, { ...row(r), checked: !allChecked }])) }))}
-            >
-              {allChecked ? t('recurring.selectNone') : t('recurring.selectAll')}
-            </Button>
-            <Button variant="ghost" onClick={onManage}>
-              {t('recurring.manage')}
-            </Button>
-          </div>
-          {available.length === 0 && <p className="rounded-xl bg-sage-light px-3 py-2 text-[length:calc(12px*var(--fs))] text-sage-dark">{t('recurring.allAdded')}</p>}
+          {available.length > 1 && (
+            <div className="-mt-1 flex">
+              <Button
+                variant="ghost"
+                onClick={() => setRows((all) => ({ ...all, ...Object.fromEntries(available.map((r) => [r.id, { ...row(r), checked: !allChecked }])) }))}
+              >
+                {allChecked ? t('recurring.selectNone') : t('recurring.selectAll')}
+              </Button>
+            </div>
+          )}
+          {active.length > 0 && available.length === 0 && <p className="rounded-xl bg-sage-light px-3 py-2 text-[length:calc(12px*var(--fs))] text-sage-dark">{t('recurring.allAdded')}</p>}
           <ul className="grid gap-2.5">
             {active.map((r) => {
               const st = EXPENSE_STYLE[r.cat]
-              const sc = tc.card(st.bg, st.fg)
+              const colors = expenseCardColors(r)
+              const sc = tc.picked(r.bgColor, r.titleColor) ?? tc.card(colors.bg, colors.text)
               const plan = planOf(r)
               const added = plan.length === 0
               const times = batchCountOf(r)
               const v = row(r)
+              const on = !added && v.checked
               const prog = progressOf(r)
               const range = rangeOf(plan)
               const sym = currencySymbol(r.currency, lng)
               return (
-                <li key={r.id} className={`rounded-xl border border-l-4 border-line p-3 ${added ? 'opacity-60' : ''}`} style={{ background: sc.bg, borderLeftColor: tc.fg(st.fg) }}>
-                  <label className="flex cursor-pointer items-start gap-2.5">
+                <li key={r.id} className={`rounded-xl border border-l-4 border-line p-3 ${added ? 'opacity-70' : ''}`} {...tc.pickedAttr(r.bgColor, r.titleColor)} style={{ background: sc.bg, color: sc.text, borderLeftColor: tc.fg(st.fg) }}>
+                  <div className="flex items-start gap-2.5">
                     <input
                       type="checkbox"
                       className="mt-1 size-4 shrink-0 accent-sage"
-                      checked={!added && v.checked}
+                      aria-label={r.name}
+                      checked={on}
                       disabled={added}
-                      onChange={(e) => setRow(r.id, { checked: e.target.checked })}
+                      onChange={(e) => setRow(r, { checked: e.target.checked })}
                     />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-1.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <strong className="text-sm" style={{ color: sc.text }}>
                           {r.name}
                         </strong>
                         {prog && <span className={`${pill} bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.progress', prog)}</span>}
-                        {times > 1 && <span className={`${pill} bg-paper text-[color:var(--hc-text-55645d)]`}>{t('recurring.batchPill', { count: times })}</span>}
                         {added && <span className={`${pill} bg-sage text-on-sage`}>{t(times > 1 ? 'recurring.addedBatch' : 'recurring.added')}</span>}
-                      </span>
+                      </div>
                       <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
                         <Icon name={st.icon} className="size-[1.5em]" /> {catLabelOf(t, r)} · {scheduleText(r, t, lng)}
-                        {(added || !v.checked) && ` · ${formatMoney(r.amount, lng, r.currency)}`}
+                        {times > 1 && ` · ${t('recurring.batchPill', { count: times })}`}
+                        {!on && ` · ${formatMoney(r.amount, lng, r.currency)}`}
                       </small>
                       {!added && (
                         <small className="mt-1 block text-[length:calc(11px*var(--fs))] text-sage-dark" data-testid={`plan-${r.id}`}>
@@ -157,27 +173,55 @@ export function RecurringImportDialog({
                           {range && prog && range.to === prog.total && ` · ${t('recurring.willFinish')}`}
                         </small>
                       )}
-                    </span>
-                  </label>
-                  {!added && v.checked && (
-                    <div className="mt-2.5 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 pl-6.5">
-                      <Field
-                        label={t('common.withCurrency', { label: t(plan.length > 1 ? 'recurring.amountEach' : 'recurring.amount'), sym })}
-                        type="number"
-                        inputMode="decimal"
-                        min={0}
-                        step="any"
-                        value={v.amount}
-                        onChange={(e) => setRow(r.id, { amount: e.target.value })}
-                      />
-                      <Field label={t('recurring.note')} placeholder={t('recurring.notePlaceholder')} value={v.note} onChange={(e) => setRow(r.id, { note: e.target.value })} />
                     </div>
-                  )}
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      {editButton(r)}
+                      {on && (
+                        <label className="flex items-center gap-1 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-55645d)]">
+                          <span aria-hidden>{sym}</span>
+                          <input
+                            aria-label={t('common.withCurrency', { label: t(plan.length > 1 ? 'recurring.amountEach' : 'recurring.amount'), sym })}
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            step="any"
+                            value={v.amount}
+                            onChange={(e) => setRow(r, { amount: e.target.value })}
+                            className="w-24 rounded-(--radius-control) border border-line bg-field px-2 py-1 text-right text-sm text-ink tabular-nums outline-none focus:border-sage"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </div>
                 </li>
               )
             })}
           </ul>
-          <div className="flex gap-2">
+          {finished.length > 0 && (
+            <details className="group rounded-xl border border-line" data-recurring-finished>
+              <summary className="cursor-pointer list-none px-3 py-2 text-xs font-bold text-muted select-none hover:text-sage-dark [&::-webkit-details-marker]:hidden">
+                <span aria-hidden className="mr-1 inline-block transition-transform group-open:rotate-90">›</span>
+                {t('recurring.finished', { count: finished.length })}
+              </summary>
+              <ul className="grid gap-1.5 border-t border-line p-3">
+                {finished.map((r) => {
+                  const prog = progressOf(r)
+                  return (
+                    <li key={r.id} className="flex items-center gap-2 text-[length:calc(12px*var(--fs))] text-muted">
+                      <span className="min-w-0 flex-1 truncate">
+                        {r.name} · {t(prog && prog.paid >= prog.total ? 'recurring.paidOff' : 'recurring.done')}
+                      </span>
+                      {editButton(r)}
+                    </li>
+                  )
+                })}
+              </ul>
+            </details>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={onAdd}>
+              {t('recurring.add')}
+            </Button>
             <Button variant="ghost" className="ml-auto" onClick={onClose}>
               {t('common.cancel')}
             </Button>
@@ -191,72 +235,41 @@ export function RecurringImportDialog({
   )
 }
 
-/** 固定支出範本庫：列出所有範本（已完成的排在後面），點一筆編輯 */
-export function RecurringListDialog({ onEdit, onBack, onClose }: { onEdit: (r: Recurring | null) => void; onBack: () => void; onClose: () => void }) {
-  const { t, i18n } = useTranslation()
-  const tc = useThemedColors()
-  const lng = i18n.resolvedLanguage ?? 'zh-TW'
-  const recurring = useAppStore((s) => s.recurring)
-  const sorted = [...recurring].sort((a, b) => Number(a.done) - Number(b.done) || a.day - b.day)
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()} title={t('recurring.listTitle')}>
-      <div className="grid gap-4">
-        {sorted.length === 0 ? (
-          <p className="text-sm text-muted">{t('recurring.empty')}</p>
-        ) : (
-          <ul className="grid gap-2">
-            {sorted.map((r) => {
-              const st = EXPENSE_STYLE[r.cat]
-              const colors = expenseCardColors(r)
-              const sc = tc.picked(r.bgColor, r.titleColor) ?? tc.card(colors.bg, colors.text)
-              const prog = progressOf(r)
-              const times = batchCountOf(r)
-              return (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    onClick={() => onEdit(r)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl border border-l-4 border-line p-3 text-left transition hover:-translate-y-px ${r.done ? 'opacity-60 grayscale' : ''}`}
-                    {...tc.pickedAttr(r.bgColor, r.titleColor)}
-                    style={{ background: sc.bg, color: sc.text, borderLeftColor: tc.fg(st.fg) }}
-                  >
-                    <span className="min-w-0">
-                      <strong className="text-sm">{r.name}</strong>
-                      <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] opacity-80">
-                        <Icon name={st.icon} className="size-[1.5em]" /> {catLabelOf(t, r)} · {scheduleText(r, t, lng)}
-                        {times > 1 && ` · ${t('recurring.batchPill', { count: times })}`}
-                        {prog && ` · ${t('recurring.progress', prog)}`}
-                        {r.done && ` · ${t(prog && prog.paid >= prog.total ? 'recurring.paidOff' : 'recurring.done')}`}
-                      </small>
-                    </span>
-                    <span className="shrink-0 font-bold">{formatMoney(r.amount, lng, r.currency)}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={onBack}>
-            {t('recurring.back')}
-          </Button>
-          <Button className="ml-auto" onClick={() => onEdit(null)}>
-            {t('recurring.add')}
-          </Button>
-        </div>
-      </div>
-    </Dialog>
-  )
+/** 新增範本後立刻帶入的結果（跟批次加入一樣回報筆數） */
+export interface RecurringCreated {
+  name: string
+  count: number
+  completed: string[]
+  later: number
 }
 
-/** 新增／編輯一個固定支出範本 */
-export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; onDone: () => void }) {
+/**
+ * 新增／編輯一個固定支出範本。
+ * 從「新增記帳」的「固定週期」分頁打開時（有 onSwitchMode）：上方可以切回單筆或多日，
+ * 存檔時預設一併把這一批扣款帶入記帳清單，不用再另外打開批次加入。
+ */
+export function RecurringFormDialog({
+  item,
+  onDone,
+  carry,
+  onSwitchMode,
+  onCreated,
+}: {
+  item: Recurring | null
+  onDone: () => void
+  /** 從單筆或多日切過來時帶過來的名稱、分類、備註 */
+  carry?: AddExpenseCarry
+  /** 新增記帳流程才有：切換單筆／多日／固定週期 */
+  onSwitchMode?: (mode: AddExpenseMode, carry: AddExpenseCarry) => void
+  onCreated?: (created: RecurringCreated) => void
+}) {
   const { t, i18n } = useTranslation()
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
   const defaultCurrency = useCurrency()
   const recurring = useAppStore((s) => s.recurring)
   const shopping = useAppStore((s) => s.shopping)
   const addRecurring = useAppStore((s) => s.addRecurring)
+  const importRecurring = useAppStore((s) => s.importRecurring)
   const updateRecurring = useAppStore((s) => s.updateRecurring)
   const removeRecurring = useAppStore((s) => s.removeRecurring)
   const options = useMemo(() => currencyOptions([...recurring.map((r) => r.currency), ...shopping.map((e) => e.currency ?? '')]), [recurring, shopping])
@@ -264,14 +277,17 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
   const [customSym, setCustomSym] = useState('')
   const cur = curChoice === CUSTOM_CURRENCY ? customSym.trim() : curChoice
   const sym = cur ? currencySymbol(cur, lng) : '?'
-  const [name, setName] = useState(item?.name ?? '')
-  const [cat, setCat] = useState<Recurring['cat']>(item?.cat ?? 'housing')
-  const [customCat, setCustomCat] = useState(item?.customCat ?? '')
+  const [name, setName] = useState(item?.name ?? carry?.title ?? '')
+  const [cat, setCat] = useState<Recurring['cat']>(item?.cat ?? carry?.cat ?? 'housing')
+  const [customCat, setCustomCat] = useState(item?.customCat ?? carry?.customCat ?? '')
   const [amount, setAmount] = useState(item ? String(item.amount) : '')
   const [day, setDay] = useState(String(item?.day ?? 10))
   const [freq, setFreq] = useState<RecurringFreq>(item ? freqOf(item) : 'monthly')
   const [start, setStart] = useState(() => item?.start ?? toLocalISO())
-  const [note, setNote] = useState(item?.note ?? '')
+  const [note, setNote] = useState(item?.note ?? carry?.note ?? '')
+  // 新增記帳流程：存檔時一併帶入這一批（預設打開，關掉就只存範本）
+  const [importNow, setImportNow] = useState(true)
+  const inAddFlow = !item && !!onSwitchMode
   const [hasInst, setHasInst] = useState(Boolean(item?.installments))
   const [total, setTotal] = useState(String(item?.installments?.total ?? 6))
   // 表單上填「已付到第幾期」（0 起），存回去是 next = 已付 + 1
@@ -333,13 +349,20 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
       titleColor: colors.titleColor,
     }
     if (item) updateRecurring(item.id, data)
-    else addRecurring(data)
+    else {
+      const id = addRecurring(data)
+      if (inAddFlow) {
+        const r = importNow ? importRecurring([{ id, amount: data.amount, note: data.note }], toLocalISO(now)) : { count: 0, completed: [], later: 0 }
+        onCreated?.({ name: n, ...r })
+      }
+    }
     onDone()
   }
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onDone()} title={item ? t('recurring.form.editTitle') : t('recurring.form.newTitle')}>
+    <Dialog open onOpenChange={(o) => !o && onDone()} title={item ? t('recurring.form.editTitle') : inAddFlow ? t('shopping.form.newTitle') : t('recurring.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
+        {inAddFlow && <AddModeTabs value="recurring" onChange={(m) => onSwitchMode!(m, { title: name, cat, customCat, note })} />}
         <Field label={t('recurring.form.name')} placeholder={t('recurring.form.namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <IconSelect
@@ -402,6 +425,12 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
             <p className="rounded-xl bg-sage-light px-3 py-2 text-[length:calc(12px*var(--fs))] text-sage-dark" data-testid="batch-preview">
               {t('recurring.form.batchPreview', { count: preview.length, from: preview[0], to: preview[preview.length - 1] })}
             </p>
+          )}
+          {inAddFlow && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="size-4 accent-sage" checked={importNow} onChange={(e) => setImportNow(e.target.checked)} />
+              {t('recurring.form.importNow')}
+            </label>
           )}
         </div>
         <Field label={t('recurring.form.note')} placeholder={t('recurring.form.notePlaceholder')} value={note} onChange={(e) => setNote(e.target.value)} />

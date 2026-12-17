@@ -491,7 +491,7 @@
       "recurring": "Wiederkehrend",
       "singleHint": "Eine Ausgabe an einem Tag erfassen.",
       "multiHint": "Mehrere Daten wählen und für jeden Tag eine eigene Ausgabe anlegen. Jede lässt sich später einzeln bearbeiten.",
-      "recurringHint": "Langfristige, regelmäßige Zahlungen (Abos, Miete, Raten) werden zur Vorlage, die du jede Periode übernimmst."
+      "recurringHint": "Langfristige, regelmäßige Zahlungen (Abos, Miete, Raten) werden zur Vorlage. Beim Speichern kommt diese Runde dazu; später übernimmst du sie mit einem Klick unter „Fixkosten“."
     },
     "reuse": {
       "button": "Letztes „{{title}}“ übernehmen",
@@ -1198,11 +1198,10 @@
     "minuteInvalid": "Gib Minuten von 00–59 ein"
   },
   "recurring": {
-    "button": "Fixkosten hinzufügen",
-    "importTitle": "Fixkosten hinzufügen",
-    "importHint": "Wähle aus, was hinzugefügt werden soll, und passe Beträge oder Notizen an. Ab diesem Zeitraum ({{start}} – {{end}}) fügt jeder Posten so viele Zahlungen hinzu wie eingestellt; ist in diesem Zeitraum keine fällig, wird ab der nächsten gezählt. Bereits hinzugefügte Zahlungen werden übersprungen.",
+    "button": "Fixkosten",
+    "importTitle": "Fixkosten",
+    "importHint": "Hake an, was übernommen werden soll, und füge es mit einem Klick zur Liste hinzu; den Betrag für dieses Mal kannst du direkt in der Zeile ändern. Ab diesem Zeitraum ({{start}} – {{end}}) fügt jeder Posten so viele Zahlungen hinzu wie eingestellt; ist in diesem Zeitraum keine fällig, wird ab der nächsten gezählt. Bereits hinzugefügte Zahlungen werden übersprungen.",
     "empty": "Noch keine Fixkosten. Lege fest, was du jeden Zeitraum zahlst (Handyrechnung, Raten, Kredite, Versicherungen…), und füge alles pro Zeitraum mit einem Tipp hinzu.",
-    "manage": "Fixkosten verwalten",
     "added": "In diesem Zeitraum hinzugefügt",
     "due": "Fällig am {{date}}",
     "amount": "Dieser Zeitraum",
@@ -1214,9 +1213,11 @@
     "allAdded": "Alle Fixkosten sind bereits in diesem Zeitraum. Im nächsten Zeitraum kannst du sie wieder hinzufügen.",
     "imported": "Fixkosten hinzugefügt: {{count}}",
     "importedLater": "Fixkosten hinzugefügt: {{count}} (davon {{later}} für spätere Zeiträume – sie erscheinen automatisch in der Liste, sobald diese beginnen)",
-    "listTitle": "Fixkosten-Vorlagen",
     "add": "+ Neue Fixkosten",
-    "back": "Zurück zum Hinzufügen",
+    "edit": "Bearbeiten",
+    "editNamed": "„{{name}}“ bearbeiten",
+    "finished": "Erledigte Posten ({{count}})",
+    "saved": "Fixkosten „{{name}}“ gespeichert",
     "dayLabel": "Monatlich am {{day}}.",
     "done": "Fertig",
     "searchMeta": "{{schedule}} · {{amount}}",
@@ -1235,7 +1236,7 @@
       "installments": "Raten",
       "total": "Anzahl Raten",
       "installmentHint": "Das Hinzufügen beginnt mit der nächsten Rate; mehrere Monate auf einmal zählen entsprechend weiter. Nach der letzten Rate wird es als erledigt markiert.",
-      "done": "Erledigt (beim Hinzufügen ausgeblendet)",
+      "done": "Erledigt (wird nicht mehr hinzugefügt)",
       "paid": "Bezahlt bis Rate Nr.",
       "batchCount": "Zahlungen pro Hinzufügen",
       "batchHint": "Beim Hinzufügen von Fixkosten werden ab diesem Zeitraum so viele Zahlungen hinzugefügt (1–{{max}}); jede wird ein Eintrag, spätere erscheinen in der Ausgabenliste, sobald ihr Zeitraum beginnt. Bereits hinzugefügte Zahlungen werden übersprungen.",
@@ -1248,7 +1249,8 @@
       "start": "Erste Zahlung am",
       "startHint": "Wiederholt sich ab diesem Datum: wöchentlich bzw. alle 2 Wochen am gleichen Wochentag, sonst am gleichen Tag im Monat (in kürzeren Monaten am Monatsletzten).",
       "startInvalid": "Bitte das Datum der ersten Zahlung wählen",
-      "batchPreview": "Fügt {{count}} Einträge hinzu: {{from}} bis {{to}}"
+      "batchPreview": "Fügt {{count}} Einträge hinzu: {{from}} bis {{to}}",
+      "importNow": "Diese Zahlungen beim Speichern gleich hinzufügen"
     },
     "addedBatch": "Alle diese Zahlungen hinzugefügt",
     "dueMany": "Zahlungen: {{count}} · fällig am {{dates}}",
@@ -1281,7 +1283,7 @@
       "button": "Hinzugefügte verwalten",
       "title": "Hinzugefügte Fixkosten verwalten",
       "hint": "Gesammelt hinzugefügte, noch nicht archivierte Fixkosten (auch spätere Zeiträume). Auswählen, um Betrag oder Notiz gemeinsam zu ändern oder gemeinsam zu löschen.",
-      "empty": "Noch keine gesammelt hinzugefügten Ausgaben. Nach „Fixkosten hinzufügen“ kannst du sie hier gemeinsam bearbeiten oder löschen.",
+      "empty": "Noch keine gesammelt hinzugefügten Ausgaben. Nach dem Hinzufügen über „Fixkosten“ kannst du sie hier gemeinsam bearbeiten oder löschen.",
       "close": "Schließen",
       "selectGroup": "Alle von „{{name}}“ auswählen",
       "noTemplate": "Vorlage gelöscht",

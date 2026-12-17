@@ -69,7 +69,7 @@ export interface UpcomingPeriod {
 
 /**
  * 記帳清單只顯示本期（以及還沒歸檔的更早記帳、沒有日期的舊資料）；
- * 日期落在本期之後的（批次加入固定支出時一次產生的未來各期）依週期分組，到了那一期才出現在清單。
+ * 日期落在本期之後的（帶入固定支出時一次產生的未來各期）依週期分組，到了那一期才出現在清單。
  */
 export function splitUpcoming(shopping: Expense[], current: BillingPeriod): { visible: Expense[]; upcoming: UpcomingPeriod[] } {
   const visible: Expense[] = []

@@ -129,7 +129,8 @@ interface Actions {
   removeInvCategory: (id: string) => number
   /** 庫存分類的順序；傳 null 恢復預設順序 */
   setInvCatOrder: (keys: string[] | null) => void
-  addRecurring: (input: RecurringInput) => void
+  /** 回傳新範本的 id（新增記帳的「固定週期」存檔後要立刻帶入這一批） */
+  addRecurring: (input: RecurringInput) => string
   updateRecurring: (id: string, patch: Partial<RecurringInput>) => void
   removeRecurring: (id: string) => void
   /**
@@ -493,7 +494,11 @@ export const useAppStore = create<AppState>()(
         })
       },
 
-      addRecurring: (input) => setState((s) => ({ recurring: [...s.recurring, { id: newId(), ...input }], ...touch() })),
+      addRecurring: (input) => {
+        const id = newId()
+        setState((s) => ({ recurring: [...s.recurring, { id, ...input }], ...touch() }))
+        return id
+      },
       updateRecurring: (id, patch) =>
         setState((s) => ({ recurring: s.recurring.map((x) => (x.id === id ? { ...x, ...patch } : x)), ...touch() })),
       removeRecurring: (id) => setState((s) => ({ recurring: s.recurring.filter((x) => x.id !== id), ...touch() })),

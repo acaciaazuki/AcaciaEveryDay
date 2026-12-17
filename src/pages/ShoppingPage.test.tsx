@@ -98,7 +98,7 @@ describe('ShoppingPage', () => {
     expect(screen.getByText('2025-12-10 – 2026-01-09')).toBeInTheDocument()
   })
 
-  it('頂部同一行：標題 → 本期記帳 → 預算進度 → 批次加入固定支出、＋ 新增記帳', () => {
+  it('頂部同一行：標題 → 本期記帳 → 預算進度 → 固定支出、＋ 新增記帳', () => {
     useAppStore.setState({ shopping: [ex('午餐', toLocalISO(), 120)] })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const head = screen.getByRole('heading', { level: 1 }).closest('[data-page-head]') as HTMLElement
@@ -114,7 +114,7 @@ describe('ShoppingPage', () => {
     // 「歸檔本期」不放在預算旁邊（容易誤按），改到年度記帳本標題旁
     expect(within(aside).queryByRole('button', { name: '歸檔本期' })).toBeNull()
     expect(within(screen.getByRole('region', { name: '年度記帳本' })).getByRole('button', { name: '歸檔本期' })).toBeInTheDocument()
-    expect([...actions.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['批次加入固定支出', '＋ 新增記帳'])
+    expect([...actions.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['固定支出', '＋ 新增記帳'])
     expect(actions).toHaveClass('ml-auto')
   })
 
