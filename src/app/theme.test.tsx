@@ -40,7 +40,7 @@ describe('外觀主題（Forest Night 森林夜色）', () => {
     await i18n.changeLanguage('zh-TW')
     const meta = document.createElement('meta')
     meta.name = 'theme-color'
-    meta.content = '#f7faf8'
+    meta.content = '#eaf0e9'
     document.head.appendChild(meta)
     resetThemeForTest()
   })
@@ -68,7 +68,7 @@ describe('外觀主題（Forest Night 森林夜色）', () => {
     act(() => fireEvent.click(screen.getByRole('radio', { name: '跟隨系統' })))
     expect(localStorage.getItem(THEME_KEY)).toBeNull()
     expect(root().dataset.theme).toBe('light')
-    expect(themeColor()).toBe('#f7faf8')
+    expect(themeColor()).toBe('#eaf0e9')
   })
 
   it('跟隨系統時，系統切換深淺色立即跟著變；指定淺色時不受系統影響', () => {

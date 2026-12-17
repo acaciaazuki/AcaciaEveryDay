@@ -76,8 +76,8 @@
 
 | 元素 | 設定 | 說明 |
 | :--- | :--- | :--- |
-| **主色調（Primary）** | `#527b67`／深色 `#3f6a56` | 鼠尾草綠（莫蘭迪綠，`--color-sage`、`--color-sage-dark`）：按鈕、連結、進度條與分享預覽圖。白字對比 4.8:1，符合 WCAG AA |
-| **輔助底色（Surface）** | `#dff2e9`／`#f7faf8` | 薄荷晨霧（`--color-mint`、`--color-sage-light`）與燕麥白（`--color-oat`，頁面底色，也是 `theme-color`，手機狀態列與畫面無縫融合），卡片用白色 |
+| **主色調（Primary）** | `#4b7461`／深色 `#3f6a56` | 鼠尾草綠（莫蘭迪綠，`--color-sage`、`--color-sage-dark`）：按鈕、連結與進度條。白字對比 5.3:1、疊頁面底色 4.57:1，符合 WCAG AA；分享預覽圖與圖示的品牌色維持 `#527b67` |
+| **輔助底色（Surface）** | 頁面 `#eaf0e9`／卡片 `#f5f8f3`／週末 `#e6ede2` | 淺色主題整體是柔和的鼠尾草綠，不用刺眼的純白與黃色：頁面底色（`--color-oat`，也是 `theme-color`，手機狀態列與畫面無縫融合）、卡片與側邊欄的淡綠白（`--color-paper`）、行事曆週末格子（`--color-weekend`、`--color-cal-weekend`），選取狀態用薄荷晨霧 `#d9ebe1`（`--color-mint`、`--color-sage-light`） |
 | **主要文字（Ink）** | `#263633` | 深墨綠取代純黑，溫和又清楚（`--color-ink`） |
 | **深色模式（Forest Night 森林夜色）** | 畫布 `#131917`／卡片 `#1b2421`／浮層 `#232f2b`／文字 `#e4ece9`／品牌綠 `#76ad93` | 設定頁「外觀主題」可選跟隨系統、淺色、深色（只存在這台裝置的 `acacia_theme`）。溫潤的深松針綠調，不用純黑與純白；品牌綠提亮到深色卡片上 6.2:1，按鈕上的字改成深綠黑。`public/boot.js` 首屏就設好 `data-theme` 與 `theme-color`，不閃白 |
 | **卡片顏色在深色模式** | 只轉換畫面，不改存檔 | 使用者選的 10 色在深色模式顯示淺色版背景配深色版文字（`src/core/cardPalette.ts` 的 `resolvePickedColors`），淺色模式則相反；存檔與同步的仍是淺色模式的色碼。沒選顏色的卡片與分類配色照舊壓暗（`src/core/contrast.ts` 的 `resolveCardColorsForTheme`） |

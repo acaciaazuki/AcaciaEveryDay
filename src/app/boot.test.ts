@@ -10,7 +10,7 @@ function runBoot({ fontSize = null, theme = null, systemDark = false, withMeta =
   const props: Record<string, string> = {}
   const listeners: string[] = []
   const root = { dataset: {} as Record<string, string>, style: { colorScheme: '', setProperty: (k: string, v: string) => (props[k] = v) } }
-  const meta = { content: '#f7faf8', setAttribute: (_k: string, v: string) => (meta.content = v) }
+  const meta = { content: '#eaf0e9', setAttribute: (_k: string, v: string) => (meta.content = v) }
   const store: Record<string, string | null> = { acacia_font_size: fontSize, acacia_theme: theme }
   const env = {
     window: { addEventListener: (type: string) => listeners.push(type), matchMedia: (q: string) => ({ matches: q === '(prefers-color-scheme: dark)' && systemDark }) },
@@ -39,13 +39,13 @@ describe('開機腳本（public/boot.js）', () => {
   describe('外觀主題：首屏就設定好，深色模式不閃白', () => {
     it('指定淺色或深色：不管系統設定', () => {
       expect(runBoot({ theme: 'dark' })).toMatchObject({ theme: 'dark', colorScheme: 'dark', themeColor: '#131917' })
-      expect(runBoot({ theme: 'light', systemDark: true })).toMatchObject({ theme: 'light', colorScheme: 'light', themeColor: '#f7faf8' })
+      expect(runBoot({ theme: 'light', systemDark: true })).toMatchObject({ theme: 'light', colorScheme: 'light', themeColor: '#eaf0e9' })
     })
 
     it('跟隨系統（或沒設定）：依系統的深淺色偏好', () => {
       expect(runBoot({ theme: 'system', systemDark: true })).toMatchObject({ theme: 'dark', colorScheme: 'dark', themeColor: '#131917' })
       expect(runBoot({ theme: null, systemDark: true })).toMatchObject({ theme: 'dark' })
-      expect(runBoot({ theme: null, systemDark: false })).toMatchObject({ theme: 'light', colorScheme: 'light', themeColor: '#f7faf8' })
+      expect(runBoot({ theme: null, systemDark: false })).toMatchObject({ theme: 'light', colorScheme: 'light', themeColor: '#eaf0e9' })
     })
 
     it('存的值壞掉時當作跟隨系統', () => {
