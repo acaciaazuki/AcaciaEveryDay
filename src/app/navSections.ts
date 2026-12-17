@@ -9,15 +9,17 @@ export interface NavItem {
 
 /**
  * 可由使用者排序的側邊欄區塊。區塊名稱是 settings.navOrder 的 key。
- * 之後新增功能只要加進陣列，使用者已存的順序會自動把它補在最後；
+ * 之後新增功能只要加進陣列，使用者已存的順序會自動把它補在預設的前一項後面；
  * 其他區塊要開放排序時，在這裡加一個區塊並在 Layout 用 useNavOrder 讀取即可。
  */
 export const NAV_SECTIONS = {
   collect: [
     { key: 'shopping', to: '/shopping', ico: 'shopping' },
+    { key: 'inventory', to: '/inventory', ico: 'inventory' },
+    // 最愛地點排在庫存補給正下方、防遺漏提醒正上方；已自訂過順序的使用者也會插在庫存補給後面（見 applyOrder）
+    { key: 'places', to: '/places', ico: 'pin' },
     { key: 'reminders', to: '/reminders', ico: 'reminders' },
     { key: 'subscriptions', to: '/subscriptions', ico: 'subscription' },
-    { key: 'inventory', to: '/inventory', ico: 'inventory' },
   ],
 } as const satisfies Record<string, readonly NavItem[]>
 

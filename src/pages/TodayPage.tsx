@@ -4,7 +4,8 @@ import { BATCH_NOTES as ALL_BATCH_NOTES } from '../i18n/cross'
 import { Link } from 'react-router'
 import { Button } from '../components/Button'
 import { Icon } from '../components/AcaciaIcons'
-import { EventIconBadge } from '../components/EventIcon'
+import { EventChipIcon, EventIconBadge } from '../components/EventIcon'
+import { resolveEventIcon } from '../core/eventIcons'
 import { EventDialog, RhythmDialog } from '../components/LazyDialogs'
 import { HolidayCard } from '../components/HolidayAgenda'
 import { Toast } from '../components/Toast'
@@ -311,6 +312,7 @@ export function TodayPage() {
                     if (it.kind !== 'event') return null
                     const e = it.event
                     const c = tc.card(TODAY_EVENT_BG, undefined)
+                    const chipIcon = resolveEventIcon(e)
                     return (
                       <li key={e.id}>
                         <button
@@ -322,7 +324,8 @@ export function TodayPage() {
                           className="inline-flex max-w-full items-center gap-2 rounded-full border border-line/70 px-3.5 py-1.5 text-left text-[length:calc(13px*var(--fs))] font-semibold transition hover:-translate-y-px"
                           style={{ background: c.bg, color: c.text || 'var(--color-ink)' }}
                         >
-                          <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: tc.fg(TODAY_ACCENT) }} />
+                          {/* 有圖示就顯示行程本身的小圖示，選「無圖示」時維持原本的色點 */}
+                          {chipIcon ? <EventChipIcon icon={chipIcon} /> : <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: tc.fg(TODAY_ACCENT) }} />}
                           <span className="truncate">{e.title}</span>
                           <small className="shrink-0 text-[length:calc(11px*var(--fs))] font-normal text-muted">{t('calendar.shopping.allDay')}</small>
                         </button>
@@ -408,9 +411,9 @@ export function TodayPage() {
                       return (
                         <li key={e.id} data-today-milestone className={`${ROW} items-center`}>
                           <TimelineTime hhmm={it.span.start} compact />
-                          {/* 小節點：一顆實心圓點，連接線從上方穿過 */}
+                          {/* 小節點：跟一般行程、記帳項目一樣畫行程本身的圓形圖示，連接線從上方穿過 */}
                           <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${next ? '-bottom-2' : 'bottom-1/2'} ${LINE_X}`} />
-                          <span aria-hidden className="relative z-10 mx-auto size-[calc(12px*var(--fs))] rounded-full ring-4 ring-paper" style={{ background: tc.fg(TODAY_ACCENT) }} />
+                          <EventIconBadge event={e} className="relative z-10 ring-4 ring-paper" />
                           <button type="button" onClick={open} className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-lg px-2 py-1 text-left hover:bg-oat">
                             <span className="text-[length:calc(14px*var(--fs))] font-semibold">{e.title}</span>
                             <small className="text-[length:calc(12px*var(--fs))] text-muted tabular-nums">

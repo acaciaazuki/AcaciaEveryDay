@@ -8,7 +8,7 @@ import { PrivacyLink } from '../components/PrivacyLink'
 import { useNavOrder } from '../hooks/useNavOrder'
 
 /** 手機底部導覽已經有的項目，「更多」裡不重複列出 */
-const IN_BAR = new Set(['shopping'])
+const IN_BAR = new Set(['shopping', 'places'])
 
 /**
  * 手機底部導覽最右邊的「更多」：列出放不進底部導覽的頁面（防遺漏提醒、訂閱、庫存，依使用者在側邊欄排的順序）與設定。

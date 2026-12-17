@@ -33,7 +33,6 @@ const ConsentGate = lazy(() => import('../components/ConsentGate'))
 const MAIN = [
   { to: '/', ico: 'today', key: 'today', end: true },
   { to: '/calendar', ico: 'calendar', key: 'calendar' },
-  { to: '/places', ico: 'pin', key: 'places' },
   { to: '/tasks', ico: 'tasks', key: 'tasks' },
 ] as const satisfies readonly { to: string; ico: IconName; key: string; end?: boolean }[]
 

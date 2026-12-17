@@ -280,6 +280,36 @@ describe('TodayPage', () => {
     expect(await screen.findByRole('dialog', { name: '調整今天的節奏' })).toBeInTheDocument()
   })
 
+  it('沒有結束時間或 15 分鐘以內的短行程，小節點也顯示行程本身的圓形圖示', () => {
+    const d = toLocalISO()
+    useAppStore.setState({
+      events: [
+        { id: 'w', title: '上班日起床', dateISO: d, start: '07:00', end: '', note: '' },
+        { id: 'n', title: '上班日午休', dateISO: d, start: '12:00', end: '12:10', note: '' },
+        { id: 'x', title: '午休結束', dateISO: d, start: '13:00', end: '', note: '', icon: '🔔' },
+        { id: 'z', title: '吃藥', dateISO: d, start: '20:00', end: '', note: '', icon: 'none' },
+        { id: 'g', title: '繳費', dateISO: d, start: '21:00', end: '', note: '' },
+      ],
+    })
+    renderPage()
+    const badge = (title: string) => screen.getByText(title).closest('[data-today-milestone]')!.querySelector('[data-icon]')
+    expect(badge('上班日起床')).toHaveAttribute('data-icon', 'wake')
+    expect(badge('上班日午休')).toHaveAttribute('data-icon', 'rest')
+    expect(badge('午休結束')).toHaveAttribute('data-icon', 'emoji')
+    expect(badge('午休結束')).toHaveTextContent('🔔')
+    // 明確選「無圖示」維持空白節點；沒有關鍵字的回到通用預設圖示
+    expect(badge('吃藥')).toHaveAttribute('data-icon', 'none')
+    expect(badge('繳費')).toHaveAttribute('data-icon', 'default')
+  })
+
+  it('整天行程膠囊帶出行程的小圖示', () => {
+    const d = toLocalISO()
+    useAppStore.setState({ events: [{ id: 'all', title: '媽媽生日', dateISO: d, start: '', end: '', note: '' }] })
+    renderPage()
+    const pills = screen.getByRole('list', { name: '整天行程' })
+    expect(pills.querySelector('[data-icon-name="celebrate"]')).not.toBeNull()
+  })
+
   it('整天行程變成標題下方的膠囊，點了可以編輯；15 分鐘以內的行程畫成單行小節點', async () => {
     const d = toLocalISO()
     useAppStore.setState({
