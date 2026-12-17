@@ -182,6 +182,17 @@ describe('TodayPage', () => {
     // 自動依關鍵字配內建圖示：早餐 → 用餐
     expect(container.querySelector('[data-icon]')).toHaveAttribute('data-icon', 'meal')
   })
+  it('時間軸不套用行程的卡片背景色與文字顏色，維持固定的柔和樣式', () => {
+    const d = toLocalISO()
+    useAppStore.setState({ events: [{ id: 'c', title: '看展', dateISO: d, start: '10:00', end: '11:00', note: '', bgColor: '#2d5480', titleColor: '#fbe6d0' }] })
+    renderPage()
+    const title = screen.getByRole('heading', { level: 3, name: '看展' })
+    const card = title.closest('button')!
+    expect(card).toHaveStyle({ background: '#f1f5f1' })
+    expect(card.style.color).toBe('')
+    expect(card).not.toHaveAttribute('data-picked')
+    expect(title.style.color).toBe('')
+  })
   it('時間軸與節奏都用 24 小時制，不顯示 AM／PM', () => {
     const d = toLocalISO()
     useAppStore.setState({ events: [{ id: 'n', title: '晚上散步', dateISO: d, start: '21:00', end: '21:45', note: '' }] })

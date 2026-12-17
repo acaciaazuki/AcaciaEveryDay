@@ -76,6 +76,14 @@ const linkBtn = 'text-[length:calc(14px*var(--fs))] font-semibold text-sage hove
 /** 字級 14px（跟著字體設定縮放） */
 const TEXT_14 = 'text-[length:calc(14px*var(--fs))]'
 
+/**
+ * 今天頁的行程與待辦一律用固定的柔和底色，不套用使用者選的卡片背景色與文字顏色
+ * （卡片顏色只在行事曆、緩緩等頁面顯示）。深色模式照舊依主題轉換。
+ */
+const TODAY_EVENT_BG = '#f1f5f1'
+const TODAY_TASK_BG = '#f6f5f0'
+const TODAY_ACCENT = '#93b8a4'
+
 export function TodayPage() {
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
@@ -300,7 +308,7 @@ export function TodayPage() {
                   {allDayItems.map((it) => {
                     if (it.kind !== 'event') return null
                     const e = it.event
-                    const c = tc.pick(e.bgColor, e.titleColor, '#f1f5f1')
+                    const c = tc.card(TODAY_EVENT_BG, undefined)
                     return (
                       <li key={e.id}>
                         <button
@@ -312,7 +320,7 @@ export function TodayPage() {
                           className="inline-flex max-w-full items-center gap-2 rounded-full border border-line/70 px-3.5 py-1.5 text-left text-[length:calc(13px*var(--fs))] font-semibold transition hover:-translate-y-px"
                           style={{ background: c.bg, color: c.text || 'var(--color-ink)' }}
                         >
-                          <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: tc.accent(e.bgColor, e.titleColor, e.titleColor || '#93b8a4') }} />
+                          <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: tc.fg(TODAY_ACCENT) }} />
                           <span className="truncate">{e.title}</span>
                           <small className="shrink-0 text-[length:calc(11px*var(--fs))] font-normal text-muted">{t('calendar.shopping.allDay')}</small>
                         </button>
@@ -400,7 +408,7 @@ export function TodayPage() {
                           <TimelineTime hhmm={it.span.start} compact />
                           {/* 小節點：一顆實心圓點，連接線從上方穿過 */}
                           <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${next ? '-bottom-2' : 'bottom-1/2'} ${LINE_X}`} />
-                          <span aria-hidden className="relative z-10 mx-auto size-[calc(12px*var(--fs))] rounded-full ring-4 ring-paper" style={{ background: tc.fg(e.titleColor || '#93b8a4') }} />
+                          <span aria-hidden className="relative z-10 mx-auto size-[calc(12px*var(--fs))] rounded-full ring-4 ring-paper" style={{ background: tc.fg(TODAY_ACCENT) }} />
                           <button type="button" onClick={open} className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-lg px-2 py-1 text-left hover:bg-oat">
                             <span className="text-[length:calc(14px*var(--fs))] font-semibold">{e.title}</span>
                             <small className="text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
@@ -420,10 +428,9 @@ export function TodayPage() {
                           type="button"
                           onClick={open}
                           className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
-                          {...tc.pickedAttr(e.bgColor, e.titleColor)}
-                          style={{ background: tc.pick(e.bgColor, e.titleColor, '#f1f5f1').bg, color: tc.pick(e.bgColor, e.titleColor, '#f1f5f1').text, borderLeftColor: tc.accent(e.bgColor, e.titleColor, e.titleColor || '#93b8a4') }}
+                          style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: tc.fg(TODAY_ACCENT) }}
                         >
-                          <h3 className="text-[length:calc(15px*var(--fs))] font-bold" style={{ color: tc.pick(e.bgColor, e.titleColor, '#f1f5f1').text || 'var(--color-ink)' }}>
+                          <h3 className="text-[length:calc(15px*var(--fs))] font-bold text-ink">
                             {e.title}
                           </h3>
                           <small className="mt-1.5 block text-[length:calc(12.5px*var(--fs))] text-muted tabular-nums">
@@ -585,10 +592,9 @@ function RangeList({
                       type="button"
                       onClick={() => onEdit(e, d)}
                       className="w-full rounded-xl border-l-4 px-3 py-2 text-left transition hover:-translate-y-px"
-                      {...tc.pickedAttr(e.bgColor, e.titleColor)}
-                      style={{ background: tc.pick(e.bgColor, e.titleColor, '#f1f5f1').bg, color: tc.pick(e.bgColor, e.titleColor, '#f1f5f1').text, borderLeftColor: tc.accent(e.bgColor, e.titleColor, e.titleColor || '#93b8a4') }}
+                      style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: tc.fg(TODAY_ACCENT) }}
                     >
-                      <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.pick(e.bgColor, e.titleColor, '#f1f5f1').text || 'var(--color-ink)' }}>
+                      <strong className="block text-[length:calc(13px*var(--fs))] text-ink">
                         {e.title}
                       </strong>
                       <small className="text-[length:calc(11px*var(--fs))] text-muted">
@@ -613,11 +619,11 @@ function RangeList({
 function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: ScheduledTask; compact?: boolean; onToggle: (task: Task) => void }) {
   const { t } = useTranslation()
   const { task, start, end } = entry
-  const cardStyle = useThemedColors().pick(task.bgColor, task.titleColor, '#f6f5f0')
+  const tc = useThemedColors()
   return (
     <div
       className={`flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] text-left transition hover:-translate-y-px ${compact ? 'px-3 py-2' : 'px-4 py-3.5'}`}
-      style={{ background: cardStyle.bg }}
+      style={{ background: tc.bg(TODAY_TASK_BG) }}
     >
       <button
         type="button"
@@ -635,7 +641,7 @@ function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: Schedul
           <Icon name="tasks" className="size-[1.3em]" />
           {t('today.taskSource')}
         </span>
-        <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: cardStyle.text || 'var(--color-ink)' }}>
+        <strong className={`block font-bold ${compact ? 'text-[length:calc(13px*var(--fs))]' : 'text-[length:calc(15px*var(--fs))]'}`} style={{ color: 'var(--color-ink)' }}>
           {task.title}
         </strong>
         <small className="mt-1 block text-[length:calc(12px*var(--fs))] text-muted tabular-nums">
@@ -696,7 +702,7 @@ function QuickTasks({ className = '' }: { className?: string }) {
             <li
               key={task.id}
               className="mb-2 flex items-center gap-3 rounded-xl px-3.5 py-3 last:mb-0"
-              style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(task.bgColor, task.titleColor, '#f6f5f0'))}
+              style={{ background: tc.bg(TODAY_TASK_BG) }}
             >
               <button type="button" aria-label={t('tasks.markDone')} onClick={() => toggleTask(task.id)} className="size-4.5 shrink-0 rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/60 hover:border-sage" />
               <span className="text-[length:calc(14px*var(--fs))] font-semibold">{task.title}</span>

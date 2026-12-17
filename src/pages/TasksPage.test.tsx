@@ -50,7 +50,7 @@ describe('TasksPage', () => {
     expect(screen.getByText('寄信')).toHaveStyle({ color: '#f6dff0' })
   })
 
-  it('舊資料沒有文字色時沿用預設，今天頁套用卡片顏色', () => {
+  it('舊資料沒有文字色時沿用預設；今天頁不套用卡片顏色', () => {
     useAppStore.setState({
       tasks: [
         { id: 'old', title: '舊待辦', loc: '', date: '', time: '', done: false },
@@ -61,7 +61,9 @@ describe('TasksPage', () => {
     expect(screen.getByText('舊待辦').style.color).toBe('')
     unmount()
     render(<MemoryRouter><TodayPage /></MemoryRouter>)
-    expect(screen.getByText('新待辦').closest('li')).toHaveStyle({ background: '#54428a', color: '#d9e8fa' })
+    const li = screen.getByText('新待辦').closest('li')!
+    expect(li).toHaveStyle({ background: '#f6f5f0' })
+    expect(li.style.color).toBe('')
     expect(screen.getByText('舊待辦').closest('li')).toBeInTheDocument()
   })
 })
