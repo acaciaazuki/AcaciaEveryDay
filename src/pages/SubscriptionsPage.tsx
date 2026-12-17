@@ -36,7 +36,7 @@ type Filter = 'all' | SubStatus
 const FILTERS: Filter[] = ['all', ...SUB_STATUSES]
 const STATUS_ORDER: Record<SubStatus, number> = { active: 0, paused: 1, cancelled: 2 }
 const STATUS_STYLE: Record<SubStatus, string> = {
-  active: 'bg-sage-light text-sage-dark',
+  active: 'bg-sage-light text-selected',
   paused: 'bg-weekend text-[color:var(--hc-text-7a6232)]',
   cancelled: 'bg-[color:var(--hc-bg-f1f4f2)] text-[color:var(--hc-text-8c9993)]',
 }
@@ -142,7 +142,7 @@ export function SubscriptionsPage() {
                     <span className="grid shrink-0 justify-items-end gap-1">
                       <b className="text-sm">{money(sub.amount, sub.currency)}</b>
                       <span className="flex items-center gap-1">
-                        <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold ${urgent ? 'bg-paper text-[color:var(--hc-text-b4532a)]' : 'bg-sage-light text-sage-dark'}`}>{dueLabel(daysLeft)}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold ${urgent ? 'bg-paper text-[color:var(--hc-text-b4532a)]' : 'bg-sage-light text-selected'}`}>{dueLabel(daysLeft)}</span>
                         {sub.amount > 0 && (
                           logged ? (
                             <span className="inline-flex items-center gap-0.5 rounded-full bg-sage-light px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark">
@@ -177,7 +177,7 @@ export function SubscriptionsPage() {
             <p className="mb-3 text-xs leading-relaxed text-muted">{t('subs.missed.hint')}</p>
             <ul className="grid gap-2">
               {missed.slice(0, 6).map(({ sub, date }) => (
-                <li key={`${sub.id}:${date}`} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-oat px-3 py-2">
+                <li key={`${sub.id}:${date}`} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-field px-3 py-2">
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate text-xs">{sub.name}</strong>
                     <small className="block text-[length:calc(11px*var(--fs))] text-muted tabular-nums">{date}</small>
@@ -291,7 +291,7 @@ function Select({ label, children, ...props }: SelectHTMLAttributes<HTMLSelectEl
   return (
     <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted">
       {label}
-      <select className="w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage" {...props}>
+      <select className="w-full min-w-0 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage" {...props}>
         {children}
       </select>
     </label>

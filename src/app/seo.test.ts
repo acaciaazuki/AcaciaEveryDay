@@ -13,7 +13,7 @@ describe('分享預覽與 SEO（index.html）', () => {
     expect(html).toContain('<title>ACACIA Everyday — 讓今天留一點空白</title>')
     expect(meta('description')!.length).toBeGreaterThan(30)
     // 用頁面底色，讓手機狀態列跟畫面融合
-    expect(meta('theme-color')).toBe('#eaf0e9')
+    expect(meta('theme-color')).toBe('#eaf0ea')
     expect(html).toContain(`<link rel="canonical" href="${SITE}/" />`)
   })
 
@@ -52,8 +52,8 @@ describe('PWA manifest', () => {
 
   it('獨立視窗、品牌色與底色', () => {
     expect(m.display).toBe('standalone')
-    expect(m.theme_color).toBe('#eaf0e9')
-    expect(m.background_color).toBe('#eaf0e9')
+    expect(m.theme_color).toBe('#eaf0ea')
+    expect(m.background_color).toBe('#eaf0ea')
     expect(m.start_url).toBe('/')
   })
 

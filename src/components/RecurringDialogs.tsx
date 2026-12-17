@@ -359,7 +359,7 @@ export function RecurringFormDialog({ item, onDone }: { item: Recurring | null; 
           </label>
           <select
             id="recurring-freq"
-            className="w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm text-ink outline-none focus:border-sage"
+            className="w-full min-w-0 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm text-ink outline-none focus:border-sage"
             value={freq}
             onChange={(e) => {
               const f = e.target.value as RecurringFreq

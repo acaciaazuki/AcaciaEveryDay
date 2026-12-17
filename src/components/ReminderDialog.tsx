@@ -16,7 +16,7 @@ type Draft = Omit<Reminder, 'id'>
 const blank: Draft = { place: '', radius: 300, trigger: 'leave', days: 'every', customDays: [], start: '', end: '', items: [], enabled: true }
 
 const pill = (on: boolean) =>
-  `rounded-full border px-4 py-2 text-xs font-bold transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`
+  `rounded-full border px-4 py-2 text-xs font-bold transition ${on ? 'border-sage bg-sage-light text-selected ring-2 ring-sage/25' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`
 
 function Group<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
@@ -112,7 +112,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
                 aria-label={t('reminders.form.fromFavorites')}
                 value=""
                 onChange={(e) => pickFavorite(e.target.value)}
-                className="min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-xs font-medium text-muted outline-none focus:border-sage"
+                className="min-w-0 rounded-(--radius-control) border border-line bg-field px-3 py-2 text-xs font-medium text-muted outline-none focus:border-sage"
               >
                 <option value="">{t('reminders.form.fromFavorites')}</option>
                 {places.map((p) => (
@@ -195,7 +195,7 @@ export function ReminderDialog({ reminder, onClose }: { reminder: Reminder | nul
                   addItems()
                 }
               }}
-              className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage"
+              className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage"
             />
             <Button variant="ghost" onClick={addItems}>
               {t('reminders.form.addItem')}

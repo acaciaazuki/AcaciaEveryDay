@@ -48,7 +48,7 @@ const TONE: Record<DueTone | 'low' | 'enough', string> = {
   soon: 'bg-weekend text-[color:var(--hc-text-7a6232)]',
   ok: 'bg-[color:var(--hc-bg-e0f2fe)] text-[color:var(--hc-text-1d6fa5)]',
   low: 'bg-[color:var(--hc-bg-efe6fb)] text-[color:var(--hc-text-6b3fa0)]',
-  enough: 'bg-sage-light text-sage-dark',
+  enough: 'bg-sage-light text-selected',
 }
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -143,7 +143,7 @@ export function InventoryPage() {
           <div className="w-full min-[481px]:w-56">
             <IconSelect compact hideLabel label={t('inv.list.catFilter')} value={activeCat} options={catOptions} onChange={setCatFilter} />
           </div>
-          <label className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full border border-line bg-oat px-3 py-1.5 focus-within:border-sage">
+          <label className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full border border-line bg-field px-3 py-1.5 focus-within:border-sage">
             <Icon name="search" className="text-sage" />
             <input
               type="search"
@@ -483,7 +483,7 @@ function ItemDialog({ item, todayISO, onClose }: { item: InventoryItem | null; t
 }
 
 const CUSTOM_UNIT = '__custom__'
-const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
+const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
 
 /** 單位下拉選單：常用單位、用過的自訂單位，最後一項「其他…」（自行輸入） */
 function UnitSelect({ value, custom, options, onPick, onCustom }: { value: string; custom: boolean; options: string[]; onPick: (unit: string) => void; onCustom: () => void }) {

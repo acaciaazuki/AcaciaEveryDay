@@ -35,19 +35,16 @@ export function Dialog({
           className={
             sheet
               ? 'fixed inset-x-0 bottom-0 z-50 sheet-max-h overflow-y-auto rounded-t-(--radius-card) bg-elevated px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-card'
-              : `fixed top-1/2 left-1/2 z-50 dialog-max-h ${wide ? 'w-[min(720px,calc(100vw-32px))]' : 'w-[min(440px,calc(100vw-32px))]'} -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-(--radius-card) bg-elevated p-6 shadow-card`
+              : `fixed top-1/2 left-1/2 z-50 dialog-max-h ${wide ? 'w-[min(720px,calc(100vw-32px))]' : 'w-[min(520px,calc(100vw-32px))]'} -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-(--radius-card) border border-line bg-elevated px-6 pb-6 shadow-card`
           }
         >
           {/* 底部面板上方的小橫條：提示這是可以收起的面板 */}
           {sheet && <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-[color:var(--hc-line-cfdcd4)]" />}
-          {headerAction ? (
-            <div className="mb-4 flex items-center gap-2">
-              <RD.Title className="min-w-0 flex-1 text-lg font-bold">{title}</RD.Title>
-              {headerAction}
-            </div>
-          ) : (
-            <RD.Title className="mb-4 text-lg font-bold">{title}</RD.Title>
-          )}
+          {/* 置中對話框：標題固定在上方，內容超出高度時只有下面的內容捲動，不會失去定位 */}
+          <div className={sheet ? 'mb-4 flex items-center gap-2' : 'sticky top-0 z-10 -mx-6 mb-4 flex items-center gap-2 bg-elevated px-6 pt-6 pb-1'}>
+            <RD.Title className="min-w-0 flex-1 text-lg font-bold">{title}</RD.Title>
+            {headerAction}
+          </div>
           {children}
         </RD.Content>
       </RD.Portal>

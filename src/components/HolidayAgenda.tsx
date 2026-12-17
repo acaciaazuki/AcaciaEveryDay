@@ -31,7 +31,7 @@ export function HolidayChip({ holiday }: { holiday: HolidayEntry }) {
     <span
       data-holiday={holiday.id}
       title={label(holiday)}
-      className="flex items-center gap-0.5 truncate rounded px-1 py-px text-[length:calc(10px*var(--fs))] leading-4 font-medium"
+      className="flex items-center gap-0.5 truncate rounded px-1 py-px text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium"
       style={{ background: tag.bg, color: tag.text }}
     >
       <Icon name={holiday.work ? 'work' : 'vacation'} className="size-[1.3em] shrink-0" />
@@ -46,7 +46,7 @@ export function PhoneHolidayChip({ holiday }: { holiday: HolidayEntry }) {
   const s = holidayStyle(holiday)
   const tag = useThemedColors().card(s.tagBg, s.fg)
   return (
-    <span data-phone-holiday={holiday.id} className="block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-medium" style={{ background: tag.bg, color: tag.text }}>
+    <span data-phone-holiday={holiday.id} className="block truncate rounded-sm px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium" style={{ background: tag.bg, color: tag.text }}>
       {label(holiday)}
     </span>
   )
@@ -75,7 +75,7 @@ export function HolidayCard({ holiday, compact = false }: { holiday: HolidayEntr
   )
 }
 
-const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
+const selectClass = 'w-full min-w-0 rounded-(--radius-control) border border-line bg-field px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
 
 /** 行事曆「國定假日」面板：選國家與年份匯入、重新同步或清除 */
 export function HolidayImportDialog({ onClose }: { onClose: () => void }) {

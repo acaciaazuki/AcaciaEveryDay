@@ -131,7 +131,7 @@ export function IconSelect<V extends string>({
           aria-activedescendant={open ? `${listId}-${active}` : undefined}
           onClick={() => (open ? setOpen(false) : show())}
           onKeyDown={onKeyDown}
-          className={`flex w-full items-center text-left text-sm font-normal text-ink outline-none focus:border-sage ${compact ? 'gap-2 rounded-full border border-line bg-oat py-1 pr-3 pl-1' : 'gap-2.5 rounded-(--radius-control) border border-line bg-oat px-3 py-2'}`}
+          className={`flex w-full items-center text-left text-sm font-normal text-ink outline-none focus:border-sage ${compact ? 'gap-2 rounded-full border border-line bg-field py-1 pr-3 pl-1' : 'gap-2.5 rounded-(--radius-control) border border-line bg-field px-3 py-2'}`}
         >
           {current && chip(current, compact)}
           <span className="min-w-0 flex-1 truncate">{current?.label}</span>

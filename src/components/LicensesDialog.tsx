@@ -16,7 +16,7 @@ let textsPromise: Promise<LicenseTextsBundle> | undefined
 const loadTexts = () => (textsPromise ??= import('../licenses/texts.json').then((m) => m.default as LicenseTextsBundle))
 
 const BADGE: Record<LicenseCategory, string> = {
-  permissive: 'bg-sage-light text-sage-dark',
+  permissive: 'bg-sage-light text-selected',
   weak: 'bg-[color:var(--hc-bg-fff4d6)] text-[color:var(--hc-text-8a6a14)]',
   strong: 'bg-[color:var(--hc-bg-ffe6d1)] text-[color:var(--hc-text-b4532a)]',
   unknown: 'bg-[color:var(--hc-bg-f1f4f2)] text-[color:var(--hc-text-6f7d77)]',
@@ -77,7 +77,7 @@ export function LicensesContent() {
 
       {/* 搜尋與篩選：捲動時固定在上方 */}
       <div className="sticky -top-6 z-10 -mx-6 mb-3 grid gap-2 border-b border-line bg-paper px-6 pt-1 pb-3">
-        <label className="flex items-center gap-2 rounded-(--radius-control) border border-line bg-oat px-3 focus-within:border-sage">
+        <label className="flex items-center gap-2 rounded-(--radius-control) border border-line bg-field px-3 focus-within:border-sage">
           <Icon name="search" className="text-sage" />
           <input
             type="search"
@@ -96,7 +96,7 @@ export function LicensesContent() {
               role="radio"
               aria-checked={scope === s}
               onClick={() => setScope(s)}
-              className={`rounded-full border px-3 py-1 text-[length:calc(11px*var(--fs))] font-bold transition-colors ${scope === s ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-paper text-muted hover:bg-oat'}`}
+              className={`rounded-full border px-3 py-1 text-[length:calc(11px*var(--fs))] font-bold transition-colors ${scope === s ? 'border-sage bg-sage-light text-selected' : 'border-line bg-paper text-muted hover:bg-oat'}`}
             >
               {t(`licenses.scope.${s}`)}
               <span className="ml-1 font-normal opacity-70">{s === 'all' ? sum.total : sum[s]}</span>
@@ -150,7 +150,7 @@ function PackageRow({ pkg }: { pkg: LicensePackage }) {
   }, [showText, text, pkg.textId])
 
   return (
-    <li className="rounded-(--radius-control) border border-line bg-oat/60 px-3 py-2">
+    <li className="rounded-(--radius-control) border border-line bg-field/60 px-3 py-2">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="font-semibold break-all">{pkg.name}</span>
         <span className="text-[length:calc(11px*var(--fs))] text-muted">v{pkg.version}</span>

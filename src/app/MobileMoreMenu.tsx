@@ -29,7 +29,7 @@ export function MobileMoreMenu({ invAlerts }: { invAlerts: number }) {
         aria-expanded={open}
         data-mobile-more
         onClick={() => setOpen(true)}
-        className={`relative grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium ${active ? 'text-sage-dark' : 'text-[color:var(--hc-text-9aa6a0)]'}`}
+        className={`relative grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium ${active ? 'text-selected' : 'text-muted'}`}
       >
         <Icon name="more" className="size-[2.4em]" />
         {t('nav.mobile.more')}
@@ -44,7 +44,7 @@ export function MobileMoreMenu({ invAlerts }: { invAlerts: number }) {
               to={n.to}
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-(--radius-control) px-3 py-3 text-sm font-medium ${isActive ? 'bg-sage-light text-sage-dark' : 'text-ink hover:bg-sage-light/60'}`
+                `flex items-center gap-3 rounded-(--radius-control) px-3 py-3 text-sm font-medium ${isActive ? 'bg-sage-light text-selected' : 'text-ink hover:bg-sage-light/60'}`
               }
             >
               <Icon name={n.ico} className="size-[1.9em]" />

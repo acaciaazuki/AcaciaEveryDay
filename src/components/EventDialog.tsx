@@ -139,7 +139,7 @@ export function EventDialog({
               <select
                 id={remindId}
                 data-event-remind
-                className="h-10 rounded-(--radius-control) border border-line bg-oat px-3 text-sm font-normal text-ink outline-none focus:border-sage"
+                className="h-10 rounded-(--radius-control) border border-line bg-field px-3 text-sm font-normal text-ink outline-none focus:border-sage"
                 value={draft.remindMinutes ?? ''}
                 onChange={(e) => {
                   const v = e.target.value === '' ? undefined : Number(e.target.value)
@@ -200,7 +200,7 @@ export function EventDialog({
                             : { recurrence: r, weekDays: undefined },
                     )
                   }
-                  className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
+                  className={`h-8 rounded-full border px-3 text-xs font-bold transition-colors ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-oat text-muted hover:bg-sage-light/60'}`}
                 >
                   {t(`event.recurrence.${r}`)}
                 </button>
@@ -223,7 +223,9 @@ export function EventDialog({
             }}
           />
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        {/* 按鈕列固定在視窗底部：表單很長時照樣看得到「儲存」 */}
+        {/* 視窗有 pb-6 下內距，黏在 -bottom-6 才會貼齊視窗底邊，下方不露出表單內容 */}
+        <div data-dialog-actions className="sticky -bottom-6 z-10 -mx-6 -mb-6 mt-2 flex flex-wrap items-center gap-2 border-t border-line bg-elevated px-6 py-3">
           {editing && (
             <>
               <Button

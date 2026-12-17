@@ -98,7 +98,7 @@ export function EventIconPicker({ value, onChange }: { value: string | undefined
           role="radio"
           aria-checked={normalized === undefined}
           onClick={() => onChange(undefined)}
-          className={`h-9 rounded-full border px-3 text-xs font-bold transition-colors ${normalized === undefined ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/30' : 'border-line bg-oat text-muted hover:bg-sage-light/50'}`}
+          className={`h-9 rounded-full border px-3 text-xs font-bold transition-colors ${normalized === undefined ? 'border-sage bg-sage-light text-selected ring-2 ring-sage/30' : 'border-line bg-oat text-muted hover:bg-sage-light/50'}`}
         >
           {t('event.iconAuto')}
         </button>
@@ -107,7 +107,7 @@ export function EventIconPicker({ value, onChange }: { value: string | undefined
           role="radio"
           aria-checked={normalized === EVENT_ICON_NONE}
           onClick={() => onChange(EVENT_ICON_NONE)}
-          className={`h-9 rounded-full border px-3 text-xs font-bold transition-colors ${normalized === EVENT_ICON_NONE ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/30' : 'border-line bg-oat text-muted hover:bg-sage-light/50'}`}
+          className={`h-9 rounded-full border px-3 text-xs font-bold transition-colors ${normalized === EVENT_ICON_NONE ? 'border-sage bg-sage-light text-selected ring-2 ring-sage/30' : 'border-line bg-oat text-muted hover:bg-sage-light/50'}`}
         >
           {t('event.iconNone')}
         </button>
@@ -123,7 +123,7 @@ export function EventIconPicker({ value, onChange }: { value: string | undefined
             const v = e.target.value.trim()
             onChange(v || undefined)
           }}
-          className={`w-full rounded-(--radius-control) border px-3 py-1.5 text-xs font-normal text-ink outline-none transition focus:border-sage ${isCustom ? 'border-sage bg-sage-light/40 ring-2 ring-sage/25' : 'border-line bg-oat'}`}
+          className={`w-full rounded-(--radius-control) border px-3 py-1.5 text-xs font-normal text-ink outline-none transition focus:border-sage ${isCustom ? 'border-sage bg-sage-light/40 ring-2 ring-sage/25' : 'border-line bg-field'}`}
         />
         {isCustom && (
           <button type="button" onClick={() => onChange(undefined)} className="text-xs font-medium text-muted hover:text-ink">

@@ -31,7 +31,7 @@ export function AppLicense() {
   }, [showText, text])
 
   return (
-    <section aria-label={t('licenses.app.heading')} className="mb-5 rounded-(--radius-control) border border-line bg-oat/60 px-3 py-3 text-xs leading-relaxed">
+    <section aria-label={t('licenses.app.heading')} className="mb-5 rounded-(--radius-control) border border-line bg-field/60 px-3 py-3 text-xs leading-relaxed">
       <h3 className="mb-1.5 flex flex-wrap items-center gap-2 text-sm font-bold">
         {t('licenses.app.heading')}
         <span className="rounded-full bg-sage-light px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark">{APP_LICENSE}</span>

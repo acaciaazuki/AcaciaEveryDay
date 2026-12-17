@@ -40,7 +40,7 @@ describe('外觀主題（Forest Night 森林夜色）', () => {
     await i18n.changeLanguage('zh-TW')
     const meta = document.createElement('meta')
     meta.name = 'theme-color'
-    meta.content = '#eaf0e9'
+    meta.content = '#eaf0ea'
     document.head.appendChild(meta)
     resetThemeForTest()
   })
@@ -64,11 +64,11 @@ describe('外觀主題（Forest Night 森林夜色）', () => {
     expect(localStorage.getItem(THEME_KEY)).toBe('dark')
     expect(root().dataset.theme).toBe('dark')
     expect(root().style.colorScheme).toBe('dark')
-    expect(themeColor()).toBe('#131917')
+    expect(themeColor()).toBe('#111a17')
     act(() => fireEvent.click(screen.getByRole('radio', { name: '跟隨系統' })))
     expect(localStorage.getItem(THEME_KEY)).toBeNull()
     expect(root().dataset.theme).toBe('light')
-    expect(themeColor()).toBe('#eaf0e9')
+    expect(themeColor()).toBe('#eaf0ea')
   })
 
   it('跟隨系統時，系統切換深淺色立即跟著變；指定淺色時不受系統影響', () => {
@@ -92,7 +92,7 @@ describe('外觀主題（Forest Night 森林夜色）', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: THEME_KEY, newValue: 'dark' }))
     })
     expect(root().dataset.theme).toBe('dark')
-    expect(themeColor()).toBe('#131917')
+    expect(themeColor()).toBe('#111a17')
     expect(screen.getByRole('radio', { name: '深色' })).toHaveAttribute('aria-checked', 'true')
   })
 
@@ -130,19 +130,22 @@ describe('深色模式色票（index.css）', () => {
   const light = vars(':root {')
 
   it('核心色票：畫布、卡片、浮層、主要文字與品牌綠都在深色區間，文字對比達 AA', () => {
-    expect(dark.get('--color-oat')).toBe('#131917')
-    expect(dark.get('--color-paper')).toBe('#1b2421')
-    expect(dark.get('--color-elevated')).toBe('#232f2b')
-    expect(dark.get('--color-sage-light')).toBe('#21352d')
-    expect(dark.get('--color-ink')).toBe('#e4ece9')
-    expect(dark.get('--color-sage')).toBe('#76ad93')
-    expect(dark.get('--color-line')).toBe('#2a3833')
+    expect(dark.get('--color-oat')).toBe('#111a17')
+    expect(dark.get('--color-paper')).toBe('#1a2722')
+    expect(dark.get('--color-elevated')).toBe('#1f2d27')
+    expect(dark.get('--color-sage-light')).toBe('#254237')
+    expect(dark.get('--color-ink')).toBe('#e7f0ea')
+    expect(dark.get('--color-sage')).toBe('#78ad96')
+    expect(dark.get('--color-line')).toBe('#30443a')
     for (const [fg, bg] of [
       ['--color-ink', '--color-paper'],
       ['--color-muted', '--color-paper'],
       ['--color-sage', '--color-paper'],
       ['--color-on-sage', '--color-sage'],
       ['--color-sage-dark', '--color-sage-light'],
+      ['--color-selected', '--color-sage-light'],
+      ['--color-ink', '--color-field'],
+      ['--color-muted', '--color-elevated'],
     ]) {
       expect(getContrastRatio(dark.get(fg), dark.get(bg))!, `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
     }

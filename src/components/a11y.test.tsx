@@ -172,7 +172,7 @@ describe('行動端與動態效果的全域樣式', () => {
   })
 
   it('對話框扣掉安全區域；dvh 有 vh 後備', () => {
-    expect(css).toMatch(/max-height: calc\(90vh - env\(safe-area-inset-top\) - env\(safe-area-inset-bottom\)\);\s*max-height: calc\(90dvh/)
+    expect(css).toMatch(/max-height: calc\(100vh - 48px - env\(safe-area-inset-top\) - env\(safe-area-inset-bottom\)\);\s*max-height: calc\(100dvh - 48px/)
     expect(css).toMatch(/@supports not \(height: 100dvh\)[\s\S]*?\.min-h-dvh \{\s*min-height: 100vh;/)
   })
 })

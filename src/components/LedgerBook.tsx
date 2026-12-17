@@ -87,7 +87,7 @@ export function LedgerBook({
         </div>
         {archives.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 rounded-full border border-line bg-oat px-3 py-1 text-xs focus-within:border-sage">
+            <label className="flex items-center gap-1.5 rounded-full border border-line bg-field px-3 py-1 text-xs focus-within:border-sage">
               <Icon name="search" className="size-[1.3em] text-muted" />
               <input
                 type="search"

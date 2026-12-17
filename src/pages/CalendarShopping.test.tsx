@@ -69,16 +69,16 @@ describe('購物記帳單向同步到行事曆', () => {
     expect(screen.queryByText(/芭樂/)).not.toBeInTheDocument()
   })
 
-  it('跟一般行程合計最多 6 筆', () => {
+  it('跟一般行程合計放不下時，最多 6 筆再折成「還有 X 個」', () => {
     useAppStore.setState({
-      events: Array.from({ length: 6 }, (_, i) => ({ id: `e${i}`, title: `事項${i + 1}`, dateISO: today, start: `1${i}:00`, end: `1${i}:30`, note: '' })),
+      events: Array.from({ length: 7 }, (_, i) => ({ id: `e${i}`, title: `事項${i + 1}`, dateISO: today, start: `1${i}:00`, end: `1${i}:30`, note: '' })),
     })
     renderAt(<CalendarPage />, '/calendar')
     const cell = screen.getAllByRole('gridcell').find((c) => c.getAttribute('aria-selected') === 'true')!
-    // 購物在 08:00 排第一，第 6 個行程被折起來
+    // 購物在 08:00 排第一，第 6、7 個行程被折起來
     expect(within(cell).getByRole('button', { name: /鳳梨/ })).toBeInTheDocument()
     expect(within(cell).queryByRole('button', { name: /事項6/ })).not.toBeInTheDocument()
-    expect(within(cell).getByText('還有 1 個')).toBeInTheDocument()
+    expect(within(cell).getByText('還有 2 個')).toBeInTheDocument()
   })
 
   it('每筆用自己的幣別，歸檔的記帳也顯示但改成前往記帳本查看', () => {

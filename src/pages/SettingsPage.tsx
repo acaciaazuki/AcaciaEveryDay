@@ -114,35 +114,42 @@ export function SettingsPage() {
   return (
     <>
       <PageHead title={t('settings.title')} />
-      <div className="grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="grid max-w-[960px] grid-cols-[minmax(0,1fr)] gap-4">
         <nav aria-label={t('settings.groups.label')} data-settings-toc className="sticky top-0 z-[5] -mx-1 flex gap-2 overflow-x-auto bg-oat/95 px-1 py-2 backdrop-blur-sm">
           {SETTINGS_GROUPS.map((g) => (
             <button
               key={g}
               type="button"
               onClick={() => document.getElementById(`settings-${g}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })}
-              className="shrink-0 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-bold text-muted hover:border-sage hover:text-sage-dark"
+              className="shrink-0 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium text-muted hover:border-sage/45 hover:text-selected"
             >
               {t(`settings.groups.${g}`)}
             </button>
           ))}
         </nav>
-        <section id="settings-appearance" aria-labelledby="settings-appearance-title" className="grid scroll-mt-14 gap-4">
-          <h2 id="settings-appearance-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+        <section id="settings-appearance" aria-labelledby="settings-appearance-title" className="grid scroll-mt-14 gap-4 min-[1180px]:grid-cols-2">
+          <h2 id="settings-appearance-title" className="col-span-full px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
             {t('settings.groups.appearance')}
           </h2>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
             <h3 className="mb-3 font-bold">{t('settings.language')}</h3>
             <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-1.5">
               {LANGUAGES.map((l) => (
-                <Button key={l.code} role="radio" aria-checked={i18n.resolvedLanguage === l.code} variant={i18n.resolvedLanguage === l.code ? 'primary' : 'ghost'} className="px-3!" onClick={() => void i18n.changeLanguage(l.code)}>
+                <button
+                  key={l.code}
+                  type="button"
+                  role="radio"
+                  aria-checked={i18n.resolvedLanguage === l.code}
+                  className={`rounded-(--radius-control) border px-3 py-2 text-[length:calc(13px*var(--fs))] font-medium transition-colors ${i18n.resolvedLanguage === l.code ? 'border-sage bg-sage-light text-selected' : 'border-line bg-surface hover:border-sage/45 hover:bg-sage-light/40'}`}
+                  onClick={() => void i18n.changeLanguage(l.code)}
+                >
                   {l.label}
-                </Button>
+                </button>
               ))}
             </div>
           </section>
           <ThemePicker />
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
             <h3 className="mb-1 font-bold">{t('settings.fontSize.title')}</h3>
             <p className="mb-3 text-xs text-muted">{t('settings.fontSize.help')}</p>
             <div role="radiogroup" aria-label={t('settings.fontSize.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
@@ -155,7 +162,7 @@ export function SettingsPage() {
                     role="radio"
                     aria-checked={on}
                     onClick={() => setFontSize(size)}
-                    className={`relative grid justify-items-center gap-1 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
+                    className={`relative grid justify-items-center gap-1 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-surface hover:border-sage/45 hover:bg-sage-light/40'}`}
                   >
                     {on && (
                       <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
@@ -171,26 +178,26 @@ export function SettingsPage() {
               })}
             </div>
           </section>
-          <section id="nav-order" ref={navOrderRef} className="scroll-mt-4 rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section id="nav-order" ref={navOrderRef} className="scroll-mt-4 rounded-(--radius-card) border border-line bg-paper p-6 shadow-card min-[1180px]:col-span-2">
             <h3 className="mb-1 font-bold">{t('settings.navOrder.title')}</h3>
             <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.navOrder.help')}</p>
             <NavOrderPanel section="collect" title={t('nav.sectionCollect')} />
           </section>
         </section>
-        <section id="settings-money" aria-labelledby="settings-money-title" className="grid scroll-mt-14 gap-4">
-          <h2 id="settings-money-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+        <section id="settings-money" aria-labelledby="settings-money-title" className="grid scroll-mt-14 gap-4 min-[1180px]:grid-cols-2">
+          <h2 id="settings-money-title" className="col-span-full px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
             {t('settings.groups.money')}
           </h2>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
             <h3 className="mb-1 font-bold">{t('shopping.cycle.title')}</h3>
             <p className="mb-3 text-xs leading-relaxed text-muted">{t('shopping.cycle.settingsHelp')}</p>
             <CycleDayPicker value={cycleDay} onChange={setCycleStartDay} />
           </section>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card min-[1180px]:col-span-2">
             <h3 className="mb-3 font-bold">{t('shopping.budgetConfig.title')}</h3>
             <BudgetSettingsPanel />
           </section>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
             <h3 className="mb-1 font-bold">{t('settings.currency.title')}</h3>
             <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.currency.help')}</p>
             <div role="radiogroup" aria-label={t('settings.currency.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
@@ -205,7 +212,7 @@ export function SettingsPage() {
                     aria-checked={on}
                     aria-label={`${code} ${name}`}
                     onClick={() => setCurrency(code)}
-                    className={`relative grid justify-items-center gap-0.5 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-sage-dark ring-2 ring-sage/25' : 'border-line bg-oat hover:bg-sage-light/60'}`}
+                    className={`relative grid justify-items-center gap-0.5 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-surface hover:border-sage/45 hover:bg-sage-light/40'}`}
                   >
                     {on && (
                       <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
@@ -223,11 +230,11 @@ export function SettingsPage() {
             </div>
           </section>
         </section>
-        <section id="settings-features" aria-labelledby="settings-features-title" className="grid scroll-mt-14 gap-4">
-          <h2 id="settings-features-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+        <section id="settings-features" aria-labelledby="settings-features-title" className="grid scroll-mt-14 gap-4 min-[1180px]:grid-cols-2">
+          <h2 id="settings-features-title" className="col-span-full px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
             {t('settings.groups.features')}
           </h2>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card min-[1180px]:col-span-2">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="mb-1 flex items-center gap-1.5 font-bold">
@@ -249,15 +256,15 @@ export function SettingsPage() {
             </div>
           </section>
         </section>
-        <section id="settings-data" aria-labelledby="settings-data-title" className="grid scroll-mt-14 gap-4">
-          <h2 id="settings-data-title" className="px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
+        <section id="settings-data" aria-labelledby="settings-data-title" className="grid scroll-mt-14 gap-4 min-[1180px]:grid-cols-2">
+          <h2 id="settings-data-title" className="col-span-full px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
             {t('settings.groups.data')}
           </h2>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
             <h3 className="mb-3 font-bold">{t('sync.title')}</h3>
             <SyncPanel showHelp />
           </section>
-          <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
             <h3 className="mb-2 font-bold">{t('settings.data')}</h3>
             <p className="mb-2 text-xs leading-relaxed text-muted">{t('settings.dataHelp')}</p>
             <p className="mb-4 text-xs leading-relaxed text-muted">{t('settings.exportHelp')}</p>

@@ -29,7 +29,7 @@ import { applyDayOrder, dayOrderMap, isPinned, moveInDay } from '../core/dayOrde
 import { useNow } from '../hooks/useNow'
 import { SHOP_STYLE, useShoppingByDate, useShoppingLabel } from '../hooks/useShoppingAgenda'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
-import { useChipCapacity } from '../hooks/useChipCapacity'
+import { useChipCapacity, visibleChips } from '../hooks/useChipCapacity'
 import { HOLIDAY_STYLE, useHolidaysByDate } from '../hooks/useHolidays'
 import { useAppStore } from '../store/useAppStore'
 import { CalendarBatchBar } from '../components/CalendarBatchBar'
@@ -39,7 +39,8 @@ import { liveEvents } from '../core/trash'
 import { useThemedColors } from '../theme/useThemedColors'
 
 // 每天最多顯示的行程標籤數，超過的折成「還有 X 個」；桌面滿版時改依格子實際高度計算
-const MAX_CHIPS = 6
+// 量不到格子高度時（測試環境）的列數：含「還有 X 個」那一列，超過時顯示 6 筆＋「還有 X 個」
+const MAX_CHIPS = 7
 
 export function CalendarPage() {
   const { t, i18n } = useTranslation()
@@ -373,7 +374,8 @@ export function CalendarPage() {
               const hols = holidaysByDate.get(iso) ?? []
               // 放假日（不含補班）的日期數字用假日色
               const isHoliday = hols.some((h) => !h.work)
-              const chipRoom = Math.max(0, maxChips - hols.length)
+              // 桌機：國定假日一律顯示，其餘行程與待辦依剩下的列數顯示，放不下才出現「還有 X 個」
+              const chipRoom = Math.max(0, visibleChips(hols.length + evs.length + cellTasks.length, maxChips) - hols.length)
               const isSel = iso === selected
               const isToday = iso === todayISO
               const pickable = managing ? selectablesOn(iso) : []
@@ -393,12 +395,12 @@ export function CalendarPage() {
                     openDay(iso)
                   }}
                   className={`min-h-0 cursor-pointer overflow-hidden rounded-lg border p-0.5 text-left transition [contain:size] sm:p-1.5 min-[1001px]:p-2! ${
-                    isSel ? `border-sage ${weekend ? 'bg-cal-weekend' : 'bg-sage-light/60'}` : `border-transparent ${weekend ? 'bg-cal-weekend hover:bg-cal-weekend-hover' : 'hover:bg-oat'}`
+                    isSel ? `border-sage ${weekend ? 'bg-cal-weekend' : 'bg-sage-light/60'}` : `border-transparent ${weekend ? 'bg-cal-weekend hover:bg-cal-weekend-hover' : 'hover:bg-surface'}`
                   }`}
                 >
                   <div className="mb-px flex items-center gap-1 sm:mb-1">
                     <div
-                      className={`grid size-5 place-items-center sm:size-6 rounded-full text-xs font-bold ${isToday ? 'bg-sage text-on-sage' : ''}`}
+                      className={`grid size-5 place-items-center sm:size-6 rounded-full text-xs font-bold ${isToday ? 'bg-sage-light text-selected ring-1 ring-sage' : ''}`}
                       style={isHoliday && !isToday ? { color: HOLIDAY_STYLE.day } : undefined}
                     >
                       {Number(iso.slice(8))}
@@ -407,7 +409,7 @@ export function CalendarPage() {
                     {pickable.length > 0 && <TriCheckbox state={dayState(pickable)} label={t('calendar.manage.selectDay', { date: iso })} onChange={(on) => pickDay(pickable, on)} />}
                   </div>
                   {/* 手機寬度：精簡標籤只顯示標題（不顯示時間），整格點下去開「這一天」面板，標籤本身不攔截點擊 */}
-                  <div data-phone-chips className="pointer-events-none grid gap-px sm:hidden">
+                  <div data-phone-chips className="pointer-events-none grid gap-[2px] sm:hidden">
                     {[
                       ...hols.map((h) => <PhoneHolidayChip key={h.id} holiday={h} />),
                       ...evs.map((it) =>
@@ -423,11 +425,12 @@ export function CalendarPage() {
                         ),
                       ),
                       ...cellTasks.map((task) => <PhoneTaskChip key={task.id} task={task} />),
-                    ].flatMap((chip, n, all) =>
-                      n < maxChips ? [chip] : n === maxChips ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-medium text-muted">{t('calendar.moreShort', { count: all.length - maxChips })}</span>] : [],
-                    )}
+                    ].flatMap((chip, n, all) => {
+                      const shown = visibleChips(all.length, maxChips, 1)
+                      return n < shown ? [chip] : n === shown ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium text-muted">{t('calendar.moreShort', { count: all.length - shown })}</span>] : []
+                    })}
                   </div>
-                  <div className="hidden gap-px sm:grid">
+                  <div className="hidden gap-[3px] sm:grid">
                     {hols.map((h) => (
                       <HolidayChip key={h.id} holiday={h} />
                     ))}
@@ -457,7 +460,7 @@ export function CalendarPage() {
                           setEditing(e)
                         }}
                         data-span={it.span.pos}
-                        className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-medium`}
+                        className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium`}
                         style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(e.bgColor, e.titleColor, '#eaf6ef', '#263633'))}
                       >
                         {/* 行事曆版面一律 24 小時制；圖示放在時間與標題之間（或整天行程最前面），尺寸與對齊完全比照國定假日標籤 */}
@@ -481,7 +484,7 @@ export function CalendarPage() {
                           ev.stopPropagation()
                           openDay(iso)
                         }}
-                        className="justify-self-start rounded px-1.5 text-[length:calc(10px*var(--fs))] text-muted hover:bg-sage-light hover:text-sage-dark"
+                        className="justify-self-start rounded px-1.5 text-[length:calc(11px*var(--fs))] leading-[1.125rem] text-muted hover:bg-sage-light hover:text-selected"
                       >
                         {t('calendar.more', { count: evs.length + cellTasks.length - chipRoom })}
                       </button>
@@ -631,7 +634,7 @@ function PhoneChip({ label, colors, dashed = false, picked = false }: { label: s
   return (
     <span
       data-phone-chip
-      className={`block truncate rounded-sm px-0.5 text-[length:calc(8px*var(--fs))] leading-3 font-medium ${dashed ? 'border border-dashed' : ''} ${picked ? 'ring-1 ring-sage' : ''}`}
+      className={`block truncate rounded-sm px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium ${dashed ? 'border border-dashed' : ''} ${picked ? 'ring-1 ring-sage' : ''}`}
       style={{ background: c.bg, color: c.text, borderColor: dashed ? tc.bg(SHOP_STYLE.border) : undefined }}
     >
       {label}
@@ -656,7 +659,7 @@ function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: b
         ev.stopPropagation()
         onToggle()
       }}
-      className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-medium ${picked ? 'ring-1 ring-sage' : ''}`}
+      className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded px-1 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium ${picked ? 'ring-1 ring-sage' : ''}`}
       style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(bgColor, titleColor, '#eaf6ef', '#263633'))}
     >
       <span aria-hidden className={`mr-0.5 grid size-3 shrink-0 place-items-center rounded-sm border ${picked ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-b9c4be)] bg-paper'}`}>
