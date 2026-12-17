@@ -228,12 +228,21 @@ export function matchesQuery(x: InventoryItem, query: string, catLabel: string):
 export const isTopPriority = (x: InventoryItem, todayISO: string) => isDue(x, todayISO) && isLow(x)
 
 /**
+ * 「待處理」檢視收錄的用品：已逾期、即將到期（含需要汰換）或低於安全庫存。
+ * 只依現有欄位即時計算，不另外存；庫存充足又沒有期限提醒的用品收在「全部用品」
+ */
+export const needsAttention = (x: InventoryItem, todayISO: string) => isDue(x, todayISO) || isLow(x)
+
+/** 名稱相同時再比 id，讓順序每次都一樣（重新整理不會跳動） */
+const byNameThenId = (a: InventoryItem, b: InventoryItem) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+
+/**
  * 依急迫程度排序（只影響顯示順序，不改資料）：
  * 1. 同時要汰換與補貨的（最優先）
  * 2. 只有汰換／即期的
  * 3. 只有待補貨的
  * 4. 其他
- * 同一層再依逾期天數或距離期限由近到遠（逾期越久越前面），最後依名稱
+ * 同一層再依逾期天數或距離期限由近到遠（逾期越久越前面），最後依名稱與 id（穩定排序，順序不會跳動）
  */
 export function sortInventory(items: InventoryItem[], todayISO: string): InventoryItem[] {
   const rank = (x: InventoryItem) => {
@@ -242,8 +251,11 @@ export function sortInventory(items: InventoryItem[], todayISO: string): Invento
     return due && low ? 0 : due ? 1 : low ? 2 : 3
   }
   const due = (x: InventoryItem) => nearestDue(x, todayISO)?.daysLeft ?? Number.POSITIVE_INFINITY
-  return [...items].sort((a, b) => rank(a) - rank(b) || due(a) - due(b) || a.name.localeCompare(b.name))
+  return [...items].sort((a, b) => rank(a) - rank(b) || due(a) - due(b) || byNameThenId(a, b))
 }
+
+/** 依名稱排序（名稱相同再比 id） */
+export const sortInventoryByName = (items: InventoryItem[]): InventoryItem[] => [...items].sort(byNameThenId)
 
 /** 自訂單位最多幾個字 */
 export const UNIT_MAX = 8

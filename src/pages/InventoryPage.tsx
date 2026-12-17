@@ -1,4 +1,5 @@
-import { useCallback, useId, useState, type FormEvent, type ReactNode } from 'react'
+import type { TFunction } from 'i18next'
+import { useCallback, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
@@ -11,33 +12,29 @@ import { PageHead } from '../components/PageHead'
 import { subtle, useCardStyle } from '../hooks/useCardStyle'
 import { Toast } from '../components/Toast'
 import { toLocalISO } from '../core/date'
-import type { IconName } from '../core/icons'
 import {
   DUE_SOON_DAYS,
-  dueDates,
   dueTone,
-  isDue,
   isLow,
   isTopPriority,
-  matchesFilter,
   matchesQuery,
+  nearestDue,
+  needsAttention,
   restockQty,
   shoppingLink,
   sortInventory,
+  sortInventoryByName,
   type DueInfo,
   type DueTone,
-  type InvFilter,
   UNIT_MAX,
   unitOptions,
 } from '../core/inventory'
 import { isCustomInvCat } from '../core/invCategories'
 import type { InventoryItem } from '../core/schema'
-import { daysBetween } from '../core/subscriptions'
 import { useInvCategories } from '../hooks/useInvCategories'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore, type InventoryInput } from '../store/useAppStore'
-import { CARD_FRAME } from '../components/cardGrid'
 import { useThemedColors } from '../theme/useThemedColors'
 
 const badge = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap'
@@ -55,28 +52,42 @@ const TONE: Record<DueTone | 'low' | 'enough', string> = {
   enough: 'bg-(--inv-enough-bg) text-(--inv-enough-text)',
 }
 
-/** 用品卡片網格：兩欄、間距一致；主內容不夠寬（手機、平板、窄視窗）時改成單欄 */
-const INV_GRID = 'grid gap-3 min-[1001px]:grid-cols-2 min-[1001px]:gap-4'
-
-/** 卡片內操作按鈕：高度、圓角、字級統一，觸控也夠大 */
-const actionBtn = 'inline-flex min-h-10 items-center justify-center gap-1 rounded-(--radius-control) px-3 py-1.5 text-[length:calc(12px*var(--fs))] font-bold transition-colors disabled:opacity-40'
+/** 用品列內操作按鈕：高度、圓角、字級統一，觸控也夠大（至少 40px 高） */
+const actionBtn = 'inline-flex min-h-10 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[length:calc(12px*var(--fs))] font-bold whitespace-nowrap transition-colors disabled:opacity-40'
 const actionGhost = `${actionBtn} border border-line bg-paper text-ink hover:bg-sage-light`
 const actionPrimary = `${actionBtn} bg-sage text-on-sage hover:bg-sage-dark`
 
+/**
+ * 精簡用品列的欄位：
+ * - 窄畫面（手機、平板）：第一行圖示｜名稱與狀態｜庫存，第二行狀態標籤，第三行「使用／補充」，其他操作再下一行
+ * - 主內容夠寬（1001px 以上）：圖示｜名稱與狀態｜狀態標籤｜庫存｜使用／補充 排成一列，欄寬固定讓每列對齊；
+ *   「今天已更換」「加入購物清單」等只在適用時出現，固定在名稱下方
+ */
+const ROW_GRID =
+  'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 min-[1001px]:grid-cols-[auto_minmax(0,1fr)_calc(9.5rem*var(--fs))_calc(8.5rem*var(--fs))_auto]'
+
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+
+type InvView = 'pending' | 'all'
+type InvSort = 'urgency' | 'name'
 
 export function InventoryPage() {
   const { t, i18n } = useTranslation()
   const items = useAppStore((s) => s.inventory)
   const shopping = useAppStore((s) => s.shopping)
   const [editing, setEditing] = useState<InventoryItem | 'new' | null>(null)
-  const [filter, setFilter] = useState<InvFilter>('all')
+  // 預設只看「待處理」；切換檢視只改變清單呈現，不動任何資料
+  const [view, setView] = useState<InvView>('pending')
+  const [sort, setSort] = useState<InvSort>('urgency')
   const [query, setQuery] = useState('')
   const [catFilter, setCatFilter] = useState('all')
+  // 使用者手動收合過的分類；沒動過的預設展開（待處理檢視中每個分類都有待處理用品，所以初次進入全部展開）
+  const [openCats, setOpenCats] = useState<Record<string, boolean>>({})
   const [managing, setManaging] = useState(false)
   const cats = useInvCategories()
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ message: string; action?: { label: string; onClick: () => void } } | null>(null)
   const clearToast = useCallback(() => setToast(null), [])
+  const showToast = useCallback((message: string) => setToast({ message }), [])
   const uid = useId()
   useOpenFromUrl(items, setEditing)
 
@@ -85,40 +96,82 @@ export function InventoryPage() {
   const todayISO = toLocalISO(now)
 
   const catLabel = (x: InventoryItem) => cats.labelOf(x.cat)
-  // 分類篩選：下拉選單列出所有分類（含自訂、依使用者排序）與各分類的用品數；選的分類被刪掉時回到全部
+  const pending = items.filter((x) => needsAttention(x, todayISO))
+  const inView = view === 'pending' ? pending : items
+  // 分類篩選：下拉選單列出所有分類（含自訂、依使用者排序）與目前檢視中各分類的用品數；選的分類被刪掉時回到全部
   const catCounts = new Map<string, number>()
-  for (const x of items) {
+  for (const x of inView) {
     const k = cats.of(x.cat).key
     catCounts.set(k, (catCounts.get(k) ?? 0) + 1)
   }
   const activeCat = catFilter !== 'all' && cats.list.some((c) => c.key === catFilter) ? catFilter : 'all'
   const catOptions: IconOption<string>[] = [
-    { value: 'all', label: t('inv.list.allCats'), icon: 'tag', bg: '#eaf6ef', meta: String(items.length) },
+    { value: 'all', label: t('inv.list.allCats'), icon: 'tag', bg: '#eaf6ef', meta: String(inView.length) },
     ...cats.list.map((c) => ({ value: c.key, label: c.label, icon: c.icon, bg: c.bg, meta: String(catCounts.get(c.key) ?? 0) })),
   ]
-  const dueCount = items.filter((x) => isDue(x, todayISO)).length
-  const lowCount = items.filter(isLow).length
   // 側邊欄徽章算的是「需要注意的用品」件數（同一件又要汰換又要補貨只算一次），這裡說清楚兩者的關係
-  const attention = items.filter((x) => isLow(x) || isDue(x, todayISO)).length
-  const both = dueCount + lowCount - attention
-  const toggleFilter = (f: InvFilter) => setFilter((cur) => (cur === f ? 'all' : f))
-  const countOf = (f: InvFilter) => items.filter((x) => matchesFilter(x, f, todayISO)).length
-  const shown = sortInventory(items, todayISO).filter((x) => matchesFilter(x, filter, todayISO) && (activeCat === 'all' || cats.of(x.cat).key === activeCat) && matchesQuery(x, query, catLabel(x)))
+  const both = items.filter((x) => isTopPriority(x, todayISO)).length
+  const sorted = sort === 'urgency' ? sortInventory(inView, todayISO) : sortInventoryByName(inView)
+  const shown = sorted.filter((x) => (activeCat === 'all' || cats.of(x.cat).key === activeCat) && matchesQuery(x, query, catLabel(x)))
+
+  // 依分類分組：最急迫優先時，分類依組內最急的用品排列；依名稱排序時沿用使用者設定的分類順序。沒有符合項目的分類不顯示
+  const groupMap = new Map<string, InventoryItem[]>()
+  for (const x of shown) {
+    const k = cats.of(x.cat).key
+    const g = groupMap.get(k)
+    if (g) g.push(x)
+    else groupMap.set(k, [x])
+  }
+  const catOrder = cats.list.map((c) => c.key)
+  const groups = [...groupMap.entries()]
+    .map(([key, list]) => ({ key, list, pendingCount: list.filter((x) => needsAttention(x, todayISO)).length }))
+    .sort((a, b) => (sort === 'urgency' ? 0 : catOrder.indexOf(a.key) - catOrder.indexOf(b.key)))
+  const isOpen = (key: string) => openCats[key] ?? true
+  const toggleCat = (key: string, open: boolean) => setOpenCats((cur) => ({ ...cur, [key]: !open }))
   const dateLabel = (iso: string) => new Intl.DateTimeFormat(lng, { month: 'short', day: 'numeric' }).format(new Date(`${iso}T00:00`))
+  const listTitle = view === 'pending' ? t('inv.list.pendingTitle') : t('inv.view.all')
+
+  // 新增或編輯後，用品若不需要處理，在「待處理」檢視中會看不到：提示收進了「全部用品」，並可一鍵切換
+  const onSaved = (data: InventoryInput) => {
+    if (view !== 'pending' || needsAttention({ ...data, id: '' }, todayISO)) return
+    setToast({ message: t('inv.toast.movedToAll', { name: data.name }), action: { label: t('inv.list.showAll'), onClick: () => setView('all') } })
+  }
+
+  const addButton = (
+    <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>
+      {t('inv.add')}
+    </Button>
+  )
 
   return (
     <>
-      <PageHead title={t('inv.title')} actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('inv.add')}</Button>} />
+      <PageHead title={t('inv.title')} actions={addButton} />
 
-      {/* A. 提醒摘要：友善短句＋總數說明，下方三張統計卡（也是狀態篩選） */}
-      <section aria-labelledby={`${uid}-board`} className="mb-5 rounded-[20px] bg-mint p-5 min-[681px]:p-6">
-        <h2 id={`${uid}-board`} className="font-wenkai mb-1 text-[length:calc(17px*var(--fs))] font-bold">
-          {t('inv.board.title')}
+      {/* A. 摘要區：說明＋「待處理／全部用品」切換 */}
+      <section aria-labelledby={`${uid}-view`} className="mb-5 rounded-[20px] bg-mint p-5 min-[681px]:px-6">
+        <h2 id={`${uid}-view`} className="font-wenkai mb-1 text-[length:calc(17px*var(--fs))] font-bold">
+          {t('inv.view.title')}
         </h2>
-        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-muted">
-          {attention > 0 ? (
-            <span data-attention-summary>
-              <b className="font-bold text-ink">{t('inv.board.attention', { count: attention })}</b>
+        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-muted">{t('inv.view.text')}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          {/* 切換鈕用 aria-pressed 讓螢幕閱讀器知道目前選的是哪一個檢視 */}
+          <div role="group" aria-label={t('inv.view.group')} className="flex flex-wrap gap-2">
+            {(['pending', 'all'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+                className={`inline-flex min-h-11 min-w-[8.5rem] items-center justify-center gap-2 rounded-(--radius-control) border px-4 text-[length:calc(14px*var(--fs))] font-bold transition-colors ${view === v ? 'border-sage bg-sage text-on-sage' : 'border-line bg-paper text-ink hover:bg-sage-light'}`}
+              >
+                {t(`inv.view.${v}`)}{' '}
+                <span className="tabular-nums">{v === 'pending' ? pending.length : items.length}</span>
+              </button>
+            ))}
+          </div>
+          {pending.length > 0 && (
+            <p data-attention-summary className="text-[length:calc(12px*var(--fs))] text-muted min-[681px]:ml-auto">
+              <b className="font-bold text-ink">{t('inv.board.attention', { count: pending.length })}</b>
               {both > 0 && (
                 <>
                   <span aria-hidden> · </span>
@@ -126,55 +179,35 @@ export function InventoryPage() {
                   {t('inv.board.both', { count: both })}
                 </>
               )}
-            </span>
-          ) : (
-            t('inv.board.text')
+            </p>
           )}
-        </p>
-        <div className="grid grid-cols-2 gap-3 min-[561px]:max-[680px]:grid-cols-3 min-[901px]:grid-cols-3">
-          {/* 統計卡就是狀態篩選：點一下只看這一類（亮起），再點一次回到全部 */}
-          <Stat icon="clock" bg="#fbe9dc" tone="urgent" label={t('inv.board.due')} value={t('inv.board.unit', { count: dueCount })} active={filter === 'due'} onClick={() => toggleFilter('due')} alert={dueCount > 0} />
-          <Stat icon="shopping" bg="#ece7f5" tone="restock" label={t('inv.board.low')} value={t('inv.board.unit', { count: lowCount })} active={filter === 'low'} onClick={() => toggleFilter('low')} alert={lowCount > 0} />
-          {/* 總數卡：需要注意的用品（同一件只算一次），細框標示「目前檢視全部」；手機上佔滿整列 */}
-          <Stat
-            icon="inventory"
-            bg="#e5efe4"
-            label={t('inv.board.attentionCard')}
-            value={t('inv.board.unit', { count: attention })}
-            hint={t('inv.board.ofTotal', { count: items.length })}
-            active={filter === 'all'}
-            onClick={() => setFilter('all')}
-            framed
-            className="col-span-2 min-[561px]:max-[680px]:col-span-1 min-[901px]:col-span-1"
-          />
         </div>
-        {/* 重複計算說明緊貼在統計數字下方 */}
-        {both > 0 && (
-          <p data-overlap-note className="mt-3 text-[length:calc(12px*var(--fs))] leading-relaxed text-muted">
-            {t('inv.board.overlap', { sum: dueCount + lowCount, count: attention })}
-          </p>
-        )}
       </section>
 
-      {/* B. 用品清單：依急迫程度排列 */}
+      {/* B. 清單：標題與排序、搜尋與分類篩選、依分類分組的精簡用品列 */}
       <section aria-labelledby={`${uid}-list`} className="rounded-[20px] border border-line bg-paper p-4 shadow-card min-[681px]:p-6">
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id={`${uid}-list`} className="text-[length:calc(16px*var(--fs))] font-bold">
+            {listTitle}
+          </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id={`${uid}-list`} className="text-[length:calc(16px*var(--fs))] font-bold">
-              {t('inv.list.priority')}
-            </h2>
-            <span className="rounded-full bg-mint px-2.5 py-0.5 text-[length:calc(11px*var(--fs))] font-semibold text-selected">{t('inv.list.urgencyTag')}</span>
+            <label className="flex min-h-10 items-center gap-1.5 text-[length:calc(13px*var(--fs))] text-muted">
+              <span>{t('inv.list.sort')}</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as InvSort)} className="min-h-10 rounded-(--radius-control) border border-line bg-field px-2.5 text-[length:calc(13px*var(--fs))] font-semibold text-ink outline-none focus:border-sage">
+                <option value="urgency">{t('inv.list.sortUrgency')}</option>
+                <option value="name">{t('inv.list.sortName')}</option>
+              </select>
+            </label>
+            <Button variant="ghost" className="inline-flex min-h-10 items-center gap-1 px-3! py-1.5!" onClick={() => setManaging(true)}>
+              <Icon name="tag" className="size-[1.3em]" />
+              {t('inv.cats.manage')}
+            </Button>
           </div>
-          <Button variant="ghost" className="inline-flex min-h-9 items-center gap-1 px-3! py-1.5!" onClick={() => setManaging(true)}>
-            <Icon name="tag" className="size-[1.3em]" />
-            {t('inv.cats.manage')}
-          </Button>
         </div>
-        <p className="mb-4 text-[length:calc(12px*var(--fs))] text-muted">{t('inv.list.sortHint')}</p>
 
-        {/* 搜尋（桌面版取得較多寬度）、分類篩選、用品總數同一列；手機上下排列 */}
-        <div className="mb-4 flex flex-col gap-2.5 min-[681px]:flex-row min-[681px]:flex-wrap min-[681px]:items-center min-[681px]:gap-3">
-          <label className="flex min-h-10 min-w-0 items-center gap-2 rounded-full border border-line bg-field px-3.5 py-1.5 focus-within:border-sage min-[681px]:min-w-[220px] min-[681px]:flex-1">
+        {/* 搜尋（桌面版取得較多寬度）與分類篩選同一列；手機上下排列，控件不會太窄 */}
+        <div className="mb-4 flex flex-col gap-2.5 min-[681px]:flex-row min-[681px]:items-center min-[681px]:gap-3">
+          <label className="flex min-h-10 min-w-0 items-center gap-2 rounded-full border border-line bg-field px-3.5 py-1.5 focus-within:border-sage min-[681px]:flex-1">
             <Icon name="search" className="text-sage" />
             <input
               type="search"
@@ -185,95 +218,105 @@ export function InventoryPage() {
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
           </label>
-          <div className="w-full min-[681px]:w-56">
+          <div className="w-full min-[681px]:w-60">
             <IconSelect compact hideLabel label={t('inv.list.catFilter')} value={activeCat} options={catOptions} onChange={setCatFilter} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {filter !== 'all' && (
-              <span data-inv-active-filter className="inline-flex items-center gap-1.5 rounded-full bg-sage-light py-1 pr-1 pl-3 text-xs font-bold text-sage-dark">
-                {t(`inv.filter.${filter}`)}
-                <span className="opacity-70">{countOf(filter)}</span>
-                <button type="button" onClick={() => setFilter('all')} aria-label={t('inv.list.clearFilter')} title={t('inv.list.clearFilter')} className="tap-target grid size-5 place-items-center rounded-full hover:bg-paper">
-                  <Icon name="close" className="size-[1.1em]" />
-                </button>
-              </span>
-            )}
-            <span className="text-xs whitespace-nowrap text-muted">{t('inv.list.count', { count: items.length })}</span>
           </div>
         </div>
 
         {items.length === 0 ? (
-          <p className="font-wenkai py-6 text-center text-muted">{t('inv.list.empty')}</p>
+          <div className="grid justify-items-center gap-3 py-8 text-center">
+            <p className="font-wenkai text-muted">{t('inv.list.empty')}</p>
+            <button type="button" className={actionPrimary} onClick={() => setEditing('new')}>
+              <Icon name="plus" className="size-[1.2em]" />
+              {t('inv.list.addFirst')}
+            </button>
+          </div>
+        ) : view === 'pending' && pending.length === 0 ? (
+          <div data-pending-empty className="grid justify-items-center gap-2 rounded-xl border border-dashed border-line px-4 py-8 text-center">
+            <p className="font-wenkai text-[length:calc(15px*var(--fs))] font-bold text-ink">{t('inv.list.pendingEmpty')}</p>
+            <p className="text-[length:calc(12px*var(--fs))] text-muted">{t('inv.list.pendingEmptyHint', { count: items.length })}</p>
+            <button type="button" className={`${actionGhost} mt-1`} onClick={() => setView('all')}>
+              {t('inv.list.showAll')}
+            </button>
+          </div>
         ) : shown.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line py-8 text-center text-[length:calc(13px*var(--fs))] text-muted">{t('inv.list.noMatch')}</p>
         ) : (
-          <ul className={INV_GRID} aria-label={t('inv.list.title')}>
-            {shown.map((x) => (
-              <ItemCard key={x.id} item={x} todayISO={todayISO} time={hhmm(now)} link={shoppingLink(x, shopping)} dateLabel={dateLabel} onEdit={() => setEditing(x)} onToast={setToast} />
-            ))}
+          <ul className="grid gap-3" aria-label={t('inv.list.title')}>
+            {groups.map(({ key, list, pendingCount }) => {
+              const open = isOpen(key)
+              const c = cats.of(key)
+              const panelId = `${uid}-cat-${key}`
+              return (
+                <li key={key} data-inv-group={key} className="grid gap-2">
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      onClick={() => toggleCat(key, open)}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-surface px-3 text-left transition-colors hover:bg-sage-light"
+                    >
+                      <Chevron open={open} />
+                      <span className="text-[length:calc(15px*var(--fs))] font-bold text-ink">{c.label}</span>
+                      {pendingCount > 0 && (
+                        <span aria-hidden className={`${badge} bg-(--inv-urgent-bg) text-(--inv-urgent-text) tabular-nums`}>
+                          {pendingCount}
+                        </span>
+                      )}
+                      <span className="ml-auto text-right text-[length:calc(12px*var(--fs))] text-muted">
+                        {pendingCount > 0 && t('inv.list.groupPending', { count: pendingCount })}
+                        {pendingCount > 0 && view === 'all' && ' · '}
+                        {(view === 'all' || pendingCount === 0) && t('inv.list.count', { count: list.length })}
+                      </span>
+                    </button>
+                  </h3>
+                  {/* 收合只是不顯示，用品與提醒狀態都不受影響 */}
+                  <ul id={panelId} hidden={!open} aria-label={c.label} className="grid gap-2">
+                    {open &&
+                      list.map((x) => (
+                        <ItemRow key={x.id} item={x} todayISO={todayISO} time={hhmm(now)} link={shoppingLink(x, shopping)} dateLabel={dateLabel} onEdit={() => setEditing(x)} onToast={showToast} />
+                      ))}
+                  </ul>
+                </li>
+              )
+            })}
           </ul>
+        )}
+
+        {items.length > 0 && (
+          <p className="mt-4 border-t border-line pt-3 text-center text-[length:calc(12px*var(--fs))] text-muted">
+            {view === 'pending' ? t('inv.list.footPending') : t('inv.list.footAll')}
+          </p>
         )}
       </section>
 
-      {editing && <ItemDialog key={editing === 'new' ? 'new' : editing.id} item={editing === 'new' ? null : editing} todayISO={todayISO} onClose={() => setEditing(null)} />}
+      {editing && <ItemDialog key={editing === 'new' ? 'new' : editing.id} item={editing === 'new' ? null : editing} todayISO={todayISO} onSaved={onSaved} onClose={() => setEditing(null)} />}
       {managing && <InvCategoryDialog onClose={() => setManaging(false)} />}
-      {toast && <Toast message={toast} onDone={clearToast} />}
+      {toast && <Toast message={toast.message} action={toast.action} onDone={clearToast} />}
     </>
   )
 }
 
-function Stat({
-  icon,
-  bg,
-  label,
-  value,
-  hint,
-  onClick,
-  alert,
-  active,
-  tone,
-  framed,
-  className = '',
-}: {
-  icon: IconName
-  bg: string
-  label: string
-  value: ReactNode
-  hint?: string
-  onClick: () => void
-  alert?: boolean
-  active: boolean
-  tone?: 'urgent' | 'restock'
-  framed?: boolean
-  className?: string
-}) {
-  const num = alert && tone === 'urgent' ? 'text-(--inv-urgent-text)' : alert && tone === 'restock' ? 'text-(--inv-restock-text)' : 'text-ink'
+/** 分類標題的展開／收合箭頭（狀態另由 aria-expanded 告知螢幕閱讀器） */
+function Chevron({ open }: { open: boolean }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`grid min-w-0 content-start gap-1.5 rounded-(--radius-card) border bg-paper p-4 text-left shadow-soft transition hover:-translate-y-px ${active ? 'border-sage ring-1 ring-sage' : framed ? 'border-sage/40' : 'border-transparent'} ${className}`}
-    >
-      <span className="flex min-w-0 items-center gap-2 text-[length:calc(12px*var(--fs))] font-semibold text-muted">
-        <IconBadge name={icon} bg={bg} className="size-[calc(30px*var(--fs))]!" />
-        <span className="min-w-0">{label}</span>
-      </span>
-      <span className={`text-[length:calc(26px*var(--fs))] leading-none font-extrabold tracking-tight tabular-nums ${num}`}>{value}</span>
-      {hint && <span className="text-[length:calc(11px*var(--fs))] text-muted">{hint}</span>}
-    </button>
+    <svg aria-hidden viewBox="0 0 16 16" className={`size-[calc(14px*var(--fs))] shrink-0 text-muted transition-transform ${open ? '' : '-rotate-90'}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 6l4 4 4-4" />
+    </svg>
   )
 }
 
-/** 期限標籤：已逾期 N 天／今天到期／即將到期（7 天內，詳細天數寫在卡片中段）／還有 N 天 */
-function DueBadge({ d, short = false }: { d: DueInfo; short?: boolean }) {
-  const { t } = useTranslation()
-  const text =
-    d.daysLeft < 0 ? t('inv.due.overdue', { count: -d.daysLeft }) : d.daysLeft === 0 ? t('inv.due.today') : short && d.daysLeft <= DUE_SOON_DAYS ? t('inv.due.soon') : t('inv.due.inDays', { count: d.daysLeft })
-  return <span className={`${badge} ${TONE[dueTone(d.daysLeft)]}`}>{text}</span>
+/** 期限文字：已逾期 N 天／今天到期／還有 N 天 */
+const dueText = (t: TFunction, d: DueInfo) => (d.daysLeft < 0 ? t('inv.due.overdue', { count: -d.daysLeft }) : d.daysLeft === 0 ? t('inv.due.today') : t('inv.due.inDays', { count: d.daysLeft }))
+
+/** 期限標籤：更換逾期＝需汰換、其他期限逾期＝已過期、今天到期、7 天內＝即將到期（詳細天數寫在狀態行） */
+function dueBadgeText(t: TFunction, d: DueInfo) {
+  if (d.daysLeft < 0) return d.kind === 'replace' ? t('inv.badge.replace') : t('inv.badge.expired')
+  return d.daysLeft === 0 ? t('inv.due.today') : t('inv.due.soon')
 }
 
-function ItemCard({
+function ItemRow({
   item: x,
   todayISO,
   time,
@@ -298,140 +341,123 @@ function ItemCard({
   const st = useInvCategories().of(x.cat)
   const tc = useThemedColors()
   const low = isLow(x)
-  const dues = dueDates(x, todayISO)
-  const top = isTopPriority(x, todayISO)
+  const near = nearestDue(x, todayISO)
+  const due = near != null && near.daysLeft <= DUE_SOON_DAYS
+  const top = due && low
   const unit = x.unit || t('inv.defaultUnit')
-  const label = (d: DueInfo) => t(`inv.due.${d.kind}`)
-  // 自訂卡片顏色：卡片本身換色，裡面自帶淺色底的小區塊與按鈕維持原本的文字色（text-ink），才不會淺底配淺字
+  // 自訂卡片顏色：整列換色，裡面自帶淺色底的小區塊與按鈕維持原本的文字色（text-ink），才不會淺底配淺字
   const cs = useCardStyle()(x)
-  const showShopping = link.state !== 'none' || low
+  // 一行簡短狀態：最近的期限（文字寫出天數與是哪一種期限）＋低於安全庫存
+  const status: string[] = []
+  if (near) {
+    const what = near.kind === 'replace' ? `${t('inv.due.replace')} · ${t('inv.due.everyDays', { count: x.cycleDays })}` : t(`inv.due.${near.kind}`)
+    status.push(due ? `${dueText(t, near)} · ${what}` : `${what} · ${dateLabel(near.date)} · ${dueText(t, near)}`)
+  }
+  if (low) status.push(t('inv.row.low', { count: restockQty(x), unit }))
+  // 側邊色條：急迫（逾期／3 天內）陶土、7 天內暖黃、待補貨灰紫，其餘用分類色
+  const accent = top || (due && near!.daysLeft <= 3) ? 'var(--inv-urgent)' : due ? 'var(--hc-bg-f0b766)' : low ? 'var(--inv-restock)' : tc.fg(st.fg)
+  const extra = x.cycleDays > 0 || link.state !== 'none' || low
 
   return (
-    <li
-      data-top-priority={top || undefined}
-      className={`flex flex-col gap-3 bg-paper shadow-soft ${CARD_FRAME} ${top ? 'border-(--inv-urgent)/60 ring-1 ring-(--inv-urgent)/25' : ''}`}
-      style={{ ...cs, borderLeftColor: top ? 'var(--inv-urgent)' : tc.fg(st.fg) }}
-    >
-      {/* 上方：圖示、名稱與分類，右側狀態標籤（期限與庫存兩種狀態都顯示） */}
-      <div className="flex items-start gap-3">
-        <IconBadge name={st.icon} bg={st.bg} />
-        <button type="button" className="min-w-0 flex-1 text-left" onClick={onEdit}>
-          <strong className="flex min-w-0 items-center gap-1.5 text-[length:calc(15px*var(--fs))]">
-            <span className="truncate">{x.name}</span>
-          </strong>
-          <small className="mt-0.5 block text-[length:calc(12px*var(--fs))] text-muted" style={subtle(cs)}>{[st.label, x.note].filter(Boolean).join(' · ')}</small>
-        </button>
-        <div className="flex max-w-[55%] shrink-0 flex-wrap justify-end gap-1">
-          {top && <span className={`${badge} bg-(--inv-urgent-text) text-paper`}>{t('inv.badge.top')}</span>}
-          {dues[0] && dues[0].daysLeft <= DUE_SOON_DAYS && <DueBadge d={dues[0]} short />}
-          <span className={`${badge} ${low ? TONE.low : TONE.enough}`}>{low ? t('inv.badge.low') : t('inv.badge.enough')}</span>
-        </div>
-      </div>
+    <li data-top-priority={top || undefined} className={`${ROW_GRID} rounded-xl border border-l-4 border-line bg-paper px-3 py-2.5 transition-colors`} style={{ ...cs, borderLeftColor: accent }}>
+      <IconBadge name={st.icon} bg={st.bg} className="size-[calc(36px*var(--fs))]!" />
 
-      {/* 中段：更換週期與有效期限 */}
-      {dues.length > 0 && (
-        <ul className="grid gap-2 rounded-lg bg-surface px-3 py-2.5 text-[length:calc(12px*var(--fs))] text-ink">
-          {dues.map((d) => (
-            <li key={d.kind} className="grid gap-1.5">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-semibold">{label(d)}</span>
-                <span className="text-muted">
-                  {d.kind === 'replace' && t('inv.due.everyDays', { count: x.cycleDays }) + ' · '}
-                  {d.kind === 'pao' && t('inv.due.paoDetail', { months: x.paoMonths }) + ' · '}
-                  {dateLabel(d.date)}
-                </span>
-                <span className="ml-auto">
-                  <DueBadge d={d} />
-                </span>
-              </div>
-              {d.kind === 'replace' && (
-                <div className="h-1 overflow-hidden rounded-full bg-[color:var(--hc-bg-e6ece8)]" role="progressbar" aria-label={t('inv.due.progress', { name: x.name })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cyclePercent(x, todayISO))}>
-                  <div className={`h-full rounded-full ${d.daysLeft < 0 ? 'bg-(--inv-urgent)' : d.daysLeft <= DUE_SOON_DAYS ? 'bg-[color:var(--hc-bg-f0b766)]' : 'bg-sage'}`} style={{ width: `${cyclePercent(x, todayISO)}%` }} />
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* 名稱（點了編輯）、分類與備註、一行狀態 */}
+      <button type="button" className="min-w-0 text-left" onClick={onEdit}>
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <strong className="truncate text-[length:calc(15px*var(--fs))]">{x.name}</strong>
+          <small className="truncate text-[length:calc(12px*var(--fs))] text-muted" style={subtle(cs)}>
+            {[st.label, x.note].filter(Boolean).join(' · ')}
+          </small>
+        </span>
+        {status.length > 0 && (
+          <span data-inv-status className="mt-0.5 block text-[length:calc(12px*var(--fs))] text-muted" style={subtle(cs)}>
+            {status.join(' · ')}
+          </span>
+        )}
+      </button>
 
-      {/* 庫存與安全庫存並排，方便比較 */}
-      <div className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-[length:calc(12px*var(--fs))] text-ink ${low ? 'bg-(--inv-restock-bg)' : 'bg-surface'}`}>
+      {/* 庫存：窄畫面在第一行右側，寬畫面在標籤之後 */}
+      <div className="text-right text-[length:calc(12px*var(--fs))] whitespace-nowrap min-[1001px]:col-start-4 min-[1001px]:row-start-1">
         <span className={low ? 'text-(--inv-restock-text)' : 'text-muted'}>
           {t('inv.stock.label')}
-          <b className={`mx-1 text-[length:calc(18px*var(--fs))] tabular-nums ${low ? 'text-(--inv-restock-text)' : 'text-ink'}`}>{x.stock}</b>
+          <b className={`mx-1 text-[length:calc(16px*var(--fs))] tabular-nums ${low ? 'text-(--inv-restock-text)' : 'text-ink'}`}>{x.stock}</b>
           {unit}
         </span>
-        <span aria-hidden className="text-muted">/</span>
-        <span className={low ? 'text-(--inv-restock-text)' : 'text-muted'}>{t('inv.stock.min', { count: x.minStock, unit })}</span>
+        <span className="block text-[length:calc(11px*var(--fs))] text-muted" style={subtle(cs)}>
+          {t('inv.stock.min', { count: x.minStock, unit })}
+        </span>
       </div>
 
-      {/* 底部操作：固定在卡片底部，高度與間距一致；只在適用時顯示 */}
-      <div className="mt-auto grid gap-2 border-t border-line pt-3">
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" aria-label={t('inv.stock.useAria', { name: x.name })} disabled={x.stock <= 0} onClick={() => adjustStock(x.id, -1)} className={actionGhost}>
-            <Icon name="minus" className="size-[1.2em]" />
-            {t('inv.stock.use')}
-          </button>
-          <button type="button" aria-label={t('inv.stock.addAria', { name: x.name })} onClick={() => adjustStock(x.id, 1)} className={actionGhost}>
-            <Icon name="plus" className="size-[1.2em]" />
-            {t('inv.stock.add')}
-          </button>
-        </div>
-        {(x.cycleDays > 0 || showShopping) && (
-          <div className="flex flex-wrap gap-2">
-            {x.cycleDays > 0 && (
-              <button
-                type="button"
-                className={`${actionGhost} flex-1 basis-[9rem]`}
-                onClick={() => {
-                  markReplaced(x.id, todayISO)
-                  onToast(t('inv.toast.replaced', { name: x.name }))
-                }}
-              >
-                {t('inv.action.replaced')}
-              </button>
-            )}
-            {link.state === 'bought' ? (
-              <button
-                type="button"
-                className={`${actionPrimary} flex-1 basis-[12rem]`}
-                onClick={() => {
-                  const n = restockFromShopping(x.id)
-                  onToast(t('inv.toast.restocked', { name: x.name, count: n, unit }))
-                }}
-              >
-                {t('inv.action.restock', { count: link.expense.quantity ?? 1, unit })}
-              </button>
-            ) : link.state === 'pending' ? (
-              <span className={`${actionBtn} flex-1 basis-[12rem] bg-sage-light text-sage-dark`} aria-live="polite">
-                <Icon name="check" className="size-[1.2em]" />
-                {t('inv.action.inList', { count: link.expense.quantity ?? 1, unit })}
-              </span>
-            ) : (
-              low && (
-                <button
-                  type="button"
-                  className={`${actionPrimary} flex-1 basis-[12rem]`}
-                  onClick={() => {
-                    const n = addToShopping(x.id, todayISO, time)
-                    if (n > 0) onToast(t('inv.toast.added', { name: x.name, count: n, unit }))
-                  }}
-                >
-                  {t('inv.action.addToList', { count: restockQty(x), unit })}
-                </button>
-              )
-            )}
-          </div>
-        )}
+      {/* 狀態標籤：一定有文字，期限與庫存兩種狀態都會標出 */}
+      <div className="col-span-2 col-start-2 flex flex-wrap gap-1 min-[1001px]:col-span-1 min-[1001px]:col-start-3 min-[1001px]:row-start-1">
+        {top && <span className={`${badge} bg-(--inv-urgent-text) text-paper`}>{t('inv.badge.top')}</span>}
+        {due && <span className={`${badge} ${TONE[dueTone(near!.daysLeft)]}`}>{dueBadgeText(t, near!)}</span>}
+        {low && <span className={`${badge} ${TONE.low}`}>{t('inv.badge.low')}</span>}
+        {!due && !low && <span className={`${badge} ${TONE.enough}`}>{t('inv.badge.enough')}</span>}
       </div>
+
+      {/* 常用操作：使用／補充 */}
+      <div className="col-span-full grid grid-cols-2 gap-2 min-[1001px]:col-span-1 min-[1001px]:col-start-5 min-[1001px]:row-start-1 min-[1001px]:flex">
+        <button type="button" aria-label={t('inv.stock.useAria', { name: x.name })} disabled={x.stock <= 0} onClick={() => adjustStock(x.id, -1)} className={actionGhost}>
+          <Icon name="minus" className="size-[1.2em]" />
+          {t('inv.stock.use')}
+        </button>
+        <button type="button" aria-label={t('inv.stock.addAria', { name: x.name })} onClick={() => adjustStock(x.id, 1)} className={actionGhost}>
+          <Icon name="plus" className="size-[1.2em]" />
+          {t('inv.stock.add')}
+        </button>
+      </div>
+
+      {/* 其他操作：只在適用的用品上出現，位置固定在名稱下方（窄畫面在最後一行） */}
+      {extra && (
+        <div className="col-span-full flex flex-wrap gap-2 min-[1001px]:col-span-4 min-[1001px]:col-start-2 min-[1001px]:-mt-1 min-[1001px]:[&>*]:min-h-9">
+          {x.cycleDays > 0 && (
+            <button
+              type="button"
+              className={actionGhost}
+              onClick={() => {
+                markReplaced(x.id, todayISO)
+                onToast(t('inv.toast.replaced', { name: x.name }))
+              }}
+            >
+              {t('inv.action.replaced')}
+            </button>
+          )}
+          {link.state === 'bought' ? (
+            <button
+              type="button"
+              className={actionPrimary}
+              onClick={() => {
+                const n = restockFromShopping(x.id)
+                onToast(t('inv.toast.restocked', { name: x.name, count: n, unit }))
+              }}
+            >
+              {t('inv.action.restock', { count: link.expense.quantity ?? 1, unit })}
+            </button>
+          ) : link.state === 'pending' ? (
+            <span className={`${actionBtn} bg-sage-light text-sage-dark`} aria-live="polite">
+              <Icon name="check" className="size-[1.2em]" />
+              {t('inv.action.inList', { count: link.expense.quantity ?? 1, unit })}
+            </span>
+          ) : (
+            low && (
+              <button
+                type="button"
+                className={actionPrimary}
+                onClick={() => {
+                  const n = addToShopping(x.id, todayISO, time)
+                  if (n > 0) onToast(t('inv.toast.added', { name: x.name, count: n, unit }))
+                }}
+              >
+                {t('inv.action.addToList', { count: restockQty(x), unit })}
+              </button>
+            )
+          )}
+        </div>
+      )}
     </li>
   )
-}
-
-/** 這個週期已經過了幾 %（0–100） */
-function cyclePercent(x: InventoryItem, todayISO: string) {
-  if (!x.lastReplaced || x.cycleDays <= 0) return 0
-  return Math.min(100, Math.max(0, (daysBetween(x.lastReplaced, todayISO) / x.cycleDays) * 100))
 }
 
 const num = (s: string, fallback = 0) => {
@@ -439,7 +465,7 @@ const num = (s: string, fallback = 0) => {
   return Number.isFinite(n) && n >= 0 ? n : fallback
 }
 
-function ItemDialog({ item, todayISO, onClose }: { item: InventoryItem | null; todayISO: string; onClose: () => void }) {
+function ItemDialog({ item, todayISO, onSaved, onClose }: { item: InventoryItem | null; todayISO: string; onSaved?: (data: InventoryInput) => void; onClose: () => void }) {
   const { t } = useTranslation()
   const addInventory = useAppStore((s) => s.addInventory)
   const updateInventory = useAppStore((s) => s.updateInventory)
@@ -483,6 +509,7 @@ function ItemDialog({ item, todayISO, onClose }: { item: InventoryItem | null; t
     }
     if (item) updateInventory(item.id, data)
     else addInventory(data)
+    onSaved?.(data)
     onClose()
   }
 

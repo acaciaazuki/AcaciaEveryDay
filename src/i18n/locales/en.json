@@ -1017,48 +1017,50 @@
     }
   },
   "inv": {
-    "title": "Supplies & reminders",
+    "title": "Supplies & restock",
     "add": "+ Add item",
     "navBadge": "{{count}} items need attention (replace, expiring or restock)",
     "defaultUnit": "pcs",
     "unitSuggest": "pcs|pack|bottle|box|roll|tube|set",
     "searchMeta": "In stock: {{count}} {{unit}}",
     "board": {
-      "title": "Take it slow, everything will work out",
-      "text": "What needs replacing and what's running low, noted for you.",
-      "due": "Replace / expiring",
-      "low": "Low stock / restock",
-      "unit": "{{count}}",
       "attention": "{{count}} items need attention",
-      "both": "{{count}} need both replacing and restocking",
-      "attentionCard": "Items needing attention",
-      "ofTotal": "{{count}} items in total",
-      "overlap": "An item can count in both “Replace” and “Restock”, so the two boxes together ({{sum}}) can add up to more than the {{count}} items needing attention."
+      "both": "{{count}} need both replacing and restocking"
+    },
+    "view": {
+      "title": "Items that need attention",
+      "text": "Start with what’s expiring, due for replacement or low on stock; everything else is under “All items”.",
+      "group": "Switch list view",
+      "pending": "To do",
+      "all": "All items"
     },
     "list": {
       "title": "Supplies",
       "count": "{{count}} total",
       "search": "Search items",
       "searchPlaceholder": "Search by name, category or note…",
-      "empty": "No items yet. Add your first one from the top right.",
+      "empty": "No items yet. Add your first one and we’ll remind you when it needs replacing or runs low.",
       "noMatch": "No items match",
       "catFilter": "Filter by category",
       "allCats": "All categories",
-      "clearFilter": "Clear filter",
-      "priority": "Handle first",
-      "urgencyTag": "By urgency",
-      "sortHint": "Items that need both replacing and restocking come first; the rest are ordered by how overdue or how close to their date they are."
-    },
-    "filter": {
-      "all": "All",
-      "due": "Replace / expiring",
-      "low": "Restock",
-      "ok": "Well stocked"
+      "pendingTitle": "To-do list",
+      "sort": "Sort",
+      "sortUrgency": "Most urgent first",
+      "sortName": "By name",
+      "groupPending": "{{count}} to do",
+      "pendingEmpty": "Nothing needs attention right now",
+      "pendingEmptyHint": "All {{count}} items are well stocked with no upcoming dates.",
+      "showAll": "Show all items",
+      "addFirst": "Add your first item",
+      "footPending": "Well-stocked items are under “All items” · Tap a category header to collapse it",
+      "footAll": "Tap a category header to expand or collapse it"
     },
     "badge": {
       "low": "Restock",
       "enough": "Well stocked",
-      "top": "Top priority"
+      "top": "Top priority",
+      "replace": "Replace now",
+      "expired": "Expired"
     },
     "due": {
       "replace": "Next replacement",
@@ -1075,8 +1077,8 @@
     "stock": {
       "label": "Stock",
       "min": "Safety stock {{count}} {{unit}}",
-      "use": "Use -1",
-      "add": "Add +1",
+      "use": "Use",
+      "add": "Add",
       "useAria": "Use one {{name}}",
       "addAria": "Add one {{name}}"
     },
@@ -1090,7 +1092,8 @@
       "added": "Added to shopping list: {{name}} × {{count}} {{unit}}",
       "restocked": "Added to stock: {{name}} +{{count}} {{unit}}",
       "replaced": "Replacement logged: {{name}}, countdown restarted",
-      "unstocked": "Unchecked, stock reverted: {{name}} −{{count}} {{unit}}"
+      "unstocked": "Unchecked, stock reverted: {{name}} −{{count}} {{unit}}",
+      "movedToAll": "Saved “{{name}}”. It doesn’t need attention, so it’s under “All items”"
     },
     "cat": {
       "personal": "Personal care",
@@ -1152,7 +1155,10 @@
       "deleteConfirmMove": "Delete the category “{{name}}”? {{count}} item(s) in it will move to “{{other}}”.",
       "done": "Done"
     },
-    "navBadgeDetail": "{{count}} items need attention: {{low}} running low, {{due}} expiring or due for replacement"
+    "navBadgeDetail": "{{count}} items need attention: {{low}} running low, {{due}} expiring or due for replacement",
+    "row": {
+      "low": "Below safety stock · Restock {{count}} {{unit}}"
+    }
   },
   "licenses": {
     "link": "Third-party licenses",

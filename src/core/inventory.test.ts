@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureInventory } from '../test/fixtures'
-import { dueDates, dueTone, inventoryFor, isDue, isLow, isTopPriority, lowStockReminders, matchesFilter, nextReplace, paoDate, restockQty, shoppingLink, sortInventory, toggleShoppingStock, unitOptions } from './inventory'
+import { dueDates, dueTone, inventoryFor, isDue, isLow, isTopPriority, lowStockReminders, matchesFilter, needsAttention, nextReplace, paoDate, restockQty, shoppingLink, sortInventory, sortInventoryByName, toggleShoppingStock, unitOptions } from './inventory'
 import type { Expense, InventoryItem } from './schema'
 
 const today = '2026-11-22'
@@ -87,6 +87,23 @@ describe('庫存與到期計算', () => {
     expect(isTopPriority(both, today)).toBe(true)
     expect(isTopPriority(late, today)).toBe(false)
     expect(isTopPriority(low, today)).toBe(false)
+  })
+
+  it('待處理：已逾期、即將到期、需要汰換或低於安全庫存才算；庫存充足又沒有期限提醒的不算', () => {
+    expect(needsAttention(item({ expiry: '2026-11-01' }), today)).toBe(true)
+    expect(needsAttention(item({ expiry: '2026-11-24' }), today)).toBe(true)
+    expect(needsAttention(item({ lastReplaced: '2026-08-01', cycleDays: 30 }), today)).toBe(true)
+    expect(needsAttention(item({ stock: 0 }), today)).toBe(true)
+    expect(needsAttention(item(), today)).toBe(false)
+    expect(needsAttention(item({ expiry: '2027-06-01' }), today)).toBe(false)
+  })
+
+  it('排序穩定：急迫程度與名稱都相同時依 id，順序不受輸入順序影響', () => {
+    const a = item({ id: 'a', name: 'Same', stock: 0 })
+    const b = item({ id: 'b', name: 'Same', stock: 0 })
+    expect(sortInventory([b, a], today).map((x) => x.id)).toEqual(['a', 'b'])
+    expect(sortInventory([a, b], today).map((x) => x.id)).toEqual(['a', 'b'])
+    expect(sortInventoryByName([item({ id: 'z', name: 'Zz' }), b, a]).map((x) => x.id)).toEqual(['a', 'b', 'z'])
   })
 
   it('固定用品 4 筆涵蓋即期、逾期、待補貨', () => {

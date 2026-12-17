@@ -1017,48 +1017,50 @@
     }
   },
   "inv": {
-    "title": "庫存與提醒",
+    "title": "庫存補給",
     "add": "＋ 新增用品",
     "navBadge": "{{count}} 項用品需要注意（汰換、即期或補貨）",
     "defaultUnit": "個",
     "unitSuggest": "個|支|包|瓶|盒|捲|條|片|組",
     "searchMeta": "庫存 {{count}} {{unit}}",
     "board": {
-      "title": "慢慢來，一切都會剛剛好",
-      "text": "該換的、快用完的，都先幫你記著。",
-      "due": "請汰換 / 即期",
-      "low": "庫存不足 / 待補貨",
-      "unit": "{{count}} 項",
       "attention": "{{count}} 項用品需要注意",
-      "both": "有 {{count}} 項同時需要汰換與補貨",
-      "attentionCard": "需要注意的用品",
-      "ofTotal": "全部 {{count}} 項用品",
-      "overlap": "同一項用品可能同時算進「汰換」與「補貨」兩格，所以兩格相加（{{sum}} 項）會多於需要注意的 {{count}} 項。"
+      "both": "有 {{count}} 項同時需要汰換與補貨"
+    },
+    "view": {
+      "title": "需要處理的用品",
+      "text": "先整理即期、汰換與待補貨項目；其他用品可在「全部用品」中查看。",
+      "group": "切換清單檢視",
+      "pending": "待處理",
+      "all": "全部用品"
     },
     "list": {
       "title": "用品清單",
       "count": "共 {{count}} 項",
       "search": "搜尋用品",
       "searchPlaceholder": "搜尋名稱、分類或備註…",
-      "empty": "還沒有用品。按右上角新增第一項。",
+      "empty": "還沒有用品。新增第一項，之後該換的、快用完的都會先提醒你。",
       "noMatch": "沒有符合條件的用品",
       "catFilter": "依分類篩選",
       "allCats": "所有分類",
-      "clearFilter": "清除篩選",
-      "priority": "優先處理",
-      "urgencyTag": "依急迫程度",
-      "sortHint": "同時需要汰換與補貨的排最前面，其餘依逾期天數與距離期限，越急的越前面。"
-    },
-    "filter": {
-      "all": "全部",
-      "due": "請汰換 / 即期",
-      "low": "需補貨",
-      "ok": "庫存充足"
+      "pendingTitle": "待處理清單",
+      "sort": "排序",
+      "sortUrgency": "最急迫優先",
+      "sortName": "依名稱",
+      "groupPending": "{{count}} 項待處理",
+      "pendingEmpty": "目前沒有需要處理的用品",
+      "pendingEmptyHint": "全部 {{count}} 項用品都庫存充足，也沒有即將到期的提醒。",
+      "showAll": "查看全部用品",
+      "addFirst": "新增第一項用品",
+      "footPending": "庫存充足的用品收在「全部用品」中 · 點分類標題可收合",
+      "footAll": "點分類標題可展開或收合"
     },
     "badge": {
       "low": "待補貨",
       "enough": "庫存充足",
-      "top": "最優先"
+      "top": "最優先",
+      "replace": "需汰換",
+      "expired": "已過期"
     },
     "due": {
       "replace": "下次更換",
@@ -1075,8 +1077,8 @@
     "stock": {
       "label": "庫存",
       "min": "安全庫存 {{count}} {{unit}}",
-      "use": "使用 -1",
-      "add": "補充 +1",
+      "use": "使用",
+      "add": "補充",
       "useAria": "{{name}} 使用 -1",
       "addAria": "{{name}} 補充 +1"
     },
@@ -1090,7 +1092,8 @@
       "added": "已加入購物清單：{{name}} × {{count}} {{unit}}",
       "restocked": "已補進庫存：{{name}} +{{count}} {{unit}}",
       "replaced": "已記錄更換：{{name}}，重新開始倒數",
-      "unstocked": "已取消打勾，庫存扣回：{{name}} −{{count}} {{unit}}"
+      "unstocked": "已取消打勾，庫存扣回：{{name}} −{{count}} {{unit}}",
+      "movedToAll": "已儲存「{{name}}」，目前不需處理，收在「全部用品」中"
     },
     "cat": {
       "personal": "個人護理",
@@ -1152,7 +1155,10 @@
       "deleteConfirmMove": "要刪除分類「{{name}}」嗎？目前有 {{count}} 個用品屬於這個分類，刪除後會改歸「{{other}}」。",
       "done": "完成"
     },
-    "navBadgeDetail": "{{count}} 項用品需要注意：庫存不足 {{low}} 項、即將到期或該汰換 {{due}} 項"
+    "navBadgeDetail": "{{count}} 項用品需要注意：庫存不足 {{low}} 項、即將到期或該汰換 {{due}} 項",
+    "row": {
+      "low": "低於安全庫存 · 建議補 {{count}} {{unit}}"
+    }
   },
   "licenses": {
     "link": "第三方授權清單",

@@ -138,7 +138,8 @@ describe('深度使用者回饋', () => {
     })
     wrap(<InventoryPage />)
     expect(document.querySelector('[data-attention-summary]')).toHaveTextContent('2 項用品需要注意 · ，有 1 項同時需要汰換與補貨')
-    expect(document.querySelector('[data-overlap-note]')).toHaveTextContent('兩格相加（3 項）會多於需要注意的 2 項')
+    expect(screen.getByRole('button', { name: /^待處理/ })).toHaveTextContent('待處理 2')
+    expect(screen.getByRole('button', { name: /^全部用品/ })).toHaveTextContent('全部用品 3')
   })
 
   it('今天頁的進度條把已經過去的時間也畫出來，跟「還有 N 小時空檔」對得起來', () => {
