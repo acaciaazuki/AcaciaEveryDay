@@ -151,17 +151,35 @@ describe('深色模式色票（index.css）', () => {
     }
   })
 
-  it('原本寫死的色碼都改成變數：淺色模式是原本的值；深色模式的文字在深色卡片上看得清楚', () => {
+  it('原本寫死的色碼都改成變數：淺色與深色模式的文字在卡片上都達 WCAG AA 4.5:1', () => {
+    // 變數可能指向語意色（例如 var(--color-muted)），依模式解析成實際色碼再算對比
+    const lightAll = new Map([...vars('@theme {'), ...light])
+    const darkAll = new Map([...lightAll, ...dark])
+    const resolve = (all: Map<string, string>, v: string | undefined): string | undefined => {
+      const ref = v?.match(/^var\((--[\w-]+)\)$/)
+      return ref ? resolve(all, all.get(ref[1])) : v
+    }
     const textVars = [...dark.keys()].filter((k) => k.startsWith('--hc-text-'))
     expect(textVars.length).toBeGreaterThan(20)
     for (const k of textVars) {
-      const original = `#${k.slice('--hc-text-'.length)}`
-      expect(light.get(k), k).toBe(original)
-      const before = getContrastRatio(original, '#ffffff')!
-      const after = getContrastRatio(dark.get(k), '#1b2421')!
-      // 原本就夠清楚的文字，深色模式也要達 AA；原本是淡色輔助文字的，至少 3:1
-      expect(after, `${k} → ${dark.get(k)}`).toBeGreaterThanOrEqual(before >= 4.5 ? 4.5 : 3)
+      const lv = resolve(lightAll, light.get(k))!
+      const dv = resolve(darkAll, dark.get(k))!
+      expect(getContrastRatio(lv, lightAll.get('--color-paper')!), `淺色 ${k} → ${lv}`).toBeGreaterThanOrEqual(4.5)
+      expect(getContrastRatio(dv, dark.get('--color-paper')!), `深色 ${k} → ${dv}`).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('淺色文字色：主要、次要、輔助與問候區塊次要文字在實際背景上都達 4.5:1，Placeholder 不用透明度', () => {
+    const t = vars('@theme {')
+    expect(t.get('--color-ink')).toBe('#293a34')
+    expect(t.get('--color-muted')).toBe('#56685f')
+    expect(t.get('--color-faint')).toBe('#52665b')
+    expect(t.get('--color-hero-muted')).toBe('#52665b')
+    const bgs = ['--color-oat', '--color-paper', '--color-surface', '--color-field', '--color-elevated', '--color-sage-light', '--color-cal-weekend']
+    for (const fg of ['--color-ink', '--color-muted', '--color-faint'])
+      for (const bg of bgs) expect(getContrastRatio(t.get(fg)!, t.get(bg)!), `${fg} / ${bg}`).toBeGreaterThanOrEqual(4.5)
+    for (const fg of ['--color-hero-ink', '--color-hero-muted']) expect(getContrastRatio(t.get(fg)!, t.get('--color-moss')!), fg).toBeGreaterThanOrEqual(4.5)
+    expect(css).toMatch(/::placeholder \{\s*color: var\(--color-faint\);\s*opacity: 1;/)
   })
 
   it('元件不再寫死色碼（請用語意色或 --hc- 變數），深色模式才不會漏改', () => {

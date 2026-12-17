@@ -169,7 +169,7 @@ export function TodayHero({
                 <span>{rhythm.busyText}</span>
                 {rhythm.passedText && <span data-rhythm-passed> · {rhythm.passedText}</span>} · <b className="font-semibold text-sage-dark">{rhythm.freeText}</b>
               </span>
-              <button type="button" onClick={rhythm.onEdit} aria-label={t('rhythm.edit')} className="rounded-full bg-paper/85 px-3 py-1 text-[length:calc(12px*var(--fs))] font-bold text-sage-dark hover:bg-paper">
+              <button type="button" onClick={rhythm.onEdit} aria-label={t('rhythm.edit')} className="shrink-0 whitespace-nowrap rounded-full bg-paper/85 px-3 py-1 text-[length:calc(12px*var(--fs))] font-bold text-sage-dark hover:bg-paper">
                 {t('rhythm.editShort')}
               </button>
             </span>

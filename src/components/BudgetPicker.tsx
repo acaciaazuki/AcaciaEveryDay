@@ -149,7 +149,7 @@ export function BudgetButton({ pill = false }: { pill?: boolean }) {
         <button
           type="button"
           onClick={openDialog}
-          className="rounded-full border border-line bg-field px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold whitespace-nowrap text-muted transition hover:border-sage hover:text-sage-dark"
+          className="rounded-full border border-line bg-surface px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-semibold whitespace-nowrap text-muted transition hover:border-sage hover:text-sage-dark"
         >
           {t('shopping.budgetConfig.setBtn')}
         </button>
