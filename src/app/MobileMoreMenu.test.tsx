@@ -13,7 +13,7 @@ describe('手機底部導覽的「更多」', () => {
     useAppStore.setState(emptyAppData())
   })
 
-  it('列出防遺漏、訂閱、庫存與設定（依側邊欄排序），不重複列出底部已有的記帳簿', () => {
+  it('列出防遺漏、訂閱、庫存與設定（依側邊欄排序），不重複列出底部已有的記帳簿與地點', () => {
     useAppStore.setState((s) => ({ settings: { ...s.settings, navOrder: { collect: ['inventory', 'shopping', 'reminders', 'subscriptions'] } } }))
     render(<MemoryRouter><MobileMoreMenu invAlerts={0} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: '更多' }))

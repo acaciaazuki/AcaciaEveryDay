@@ -5,7 +5,7 @@
  * 讀取時一律跟程式內建的預設清單對照：
  * - 沒存過 → 用預設順序
  * - 存了已經移除的項目 → 忽略
- * - 之後新增的項目（存的順序裡沒有）→ 依預設順序補在最後
+ * - 之後新增的項目（存的順序裡沒有）→ 插在它預設的前一項後面（前面都沒有時放最前面）
  * 這樣舊資料、其他裝置同步來的資料都能安全使用。
  */
 
@@ -22,7 +22,13 @@ export function applyOrder<T extends { key: string }>(items: readonly T[], saved
       seen.add(k)
     }
   }
-  for (const item of items) if (!seen.has(item.key)) ordered.push(item)
+  // 依預設順序逐一補上缺的項目，緊接在預設的前一項後面，讓新功能出現在預期的位置
+  items.forEach((item, i) => {
+    if (seen.has(item.key)) return
+    const prev = i > 0 ? ordered.indexOf(items[i - 1]) : -1
+    ordered.splice(prev + 1, 0, item)
+    seen.add(item.key)
+  })
   return ordered
 }
 
