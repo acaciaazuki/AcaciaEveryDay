@@ -13,7 +13,7 @@ import { buildServiceWorker, SHELL_STATIC } from '../src/pwa/serviceWorkerSource
 const DEFAULT_PLACES_PROXY = 'https://bold-cloud-4bb3.s3311453038.workers.dev'
 
 /** 從 _headers 取出 CSP 某個指令的來源清單 */
-export function cspSources(headers: string, directive: string): string[] {
+function cspSources(headers: string, directive: string): string[] {
   const line = headers.split('\n').find((l) => /^\s+Content-Security-Policy:/i.test(l))
   if (!line) return []
   const policy = line.slice(line.indexOf(':') + 1)

@@ -37,36 +37,36 @@ describe('側邊欄「收集與整理」排序', () => {
 
   it('預設順序，沒存過時不寫入設定', () => {
     renderApp()
-    expect(rows()).toEqual(['購物清單', '防遺漏提醒', '訂閱與續費', '庫存與提醒'])
-    expect(sidebar()).toEqual(['購物清單', '防遺漏提醒', '訂閱與續費', '庫存與提醒'])
+    expect(rows()).toEqual(['記帳簿', '防遺漏提醒', '訂閱續費', '庫存補給'])
+    expect(sidebar()).toEqual(['記帳簿', '防遺漏提醒', '訂閱續費', '庫存補給'])
     expect(useAppStore.getState().settings.navOrder).toBeUndefined()
     expect(screen.getByRole('button', { name: '恢復預設順序' })).toBeDisabled()
     // 頂端的上移、底端的下移按鈕停用
-    expect(screen.getByRole('button', { name: '上移「購物清單」' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: '下移「庫存與提醒」' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '上移「記帳簿」' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '下移「庫存補給」' })).toBeDisabled()
   })
 
   it('上下移動按鈕會改變側邊欄順序、存進設定並跟著同步資料匯出', () => {
     renderApp()
-    fireEvent.click(screen.getByRole('button', { name: '上移「庫存與提醒」' }))
-    fireEvent.click(screen.getByRole('button', { name: '上移「庫存與提醒」' }))
-    expect(rows()).toEqual(['購物清單', '庫存與提醒', '防遺漏提醒', '訂閱與續費'])
-    expect(sidebar()).toEqual(['購物清單', '庫存與提醒', '防遺漏提醒', '訂閱與續費'])
+    fireEvent.click(screen.getByRole('button', { name: '上移「庫存補給」' }))
+    fireEvent.click(screen.getByRole('button', { name: '上移「庫存補給」' }))
+    expect(rows()).toEqual(['記帳簿', '庫存補給', '防遺漏提醒', '訂閱續費'])
+    expect(sidebar()).toEqual(['記帳簿', '庫存補給', '防遺漏提醒', '訂閱續費'])
     expect(useAppStore.getState().exportData().settings.navOrder).toEqual({ collect: ['shopping', 'inventory', 'reminders', 'subscriptions'] })
-    expect(screen.getByText('「庫存與提醒」已移到第 2 個，共 4 個')).toHaveAttribute('aria-live', 'polite')
+    expect(screen.getByText('「庫存補給」已移到第 2 個，共 4 個')).toHaveAttribute('aria-live', 'polite')
     // 焦點留在同一顆按鈕，可以連續按
-    expect(screen.getByRole('button', { name: '上移「庫存與提醒」' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: '上移「庫存補給」' })).toHaveFocus()
 
     fireEvent.click(screen.getByRole('button', { name: '恢復預設順序' }))
-    expect(rows()).toEqual(['購物清單', '防遺漏提醒', '訂閱與續費', '庫存與提醒'])
+    expect(rows()).toEqual(['記帳簿', '防遺漏提醒', '訂閱續費', '庫存補給'])
     expect(useAppStore.getState().settings.navOrder).toBeUndefined()
   })
 
   it('移回預設順序時不另外存', () => {
     renderApp()
-    fireEvent.click(screen.getByRole('button', { name: '下移「購物清單」' }))
+    fireEvent.click(screen.getByRole('button', { name: '下移「記帳簿」' }))
     expect(useAppStore.getState().settings.navOrder).toEqual({ collect: ['reminders', 'shopping', 'subscriptions', 'inventory'] })
-    fireEvent.click(screen.getByRole('button', { name: '上移「購物清單」' }))
+    fireEvent.click(screen.getByRole('button', { name: '上移「記帳簿」' }))
     expect(useAppStore.getState().settings.navOrder).toBeUndefined()
   })
 
@@ -76,10 +76,10 @@ describe('側邊欄「收集與整理」排序', () => {
     handle.focus()
     fireEvent.keyDown(handle, { key: 'ArrowDown' })
     fireEvent.keyDown(handle, { key: 'ArrowDown' })
-    expect(rows()).toEqual(['購物清單', '訂閱與續費', '庫存與提醒', '防遺漏提醒'])
+    expect(rows()).toEqual(['記帳簿', '訂閱續費', '庫存補給', '防遺漏提醒'])
     expect(screen.getByRole('button', { name: '拖曳調整「防遺漏提醒」的順序' })).toHaveFocus()
     fireEvent.keyDown(handle, { key: 'ArrowUp' })
-    expect(rows()).toEqual(['購物清單', '訂閱與續費', '防遺漏提醒', '庫存與提醒'])
+    expect(rows()).toEqual(['記帳簿', '訂閱續費', '防遺漏提醒', '庫存補給'])
   })
 
   it('拖曳把手（滑鼠或觸控）可以排序，放開才存', () => {
@@ -90,14 +90,14 @@ describe('側邊欄「收集與整理」排序', () => {
       .forEach((li, i) => {
         li.getBoundingClientRect = () => ({ top: i * 50, height: 50, bottom: i * 50 + 50, left: 0, right: 300, width: 300, x: 0, y: i * 50, toJSON: () => ({}) })
       })
-    const handle = screen.getByRole('button', { name: '拖曳調整「購物清單」的順序' })
+    const handle = screen.getByRole('button', { name: '拖曳調整「記帳簿」的順序' })
     fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientY: 25 })
     fireEvent.pointerMove(handle, { pointerId: 1, clientY: 140 })
-    expect(rows()).toEqual(['防遺漏提醒', '訂閱與續費', '購物清單', '庫存與提醒'])
+    expect(rows()).toEqual(['防遺漏提醒', '訂閱續費', '記帳簿', '庫存補給'])
     expect(useAppStore.getState().settings.navOrder).toBeUndefined()
     fireEvent.pointerUp(handle, { pointerId: 1, clientY: 140 })
     expect(useAppStore.getState().settings.navOrder).toEqual({ collect: ['reminders', 'subscriptions', 'shopping', 'inventory'] })
-    expect(sidebar()).toEqual(['防遺漏提醒', '訂閱與續費', '購物清單', '庫存與提醒'])
+    expect(sidebar()).toEqual(['防遺漏提醒', '訂閱續費', '記帳簿', '庫存補給'])
   })
 
   it('拖曳被取消時不改變順序', () => {
@@ -107,11 +107,11 @@ describe('側邊欄「收集與整理」排序', () => {
       .forEach((li, i) => {
         li.getBoundingClientRect = () => ({ top: i * 50, height: 50, bottom: i * 50 + 50, left: 0, right: 300, width: 300, x: 0, y: i * 50, toJSON: () => ({}) })
       })
-    const handle = screen.getByRole('button', { name: '拖曳調整「購物清單」的順序' })
+    const handle = screen.getByRole('button', { name: '拖曳調整「記帳簿」的順序' })
     fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientY: 25 })
     fireEvent.pointerMove(handle, { pointerId: 1, clientY: 190 })
     fireEvent.pointerCancel(handle, { pointerId: 1 })
-    expect(rows()).toEqual(['購物清單', '防遺漏提醒', '訂閱與續費', '庫存與提醒'])
+    expect(rows()).toEqual(['記帳簿', '防遺漏提醒', '訂閱續費', '庫存補給'])
     expect(useAppStore.getState().settings.navOrder).toBeUndefined()
   })
 
@@ -120,7 +120,7 @@ describe('側邊欄「收集與整理」排序', () => {
     expect(data.settings.navOrder).toEqual({ collect: ['inventory', 'oldFeature', 'shopping'] })
     useAppStore.setState(data)
     renderApp()
-    expect(sidebar()).toEqual(['庫存與提醒', '購物清單', '防遺漏提醒', '訂閱與續費'])
+    expect(sidebar()).toEqual(['庫存補給', '記帳簿', '防遺漏提醒', '訂閱續費'])
   })
 
   it('側邊欄有編輯排序的入口，連到設定頁的排序區塊', () => {
