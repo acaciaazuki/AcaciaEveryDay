@@ -300,16 +300,13 @@
       "color": "カード背景色",
       "titleRequired": "タスク名を入力してください",
       "textColor": "文字色",
+      "textColorHint": "先にカードの背景色を選ぶと、文字色を選べます。",
       "preview": "プレビュー",
       "duration": "所要時間の目安",
       "durationNone": "設定しない",
       "minutes": "{{count}} 分",
       "durationHint": "時刻だけのときは、「今日」ページで 30 分として予定時間を計算します。",
       "recurrence": "繰り返し",
-      "customBg": "背景色をカスタム",
-      "customText": "文字色をカスタム",
-      "lowContrast": "文字と背景の色が近く、読みにくいかもしれません（コントラスト {{ratio}}:1、推奨 {{min}}:1 以上）",
-      "autoContrast": "✨ 文字の濃さを自動調整",
       "note": "メモ（任意）",
       "notePlaceholder": "支払いURL、電話番号、受付番号など…"
     },
@@ -740,31 +737,21 @@
     "syncNowHint": "クリックしてクラウドと今すぐ同期"
   },
   "colors": {
-    "text": {
-      "ink": "墨色",
-      "forest": "深緑",
-      "brown": "ブラウン",
-      "brick": "レンガ色",
-      "navy": "ネイビー",
-      "plum": "梅紫",
-      "slate": "グレーブルー",
-      "olive": "オリーブ",
-      "teal": "ティール",
-      "caramel": "キャラメル"
-    },
     "bg": {
-      "white": "ホワイト",
-      "mint": "ミント",
-      "butter": "レモン",
-      "blush": "コーラル",
-      "mist": "ミストブルー",
-      "lilac": "ライラック",
-      "cream": "クリーム",
-      "peach": "ピーチ",
-      "sky": "スカイブルー",
-      "lavender": "ラベンダー",
-      "matcha": "抹茶",
-      "sand": "サンド"
+      "none": "デフォルト（色なし）",
+      "noneShort": "標準"
+    },
+    "palette": {
+      "forest": "フォレストグリーン",
+      "teal": "ティール",
+      "ocean": "オーシャンブルー",
+      "indigo": "インディゴ",
+      "violet": "バイオレット",
+      "plum": "プラム",
+      "brick": "ブリックレッド",
+      "amber": "アンバー",
+      "olive": "オリーブ",
+      "slate": "スレートグレー"
     }
   },
   "reminders": {

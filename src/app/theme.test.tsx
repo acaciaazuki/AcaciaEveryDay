@@ -96,19 +96,19 @@ describe('外觀主題（Forest Night 森林夜色）', () => {
     expect(screen.getByRole('radio', { name: '深色' })).toHaveAttribute('aria-checked', 'true')
   })
 
-  it('深色模式下卡片與編輯視窗的預覽顯示夜間配色，存檔與同步的色碼完全不變', () => {
+  it('深色模式下卡片換成同色系的淺底深字，舊顏色對應到最接近的色系，存檔的色碼不變', () => {
     mockSystem(true)
     startThemeSync()
     useAppStore.setState({ ...emptyAppData(), tasks: [{ id: 'a', title: '杏桃色的待辦', loc: '', date: '', time: '', done: false, bgColor: '#fde9d9', titleColor: '#8a4b25' }] })
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
     const card = document.querySelector('[data-task="a"]') as HTMLElement
-    expect(card).toHaveStyle({ background: '#3a2a20' })
-    expect(screen.getByText('杏桃色的待辦')).toHaveStyle({ color: '#f4d2b8' })
+    // 舊的杏桃色對應到「琥珀」：深色模式顯示淺色版底、深色版字
+    expect(card).toHaveStyle({ background: '#fbe6d0' })
+    expect(screen.getByText('杏桃色的待辦')).toHaveStyle({ color: '#7f4a1a' })
     fireEvent.click(screen.getByText('杏桃色的待辦'))
     const dialog = screen.getByRole('dialog')
-    expect(dialog.querySelector('[data-color-preview]')).toHaveStyle({ background: '#3a2a20', color: '#f4d2b8' })
-    // 深色模式下對比檢查用實際看到的顏色：不會出現「閱讀吃力」提示
-    expect(dialog.querySelector('[data-contrast-warning]')).toBeNull()
+    expect(dialog.querySelector('[data-color-preview]')).toHaveStyle({ background: '#fbe6d0', color: '#7f4a1a' })
+    expect(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '琥珀' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(useAppStore.getState().tasks[0]).toMatchObject({ bgColor: '#fde9d9', titleColor: '#8a4b25' })
   })

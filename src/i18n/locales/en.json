@@ -300,16 +300,13 @@
       "color": "Card color",
       "titleRequired": "Please enter a task",
       "textColor": "Text color",
+      "textColorHint": "Pick a card background first to choose a text color.",
       "preview": "Preview",
       "duration": "Estimated time",
       "durationNone": "Not set",
       "minutes": "{{count}} min",
       "durationHint": "With only a time set, the Today page counts it as 30 minutes.",
       "recurrence": "Repeat",
-      "customBg": "Custom background",
-      "customText": "Custom text color",
-      "lowContrast": "The text and background are quite close and may be hard to read (contrast {{ratio}}:1, aim for at least {{min}}:1)",
-      "autoContrast": "✨ Adjust text shade automatically",
       "note": "Notes (optional)",
       "notePlaceholder": "Paste payment URLs, phone numbers, or reference codes…"
     },
@@ -740,31 +737,21 @@
     "syncNowHint": "Click to sync with the cloud now"
   },
   "colors": {
-    "text": {
-      "ink": "Charcoal",
-      "forest": "Forest green",
-      "brown": "Warm brown",
-      "brick": "Brick red",
-      "navy": "Navy",
-      "plum": "Plum",
-      "slate": "Slate blue",
-      "olive": "Olive brown",
-      "teal": "Teal",
-      "caramel": "Caramel"
-    },
     "bg": {
-      "white": "White",
-      "mint": "Mint",
-      "butter": "Butter",
-      "blush": "Blush",
-      "mist": "Mist blue",
-      "lilac": "Lilac",
-      "cream": "Cream",
-      "peach": "Peach",
-      "sky": "Sky blue",
-      "lavender": "Lavender",
-      "matcha": "Matcha",
-      "sand": "Sand"
+      "none": "Default (no color)",
+      "noneShort": "—"
+    },
+    "palette": {
+      "forest": "Forest",
+      "teal": "Teal",
+      "ocean": "Ocean",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "plum": "Plum",
+      "brick": "Brick",
+      "amber": "Amber",
+      "olive": "Olive",
+      "slate": "Slate"
     }
   },
   "reminders": {

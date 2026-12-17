@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { monthCells, shiftMonth, weekdayNames } from '../core/calendar'
-import { TEXT_COLORS } from '../core/categories'
+import { DEFAULT_EVENT_TEXT } from '../core/categories'
 import { useAppStore } from '../store/useAppStore'
 import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
@@ -40,7 +40,7 @@ export function BatchEventsDialog({
   const [allDay, setAllDay] = useState(false)
   const [bgColor, setBgColor] = useState('#eaf6ef')
   // 文字顏色和卡片背景分開選，十種莫蘭迪色；預設森林綠
-  const [titleColor, setTitleColor] = useState<string>(TEXT_COLORS[1].color)
+  const [titleColor, setTitleColor] = useState<string>(DEFAULT_EVENT_TEXT)
   const [icon, setIcon] = useState<string | undefined>(undefined)
   const [dates, setDates] = useState<Set<string>>(() => new Set())
   const [error, setError] = useState('')
@@ -70,7 +70,7 @@ export function BatchEventsDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('calendar.batchForm.title')}>
       <form onSubmit={submit} className="grid gap-4">
-        <div className="flex items-center gap-2.5 rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.fg(titleColor) }))(tc.card(bgColor, titleColor))}>
+        <div className="flex items-center gap-2.5 rounded-(--radius-control) border-l-4 px-4 py-3 text-sm font-bold" style={(({ bg, text }) => ({ background: bg, color: text, borderLeftColor: tc.accent(bgColor, titleColor, titleColor || '#75b799') }))(tc.pick(bgColor, titleColor, '#eaf6ef', '#263633'))}>
           <EventPreviewIcon title={title} icon={icon} />
           <span className="min-w-0 truncate">{title.trim() || t('event.preview')}</span>
         </div>

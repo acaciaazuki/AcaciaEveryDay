@@ -268,7 +268,8 @@ export function ShoppingPage() {
                 <li
                   key={s.id}
                   className={`flex items-center justify-between gap-3 ${CARD_FRAME} ${crossed ? 'opacity-60 grayscale' : s.done ? 'opacity-80' : ''}`}
-                  style={{ ...(({ bg, text }) => ({ background: bg, color: text }))(tc.card(colors.bg, colors.text)), borderLeftColor: tc.fg(st.fg) }}
+                  {...tc.pickedAttr(s.bgColor, s.titleColor)}
+                  style={{ ...(({ bg, text }) => ({ background: bg, color: text }))((tc.picked(s.bgColor, s.titleColor) ?? tc.card(colors.bg, colors.text))), borderLeftColor: tc.fg(st.fg) }}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <button

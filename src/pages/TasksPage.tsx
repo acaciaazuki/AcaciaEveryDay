@@ -218,12 +218,16 @@ function TaskList({
         const progress = subtaskProgress(task)
         const late = isOverdue(task, todayISO)
         const repeat = task.recurrence && task.recurrence !== 'none' ? task.recurrence : null
+        // 選了顏色就用 10 色在目前主題的樣子；沒選就維持原本的白卡（文字沿用頁面預設）
+        const picked = tc.picked(task.bgColor, task.titleColor)
+        const colors = picked ?? tc.card('#fff', undefined)
         return (
           <li
             key={task.id}
             data-task={task.id}
+            {...tc.pickedAttr(task.bgColor, task.titleColor)}
             className="flex items-start gap-3 rounded-(--radius-card) border border-line p-4 shadow-soft"
-            style={{ background: tc.card(task.bgColor || '#fff', task.titleColor).bg }}
+            style={{ background: colors.bg }}
           >
             <button
               type="button"
@@ -235,10 +239,10 @@ function TaskList({
             </button>
             <div className="min-w-0 flex-1">
               <button type="button" className="w-full text-left" onClick={() => onEdit(task)}>
-                <h3 className={`font-bold ${task.done ? 'line-through opacity-50' : ''}`} style={{ color: tc.card(task.bgColor || '#fff', task.titleColor).text }}>
+                <h3 className={`font-bold ${task.done ? 'line-through opacity-50' : ''}`} style={{ color: colors.text }}>
                   {task.title}
                 </h3>
-                <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[length:calc(11px*var(--fs))] text-muted" style={task.titleColor ? { color: tc.card(task.bgColor || '#fff', task.titleColor).text, opacity: 0.78 } : undefined}>
+                <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[length:calc(11px*var(--fs))] text-muted" style={picked ? { color: picked.text, opacity: 0.78 } : undefined}>
                   {task.loc && (
                     <span className="inline-flex items-center gap-1">
                       <Icon name="pin" className="size-[1.5em]" /> {task.loc}
@@ -266,7 +270,7 @@ function TaskList({
               {task.note && (
                 <TaskNote
                   note={task.note}
-                  color={task.titleColor ? tc.card(task.bgColor || '#fff', task.titleColor).text : undefined}
+                  color={picked?.text}
                 />
               )}
               {late && onMoveToday && (

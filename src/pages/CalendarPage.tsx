@@ -102,6 +102,7 @@ export function CalendarPage() {
   const shopByDate = useShoppingByDate()
   const [viewingShop, setViewingShop] = useState<ShoppingEntry | null>(null)
   const shopLabel = useShoppingLabel()
+  const shopChip = tc.card(SHOP_STYLE.bg, SHOP_STYLE.fg)
   // ⌘K 搜尋結果導過來時開啟
   useOpenFromUrl(events, (e) => {
     const [y, m] = e.dateISO.split('-').map(Number)
@@ -245,9 +246,10 @@ export function CalendarPage() {
                   fromDay(setEditing)(e)
                 }}
                 className="min-w-0 flex-1 rounded-xl border-l-4 px-3 py-2.5 text-left"
-                style={{ background: tc.card(e.bgColor || '#f2f8f4', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#75b799') }}
+                {...tc.pickedAttr(e.bgColor, e.titleColor)}
+                style={{ background: tc.pick(e.bgColor, e.titleColor, '#f2f8f4').bg, color: tc.pick(e.bgColor, e.titleColor, '#f2f8f4').text, borderLeftColor: tc.accent(e.bgColor, e.titleColor, e.titleColor || '#75b799') }}
               >
-                <strong className="flex items-center gap-1.5 text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f2f8f4', e.titleColor).text || 'var(--color-ink)' }}>
+                <strong className="flex items-center gap-1.5 text-[length:calc(13px*var(--fs))]" style={{ color: tc.pick(e.bgColor, e.titleColor, '#f2f8f4').text || 'var(--color-ink)' }}>
                   <EventChipIcon icon={resolvedIcon} />
                   <span className="min-w-0 truncate">{e.title}</span>
                   {e.pinned && (
@@ -410,13 +412,12 @@ export function CalendarPage() {
                       ...hols.map((h) => <PhoneHolidayChip key={h.id} holiday={h} />),
                       ...evs.map((it) =>
                         it.kind === 'shopping' ? (
-                          <PhoneChip key={it.id} label={shopLabel(it.entry)} bg={SHOP_STYLE.bg} fg={SHOP_STYLE.fg} dashed />
+                          <PhoneChip key={it.id} label={shopLabel(it.entry)} colors={shopChip} dashed />
                         ) : (
                           <PhoneChip
                             key={it.id}
                             label={it.event.title}
-                            bg={it.event.bgColor || '#eaf6ef'}
-                            fg={it.event.titleColor || '#263633'}
+                            colors={tc.pick(it.event.bgColor, it.event.titleColor, '#eaf6ef', '#263633')}
                             picked={managing && picked.has(personalKey(it.event.id))}
                           />
                         ),
@@ -457,7 +458,7 @@ export function CalendarPage() {
                         }}
                         data-span={it.span.pos}
                         className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold`}
-                        style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(e.bgColor || '#eaf6ef', e.titleColor || '#263633'))}
+                        style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(e.bgColor, e.titleColor, '#eaf6ef', '#263633'))}
                       >
                         {/* 行事曆版面一律 24 小時制；圖示放在時間與標題之間（或整天行程最前面），尺寸與對齊完全比照國定假日標籤 */}
                         {timeText && (
@@ -624,9 +625,9 @@ export function CalendarPage() {
 }
 
 /** 手機月曆格子裡的行程精簡標籤：小色塊只顯示標題，字小一號、不顯示時間；批次管理時已勾選的加外框 */
-function PhoneChip({ label, bg, fg, dashed = false, picked = false }: { label: string; bg: string; fg: string; dashed?: boolean; picked?: boolean }) {
+function PhoneChip({ label, colors, dashed = false, picked = false }: { label: string; colors: { bg?: string; text?: string }; dashed?: boolean; picked?: boolean }) {
   const tc = useThemedColors()
-  const c = tc.card(bg, fg)
+  const c = colors
   return (
     <span
       data-phone-chip
@@ -642,7 +643,7 @@ function PhoneChip({ label, bg, fg, dashed = false, picked = false }: { label: s
 function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: boolean; onToggle: () => void }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
-  const { title, start, bg, fg } = pickView(item)
+  const { title, start, bgColor, titleColor } = pickView(item)
   const resolvedIcon = resolveEventIcon(item.event)
   return (
     <button
@@ -656,7 +657,7 @@ function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: b
         onToggle()
       }}
       className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded px-1 py-px text-left text-[length:calc(10px*var(--fs))] leading-4 font-semibold ${picked ? 'ring-1 ring-sage' : ''}`}
-      style={(({ bg, text }) => ({ background: bg, color: text }))(tc.card(bg, fg))}
+      style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(bgColor, titleColor, '#eaf6ef', '#263633'))}
     >
       <span aria-hidden className={`mr-0.5 grid size-3 shrink-0 place-items-center rounded-sm border ${picked ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-b9c4be)] bg-paper'}`}>
         {picked && <Icon name="check" className="size-full" />}
@@ -671,7 +672,7 @@ function PickChip({ item, picked, onToggle }: { item: BatchSelectable; picked: b
 /** 標籤與清單共用：顯示用的名稱、時間與顏色 */
 function pickView(item: BatchSelectable) {
   const e = item.event
-  return { title: e.title, start: e.start, end: e.end, bg: e.bgColor || '#eaf6ef', fg: e.titleColor || '#263633' }
+  return { title: e.title, start: e.start, end: e.end, bgColor: e.bgColor, titleColor: e.titleColor, fg: e.titleColor || '#263633' }
 }
 
 /** 批次管理：「這一天」的清單，可以選取的行程前面有勾選框，最上面是全選當天；不能選的淡化顯示 */
@@ -714,10 +715,10 @@ function ManageDayList({
           const v = pickView(x)
           return (
             <li key={it.id}>
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border-l-4 px-3 py-2.5" style={{ background: tc.card(v.bg, v.fg).bg, borderLeftColor: tc.fg(v.fg) }}>
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border-l-4 px-3 py-2.5" {...tc.pickedAttr(v.bgColor, v.titleColor)} style={{ background: tc.pick(v.bgColor, v.titleColor, '#eaf6ef', '#263633').bg, color: tc.pick(v.bgColor, v.titleColor, '#eaf6ef', '#263633').text, borderLeftColor: tc.accent(v.bgColor, v.titleColor, v.fg) }}>
                 <input type="checkbox" checked={picked.has(x.key)} onChange={() => onToggle(x)} aria-label={t('calendar.manage.select', { title: v.title })} className="size-4 accent-sage" />
                 <span className="min-w-0">
-                  <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(v.bg, v.fg).text }}>
+                  <strong className="block text-[length:calc(13px*var(--fs))]" style={{ color: tc.pick(v.bgColor, v.titleColor, '#eaf6ef', '#263633').text }}>
                     {v.title}
                   </strong>
                   <small className="text-[length:calc(11px*var(--fs))] text-muted">

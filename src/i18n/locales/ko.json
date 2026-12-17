@@ -300,16 +300,13 @@
       "color": "카드 배경색",
       "titleRequired": "할 일을 입력해 주세요",
       "textColor": "글자 색",
+      "textColorHint": "카드 배경색을 먼저 고르면 글자 색을 고를 수 있어요.",
       "preview": "미리 보기",
       "duration": "예상 소요 시간",
       "durationNone": "설정 안 함",
       "minutes": "{{count}}분",
       "durationHint": "시간만 입력하면 오늘 페이지에서 30분으로 계산해요.",
       "recurrence": "반복",
-      "customBg": "배경색 직접 선택",
-      "customText": "글자색 직접 선택",
-      "lowContrast": "글자와 배경 색이 비슷해서 읽기 어려울 수 있어요 (대비 {{ratio}}:1, 최소 {{min}}:1 권장)",
-      "autoContrast": "✨ 글자 명도 자동 조정",
       "note": "메모 (선택)",
       "notePlaceholder": "결제 링크, 전화번호, 예약번호 등을 적어두세요…"
     },
@@ -740,31 +737,21 @@
     "syncNowHint": "눌러서 지금 클라우드와 동기화"
   },
   "colors": {
-    "text": {
-      "ink": "먹색",
-      "forest": "포레스트 그린",
-      "brown": "웜 브라운",
-      "brick": "벽돌색",
-      "navy": "네이비",
-      "plum": "플럼",
-      "slate": "슬레이트 블루",
-      "olive": "올리브 브라운",
-      "teal": "청록",
-      "caramel": "캐러멜 브라운"
-    },
     "bg": {
-      "white": "화이트",
-      "mint": "민트",
-      "butter": "버터",
-      "blush": "코랄",
-      "mist": "미스트 블루",
-      "lilac": "라일락",
-      "cream": "크림",
-      "peach": "피치",
-      "sky": "스카이 블루",
-      "lavender": "라벤더",
-      "matcha": "말차",
-      "sand": "샌드"
+      "none": "기본 (색상 없음)",
+      "noneShort": "기본"
+    },
+    "palette": {
+      "forest": "포레스트 그린",
+      "teal": "틸",
+      "ocean": "오션 블루",
+      "indigo": "인디고",
+      "violet": "바이올렛",
+      "plum": "플럼",
+      "brick": "브릭 레드",
+      "amber": "앰버",
+      "olive": "올리브",
+      "slate": "슬레이트 그레이"
     }
   },
   "reminders": {
