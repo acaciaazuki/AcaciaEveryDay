@@ -177,7 +177,7 @@ export function SubscriptionsPage() {
             <p className="mb-3 text-xs leading-relaxed text-muted">{t('subs.missed.hint')}</p>
             <ul className="grid gap-2">
               {missed.slice(0, 6).map(({ sub, date }) => (
-                <li key={`${sub.id}:${date}`} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-field px-3 py-2">
+                <li key={`${sub.id}:${date}`} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2">
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate text-xs">{sub.name}</strong>
                     <small className="block text-[length:calc(11px*var(--fs))] text-muted tabular-nums">{date}</small>

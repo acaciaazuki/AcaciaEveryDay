@@ -763,7 +763,7 @@ function UpcomingSubscriptionsCard({ todayISO, lng, onToast }: { todayISO: strin
           const logged = isSubscriptionLogged(sub.id, date, shopping, archives)
           const st = SUB_STYLE[sub.cat]
           return (
-            <li key={sub.id} className="flex items-center justify-between gap-2.5 rounded-xl border border-line bg-field/70 px-3.5 py-2.5">
+            <li key={sub.id} className="flex items-center justify-between gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: st.bg, color: st.fg }}>
                   <Icon name={st.icon} className="size-[1.2em]" />
