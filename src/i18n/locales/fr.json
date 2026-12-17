@@ -844,24 +844,6 @@
       "leave": "Départ de {{place}} : vérifiez {{items}}"
     }
   },
-  "icons": {
-    "wake": "Réveil",
-    "sleep": "Coucher",
-    "study": "Études",
-    "work": "Travail",
-    "rest": "Pause",
-    "meal": "Repas",
-    "shopping": "Achats",
-    "exercise": "Sport",
-    "health": "Santé et beauté",
-    "vacation": "Vacances",
-    "train": "Train",
-    "flight": "Vol",
-    "book": "Lecture",
-    "celebrate": "Fête",
-    "default": "Général",
-    "volunteer": "Bénévolat & activité"
-  },
   "subs": {
     "title": "Abonnements et renouvellements",
     "add": "+ Ajouter un abonnement",

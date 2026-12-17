@@ -844,24 +844,6 @@
       "leave": "離開{{place}}：請確認 {{items}}"
     }
   },
-  "icons": {
-    "wake": "起床",
-    "sleep": "就寢",
-    "study": "讀書上課",
-    "work": "上班工作",
-    "rest": "休息",
-    "meal": "用餐",
-    "shopping": "購物",
-    "exercise": "運動",
-    "health": "看診美容",
-    "vacation": "度假旅行",
-    "train": "火車",
-    "flight": "飛機",
-    "book": "課本閱讀",
-    "celebrate": "慶祝",
-    "default": "一般",
-    "volunteer": "志工活動"
-  },
   "subs": {
     "title": "訂閱與續費",
     "add": "＋ 新增訂閱",

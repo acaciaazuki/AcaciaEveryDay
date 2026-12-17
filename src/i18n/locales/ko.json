@@ -844,24 +844,6 @@
       "leave": "{{place}} 출발: {{items}}을(를) 확인하세요"
     }
   },
-  "icons": {
-    "wake": "기상",
-    "sleep": "취침",
-    "study": "공부·수업",
-    "work": "출근·업무",
-    "rest": "휴식",
-    "meal": "식사",
-    "shopping": "쇼핑",
-    "exercise": "운동",
-    "health": "진료·뷰티",
-    "vacation": "휴가·여행",
-    "train": "기차",
-    "flight": "비행기",
-    "book": "교재·독서",
-    "celebrate": "축하",
-    "default": "일반",
-    "volunteer": "봉사·행사"
-  },
   "subs": {
     "title": "구독 및 갱신",
     "add": "＋ 구독 추가",

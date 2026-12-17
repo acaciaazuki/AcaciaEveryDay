@@ -165,22 +165,21 @@ describe('TodayPage', () => {
     expect([...container.querySelectorAll('[data-icon]')].map((n) => n.getAttribute('data-icon'))).toEqual(['meal', 'work', 'exercise', 'default'])
   })
 
-  it('在行程表單手動選圖示會存進資料，選回自動就清掉', async () => {
+  it('圖示只剩「自動」「無圖示」與直接輸入；舊資料存的內建圖示照常顯示，選回自動就清掉', async () => {
     const d = toLocalISO()
-    useAppStore.setState({ events: [{ id: 'a', title: '早餐', dateISO: d, start: '08:00', end: '08:30', note: '' }] })
+    useAppStore.setState({ events: [{ id: 'a', title: '早餐', dateISO: d, start: '08:00', end: '08:30', note: '', icon: 'exercise' }] })
     const { container } = renderPage()
+    expect(container.querySelector('[data-icon]')).toHaveAttribute('data-icon', 'exercise')
     fireEvent.click(screen.getByText('早餐'))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByRole('radio', { name: '自動' })).toHaveAttribute('aria-checked', 'true')
-    fireEvent.click(within(dialog).getByRole('radio', { name: '運動' }))
+    const icons = within(dialog).getByRole('radiogroup', { name: '圖示' })
+    expect(within(icons).getAllByRole('radio').map((r) => r.textContent)).toEqual(['自動', '無圖示'])
+    expect(within(dialog).queryByRole('radio', { name: '運動' })).toBeNull()
+    expect(within(dialog).getByLabelText('自訂 Emoji 或圖示名稱')).toBeInTheDocument()
+    fireEvent.click(within(icons).getByRole('radio', { name: '自動' }))
     fireEvent.click(within(dialog).getByText('儲存'))
-    expect(useAppStore.getState().events[0].icon).toBe('exercise')
-    expect(container.querySelector('[data-icon]')).toHaveAttribute('data-icon', 'exercise')
-
-    fireEvent.click(screen.getByText('早餐'))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio', { name: '自動' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByText('儲存'))
     expect(useAppStore.getState().events[0].icon).toBeUndefined()
+    // 自動依關鍵字配內建圖示：早餐 → 用餐
     expect(container.querySelector('[data-icon]')).toHaveAttribute('data-icon', 'meal')
   })
   it('時間軸與節奏都用 24 小時制，不顯示 AM／PM', () => {
@@ -211,15 +210,21 @@ describe('TodayPage', () => {
     expect(document.body.textContent).not.toMatch(/批次建立/)
   })
 
-  it('選「慶祝」圖示存檔後，時間軸顯示慶祝圖示', async () => {
+  it('直接輸入 Emoji 會存進資料；選「無圖示」就不顯示圖示', async () => {
     renderPage()
     fireEvent.click(screen.getByText('＋ 新增行程'))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '小聚' } })
-    fireEvent.click(within(dialog).getByRole('radio', { name: '慶祝' }))
-    expect(within(dialog).getByRole('radio', { name: '慶祝' })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.change(within(dialog).getByLabelText('自訂 Emoji 或圖示名稱'), { target: { value: '🎉' } })
     fireEvent.click(within(dialog).getByText('儲存'))
-    expect(useAppStore.getState().events[0]).toMatchObject({ title: '小聚', icon: 'celebrate' })
+    expect(useAppStore.getState().events[0]).toMatchObject({ title: '小聚', icon: '🎉' })
+
+    fireEvent.click(screen.getByText('小聚'))
+    const edit = await screen.findByRole('dialog')
+    fireEvent.click(within(edit).getByRole('radio', { name: '無圖示' }))
+    expect(within(edit).getByLabelText('自訂 Emoji 或圖示名稱')).toHaveValue('')
+    fireEvent.click(within(edit).getByText('儲存'))
+    expect(useAppStore.getState().events[0].icon).toBe('none')
   })
 
   it('字級：大字問候、15px 鼓勵文字（手機 14px）、17px 卡片標題；日期、按鈕、檢視切換與小連結 14px', () => {
