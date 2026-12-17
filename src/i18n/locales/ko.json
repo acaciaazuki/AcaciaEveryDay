@@ -112,6 +112,7 @@
     "addOnDay": "＋ 이날에 일정 추가",
     "dayEmpty": "이날은 일정이 없어요",
     "more": "{{count}}개 더 보기",
+    "moreShort": "+{{count}}",
     "batchForm": {
       "title": "일정 일괄 추가",
       "name": "일정 이름",

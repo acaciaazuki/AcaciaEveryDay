@@ -112,6 +112,7 @@
     "addOnDay": "+ Termin an diesem Tag hinzufügen",
     "dayEmpty": "An diesem Tag ist nichts geplant",
     "more": "+{{count}} weitere",
+    "moreShort": "+{{count}}",
     "batchForm": {
       "title": "Mehrere Termine hinzufügen",
       "name": "Terminname",

@@ -112,6 +112,7 @@
     "addOnDay": "＋ 在這天新增行程",
     "dayEmpty": "這天沒有安排",
     "more": "還有 {{count}} 個",
+    "moreShort": "+{{count}}",
     "batchForm": {
       "title": "批次新增行程",
       "name": "行程名稱",

@@ -112,6 +112,7 @@
     "addOnDay": "＋ この日に予定を追加",
     "dayEmpty": "この日の予定はありません",
     "more": "ほか {{count}} 件",
+    "moreShort": "+{{count}}",
     "batchForm": {
       "title": "予定をまとめて追加",
       "name": "予定名",

@@ -65,22 +65,41 @@ describe('深度使用者回饋', () => {
     expect(useAppStore.getState().tasks.find((x) => x.id === 'a')!.done).toBe(true)
   })
 
-  it('手機：點日期不開對話框，當天清單列在月曆下方，可以切換前後一天、左右滑動', () => {
+  it('手機：格子直接顯示行程標題，放不下時顯示「+N」；點日期跳出底部面板，可以切換前後一天、左右滑動', () => {
     mockPhone(true)
-    useAppStore.setState({ tasks: [task({ id: 'a', title: '明天的事', date: addDays(today(), 1) })] })
+    const t0 = today()
+    useAppStore.setState({
+      tasks: [task({ id: 'a', title: '明天的事', date: addDays(t0, 1) })],
+      events: Array.from({ length: 8 }, (_, i) => ({ id: `e${i}`, title: `行程${i}`, dateISO: t0, start: `0${i}:00`, end: `0${i}:30`, note: '' })),
+    })
     wrap(<CalendarPage />)
-    const panel = document.querySelector('[data-day-panel]') as HTMLElement
-    expect(panel).toBeInTheDocument()
-    expect(within(panel).queryByText('明天的事')).toBeNull()
-    fireEvent.click(within(panel).getByRole('button', { name: '後一天' }))
-    expect(within(panel).getByText('明天的事')).toBeInTheDocument()
-    // 往右滑回到前一天
-    fireEvent.touchStart(panel, { touches: [{ clientX: 50, clientY: 100 }] })
-    fireEvent.touchEnd(panel, { changedTouches: [{ clientX: 200, clientY: 110 }] })
-    expect(within(panel).queryByText('明天的事')).toBeNull()
-    fireEvent.click(screen.getByRole('gridcell', { name: `${addDays(today(), 1)}，查看這天的行程` }))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(within(panel).getByText('明天的事')).toBeInTheDocument()
+    // 月曆下方不再固定顯示當日清單
+    expect(document.querySelector('[data-day-panel]')).toBeNull()
+    const cell = screen.getByRole('gridcell', { name: `${t0}，查看這天的行程` })
+    // 只看手機精簡標籤（jsdom 不套用 CSS，桌面版標籤也在 DOM 裡）
+    const phoneChips = (el: HTMLElement) => el.querySelector('[data-phone-chips]') as HTMLElement
+    // 測試環境量不到格子高度，維持預設 6 筆，其餘 2 筆折成「+2」
+    expect(within(phoneChips(cell)).getByText('行程0')).toBeInTheDocument()
+    expect(within(phoneChips(cell)).getByText('行程5')).toBeInTheDocument()
+    expect(within(phoneChips(cell)).queryByText('行程6')).toBeNull()
+    expect(within(phoneChips(cell)).getByText('+2')).toBeInTheDocument()
+    expect(within(phoneChips(screen.getByRole('gridcell', { name: `${addDays(t0, 1)}，查看這天的行程` }))).getByText('明天的事')).toBeInTheDocument()
+
+    fireEvent.click(cell)
+    const sheet = screen.getByRole('dialog')
+    expect(sheet).toHaveAttribute('data-sheet', 'true')
+    expect(within(sheet).getByText('行程7')).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: '＋ 在這天新增行程' })).toBeInTheDocument()
+    fireEvent.click(within(sheet).getByRole('button', { name: '後一天' }))
+    expect(within(sheet).getByText('明天的事')).toBeInTheDocument()
+    // 往右滑回到前一天（對話框的捲動鎖定也會讀觸控座標，touches 與 changedTouches 都要給）
+    const swipe = sheet.querySelector('[data-day-sheet]') as HTMLElement
+    const from = { clientX: 50, clientY: 100 }
+    const to = { clientX: 200, clientY: 110 }
+    fireEvent.touchStart(swipe, { touches: [from], changedTouches: [from] })
+    fireEvent.touchEnd(swipe, { touches: [to], changedTouches: [to] })
+    expect(within(sheet).queryByText('明天的事')).toBeNull()
+    expect(within(sheet).getByText('行程0')).toBeInTheDocument()
   })
 
   it('稍後辦快速新增認出日期時間，輸入時先提示會排在哪天', () => {

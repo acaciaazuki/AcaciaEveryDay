@@ -112,6 +112,7 @@
     "addOnDay": "+ Add an event on this day",
     "dayEmpty": "Nothing planned this day",
     "more": "+{{count}} more",
+    "moreShort": "+{{count}}",
     "batchForm": {
       "title": "Add events in bulk",
       "name": "Event name",
