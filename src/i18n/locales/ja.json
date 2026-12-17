@@ -1017,48 +1017,50 @@
     }
   },
   "inv": {
-    "title": "ストック・期限",
+    "title": "ストック補充",
     "add": "＋ アイテムを追加",
     "navBadge": "確認が必要な用品 {{count}} 件（交換・期限・補充）",
     "defaultUnit": "個",
     "unitSuggest": "個|本|袋|箱|ロール|枚|セット",
     "searchMeta": "在庫 {{count}} {{unit}}",
     "board": {
-      "title": "ゆっくりで大丈夫、ちょうどよくなるから",
-      "text": "替えどきも、残りわずかも、先に覚えておきます。",
-      "due": "交換・期限間近",
-      "low": "在庫不足・要補充",
-      "unit": "{{count}} 件",
       "attention": "確認が必要な用品は {{count}} 件",
-      "both": "{{count}} 件は交換と補充の両方が必要",
-      "attentionCard": "確認が必要な用品",
-      "ofTotal": "全 {{count}} 件の用品",
-      "overlap": "同じ用品が「交換」と「補充」の両方に数えられることがあるため、2 つの合計（{{sum}} 件）は確認が必要な {{count}} 件より多くなります。"
+      "both": "{{count}} 件は交換と補充の両方が必要"
+    },
+    "view": {
+      "title": "対応が必要な用品",
+      "text": "期限間近・交換どき・補充待ちの用品から片づけましょう。ほかの用品は「すべての用品」で確認できます。",
+      "group": "リストの表示切り替え",
+      "pending": "要対応",
+      "all": "すべての用品"
     },
     "list": {
       "title": "アイテム一覧",
       "count": "全 {{count}} 件",
       "search": "アイテムを検索",
       "searchPlaceholder": "名前・カテゴリ・メモで検索…",
-      "empty": "まだアイテムがありません。右上から最初の1つを追加しましょう。",
+      "empty": "まだ用品がありません。最初の1つを追加すると、替えどきや残りわずかを先にお知らせします。",
       "noMatch": "条件に合うアイテムがありません",
       "catFilter": "カテゴリで絞り込み",
       "allCats": "すべてのカテゴリ",
-      "clearFilter": "絞り込みを解除",
-      "priority": "優先して対応",
-      "urgencyTag": "緊急度順",
-      "sortHint": "交換と補充の両方が必要なものを先頭に、その他は期限切れの日数や期限までの近さ順に並べています。"
-    },
-    "filter": {
-      "all": "すべて",
-      "due": "交換・期限間近",
-      "low": "要補充",
-      "ok": "在庫十分"
+      "pendingTitle": "要対応リスト",
+      "sort": "並べ替え",
+      "sortUrgency": "急ぎの順",
+      "sortName": "名前順",
+      "groupPending": "要対応 {{count}} 件",
+      "pendingEmpty": "いま対応が必要な用品はありません",
+      "pendingEmptyHint": "全 {{count}} 件の用品は在庫十分で、期限間近の通知もありません。",
+      "showAll": "すべての用品を見る",
+      "addFirst": "最初の用品を追加",
+      "footPending": "在庫十分の用品は「すべての用品」にまとめています · 分類の見出しで折りたためます",
+      "footAll": "分類の見出しで開閉できます"
     },
     "badge": {
       "low": "要補充",
       "enough": "在庫十分",
-      "top": "最優先"
+      "top": "最優先",
+      "replace": "要交換",
+      "expired": "期限切れ"
     },
     "due": {
       "replace": "次の交換",
@@ -1075,8 +1077,8 @@
     "stock": {
       "label": "在庫",
       "min": "安全在庫 {{count}} {{unit}}",
-      "use": "使う -1",
-      "add": "補充 +1",
+      "use": "使う",
+      "add": "補充",
       "useAria": "{{name}} を使う -1",
       "addAria": "{{name}} を補充 +1"
     },
@@ -1090,7 +1092,8 @@
       "added": "買い物リストに追加しました：{{name}} × {{count}} {{unit}}",
       "restocked": "在庫に追加しました：{{name}} +{{count}} {{unit}}",
       "replaced": "交換を記録しました：{{name}}、カウントをリセット",
-      "unstocked": "チェックを外したため在庫を戻しました：{{name}} −{{count}} {{unit}}"
+      "unstocked": "チェックを外したため在庫を戻しました：{{name}} −{{count}} {{unit}}",
+      "movedToAll": "「{{name}}」を保存しました。いまは対応不要なので「すべての用品」にあります"
     },
     "cat": {
       "personal": "パーソナルケア",
@@ -1152,7 +1155,10 @@
       "deleteConfirmMove": "カテゴリ「{{name}}」を削除しますか？このカテゴリの用品 {{count}} 件は「{{other}}」に移動します。",
       "done": "完了"
     },
-    "navBadgeDetail": "確認が必要な用品 {{count}} 件：在庫不足 {{low}} 件、期限間近・交換時期 {{due}} 件"
+    "navBadgeDetail": "確認が必要な用品 {{count}} 件：在庫不足 {{low}} 件、期限間近・交換時期 {{due}} 件",
+    "row": {
+      "low": "安全在庫を下回っています · {{count}} {{unit}} の補充がおすすめ"
+    }
   },
   "licenses": {
     "link": "サードパーティライセンス一覧",

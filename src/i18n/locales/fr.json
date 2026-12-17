@@ -1017,48 +1017,50 @@
     }
   },
   "inv": {
-    "title": "Fournitures et rappels",
+    "title": "Stock et réassort",
     "add": "+ Ajouter un article",
     "navBadge": "{{count}} articles à surveiller (à remplacer, bientôt périmés ou à racheter)",
     "defaultUnit": "pce",
     "unitSuggest": "pce|paquet|bouteille|boîte|rouleau|tube|lot",
     "searchMeta": "En stock : {{count}} {{unit}}",
     "board": {
-      "title": "Prenez votre temps, tout va bien se passer",
-      "text": "Ce qu’il faut remplacer et ce qui s’épuise, noté pour vous.",
-      "due": "À remplacer / bientôt périmé",
-      "low": "Stock bas / à racheter",
-      "unit": "{{count}}",
       "attention": "{{count}} articles demandent votre attention",
-      "both": "{{count}} sont à remplacer et à racheter",
-      "attentionCard": "Articles à surveiller",
-      "ofTotal": "{{count}} articles au total",
-      "overlap": "Un même article peut compter à la fois dans « Remplacer » et « Racheter » : le total des deux cases ({{sum}}) peut donc dépasser les {{count}} articles à surveiller."
+      "both": "{{count}} sont à remplacer et à racheter"
+    },
+    "view": {
+      "title": "Articles à traiter",
+      "text": "Commencez par ce qui arrive à échéance, à remplacer ou à racheter ; le reste se trouve dans « Tous les articles ».",
+      "group": "Changer la vue de la liste",
+      "pending": "À traiter",
+      "all": "Tous les articles"
     },
     "list": {
       "title": "Fournitures",
       "count": "{{count}} au total",
       "search": "Rechercher des articles",
       "searchPlaceholder": "Rechercher par nom, catégorie ou note…",
-      "empty": "Aucun article pour l’instant. Ajoutez le premier en haut à droite.",
+      "empty": "Aucun article pour l’instant. Ajoutez-en un : nous vous rappellerons quand le remplacer ou le racheter.",
       "noMatch": "Aucun article ne correspond",
       "catFilter": "Filtrer par catégorie",
       "allCats": "Toutes les catégories",
-      "clearFilter": "Effacer le filtre",
-      "priority": "À traiter en premier",
-      "urgencyTag": "Par urgence",
-      "sortHint": "Les articles à remplacer et à racheter passent en premier ; les autres sont classés selon leur retard ou la proximité de leur échéance."
-    },
-    "filter": {
-      "all": "Tous",
-      "due": "À remplacer / bientôt périmé",
-      "low": "À racheter",
-      "ok": "Stock suffisant"
+      "pendingTitle": "Liste à traiter",
+      "sort": "Tri",
+      "sortUrgency": "Plus urgent d’abord",
+      "sortName": "Par nom",
+      "groupPending": "{{count}} à traiter",
+      "pendingEmpty": "Rien à traiter pour le moment",
+      "pendingEmptyHint": "Les {{count}} articles ont un stock suffisant et aucune échéance proche.",
+      "showAll": "Voir tous les articles",
+      "addFirst": "Ajouter un premier article",
+      "footPending": "Les articles bien approvisionnés sont dans « Tous les articles » · Touchez un titre de catégorie pour la replier",
+      "footAll": "Touchez un titre de catégorie pour la déplier ou la replier"
     },
     "badge": {
       "low": "À racheter",
       "enough": "Stock suffisant",
-      "top": "Priorité absolue"
+      "top": "Priorité absolue",
+      "replace": "À remplacer",
+      "expired": "Périmé"
     },
     "due": {
       "replace": "Prochain remplacement",
@@ -1075,8 +1077,8 @@
     "stock": {
       "label": "Stock",
       "min": "Stock de sécurité {{count}} {{unit}}",
-      "use": "Utiliser -1",
-      "add": "Ajouter +1",
+      "use": "Utiliser",
+      "add": "Ajouter",
       "useAria": "Utiliser un(e) {{name}}",
       "addAria": "Ajouter un(e) {{name}}"
     },
@@ -1090,7 +1092,8 @@
       "added": "Ajouté à la liste d’achats : {{name}} × {{count}} {{unit}}",
       "restocked": "Ajouté au stock : {{name}} +{{count}} {{unit}}",
       "replaced": "Remplacement noté : {{name}}, compte à rebours relancé",
-      "unstocked": "Décoché, stock rétabli : {{name}} −{{count}} {{unit}}"
+      "unstocked": "Décoché, stock rétabli : {{name}} −{{count}} {{unit}}",
+      "movedToAll": "« {{name}} » enregistré. Rien à faire pour l’instant : il est dans « Tous les articles »"
     },
     "cat": {
       "personal": "Hygiène personnelle",
@@ -1152,7 +1155,10 @@
       "deleteConfirmMove": "Supprimer la catégorie « {{name}} » ? Les {{count}} article(s) qu’elle contient seront déplacés vers « {{other}} ».",
       "done": "Terminé"
     },
-    "navBadgeDetail": "{{count}} articles à surveiller : {{low}} bientôt épuisé(s), {{due}} bientôt périmé(s) ou à remplacer"
+    "navBadgeDetail": "{{count}} articles à surveiller : {{low}} bientôt épuisé(s), {{due}} bientôt périmé(s) ou à remplacer",
+    "row": {
+      "low": "Sous le stock de sécurité · Racheter {{count}} {{unit}}"
+    }
   },
   "licenses": {
     "link": "Licences tierces",

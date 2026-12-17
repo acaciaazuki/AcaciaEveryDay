@@ -1017,48 +1017,50 @@
     }
   },
   "inv": {
-    "title": "Vorräte & Erinnerungen",
+    "title": "Vorräte & Nachkauf",
     "add": "+ Artikel hinzufügen",
     "navBadge": "{{count}} Artikel zu beachten (ersetzen, ablaufend oder nachkaufen)",
     "defaultUnit": "Stk.",
     "unitSuggest": "Stk.|Packung|Flasche|Schachtel|Rolle|Tube|Set",
     "searchMeta": "Auf Lager: {{count}} {{unit}}",
     "board": {
-      "title": "Ganz in Ruhe, alles wird gut",
-      "text": "Was ersetzt werden muss und was zur Neige geht – für dich notiert.",
-      "due": "Ersetzen / läuft ab",
-      "low": "Wenig Bestand / auffüllen",
-      "unit": "{{count}}",
       "attention": "{{count}} Artikel brauchen Aufmerksamkeit",
-      "both": "{{count}} müssen ersetzt und nachgekauft werden",
-      "attentionCard": "Artikel mit Handlungsbedarf",
-      "ofTotal": "{{count}} Artikel insgesamt",
-      "overlap": "Ein Artikel kann sowohl bei „Ersetzen“ als auch bei „Nachkaufen“ zählen – beide Felder zusammen ({{sum}}) können daher mehr ergeben als die {{count}} Artikel mit Handlungsbedarf."
+      "both": "{{count}} müssen ersetzt und nachgekauft werden"
+    },
+    "view": {
+      "title": "Zu erledigende Artikel",
+      "text": "Kümmere dich zuerst um Ablaufendes, zu Ersetzendes und Nachzukaufendes; alles andere findest du unter „Alle Artikel“.",
+      "group": "Listenansicht wechseln",
+      "pending": "Zu erledigen",
+      "all": "Alle Artikel"
     },
     "list": {
       "title": "Vorräte",
       "count": "Gesamt: {{count}}",
       "search": "Artikel suchen",
       "searchPlaceholder": "Nach Name, Kategorie oder Notiz suchen…",
-      "empty": "Noch keine Artikel. Füge oben rechts deinen ersten hinzu.",
+      "empty": "Noch keine Artikel. Füge den ersten hinzu – wir erinnern dich, wenn er ersetzt oder nachgekauft werden muss.",
       "noMatch": "Keine passenden Artikel",
       "catFilter": "Nach Kategorie filtern",
       "allCats": "Alle Kategorien",
-      "clearFilter": "Filter aufheben",
-      "priority": "Zuerst erledigen",
-      "urgencyTag": "Nach Dringlichkeit",
-      "sortHint": "Artikel, die ersetzt und nachgekauft werden müssen, stehen ganz oben; die übrigen sind nach Überfälligkeit bzw. Nähe der Frist sortiert."
-    },
-    "filter": {
-      "all": "Alle",
-      "due": "Ersetzen / läuft ab",
-      "low": "Auffüllen",
-      "ok": "Genug vorrätig"
+      "pendingTitle": "Zu erledigen",
+      "sort": "Sortierung",
+      "sortUrgency": "Dringendste zuerst",
+      "sortName": "Nach Name",
+      "groupPending": "{{count}} zu erledigen",
+      "pendingEmpty": "Gerade ist nichts zu erledigen",
+      "pendingEmptyHint": "Alle {{count}} Artikel sind ausreichend vorrätig, keine Fristen stehen an.",
+      "showAll": "Alle Artikel anzeigen",
+      "addFirst": "Ersten Artikel hinzufügen",
+      "footPending": "Gut vorrätige Artikel stehen unter „Alle Artikel“ · Kategorietitel antippen zum Einklappen",
+      "footAll": "Kategorietitel antippen zum Auf- oder Zuklappen"
     },
     "badge": {
       "low": "Auffüllen",
       "enough": "Genug vorrätig",
-      "top": "Höchste Priorität"
+      "top": "Höchste Priorität",
+      "replace": "Ersetzen",
+      "expired": "Abgelaufen"
     },
     "due": {
       "replace": "Nächster Wechsel",
@@ -1075,8 +1077,8 @@
     "stock": {
       "label": "Bestand",
       "min": "Mindestbestand {{count}} {{unit}}",
-      "use": "Verbr. -1",
-      "add": "Dazu +1",
+      "use": "Verbr.",
+      "add": "Dazu",
       "useAria": "Eins von {{name}} verbrauchen",
       "addAria": "Eins von {{name}} hinzufügen"
     },
@@ -1090,7 +1092,8 @@
       "added": "Zur Einkaufsliste hinzugefügt: {{name}} × {{count}} {{unit}}",
       "restocked": "Zum Bestand hinzugefügt: {{name}} +{{count}} {{unit}}",
       "replaced": "Wechsel erfasst: {{name}}, Countdown neu gestartet",
-      "unstocked": "Haken entfernt, Bestand zurückgesetzt: {{name}} −{{count}} {{unit}}"
+      "unstocked": "Haken entfernt, Bestand zurückgesetzt: {{name}} −{{count}} {{unit}}",
+      "movedToAll": "„{{name}}“ gespeichert. Gerade nichts zu tun – steht unter „Alle Artikel“"
     },
     "cat": {
       "personal": "Körperpflege",
@@ -1152,7 +1155,10 @@
       "deleteConfirmMove": "Kategorie „{{name}}“ löschen? Die Artikel darin ({{count}}) werden nach „{{other}}“ verschoben.",
       "done": "Fertig"
     },
-    "navBadgeDetail": "{{count}} Artikel zu beachten: {{low}} mit geringem Bestand, {{due}} ablaufend oder zu ersetzen"
+    "navBadgeDetail": "{{count}} Artikel zu beachten: {{low}} mit geringem Bestand, {{due}} ablaufend oder zu ersetzen",
+    "row": {
+      "low": "Unter Mindestbestand · {{count}} {{unit}} nachkaufen"
+    }
   },
   "licenses": {
     "link": "Drittanbieter-Lizenzen",

@@ -23,61 +23,127 @@ const renderPage = ({ fixtures = true } = {}) => {
 }
 const list = () => screen.getByRole('list', { name: '用品清單' })
 const cardOf = (name: string) => within(list()).getByText(name).closest('li')!
+/** 清單上所有用品（跨分類、依畫面順序）的名稱 */
+const rowNames = () => [...list().querySelectorAll('li[data-inv-group] > ul > li strong')].map((el) => el.textContent)
+const viewBtn = (name: '待處理' | '全部用品') => screen.getByRole('button', { name: new RegExp(`^${name} \\d+$`) })
+const showAll = () => fireEvent.click(viewBtn('全部用品'))
+const base = { unit: '個', lastReplaced: '', cycleDays: 0, expiry: '', openedDate: '', paoMonths: 0, note: '' }
 
-describe('庫存與提醒頁', () => {
+describe('庫存補給頁', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('沒有任何範例資料：第一次進入清單是空的，也沒有載入範例的按鈕', () => {
+  it('沒有任何範例資料：第一次進入清單是空的，提供新增用品的引導，也沒有載入範例的按鈕', () => {
     renderPage({ fixtures: false })
     expect(useAppStore.getState().inventory).toHaveLength(0)
     expect(screen.getByText(/還沒有用品/)).toBeInTheDocument()
     expect(screen.queryByText('載入範例資料')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '新增第一項用品' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  it('儀表板顯示統計', () => {
+  it('標題列與摘要區：頁面標題、待處理與全部用品的切換與數量，預設選取待處理', () => {
     renderPage()
-    expect(useAppStore.getState().inventory).toHaveLength(4)
-    for (const n of ['洗碗海綿', '牙刷', '抽取式衛生紙', '沐浴乳']) expect(within(list()).getByText(n)).toBeInTheDocument()
-    expect(within(cardOf('牙刷')).getAllByText('已逾期 5 天').length).toBeGreaterThan(0)
-    // 即期 3 項、待補貨 2 項、需要注意 4 項
-    const board = screen.getByRole('heading', { name: '慢慢來，一切都會剛剛好' }).closest('section')!
-    expect(within(board).getByText('3 項')).toBeInTheDocument()
-    expect(within(board).getByText('2 項')).toBeInTheDocument()
-    expect(within(board).getByText('4 項')).toBeInTheDocument()
+    act(() => {
+      useAppStore.getState().addInventory({ ...base, name: '洗衣精', cat: 'home', stock: 3, minStock: 1 })
+    })
+    expect(screen.getByRole('heading', { level: 1, name: '庫存補給' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '需要處理的用品' })).toBeInTheDocument()
+    expect(screen.getByText('先整理即期、汰換與待補貨項目；其他用品可在「全部用品」中查看。')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '切換清單檢視' })).toBeInTheDocument()
+    expect(viewBtn('待處理')).toHaveAttribute('aria-pressed', 'true')
+    expect(viewBtn('全部用品')).toHaveAttribute('aria-pressed', 'false')
+    expect(viewBtn('待處理')).toHaveTextContent('待處理 4')
+    expect(viewBtn('全部用品')).toHaveTextContent('全部用品 5')
+    expect(document.querySelector('[data-attention-summary]')).toHaveTextContent('4 項用品需要注意')
+    expect(document.querySelector('[data-attention-summary]')).toHaveTextContent('有 1 項同時需要汰換與補貨')
   })
 
-  it('依急迫程度排序：同時要汰換與補貨的排最前面並標示「最優先」，期限與庫存兩種狀態都看得到', () => {
+  it('待處理只列已逾期、即將到期或低於安全庫存的用品；切到全部用品才看得到其他用品，資料不受影響', () => {
     renderPage()
-    const names = within(list())
-      .getAllByRole('listitem')
-      .filter((li) => li.parentElement === list())
-      .map((li) => li.querySelector('strong')!.textContent)
+    act(() => {
+      useAppStore.getState().addInventory({ ...base, name: '洗衣精', cat: 'home', stock: 3, minStock: 1 })
+    })
+    expect(screen.getByRole('heading', { name: '待處理清單' })).toBeInTheDocument()
+    expect(within(list()).queryByText('洗衣精')).toBeNull()
+    expect(rowNames()).toHaveLength(4)
+    showAll()
+    expect(viewBtn('全部用品')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { level: 2, name: '全部用品' })).toBeInTheDocument()
+    expect(within(cardOf('洗衣精')).getByText('庫存充足')).toBeInTheDocument()
+    expect(rowNames()).toHaveLength(5)
+    expect(useAppStore.getState().inventory).toHaveLength(5)
+  })
+
+  it('依急迫程度排序並依分類分組：最優先在前，期限與庫存兩種狀態都用文字標出', () => {
+    renderPage()
     // 洗碗海綿（4 天後該換＋待補貨）→ 牙刷（逾期 5 天）→ 沐浴乳（3 天後到期）→ 衛生紙（只缺貨）
-    expect(names).toEqual(['洗碗海綿', '牙刷', '沐浴乳', '抽取式衛生紙'])
+    expect(rowNames()).toEqual(['洗碗海綿', '牙刷', '沐浴乳', '抽取式衛生紙'])
+    // 分類依組內最急的用品排列：廚房耗材 → 個人護理 → 居家日用
+    expect([...list().querySelectorAll('li[data-inv-group]')].map((g) => g.getAttribute('data-inv-group'))).toEqual(['kitchen', 'personal', 'home'])
     const sponge = cardOf('洗碗海綿')
     expect(sponge).toHaveAttribute('data-top-priority', 'true')
     expect(within(sponge).getByText('最優先')).toBeInTheDocument()
     expect(within(sponge).getByText('即將到期')).toBeInTheDocument()
     expect(within(sponge).getByText('待補貨')).toBeInTheDocument()
-    expect(within(cardOf('牙刷')).queryByText('最優先')).toBeNull()
-    expect(cardOf('牙刷')).not.toHaveAttribute('data-top-priority')
-    // 清單標題與排序說明
-    expect(screen.getByRole('heading', { name: '優先處理' })).toBeInTheDocument()
-    expect(screen.getByText('依急迫程度')).toBeInTheDocument()
+    expect(sponge.querySelector('[data-inv-status]')).toHaveTextContent('還有 4 天 · 下次更換 · 每 30 天 · 低於安全庫存 · 建議補 1 個')
+    const brush = cardOf('牙刷')
+    expect(within(brush).queryByText('最優先')).toBeNull()
+    expect(brush).not.toHaveAttribute('data-top-priority')
+    expect(within(brush).getByText('需汰換')).toBeInTheDocument()
+    expect(within(brush).getByText(/已逾期 5 天/)).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: '排序' })).toHaveDisplayValue('最急迫優先')
   })
 
-  it('摘要區：總數說明、需要注意的用品卡與重複計算說明', () => {
+  it('排序可改成依名稱，分類改依使用者設定的順序', () => {
     renderPage()
-    expect(document.querySelector('[data-attention-summary]')).toHaveTextContent('4 項用品需要注意')
-    expect(document.querySelector('[data-attention-summary]')).toHaveTextContent('有 1 項同時需要汰換與補貨')
-    const total = screen.getByRole('button', { name: /^需要注意的用品/ })
-    expect(total).toHaveAttribute('aria-pressed', 'true')
-    expect(within(total).getByText('全部 4 項用品')).toBeInTheDocument()
-    expect(document.querySelector('[data-overlap-note]')).toHaveTextContent('兩格相加（5 項）會多於需要注意的 4 項')
+    fireEvent.change(screen.getByRole('combobox', { name: '排序' }), { target: { value: 'name' } })
+    const groups = [...list().querySelectorAll('li[data-inv-group]')].map((g) => g.getAttribute('data-inv-group'))
+    expect(groups).toEqual(['personal', 'home', 'kitchen'])
+    expect(within(list().querySelector('li[data-inv-group="personal"]') as HTMLElement).getAllByRole('listitem').map((li) => li.querySelector('strong')!.textContent)).toEqual(
+      ['牙刷', '沐浴乳'].sort((a, b) => a.localeCompare(b)),
+    )
+  })
+
+  it('分類標題可收合與展開，收合不影響資料與提醒狀態', () => {
+    renderPage()
+    const head = screen.getByRole('button', { name: /^個人護理/ })
+    expect(head).toHaveAttribute('aria-expanded', 'true')
+    expect(head).toHaveTextContent('2 項待處理')
+    fireEvent.click(head)
+    expect(head).toHaveAttribute('aria-expanded', 'false')
+    expect(within(list()).queryByText('牙刷')).toBeNull()
+    expect(viewBtn('待處理')).toHaveTextContent('待處理 4')
+    expect(useAppStore.getState().inventory).toHaveLength(4)
+    fireEvent.click(head)
+    expect(within(list()).getByText('牙刷')).toBeInTheDocument()
+  })
+
+  it('沒有待處理用品時顯示空狀態，仍可切換到全部用品、搜尋與新增', () => {
+    useAppStore.setState({ inventory: [{ ...base, id: 'ok', name: '洗衣精', cat: 'home', stock: 3, minStock: 1 }] })
+    renderPage({ fixtures: false })
+    expect(screen.getByText('目前沒有需要處理的用品')).toBeInTheDocument()
+    expect(screen.getByLabelText('搜尋用品')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: '依分類篩選' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '＋ 新增用品' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '查看全部用品' }))
+    expect(within(list()).getByText('洗衣精')).toBeInTheDocument()
+  })
+
+  it('新增不需要處理的用品：提示收在全部用品，可一鍵切換過去', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增用品' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('用品名稱'), { target: { value: '洗衣精' } })
+    fireEvent.change(within(dialog).getByLabelText('目前庫存'), { target: { value: '3' } })
+    fireEvent.click(within(dialog).getByText('儲存'))
+    expect(screen.getByRole('status')).toHaveTextContent('已儲存「洗衣精」，目前不需處理，收在「全部用品」中')
+    expect(within(list()).queryByText('洗衣精')).toBeNull()
+    fireEvent.click(within(screen.getByRole('status')).getByRole('button', { name: '查看全部用品' }))
+    expect(within(list()).getByText('洗衣精')).toBeInTheDocument()
   })
 
   it('加入購物清單：寫入建議數量、跳出提示、按鈕變成已在購物清單中，不會重複加入', () => {
@@ -93,7 +159,7 @@ describe('庫存與提醒頁', () => {
     expect(useAppStore.getState().addInventoryToShopping(inventory.find((x) => x.name === '抽取式衛生紙')!.id, '2026-11-22', '12:00')).toBe(0)
   })
 
-  it('購物清單打勾後自動補進庫存，用品卡回到可再加入購物清單', () => {
+  it('購物清單打勾後自動補進庫存：用品離開待處理，在全部用品中顯示庫存充足', () => {
     renderPage()
     fireEvent.click(within(cardOf('抽取式衛生紙')).getByRole('button', { name: /加入購物清單/ }))
     act(() => {
@@ -102,6 +168,8 @@ describe('庫存與提醒頁', () => {
     const x = useAppStore.getState().inventory.find((i) => i.name === '抽取式衛生紙')!
     expect(x.stock).toBe(4)
     expect(x.shoppingId).toBeUndefined()
+    expect(within(list()).queryByText('抽取式衛生紙')).toBeNull()
+    showAll()
     expect(within(cardOf('抽取式衛生紙')).getByText('庫存充足')).toBeInTheDocument()
     expect(within(cardOf('抽取式衛生紙')).queryByRole('button', { name: /已買到/ })).toBeNull()
   })
@@ -133,25 +201,27 @@ describe('庫存與提醒頁', () => {
     expect(get('牙刷').stock).toBe(2)
     expect(get('沐浴乳').stock).toBe(3)
     fireEvent.click(within(cardOf('牙刷')).getByRole('button', { name: '今天已更換' }))
+    // 換過就不用處理了：離開待處理，在全部用品中不再顯示逾期
+    expect(within(list()).queryByText('牙刷')).toBeNull()
+    showAll()
     expect(within(cardOf('牙刷')).queryByText(/已逾期/)).toBeNull()
   })
 
-  it('分頁篩選與搜尋', () => {
+  it('檢視切換、搜尋與分類篩選；搜尋後沒有符合項目的分類不顯示', () => {
     renderPage()
-    // 統計卡就是篩選：點「庫存不足」只看待補貨，卡片亮起；再點一次回到全部
-    const low = screen.getByRole('button', { name: /^庫存不足/ })
-    fireEvent.click(low)
-    expect(low).toHaveAttribute('aria-pressed', 'true')
-    expect(within(list()).queryByText('牙刷')).toBeNull()
-    expect(within(list()).getByText('洗碗海綿')).toBeInTheDocument()
-    fireEvent.click(low)
-    expect(low).toHaveAttribute('aria-pressed', 'false')
-    expect(within(list()).getByText('牙刷')).toBeInTheDocument()
-    // 不再有重複的狀態膠囊列
-    expect(screen.queryByRole('group', { name: '篩選用品' })).toBeNull()
+    act(() => {
+      useAppStore.getState().addInventory({ ...base, name: '洗衣精', cat: 'home', stock: 3, minStock: 1, note: '補充包' })
+    })
     fireEvent.change(screen.getByLabelText('搜尋用品'), { target: { value: '廚房' } })
-    expect(within(list()).getAllByRole('listitem').filter((li) => li.parentElement === list())).toHaveLength(1)
-    expect(within(list()).getByText('洗碗海綿')).toBeInTheDocument()
+    expect(rowNames()).toEqual(['洗碗海綿'])
+    expect(screen.queryByRole('button', { name: /^個人護理/ })).toBeNull()
+    // 搜尋備註：待處理沒有，切到全部用品找得到
+    fireEvent.change(screen.getByLabelText('搜尋用品'), { target: { value: '補充包' } })
+    expect(screen.getByText('沒有符合條件的用品')).toBeInTheDocument()
+    showAll()
+    expect(rowNames()).toEqual(['洗衣精'])
+    fireEvent.click(viewBtn('待處理'))
+    expect(viewBtn('待處理')).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('新增用品', () => {
@@ -183,6 +253,7 @@ describe('庫存卡片顏色', () => {
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: '卡片背景色' })).getByRole('radio', { name: '森林晨光' }))
     expect(within(dialog).getByTestId('card-color-preview')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByText('儲存'))
+    showAll()
     const [saved] = useAppStore.getState().inventory
     const li = cardOf('洗碗精')
     expect(saved).toMatchObject({ bgColor: '#285c48', titleColor: '#f0f6ef' })
@@ -234,7 +305,9 @@ describe('庫存分類：新增、刪除、排序', () => {
     fireEvent.change(within(d).getByLabelText('用品名稱'), { target: { value: '貓砂' } })
     fireEvent.click(within(d).getByRole('button', { name: '儲存' }))
     expect(useAppStore.getState().inventory[0]).toMatchObject({ name: '貓砂', cat: custom[0]!.id })
-    expect(within(list()).getByText('寵物用品')).toBeInTheDocument()
+    showAll()
+    expect(within(list()).getByRole('button', { name: /^寵物用品/ })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(cardOf('貓砂')).getByText('寵物用品')).toBeInTheDocument()
   })
 
   it('刪除自訂分類先確認，用品改歸「其他」；取消就不刪', () => {
@@ -265,7 +338,7 @@ describe('庫存分類：新增、刪除、排序', () => {
     expect(useAppStore.getState().invCats.order).toEqual([])
   })
 
-  it('依分類篩選：下拉選單列出所有分類（含自訂、空的分類）與數量，依使用者排序', () => {
+  it('依分類篩選：下拉選單列出所有分類（含自訂、空的分類）與目前檢視中的數量，依使用者排序', () => {
     const base = { unit: '', stock: 5, minStock: 1, lastReplaced: '', cycleDays: 0, expiry: '', openedDate: '', paoMonths: 0, note: '' }
     useAppStore.setState({ inventorySeeded: true })
     const pet = useAppStore.getState().addInvCategory('寵物用品')
@@ -273,6 +346,7 @@ describe('庫存分類：新增、刪除、排序', () => {
     useAppStore.getState().addInventory({ ...base, name: '米', cat: 'pantry' })
     useAppStore.getState().addInventory({ ...base, name: '貓砂', cat: pet })
     renderPage()
+    showAll()
     const box = screen.getByRole('combobox', { name: '依分類篩選' })
     expect(box).toHaveTextContent('所有分類')
     fireEvent.click(box)
@@ -322,6 +396,7 @@ describe('用品單位', () => {
     const input = within(d).getByLabelText('自訂單位')
     fireEvent.change(input, { target: { value: ' 罐 ' } })
     fireEvent.click(within(d).getByRole('button', { name: '儲存' }))
+    showAll()
     expect(useAppStore.getState().inventory[0]).toMatchObject({ name: '鮪魚罐頭', unit: '罐' })
     expect(within(cardOf('鮪魚罐頭')).getByText('安全庫存 1 罐')).toBeInTheDocument()
 
@@ -336,6 +411,7 @@ describe('用品單位', () => {
   it('編輯自訂單位的用品時，選單顯示原本的單位', () => {
     useAppStore.getState().addInventory({ name: '麵粉', cat: 'pantry', unit: '公斤', stock: 1, minStock: 1, lastReplaced: '', cycleDays: 0, expiry: '', openedDate: '', paoMonths: 0, note: '' })
     renderPage()
+    showAll()
     fireEvent.click(within(list()).getByText('麵粉'))
     expect(within(screen.getByRole('dialog')).getByRole('combobox', { name: '單位' })).toHaveValue('公斤')
   })
