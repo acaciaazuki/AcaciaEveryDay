@@ -279,3 +279,17 @@ export function mergeTaskRecords(winner: Task, loser: Task): Task {
   if (removedList.length) out.removedSubtasks = removedList
   return out
 }
+
+/**
+ * 今天、有指定時間、時間已經過了卻還沒完成的待辦（例如 13:30 要買郵票，現在已經 19:00）。
+ * 跟「前幾天的事」（isOverdue）分開：只是今天的時段過了，還來得及補辦。
+ */
+export const isPastTime = (t: Task, todayISO: string, nowHHMM: string) => isLiveTask(t) && !t.done && t.date === todayISO && !!t.time && t.time < nowHHMM
+
+/** 順延用的下一個時段：下一個整點或半點（例如 19:12 → 19:30）；已經過了 23:30 就回傳 null（改到明天比較合理） */
+export function nextHalfHour(nowHHMM: string): string | null {
+  const [h, m] = nowHHMM.split(':').map(Number)
+  const mins = Math.floor(((h ?? 0) * 60 + (m ?? 0)) / 30) * 30 + 30
+  if (mins >= 24 * 60) return null
+  return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
+}

@@ -211,6 +211,9 @@ describe('ShoppingPage：週期固定支出', () => {
     afterEach(() => vi.useRealTimers())
 
     it('加入 3 個月後清單只出現本期那一筆，其餘收在「之後各期」，展開可看各期小計並編輯', () => {
+      // 固定在本期 20 日：15 日的房租已經過了，留在清單上（今天之後的預排款項會收進頂部橫幅）
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(`${billingPeriod().start.slice(0, 8)}20T09:00`))
       useAppStore.setState({ recurring: [tpl('房租', { amount: 12000, day: 15, batchMonths: 3 })] })
       page()
       fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
@@ -222,7 +225,7 @@ describe('ShoppingPage：週期固定支出', () => {
 
       // 清單與本期總額只有本期
       const list = screen.getByRole('list', { name: '記帳清單' })
-      expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+      expect(list.querySelectorAll('[data-expense-row]')).toHaveLength(1)
       expect(screen.getByText('1 筆')).toBeInTheDocument()
       expect(screen.getByTestId('period-total').textContent).toBe('NT$12,000')
 
@@ -252,11 +255,11 @@ describe('ShoppingPage：週期固定支出', () => {
       useAppStore.getState().importRecurring([{ id: '房租', amount: 12000, note: '' }], p.start)
       const next = shiftPeriod(p, 1)
       vi.useFakeTimers({ toFake: ['Date'] })
-      vi.setSystemTime(new Date(`${next.start}T09:00`))
+      vi.setSystemTime(new Date(`${next.start.slice(0, 8)}20T09:00`))
       page()
       const list = screen.getByRole('list', { name: '記帳清單' })
-      expect(within(list).getAllByRole('listitem')).toHaveLength(1)
-      expect(within(list).getByText(new RegExp(shiftPeriod(p, 1).start.slice(0, 7)))).toBeInTheDocument()
+      expect(list.querySelectorAll('[data-expense-row]')).toHaveLength(1)
+      expect(list.querySelector(`[data-expense-day^="${next.start.slice(0, 7)}"]`)).not.toBeNull()
       expect(screen.getByRole('button', { name: /之後各期已排定 1 筆/ })).toBeInTheDocument()
       // 上一期那筆已收進年度記帳本，不在清單上
       expect(useAppStore.getState().archives.flatMap((a) => a.expenses)).toHaveLength(1)

@@ -20,7 +20,8 @@
     },
     "reminders": "忘れ物防止",
     "subscriptions": "サブスク・更新",
-    "inventory": "ストック・期限"
+    "inventory": "ストック・期限",
+    "tasksHint": "To-Doリスト"
   },
   "common": {
     "save": "保存",
@@ -49,7 +50,6 @@
     "timeline": "今日のタイムライン",
     "fullSchedule": "すべての予定 →",
     "timelineEmpty": "今日はまだ予定がありません。タップして追加 ＋",
-    "addOne": "＋ 予定を追加",
     "rhythm": "今日のリズム",
     "rhythmRange": "起床から就寝まで",
     "busy": "予定 {{h}} 時間",
@@ -96,7 +96,11 @@
     "workBand": "勤務時間",
     "rhythmExtended": "予定に合わせて延長（生活リズム {{wake}}–{{sleep}}）",
     "workEnd": "勤務終了",
-    "passed": "経過 {{h}} 時間"
+    "passed": "経過 {{h}} 時間",
+    "dueStock": "期限が近い・交換時期の用品が {{count}} 件あります。確認しましょう",
+    "dueStockAlso": "ほかに期限が近い・交換時期のものが {{count}} 件（サイドバーの「ストック・期限」は合計 {{total}} 件）",
+    "freeBasis": "自由時間＝生活リズム {{range}} から予定を除いた時間",
+    "freeBasisToday": "残りの自由時間＝生活リズム {{range}} から予定と過ぎた時間を除いた時間"
   },
   "calendar": {
     "title": "カレンダー",
@@ -374,7 +378,12 @@
       "movedMany": "完了したタスク {{count}} 件をごみ箱に移しました",
       "moveTo": "ごみ箱へ"
     },
-    "quickParsed": "{{when}} に登録：{{title}}"
+    "quickParsed": "{{when}} に登録：{{title}}",
+    "pastTime": {
+      "badge": "指定時刻を過ぎました",
+      "postpone": "{{time}} に延期",
+      "postponed": "「{{title}}」を {{time}} に延期しました"
+    }
   },
   "shopping": {
     "title": "買い物リスト & 家計簿",
@@ -541,6 +550,16 @@
         "rangeInvalid": "終了日は開始日より前にできません",
         "invalid": "データに問題があるため、1件も追加しませんでした。確認してもう一度お試しください。"
       }
+    },
+    "recurringTag": "固定",
+    "day": {
+      "subtotal": "この日の小計",
+      "noDate": "日付なし"
+    },
+    "soon": {
+      "title": "これからの予定支出",
+      "summary": "{{count}} 件 · 見込み",
+      "hint": "今日より後に発生する支出（固定費や複数日でまとめて登録した項目など）はここにまとめています。「未購入」に切り替えるとすべて表示されます。"
     }
   },
   "settings": {
@@ -700,7 +719,7 @@
   },
   "search": {
     "title": "検索",
-    "button": "ACACIA を検索",
+    "button": "ACACIA を検索…",
     "placeholder": "タスク・メモ・予定・場所を検索…",
     "empty": "一致するものがありません",
     "hint": "タスク名、メモ、予定、場所で検索",
@@ -774,7 +793,7 @@
     "resumeAction": "同期を再開",
     "keepSignedIn": "ログイン保持",
     "keepSignedInHint": "この端末はログインしたことを覚えています。サイトを開き直したらワンタップで同期を再開できます。ログアウトすると保持は解除されます。",
-    "standby": "ログイン保持中・クラウドに新しいデータがあるかもしれません",
+    "standby": "クラウドに新しいデータがあるかも",
     "resumePrompt": "変更はこの端末に保存しました。クラウドに同期しますか？",
     "resumeLater": "あとで",
     "cloudManage": {
@@ -1134,7 +1153,8 @@
       "deleteConfirm": "カテゴリ「{{name}}」を削除しますか？",
       "deleteConfirmMove": "カテゴリ「{{name}}」を削除しますか？このカテゴリの用品 {{count}} 件は「{{other}}」に移動します。",
       "done": "完了"
-    }
+    },
+    "navBadgeDetail": "確認が必要な用品 {{count}} 件：在庫不足 {{low}} 件、期限間近・交換時期 {{due}} 件"
   },
   "licenses": {
     "link": "サードパーティライセンス一覧",

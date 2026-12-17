@@ -44,7 +44,10 @@ describe('保持登入的畫面', () => {
     const resume = vi.fn(async () => {})
     useSyncStore.setState({ status: 'standby', token: null, profile: { name: 'QQ', sub: 'user-1' }, lastSyncedAt: null, resume })
     render(<SyncPanel />)
-    expect(screen.getByRole('status')).toHaveTextContent('保持登入中')
+    // 名字旁已有「保持登入」標記，狀態只說重點，不會在側欄被截斷
+    expect(screen.getByRole('status')).toHaveTextContent('雲端可能有新資料')
+    expect(screen.getByRole('status')).not.toHaveClass('truncate')
+    expect(document.querySelector('[data-keep-signed-in]')).toHaveTextContent('保持登入')
     expect(document.querySelector('[data-resume-help]')).toBeNull()
     expect(document.querySelector('[data-resume-sync]')).toBeNull()
     fireEvent.click(document.querySelector('[data-sync-now]')!)

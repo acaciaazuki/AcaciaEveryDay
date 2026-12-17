@@ -27,6 +27,9 @@
   --color-field: #e9f0e9; /* 輸入框背景 */
   --color-elevated: #f8faf7; /* 懸浮視窗（對話框、⌘K 搜尋、底部面板） */
   --color-line: #d7e2d8; /* 邊框 */
+  --color-receipt: #ffffff; /* 記帳本「每日收據小卡」：純白底 */
+  --color-receipt-head: #f6f4ee; /* 收據小卡的日期標題列：淡米灰 */
+  --color-receipt-line: #ece8df; /* 收據小卡的外框與分隔線：極淡暖灰 */
   --color-ink: #293a34; /* 主要文字 */
   --color-muted: #56685f; /* 次要文字：在所有淺色底上 ≥ 4.66:1 */
   --color-faint: #52665b; /* 輔助文字、欄位說明、Placeholder：在所有淺色底上 ≥ 4.84:1 */
@@ -252,6 +255,9 @@ html[data-theme='dark'] {
   --color-field: #131d19;
   --color-elevated: #1f2d27;
   --color-line: #30443a;
+  --color-receipt: #1f2d27;
+  --color-receipt-head: #24342d;
+  --color-receipt-line: #2e4038;
   --color-ink: #e7f0ea;
   --color-muted: #a4b6ab;
   --color-faint: #81958a;
@@ -296,6 +302,7 @@ html[data-theme='dark'] {
   --hc-bg-eeece6: #eeece6;
   --hc-bg-eef1ef: #eef1ef;
   --hc-bg-eef6f0: #eef6f0;
+  --hc-bg-c87a68: #c87a68; /* 超出預算的進度條：手帳暖赤陶色，取代刺眼的正紅 */
   --hc-bg-ef4444: #ef4444;
   --hc-bg-efe6fb: #efe6fb;
   --hc-bg-f0b766: #f0b766;
@@ -378,6 +385,7 @@ html[data-theme='dark'] {
   --hc-text-c2583d: #a54b34;
   --hc-text-c2cbc6: var(--color-faint);
   --hc-text-ef4444: #a54b34;
+  --hc-text-c87a68: #9a5646; /* 超出預算時的總額文字：暖赤陶色加深，白底對比 ≥ 4.5:1 */
 }
 html[data-theme='dark'] {
   --hc-bg-26363355: #26363355;
@@ -394,6 +402,7 @@ html[data-theme='dark'] {
   --hc-bg-eeece6: #2f2d25;
   --hc-bg-eef1ef: #252926;
   --hc-bg-eef6f0: #1f2d22;
+  --hc-bg-c87a68: #b0705f;
   --hc-bg-ef4444: #ef4444;
   --hc-bg-efe6fb: #251c31;
   --hc-bg-f0b766: #615038;
@@ -476,6 +485,7 @@ html[data-theme='dark'] {
   --hc-text-c2583d: #ca8877;
   --hc-text-c2cbc6: var(--color-muted);
   --hc-text-ef4444: #d68080;
+  --hc-text-c87a68: #dba293;
 }
 /* hardcoded-colors:end */
 

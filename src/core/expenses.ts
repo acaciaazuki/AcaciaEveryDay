@@ -154,3 +154,60 @@ export function lineTotal(qty: string, unit: string): number | null {
 
 /** 數量顯示：整數不帶小數點，沒有數量當作 1 */
 export const formatQty = (q: number | undefined) => String(q ?? 1)
+
+/**
+ * 系統預設補上的時間：固定支出帶入時補 12:00，部分舊資料存 00:00。
+ * 這兩個時間在記帳清單上不顯示，免得每一列都印出一樣的「12:00」雜訊（資料本身不變）。
+ */
+export const isDefaultTime = (time: string) => time === '12:00' || time === '00:00'
+
+/** 清單上要顯示的時間：沒填或是系統預設時間就不顯示 */
+export const displayTime = (time: string) => (!time || isDefaultTime(time) ? '' : time)
+
+// 通勤、一天裡的先後關鍵字：時間相同（例如都是固定支出補的 12:00）時，「上班」排在「下班」前面
+const DAY_FIRST = /上班|出門|去程|早上|早餐|出勤|行き|출근|\bto work\b|\bmorning\b/i
+const DAY_LAST = /下班|回家|回程|晚上|晚餐|退勤|帰り|퇴근|\bhome\b|\bevening\b/i
+
+/** 同一天、同一時間時的先後：上班／早上類 0、一般 1、下班／晚上類 2 */
+export function dayPartRank(title: string): number {
+  if (DAY_FIRST.test(title)) return 0
+  if (DAY_LAST.test(title)) return 2
+  return 1
+}
+
+/** 每日收據小卡：同一天的記帳 */
+export interface ExpenseDay {
+  /** YYYY-MM-DD；沒有日期的記帳放在空字串這一組 */
+  date: string
+  expenses: Expense[]
+}
+
+/**
+ * 記帳清單依日期分組：日期新到舊，沒有日期的放最後。
+ * 同一天內依時間由早到晚；時間相同時依「上班 → 一般 → 下班」，再依先記的在前
+ * （清單資料是新記的在前，所以陣列裡越後面的越早記）。
+ */
+export function groupExpensesByDay(list: Expense[]): ExpenseDay[] {
+  const order = new Map(list.map((e, i) => [e.id, i]))
+  const byDay = new Map<string, Expense[]>()
+  for (const e of list) {
+    const key = e.date || ''
+    const day = byDay.get(key)
+    if (day) day.push(e)
+    else byDay.set(key, [e])
+  }
+  const days = [...byDay.entries()].map(([date, expenses]) => ({
+    date,
+    expenses: [...expenses].sort(
+      (a, b) => a.time.localeCompare(b.time) || dayPartRank(a.title) - dayPartRank(b.title) || (order.get(b.id) ?? 0) - (order.get(a.id) ?? 0),
+    ),
+  }))
+  return days.sort((a, b) => (a.date === '' ? 1 : b.date === '' ? -1 : b.date.localeCompare(a.date)))
+}
+
+/** 一組記帳依幣別分開加總（不限週期，給每日小卡的當日小計用）；金額 0 的不計 */
+export function currencyTotals(expenses: Expense[], fallback: string = DEFAULT_CURRENCY): Totals {
+  const map = new Map<string, number>()
+  for (const e of expenses) if (e.amt) addTo(map, expenseCurrency(e, fallback), e.amt)
+  return toTotals(map, fallback)
+}

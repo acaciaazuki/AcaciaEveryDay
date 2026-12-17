@@ -18,6 +18,8 @@ export interface TodayRhythm {
   /** 例如「07:00 – 23:00」 */
   range: string
   rangeHint?: string
+  /** 自由時間的計算基準（例如「自由時間＝作息 06:00–23:00 扣掉已安排與已過的時間」） */
+  basisText?: string
   busyMinutes: number
   totalMinutes: number
   /** 今天已經過去、又沒排行程的分鐘數；進度條把它跟已安排的一起算進「用掉的時間」，跟「還有 N 小時空檔」對得起來 */
@@ -188,6 +190,11 @@ export function TodayHero({
             )}
             <div className="h-full bg-sage-dark/70 transition-[width] duration-500" style={{ width: `${Math.min(100, (rhythm.busyMinutes / rhythm.totalMinutes) * 100)}%` }} />
           </div>
+          {rhythm.basisText && (
+            <p data-rhythm-basis className="text-[length:calc(11px*var(--fs))] leading-snug text-hero-muted">
+              {rhythm.basisText}
+            </p>
+          )}
         </div>
       )}
 

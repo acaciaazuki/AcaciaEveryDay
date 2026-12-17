@@ -20,7 +20,8 @@
     },
     "reminders": "깜빡 방지 알림",
     "subscriptions": "구독 및 갱신",
-    "inventory": "재고 및 알림"
+    "inventory": "재고 및 알림",
+    "tasksHint": "할 일 목록"
   },
   "common": {
     "save": "저장",
@@ -49,7 +50,6 @@
     "timeline": "오늘의 타임라인",
     "fullSchedule": "전체 일정 보기 →",
     "timelineEmpty": "오늘은 아직 일정이 없어요. 눌러서 추가 ＋",
-    "addOne": "＋ 일정 하나 추가",
     "rhythm": "오늘의 리듬",
     "rhythmRange": "기상부터 취침까지",
     "busy": "{{h}}시간 일정 있음",
@@ -96,7 +96,11 @@
     "workBand": "근무 시간",
     "rhythmExtended": "일정에 맞춰 연장됨 (생활 리듬 {{wake}}–{{sleep}})",
     "workEnd": "퇴근",
-    "passed": "{{h}}시간 지남"
+    "passed": "{{h}}시간 지남",
+    "dueStock": "기한이 임박했거나 교체할 용품이 {{count}}개 있어요. 확인해 주세요",
+    "dueStockAlso": "기한 임박·교체 대상 {{count}}개가 더 있어요(사이드바 ‘재고 및 알림’ 합계 {{total}}개)",
+    "freeBasis": "자유 시간 = 생활 리듬 {{range}}에서 일정을 뺀 시간",
+    "freeBasisToday": "남은 자유 시간 = 생활 리듬 {{range}}에서 일정과 지난 시간을 뺀 시간"
   },
   "calendar": {
     "title": "캘린더",
@@ -374,7 +378,12 @@
       "movedMany": "완료한 할 일 {{count}}건을 휴지통으로 옮겼어요",
       "moveTo": "휴지통으로"
     },
-    "quickParsed": "{{when}}에 등록: {{title}}"
+    "quickParsed": "{{when}}에 등록: {{title}}",
+    "pastTime": {
+      "badge": "지정 시간 지남",
+      "postpone": "{{time}}(으)로 미루기",
+      "postponed": "‘{{title}}’을(를) {{time}}(으)로 미뤘어요"
+    }
   },
   "shopping": {
     "title": "쇼핑 목록 & 가계부",
@@ -541,6 +550,16 @@
         "rangeInvalid": "종료일은 시작일보다 빠를 수 없습니다",
         "invalid": "데이터에 문제가 있어 한 건도 추가하지 않았습니다. 확인 후 다시 시도해 주세요."
       }
+    },
+    "recurringTag": "고정",
+    "day": {
+      "subtotal": "당일 소계",
+      "noDate": "날짜 없음"
+    },
+    "soon": {
+      "title": "예정된 지출",
+      "summary": "총 {{count}}건 · 예상",
+      "hint": "오늘 이후에 발생할 지출(고정 지출, 여러 날짜에 미리 추가한 항목 등)은 여기에 모아 두었어요. ‘미구매’로 바꾸면 모두 볼 수 있어요."
     }
   },
   "settings": {
@@ -700,7 +719,7 @@
   },
   "search": {
     "title": "검색",
-    "button": "내 ACACIA 검색",
+    "button": "ACACIA 검색…",
     "placeholder": "할 일, 메모, 일정, 장소 검색…",
     "empty": "일치하는 내용이 없어요",
     "hint": "할 일 이름, 메모, 일정, 장소로 검색",
@@ -774,7 +793,7 @@
     "resumeAction": "동기화 계속",
     "keepSignedIn": "로그인 유지",
     "keepSignedInHint": "이 기기는 로그인했던 것을 기억하므로 사이트를 다시 열면 한 번만 눌러 동기화를 이어갈 수 있습니다. 로그아웃하면 해제됩니다.",
-    "standby": "로그인 유지 중 · 클라우드에 새 데이터가 있을 수 있습니다",
+    "standby": "클라우드에 새 데이터가 있을 수 있어요",
     "resumePrompt": "변경 사항을 이 기기에 저장했습니다. 클라우드에 동기화할까요?",
     "resumeLater": "나중에",
     "cloudManage": {
@@ -1134,7 +1153,8 @@
       "deleteConfirm": "'{{name}}' 분류를 삭제할까요?",
       "deleteConfirmMove": "'{{name}}' 분류를 삭제할까요? 현재 이 분류에 속한 물품 {{count}}개는 삭제 후 '{{other}}'(으)로 옮겨져요.",
       "done": "완료"
-    }
+    },
+    "navBadgeDetail": "확인이 필요한 용품 {{count}}개: 재고 부족 {{low}}개, 기한 임박·교체 {{due}}개"
   },
   "licenses": {
     "link": "서드파티 라이선스",

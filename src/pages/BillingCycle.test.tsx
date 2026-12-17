@@ -30,7 +30,7 @@ describe('自訂每月記帳結算日', () => {
     // 預設 10 日：11/10–12/09，三筆都算
     expect(period()).toHaveTextContent('本期記帳（11/10 – 12/09）')
     expect(within(period()).getByTestId('period-total')).toHaveTextContent('180')
-    expect(within(period()).getByRole('list', { name: '分類小計' })).toHaveTextContent('食: NT$130')
+    expect(within(period()).getByRole('list', { name: '分類小計' })).toHaveTextContent('食 NT$130')
 
     fireEvent.click(screen.getByRole('button', { name: '調整每月記帳結算日' }))
     const dialog = screen.getByRole('dialog', { name: '每月記帳結算日' })
@@ -44,7 +44,7 @@ describe('自訂每月記帳結算日', () => {
     expect(period()).toHaveTextContent('本期記帳（12/01 – 12/31）')
     expect(within(period()).getByTestId('period-total')).toHaveTextContent('150')
     const cats = within(period()).getByRole('list', { name: '分類小計' })
-    expect(cats).toHaveTextContent('食: NT$100')
+    expect(cats).toHaveTextContent('食 NT$100')
     expect(cats).toHaveTextContent('NT$50')
   })
 

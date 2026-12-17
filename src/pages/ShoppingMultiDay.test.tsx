@@ -168,7 +168,15 @@ describe('購物記帳：多日新增', () => {
     fireEvent.click(within(await screen.findByRole('dialog', { name: '確認新增 3 筆支出' })).getByRole('button', { name: '確認新增 3 筆' }))
 
     const target = useAppStore.getState().shopping.find((e) => e.date === d2)!
-    const card = screen.getAllByRole('button', { name: new RegExp(`午餐.*${d2}`) })[0]!
+    // 明天的那一筆在「全部」檢視收在頂部「即將到來的預排支出」橫幅裡，展開後一樣是每日收據小卡
+    const soon = screen.getByRole('button', { name: /即將到來的預排支出/ })
+    expect(soon).toHaveAttribute('aria-expanded', 'false')
+    expect(soon).toHaveTextContent('共 2 筆')
+    expect(document.querySelector(`[data-expense-day="${d2}"]`)).toBeNull()
+    fireEvent.click(soon)
+    // 卡片內不再重複印日期：從那一天的日卡裡找
+    const day = document.querySelector(`[data-expense-day="${d2}"]`) as HTMLElement
+    const card = within(day).getByRole('button', { name: /午餐/ })
     fireEvent.click(card)
     const edit = await screen.findByRole('dialog', { name: '編輯記帳' })
     // 編輯畫面沒有新增方式切換，就是一般的單筆編輯
