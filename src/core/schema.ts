@@ -49,6 +49,8 @@ export const eventSchema = z.object({
   remindMinutes: z.number().int().min(0).max(1440).optional().catch(undefined),
   /** 週期重複行程單次請假／略過的日期（YYYY-MM-DD）；舊資料沒有時視為無略過日期 */
   excludedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().catch(undefined),
+  /** 在行事曆當天清單置頂（重複行程每天都置頂）；舊資料沒有時視為未置頂 */
+  pinned: z.boolean().optional().catch(undefined),
   /**
    * 移到「最近刪除」的時間（毫秒）；沒有這個欄位表示正常的行程（舊資料不用遷移）。
    * 30 天後自動永久刪除（見 core/trash.ts）。格式壞掉時當作沒有刪除，不讓整份資料讀取失敗。
@@ -426,6 +428,15 @@ export const syncMetaSchema = z.object({
   del: z.record(z.string(), z.number()).default({}),
 })
 
+/**
+ * 行事曆某一天的手動排序（見 core/dayOrder.ts）：ids 是當天清單項目的順序（行程 id、購物為 `shop-` 開頭）。
+ * 不在清單裡的項目依原本的時間順序排在後面；已刪除的 id 直接略過。
+ */
+export const dayOrderSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  ids: z.array(z.string()),
+})
+
 export const appDataSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   /** 使用者設定（字體大小…），舊資料沒有時補預設值 */
@@ -452,6 +463,8 @@ export const appDataSchema = z.object({
   recurring: z.array(recurringSchema).default([]),
   /** 匯入的國定假日；舊資料沒有這個欄位，讀進來時補空陣列 */
   holidays: z.array(holidaySetSchema).default([]),
+  /** 行事曆每天的手動排序；舊資料沒有這個欄位，讀進來時補空陣列 */
+  dayOrders: z.array(dayOrderSchema).default([]),
   updatedAt: z.number(),
   /** 逐筆同步的修改紀錄；舊資料沒有 */
   syncMeta: syncMetaSchema.optional(),
@@ -476,6 +489,7 @@ export type HolidayDay = z.infer<typeof holidayDaySchema>
 export type HolidaySet = z.infer<typeof holidaySetSchema>
 export type Archive = z.infer<typeof archiveSchema>
 export type Place = z.infer<typeof placeSchema>
+export type DayOrder = z.infer<typeof dayOrderSchema>
 export type AppData = z.infer<typeof appDataSchema>
 export type SyncMeta = z.infer<typeof syncMetaSchema>
 
@@ -496,6 +510,7 @@ export const emptyAppData = (): AppData => ({
   invCats: { custom: [], order: [] },
   recurring: [],
   holidays: [],
+  dayOrders: [],
   updatedAt: 0,
 })
 

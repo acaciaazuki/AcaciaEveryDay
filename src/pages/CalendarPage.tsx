@@ -25,6 +25,7 @@ import { resolveEventIcon } from '../core/eventIcons'
 import type { CalendarEvent } from '../core/schema'
 import { formatTime, formatTimeRange } from '../core/time'
 import { agendaOn, indexAgendaByDays, type ShoppingEntry } from '../core/shoppingAgenda'
+import { applyDayOrder, dayOrderMap, isPinned, moveInDay } from '../core/dayOrder'
 import { useNow } from '../hooks/useNow'
 import { SHOP_STYLE, useShoppingByDate, useShoppingLabel } from '../hooks/useShoppingAgenda'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
@@ -86,6 +87,7 @@ export function CalendarPage() {
   // 批次建立後的提示：可以一鍵復原（刪除剛建立的行程）
   // 提示（批次建立、批次刪除）：undo 有值時顯示「復原」
   const [batchToast, setBatchToast] = useState<{ message: string; undo?: () => void; undone?: string } | null>(null)
+  const updateEvent = useAppStore((s) => s.updateEvent)
   const discardEvents = useAppStore((s) => s.discardEvents)
   // 批次管理模式：行程前出現勾選框、每天有「全選當天」、底部有操作列；一般瀏覽時都不顯示
   const [managing, setManaging] = useState(false)
@@ -114,14 +116,25 @@ export function CalendarPage() {
   const gridRef = useRef<HTMLDivElement>(null)
   const maxChips = useChipCapacity(gridRef, MAX_CHIPS, weeks)
   // 一次建好整個月 35–42 格的日程索引：點選日期、開關對話框或批次勾選時都不必重掃全部行程
-  const monthAgenda = useMemo(
-    () => indexAgendaByDays(events, shopByDate, cells.filter((c): c is string => c !== null)),
-    [events, shopByDate, cells],
-  )
+  // 置頂的行程排最前面，其餘依使用者在當天排好的順序（見 core/dayOrder.ts；「今天」頁仍依時間）
+  const dayOrders = useAppStore((s) => s.dayOrders)
+  const setDayOrder = useAppStore((s) => s.setDayOrder)
+  const clearDayOrder = useAppStore((s) => s.clearDayOrder)
+  const orderByDay = useMemo(() => dayOrderMap(dayOrders), [dayOrders])
+  const monthAgenda = useMemo(() => {
+    const raw = indexAgendaByDays(events, shopByDate, cells.filter((c): c is string => c !== null))
+    for (const [iso, items] of raw) raw.set(iso, applyDayOrder(items, orderByDay.get(iso)))
+    return raw
+  }, [events, shopByDate, cells, orderByDay])
   const dayItems = useMemo(
-    () => monthAgenda.get(selected) ?? agendaOn(events, shopByDate, selected),
-    [monthAgenda, events, shopByDate, selected],
+    () => monthAgenda.get(selected) ?? applyDayOrder(agendaOn(events, shopByDate, selected), orderByDay.get(selected)),
+    [monthAgenda, events, shopByDate, selected, orderByDay],
   )
+  const moveItem = (id: string, dir: -1 | 1) => {
+    const ids = moveInDay(dayItems, id, dir)
+    if (ids) setDayOrder(selected, ids)
+  }
+  const togglePin = (e: CalendarEvent) => updateEvent(e.id, { pinned: e.pinned ? undefined : true })
 
   /** 某一天可以批次操作的行程：我的行事曆的行程（購物連動排除） */
   const selectablesOn = (iso: string): BatchSelectable[] =>
@@ -196,34 +209,58 @@ export function CalendarPage() {
         />
       ) : (
         <ul className="grid gap-2">
-          {dayItems.map((it) => {
+          {dayItems.map((it, idx) => {
+            const label = it.kind === 'shopping' ? shopLabel(it.entry) : it.event.title
+            // 只能跟同一組（置頂／未置頂）的鄰居交換位置
+            const canUp = idx > 0 && isPinned(dayItems[idx - 1]) === isPinned(it)
+            const canDown = idx < dayItems.length - 1 && isPinned(dayItems[idx + 1]) === isPinned(it)
+            const controls = (
+              <DayItemControls
+                label={label}
+                pinned={it.kind === 'event' ? isPinned(it) : undefined}
+                onTogglePin={it.kind === 'event' ? () => togglePin(it.event) : undefined}
+                showMove={dayItems.length > 1}
+                canUp={canUp}
+                canDown={canDown}
+                onMove={(dir) => moveItem(it.id, dir)}
+              />
+            )
             if (it.kind === 'shopping')
               return (
-                <li key={it.id}>
-                  <ShoppingCard compact entry={it.entry} onOpen={fromDay(setViewingShop)} />
+                <li key={it.id} data-day-item={it.id} className="flex items-center gap-1">
+                  <div className="min-w-0 flex-1">
+                    <ShoppingCard compact entry={it.entry} onOpen={fromDay(setViewingShop)} />
+                  </div>
+                  {controls}
                 </li>
               )
             const e = it.event
             const resolvedIcon = resolveEventIcon(e)
             return (
-            <li key={e.id}>
+            <li key={e.id} data-day-item={e.id} className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => {
                   setEditingOccurrence(selected)
                   fromDay(setEditing)(e)
                 }}
-                className="w-full rounded-xl border-l-4 px-3 py-2.5 text-left"
+                className="min-w-0 flex-1 rounded-xl border-l-4 px-3 py-2.5 text-left"
                 style={{ background: tc.card(e.bgColor || '#f2f8f4', e.titleColor).bg, borderLeftColor: tc.fg(e.titleColor || '#75b799') }}
               >
                 <strong className="flex items-center gap-1.5 text-[length:calc(13px*var(--fs))]" style={{ color: tc.card(e.bgColor || '#f2f8f4', e.titleColor).text || 'var(--color-ink)' }}>
                   <EventChipIcon icon={resolvedIcon} />
                   <span className="min-w-0 truncate">{e.title}</span>
+                  {e.pinned && (
+                    <span data-pinned-mark className="shrink-0 text-sage" title={t('calendar.order.pinned')}>
+                      <PushPinGlyph className="size-[1em]" />
+                    </span>
+                  )}
                 </strong>
                 <small className="text-[length:calc(11px*var(--fs))] text-muted">
                   {range(e)} {e.note && `· ${e.note}`}
                 </small>
               </button>
+              {controls}
             </li>
             )
           })}
@@ -239,9 +276,16 @@ export function CalendarPage() {
         </ul>
       )}
       {!managing && (
-        <button type="button" onClick={() => fromDay(setEditing)('new')} className="mt-3 text-xs font-semibold text-sage hover:text-sage-dark">
-          {t('calendar.addOnDay')}
-        </button>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onClick={() => fromDay(setEditing)('new')} className="text-xs font-semibold text-sage hover:text-sage-dark">
+            {t('calendar.addOnDay')}
+          </button>
+          {orderByDay.has(selected) && (
+            <button type="button" data-reset-order onClick={() => clearDayOrder(selected)} className="text-xs font-semibold text-muted hover:text-ink">
+              {t('calendar.order.reset')}
+            </button>
+          )}
+        </div>
       )}
     </>
   )
@@ -685,6 +729,76 @@ function ManageDayList({
           )
         })}
       </ul>
+    </div>
+  )
+}
+
+/** 圖釘圖示（置頂用；內建的 pin 是地點標記，意思不同） */
+function PushPinGlyph({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false" className={className}>
+      <path d="M15.5 3.5a1 1 0 0 1 1.4 0l3.6 3.6a1 1 0 0 1 0 1.4l-1.2 1.2a1 1 0 0 1-1 .25l-3 3 .3 3.2a1 1 0 0 1-.3.8l-.9.9a1 1 0 0 1-1.4 0L9.4 14.2 5 18.6a.9.9 0 0 1-1.3-1.3l4.4-4.4-3.6-3.6a1 1 0 0 1 0-1.4l.9-.9a1 1 0 0 1 .8-.3l3.2.3 3-3a1 1 0 0 1 .25-1z" />
+    </svg>
+  )
+}
+
+/** 上／下箭頭 */
+function ChevronGlyph({ dir }: { dir: -1 | 1 }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false" className="size-4">
+      <path d={dir === -1 ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+    </svg>
+  )
+}
+
+/** 當天清單每一項右邊的排序按鈕：置頂（只有行程）、上移、下移 */
+function DayItemControls({
+  label,
+  pinned,
+  onTogglePin,
+  showMove,
+  canUp,
+  canDown,
+  onMove,
+}: {
+  label: string
+  pinned?: boolean
+  onTogglePin?: () => void
+  showMove: boolean
+  canUp: boolean
+  canDown: boolean
+  onMove: (dir: -1 | 1) => void
+}) {
+  const { t } = useTranslation()
+  const btn = 'grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-oat hover:text-ink disabled:pointer-events-none disabled:opacity-25'
+  return (
+    <div data-day-controls className="flex shrink-0 items-center">
+      {onTogglePin ? (
+        <button
+          type="button"
+          data-pin-toggle
+          aria-pressed={pinned}
+          aria-label={t(pinned ? 'calendar.order.unpin' : 'calendar.order.pin', { title: label })}
+          title={t(pinned ? 'calendar.order.unpin' : 'calendar.order.pin', { title: label })}
+          onClick={onTogglePin}
+          className={`${btn} ${pinned ? 'text-sage' : ''}`}
+        >
+          <PushPinGlyph className={`size-4 ${pinned ? '' : 'opacity-60'}`} />
+        </button>
+      ) : (
+        // 購物沒有置頂，留空位讓上下箭頭對齊
+        <span aria-hidden className="size-8 shrink-0" />
+      )}
+      {showMove && (
+        <>
+          <button type="button" data-move="up" disabled={!canUp} aria-label={t('calendar.order.up', { title: label })} title={t('calendar.order.up', { title: label })} onClick={() => onMove(-1)} className={btn}>
+            <ChevronGlyph dir={-1} />
+          </button>
+          <button type="button" data-move="down" disabled={!canDown} aria-label={t('calendar.order.down', { title: label })} title={t('calendar.order.down', { title: label })} onClick={() => onMove(1)} className={btn}>
+            <ChevronGlyph dir={1} />
+          </button>
+        </>
+      )}
     </div>
   )
 }

@@ -167,7 +167,15 @@
     "batchMenu": "Batch",
     "moreMenu": "More actions",
     "prevDay": "Previous day",
-    "nextDay": "Next day"
+    "nextDay": "Next day",
+    "order": {
+      "pin": "Pin: {{title}}",
+      "unpin": "Unpin: {{title}}",
+      "up": "Move up: {{title}}",
+      "down": "Move down: {{title}}",
+      "reset": "Sort by time again",
+      "pinned": "Pinned"
+    }
   },
   "places": {
     "title": "Favorite places",

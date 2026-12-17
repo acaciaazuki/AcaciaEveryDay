@@ -167,7 +167,15 @@
     "batchMenu": "일괄",
     "moreMenu": "더 많은 작업",
     "prevDay": "이전 날",
-    "nextDay": "다음 날"
+    "nextDay": "다음 날",
+    "order": {
+      "pin": "상단 고정: {{title}}",
+      "unpin": "고정 해제: {{title}}",
+      "up": "위로 이동: {{title}}",
+      "down": "아래로 이동: {{title}}",
+      "reset": "시간순으로 되돌리기",
+      "pinned": "고정됨"
+    }
   },
   "places": {
     "title": "즐겨찾는 장소",

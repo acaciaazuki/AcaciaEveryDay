@@ -167,7 +167,15 @@
     "batchMenu": "一括",
     "moreMenu": "その他の操作",
     "prevDay": "前の日",
-    "nextDay": "次の日"
+    "nextDay": "次の日",
+    "order": {
+      "pin": "ピン留め：{{title}}",
+      "unpin": "ピン留めを解除：{{title}}",
+      "up": "上へ移動：{{title}}",
+      "down": "下へ移動：{{title}}",
+      "reset": "時間順に戻す",
+      "pinned": "ピン留め中"
+    }
   },
   "places": {
     "title": "お気に入りの場所",

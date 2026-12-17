@@ -37,6 +37,15 @@ describe('主資料逐筆合併', () => {
     expect(merged.updatedAt).toBe(T0 + 20)
   })
 
+  it('行事曆每天的手動排序逐天合併：不同天各自保留，同一天較新的勝出，清除排序會同步過去', () => {
+    const start = { ...base(), dayOrders: [{ date: '2026-12-30', ids: ['a', 'b'] }] }
+    const phone = device(start).edit(T0 + 10, { dayOrders: [{ date: '2026-12-30', ids: ['b', 'a'] }, { date: '2026-12-31', ids: ['x', 'y'] }] })
+    const laptop = device(start).edit(T0 + 20, { dayOrders: [] })
+    const merged = mergeAppData(phone.data, laptop.data, T0 + 30)
+    // 12/30 的排序筆電較晚清除，所以清除勝出；12/31 只有手機有，保留
+    expect(merged.dayOrders).toEqual([{ date: '2026-12-31', ids: ['x', 'y'] }])
+  })
+
   it('兩邊都改了同一筆：較新的修改勝出', () => {
     const phone = device(base()).edit(T0 + 10, { tasks: [task('a', '手機版'), task('b'), task('c')] })
     const laptop = device(base()).edit(T0 + 20, { tasks: [task('a', '筆電版'), task('b'), task('c')] })

@@ -7,7 +7,7 @@ import { clearCountry, importSets, type HolidayFile, type ImportResult } from '.
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
 import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from '../core/inventory'
 import { migrate } from '../core/migrate'
-import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions } from '../core/sanitize'
+import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions } from '../core/sanitize'
 import { isDangerousKey } from '../core/importGuard'
 import { DEFAULT_BUDGET, DEFAULT_CYCLE_START_DAY, normalizeCycleDay, normalizeMonthlyBudget } from '../core/expenses'
 import { isSubscriptionLogged, subscriptionToExpense } from '../core/subscriptions'
@@ -148,6 +148,10 @@ interface Actions {
   clearHolidays: (country: string) => void
   /** 匯入國定假日用的國家 */
   setHolidayCountry: (country: string) => void
+  /** 記錄行事曆某一天的手動排序（傳入當天全部項目的順序） */
+  setDayOrder: (date: string, ids: string[]) => void
+  /** 清除某一天的手動排序，恢復依時間排序 */
+  clearDayOrder: (date: string) => void
   setFontSize: (size: FontSize) => void
   /** 預設貨幣（三碼 ISO，例如 TWD、USD）。只影響顯示與新增時的預設值，不改動已存的資料 */
   setCurrency: (currency: string) => void
@@ -607,6 +611,10 @@ export const useAppStore = create<AppState>()(
         return result
       },
       clearHolidays: (country) => setState((s) => ({ holidays: clearCountry(s.holidays, country), ...touch() })),
+      setDayOrder: (date, ids) =>
+        setState((s) => ({ dayOrders: [...s.dayOrders.filter((o) => o.date !== date), { date, ids: [...ids] }], ...touch() })),
+      clearDayOrder: (date) =>
+        setState((s) => (s.dayOrders.some((o) => o.date === date) ? { dayOrders: s.dayOrders.filter((o) => o.date !== date), ...touch() } : s)),
       setHolidayCountry: (holidayCountry) => setState((s) => ({ settings: { ...s.settings, holidayCountry }, ...touch() })),
 
       setFontSize: (fontSize) => setState((s) => ({ settings: { ...s.settings, fontSize }, ...touch() })),
@@ -680,8 +688,8 @@ export const useAppStore = create<AppState>()(
 
       importData: (raw) => setState(migrate(raw)),
       exportData: () => {
-        const { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, updatedAt, syncMeta } = getState()
-        return { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, updatedAt, ...(syncMeta && { syncMeta }) }
+        const { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, updatedAt, syncMeta } = getState()
+        return { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, updatedAt, ...(syncMeta && { syncMeta }) }
       },
     }
     },
@@ -706,6 +714,7 @@ export const useAppStore = create<AppState>()(
           ...(p.subscriptions && { subscriptions: sanitizeSubscriptions(p.subscriptions) }),
           ...(p.places && { places: sanitizePlaces(p.places) }),
           ...(p.reminders && { reminders: sanitizeReminders(p.reminders) }),
+          ...(p.dayOrders && { dayOrders: sanitizeDayOrders(p.dayOrders) }),
           settings: sanitizeSettings({ ...current.settings, ...p.settings }),
         }
       },

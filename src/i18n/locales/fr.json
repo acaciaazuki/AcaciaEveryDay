@@ -167,7 +167,15 @@
     "batchMenu": "Par lot",
     "moreMenu": "Plus d’actions",
     "prevDay": "Jour précédent",
-    "nextDay": "Jour suivant"
+    "nextDay": "Jour suivant",
+    "order": {
+      "pin": "Épingler : {{title}}",
+      "unpin": "Désépingler : {{title}}",
+      "up": "Monter : {{title}}",
+      "down": "Descendre : {{title}}",
+      "reset": "Retrier par heure",
+      "pinned": "Épinglé"
+    }
   },
   "places": {
     "title": "Lieux favoris",

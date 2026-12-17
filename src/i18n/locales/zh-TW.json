@@ -167,7 +167,15 @@
     "batchMenu": "批次",
     "moreMenu": "更多操作",
     "prevDay": "前一天",
-    "nextDay": "後一天"
+    "nextDay": "後一天",
+    "order": {
+      "pin": "置頂：{{title}}",
+      "unpin": "取消置頂：{{title}}",
+      "up": "上移：{{title}}",
+      "down": "下移：{{title}}",
+      "reset": "恢復依時間排序",
+      "pinned": "已置頂"
+    }
   },
   "places": {
     "title": "最愛地點",

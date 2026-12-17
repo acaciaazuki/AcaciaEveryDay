@@ -167,7 +167,15 @@
     "batchMenu": "Stapel",
     "moreMenu": "Weitere Aktionen",
     "prevDay": "Vorheriger Tag",
-    "nextDay": "Nächster Tag"
+    "nextDay": "Nächster Tag",
+    "order": {
+      "pin": "Anheften: {{title}}",
+      "unpin": "Lösen: {{title}}",
+      "up": "Nach oben: {{title}}",
+      "down": "Nach unten: {{title}}",
+      "reset": "Wieder nach Uhrzeit sortieren",
+      "pinned": "Angeheftet"
+    }
   },
   "places": {
     "title": "Lieblingsorte",
