@@ -16,7 +16,7 @@ import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
-import { busyBlocksOn, busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, remainingFree, rhythmOn, type BusyBlock } from '../core/today'
+import { busyBlocksOn, dayTime, freeGap, greetingKey, hours, logicalToday, rhythmOn, type BusyBlock } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isDue, isLow } from '../core/inventory'
 import { formatTime, formatTimeRange, nowHHMM as nowHHMMOf } from '../core/time'
@@ -138,7 +138,8 @@ export function TodayPage() {
     setAppliedDate(dateParam)
     if (dateParam && isValidISODate(dateParam)) {
       setView('day')
-      setOffset(daysBetween(toLocalISO(), dateParam))
+      // 以「今天」（晚睡時就寢前仍是前一天）為基準算位移，網址指定的日期才會剛好對上
+      setOffset(daysBetween(logicalToday(new Date(), settings).iso, dateParam))
     }
   }
   const clearDateParam = () => {
@@ -162,21 +163,22 @@ export function TodayPage() {
   const holidaysByDate = useHolidaysByDate()
 
   const now = useNow()
-  const todayISO = toLocalISO(now)
+  const periodSetting = useMemo(
+    () => ({ rhythm: settings.rhythm, busyPeriods: settings.busyPeriods, workHours: settings.workHours }),
+    [settings.rhythm, settings.busyPeriods, settings.workHours],
+  )
+  // 「今天」：就寢在隔天凌晨時，到就寢時間之前都還算前一天（nowMin 是現在換成那一天的分鐘數，可能超過 1440）
+  const { iso: todayISO, nowMin } = logicalToday(now, periodSetting)
   const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   const viewISO = addDays(todayISO, offset)
   const span = VIEW_DAYS[view]
   const days = useMemo(() => dateRange(viewISO, span), [viewISO, span])
   // 一次建好當期所有日期（1／7／14 天）的行程與購物索引，避免統計與時間軸重複掃描全部行程
   const agendaByDate = useMemo(() => indexAgendaByDays(allEvents, shopByDate, days, TODAY_AGENDA), [allEvents, shopByDate, days])
-  // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）與平日固定上班時段計算
-  // 自由時間＝起床到就寢 − 行程 − 上班時段；跨日（含跨午夜）的行程只算這一天那一段，
-  // 行程、待辦、上班時段彼此重疊的部分只算一次（dayRhythm 會合併重疊），不會重複扣除
+  // 節奏與空檔（core/today.ts 的 dayTime）：一天是起床到就寢的清醒區間，扣掉行程、排了時間的待辦
+  // （沒填時長算 30 分鐘）與固定時段，重疊只算一次。跨午夜的行程依實際起訖計算：
+  // 前一晚延續過來的只扣落在今天區間裡的部分，就寢在隔天凌晨時，隔天凌晨的行程也算在今天。
   // 每一天的作息可能不同：有啟用的組別設了自己的起床與就寢時間時，那幾天改用組別的時間
-  const periodSetting = useMemo(
-    () => ({ rhythm: settings.rhythm, busyPeriods: settings.busyPeriods, workHours: settings.workHours }),
-    [settings.rhythm, settings.busyPeriods, settings.workHours],
-  )
   const { wake, sleep, from: rhythmFrom } = rhythmOn(periodSetting, viewISO)
   // 今天的自由時間只算「從現在到就寢」還剩多少（已經過去的時段不算空檔）；
   // 「排得很滿」的語氣仍依整天的空檔判斷，免得晚上打開就被說成很忙
@@ -185,19 +187,16 @@ export function TodayPage() {
     let count = 0
     let free = 0
     let fullFree = 0
-    const viewDay = rhythmOn(periodSetting, viewISO)
-    let viewRhythm = dayRhythm([], viewDay.wake, viewDay.sleep)
+    const dayInput = { events: allEvents, tasks, settings: periodSetting }
+    let viewRhythm = dayTime(dayInput, viewISO)
     let viewFree = viewRhythm.freeMinutes
     for (const d of days) {
       const dayAgenda = agendaByDate.get(d) ?? agendaOn(allEvents, shopByDate, d, TODAY_AGENDA)
       // 「個行程」只算真正的行程；購物記帳只是順便顯示在時間軸上，不算進行程數
       for (const item of dayAgenda) if (item.kind === 'event') count++
       const dayTasks = scheduledTasksOn(tasks, d)
-      const blocks = busyBlocksOn(periodSetting, d)
-      const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end })), ...blocks.map(({ start, end }) => ({ start, end }))]
-      const dr = rhythmOn(periodSetting, d)
-      const r = dayRhythm(busy, dr.wake, dr.sleep)
-      const dayFree = d === todayISO ? remainingFree(busy, dr.wake, dr.sleep, nowHHMM) : r.freeMinutes
+      const r = dayTime(dayInput, d, d === todayISO ? nowMin : undefined)
+      const dayFree = r.remainingMinutes
       free += dayFree
       fullFree += r.freeMinutes
       if (d === viewISO) {
@@ -220,7 +219,7 @@ export function TodayPage() {
       }
     }
     return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free, fullFreeMinutes: fullFree, viewFreeMinutes: viewFree }
-  }, [days, agendaByDate, allEvents, shopByDate, tasks, viewISO, periodSetting, todayISO, nowHHMM])
+  }, [days, agendaByDate, allEvents, shopByDate, tasks, viewISO, periodSetting, todayISO, nowMin])
   const passedMinutes = Math.max(0, rhythm.totalMinutes - rhythm.busyMinutes - viewFreeMinutes)
 
   const timeline = (d: string): TimelineItem[] => timelineByDate.get(d) ?? []

@@ -1,6 +1,8 @@
-import type { BusyPeriod, CalendarEvent, Settings } from './schema'
+import type { BusyPeriod, CalendarEvent, Settings, Task } from './schema'
+import { addDays, daysBetween, toLocalISO } from './date'
 import { weekdayOf } from './weekDays'
-import { busyTimesOn, coversDay, type Spanning } from './span'
+import { busyTimesOn, coversDay, lastDayOf, spansOn, type Spanning } from './span'
+import { scheduledTasksOn } from './tasks'
 
 /** 沒有自訂時的作息：07:00 起床、23:00 就寢 */
 export const DEFAULT_WAKE = '07:00'
@@ -160,3 +162,152 @@ export const busyTimesOnDay = (items: readonly Spanning[], iso: string) =>
 
 /** 分鐘轉成「1.5」這種小時數字串 */
 export const hours = (min: number) => String(Math.round((min / 60) * 10) / 10)
+
+// ---------- 以「清醒區間」為一天的自由時間（跨午夜行程依實際起訖計算） ----------
+//
+// 所有時間都換成「從某一天 00:00 起算的分鐘數」：前一天是負數、隔天凌晨超過 1440。
+// 一天的範圍是起床到就寢（就寢在隔天凌晨時延伸到隔天），只有這一天開始的行程可以把區間撐開；
+// 前一天延續過來的行程不會把今天往前撐到 00:00，前後兩天的區間也不會重疊，同一分鐘只算在一天裡。
+
+type RhythmSettings = Pick<Settings, 'rhythm' | 'busyPeriods' | 'workHours'>
+
+export interface DayTimeInput {
+  events: readonly Spanning[]
+  tasks: readonly Task[]
+  settings: RhythmSettings
+}
+
+/** 一段佔用時間（分鐘數，以某一天 00:00 為 0） */
+type Span = readonly [number, number]
+
+const DAY = 24 * 60
+
+/** 這一天的起床、就寢（分鐘數；就寢在隔天凌晨時超過 1440） */
+function baseWindow(settings: RhythmSettings, iso: string): Span {
+  const { wake, sleep } = rhythmOn(settings, iso)
+  const lo = toMin(wake)
+  return [lo, lo + rhythmLength(wake, sleep)]
+}
+
+/**
+ * 涵蓋 iso 那一天的每一期有時間的行程，換成 iso 的分鐘數；own 表示這一期是 iso 這天開始的。
+ * 整天、只有開始或結束時間、或結束不晚於開始的資料都略過（跟原本一樣不算時數）。
+ */
+function eventSpansAround(events: readonly Spanning[], iso: string): { span: Span; own: boolean }[] {
+  const out: { span: Span; own: boolean }[] = []
+  for (const e of events) {
+    if (!e.start || !e.end || !e.dateISO || e.dateISO > iso) continue
+    const duration = Math.max(0, daysBetween(e.dateISO, lastDayOf(e)))
+    for (const { startISO } of spansOn(e, iso)) {
+      const a = daysBetween(iso, startISO) * DAY + toMin(e.start)
+      const b = (daysBetween(iso, startISO) + duration) * DAY + toMin(e.end)
+      if (b > a) out.push({ span: [a, b], own: startISO === iso })
+    }
+  }
+  return out
+}
+
+/** 這一天開始、會撐開區間的時段：這天開始的行程、排了時間的待辦、生效的固定時段 */
+function ownSpans(input: DayTimeInput, iso: string): Span[] {
+  return [
+    ...eventSpansAround(input.events, iso).flatMap((x) => (x.own ? [x.span] : [])),
+    ...scheduledTasksOn(input.tasks, iso).map(({ start, end }): Span => [toMin(start), toMin(end)]),
+    ...busyBlocksOn(input.settings, iso).map(({ start, end }): Span => [toMin(start), toMin(end)]),
+  ].filter(([a, b]) => b > a)
+}
+
+/**
+ * 只依這一天自己的作息與行程撐開、還沒跟前後兩天比較的區間：
+ * - 往前：這一天開始、早於起床的時段（但不算落在前一晚作息裡的，例如就寢 01:00 時 00:30 的行程屬於前一晚）
+ * - 往後：這一天開始、晚於就寢的時段，以及在作息裡開始、拖過就寢的任何時段（例如就寢 01:00 時 00:30–01:30 的行程）
+ */
+function stretched(input: DayTimeInput, iso: string): Span {
+  const [lo0, hi0] = baseWindow(input.settings, iso)
+  const prevSleep = Math.max(0, baseWindow(input.settings, addDays(iso, -1))[1] - DAY)
+  const own = ownSpans(input, iso)
+  const early = own.flatMap(([a]) => (a >= prevSleep ? [a] : []))
+  const overrun = busySpans(input, iso).flatMap(([a, b]) => (a >= lo0 && a < hi0 ? [b] : []))
+  return [Math.max(0, Math.min(lo0, ...early)), Math.max(hi0, ...own.map(([, b]) => b), ...overrun)]
+}
+
+/**
+ * 某一天的清醒區間 [lo, hi]（iso 的分鐘數）：
+ * - 起床到就寢；這一天開始的行程早於起床或晚於就寢時撐開（可以跨過午夜）
+ * - 不早於前一天區間的結尾、不晚於隔天的起床時間，總長不超過 24 小時
+ */
+export function dayWindow(input: DayTimeInput, iso: string): { lo: number; hi: number; extended: boolean } {
+  const [lo0, hi0] = baseWindow(input.settings, iso)
+  const [sLo, sHi] = stretched(input, iso)
+  const prevISO = addDays(iso, -1)
+  const [, prevHi] = stretched(input, prevISO)
+  const prevEnd = Math.min(prevHi, DAY + baseWindow(input.settings, iso)[0]) - DAY
+  const lo = Math.max(sLo, prevEnd)
+  const nextWake = DAY + baseWindow(input.settings, addDays(iso, 1))[0]
+  const hi = Math.max(lo, Math.min(sHi, nextWake, lo + DAY))
+  return { lo, hi, extended: lo !== lo0 || hi !== hi0 }
+}
+
+/** [from, to] 之間被佔用的分鐘數（重疊只算一次） */
+function busyBetween(spans: readonly Span[], from: number, to: number): number {
+  const clipped = spans
+    .map(([a, b]): Span => [Math.max(a, from), Math.min(b, to)])
+    .filter(([a, b]) => b > a)
+    .sort((x, y) => x[0] - y[0])
+  let busy = 0
+  let curA = 0
+  let curB = -Infinity
+  for (const [a, b] of clipped) {
+    if (a > curB) {
+      if (curB > curA) busy += curB - curA
+      curA = a
+      curB = b
+    } else curB = Math.max(curB, b)
+  }
+  if (curB > curA) busy += curB - curA
+  return busy
+}
+
+/** 可能落在 iso 清醒區間裡的所有佔用時段：這天與隔天的行程（含前一天延續過來的）、待辦、固定時段 */
+function busySpans(input: DayTimeInput, iso: string): Span[] {
+  const next = addDays(iso, 1)
+  const shift = ([a, b]: Span, by: number): Span => [a + by, b + by]
+  const fixed = (d: string): Span[] => [
+    ...scheduledTasksOn(input.tasks, d).map(({ start, end }): Span => [toMin(start), toMin(end)]),
+    ...busyBlocksOn(input.settings, d).map(({ start, end }): Span => [toMin(start), toMin(end)]),
+  ]
+  const events = eventSpansAround(input.events, iso).map((x) => x.span)
+  // 隔天開始的行程（就寢在隔天凌晨時可能落在今天的區間裡）；跨過午夜的那幾期已經在上面
+  const nextEvents = eventSpansAround(input.events, next).flatMap((x) => (x.own ? [shift(x.span, DAY)] : []))
+  return [...events, ...nextEvents, ...fixed(iso), ...fixed(next).map((x) => shift(x, DAY))]
+}
+
+/**
+ * 某一天的節奏與自由時間（取代頁面上自己組 busy 再呼叫 dayRhythm 的做法）。
+ * nowMin 是「現在」換成 iso 的分鐘數（看今天時才傳）：remainingMinutes 只算從現在到區間結尾。
+ * 沒有跨日行程、就寢在午夜之前時，結果跟 dayRhythm 相同。
+ */
+export function dayTime(input: DayTimeInput, iso: string, nowMin?: number) {
+  const { lo, hi, extended } = dayWindow(input, iso)
+  const spans = busySpans(input, iso)
+  const busy = busyBetween(spans, lo, hi)
+  const total = hi - lo
+  const free = Math.max(total - busy, 0)
+  let remaining = free
+  if (nowMin !== undefined) {
+    const from = Math.min(Math.max(lo, nowMin), hi)
+    remaining = Math.max(hi - from - busyBetween(spans, from, hi), 0)
+  }
+  return { busyMinutes: busy, freeMinutes: free, totalMinutes: total, remainingMinutes: remaining, start: fromMin(lo), end: fromMin(hi), extended, lo, hi }
+}
+
+/**
+ * 「今天」是哪一天：就寢在隔天凌晨（例如 01:00）時，到就寢時間之前都還算前一天。
+ * 回傳日期與「現在」換成那一天的分鐘數（還算前一天時會超過 1440）。只看作息，不看行程。
+ */
+export function logicalToday(now: Date, settings: RhythmSettings): { iso: string; nowMin: number } {
+  const iso = toLocalISO(now)
+  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const prev = addDays(iso, -1)
+  const prevSleep = Math.min(baseWindow(settings, prev)[1], DAY + baseWindow(settings, iso)[0])
+  return nowMin + DAY < prevSleep ? { iso: prev, nowMin: nowMin + DAY } : { iso, nowMin }
+}
