@@ -71,16 +71,17 @@ describe('各頁右上角主按鈕', () => {
     expect(btn).toHaveClass(...PAGE_ACTION)
   })
 
-  it('記帳本：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，旁邊是記帳簿圖示的新增按鈕', () => {
+  it('記帳本：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，接著是「匯入電子發票」與記帳簿圖示的新增按鈕', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const actions = document.querySelector('[data-page-head-actions]')!
     const buttons = [...actions.querySelectorAll('button')]
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['＋ 新增固定支出', '管理固定支出', '＋ 新增記帳'])
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['＋ 新增固定支出', '管理固定支出', '匯入電子發票', '＋ 新增記帳'])
     expect(buttons[0].querySelector('[data-toolbar-icon="batch-add"]')).toBeTruthy()
     expect(buttons[0].querySelector('[data-icon-tip]')!.textContent).toBe('新增固定支出')
     expect(buttons[1].querySelector('[data-toolbar-icon="batch-manage"]')).toBeTruthy()
     expect(buttons[1].querySelector('[data-icon-tip]')!.textContent).toBe('管理固定支出')
-    expect(buttons[2]).toHaveAttribute('data-icon-button', 'iconAdd')
+    expect(buttons[2].querySelector('[data-icon-tip]')!.textContent).toBe('匯入電子發票')
+    expect(buttons[3]).toHaveAttribute('data-icon-button', 'iconAdd')
   })
 
   it('緩緩：儲存狀態改成圓形圖示，狀態文字與說明在滑過時浮出', () => {

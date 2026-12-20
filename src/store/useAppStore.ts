@@ -7,11 +7,12 @@ import { clearCountry, importSets, type HolidayFile, type ImportResult } from '.
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
 import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from '../core/inventory'
 import { migrate } from '../core/migrate'
-import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions } from '../core/sanitize'
+import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions, sanitizeArchives } from '../core/sanitize'
 import { isDangerousKey } from '../core/importGuard'
 import { DEFAULT_BUDGET, DEFAULT_CYCLE_START_DAY, normalizeCycleDay, normalizeMonthlyBudget } from '../core/expenses'
 import { isSubscriptionLogged, subscriptionToExpense } from '../core/subscriptions'
 import { validateExpenseBatch } from '../core/multiDayExpenses'
+import { applyInvoiceImport, revertInvoiceImport, type InvoiceImportPayload, type InvoiceImportSummary } from '../core/einvoiceApply'
 import { purgeExpiredEvents } from '../core/trash'
 import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
 import { toLocalISO } from '../core/date'
@@ -185,6 +186,11 @@ interface Actions {
   archiveShopping: (mode: 'ended' | 'current', todayISO: string) => number
   /** 把某個歸檔還原回記帳清單 */
   restoreArchive: (start: string) => void
+  /**
+   * 電子發票批次匯入（見 core/einvoiceApply.ts）：依發票日期自動分流到本期清單或歷史封存、補發票號碼、作廢沖銷，
+   * 一次原子更新。回傳統計摘要與 undo（一鍵復原到匯入前）
+   */
+  importInvoices: (payload: InvoiceImportPayload, todayISO?: string) => InvoiceImportSummary & { undo: () => void }
   /** 匯入（舊版或新版 JSON），失敗時丟出錯誤、不覆蓋現有資料 */
   importData: (raw: unknown) => void
   exportData: () => AppData
@@ -726,6 +732,20 @@ export const useAppStore = create<AppState>()(
         setState({ shopping: r.shopping, archives: r.archives, ...touch() })
       },
 
+      importInvoices: (payload, todayISO = toLocalISO()) => {
+        const { shopping, archives, settings } = getState()
+        const r = applyInvoiceImport(shopping, archives, payload, { todayISO, cycleStartDay: cycleStartDayOf(settings), now: Date.now(), newId })
+        const changed = r.summary.added + r.summary.attached + r.summary.voided > 0
+        if (changed) setState({ shopping: r.shopping, archives: r.archives, ...touch() })
+        let undone = false
+        const undo = () => {
+          if (!changed || undone) return
+          undone = true
+          setState((s) => ({ ...revertInvoiceImport(s.shopping, s.archives, r.undo), ...touch() }))
+        }
+        return { ...r.summary, undo }
+      },
+
       importData: (raw) => setState(migrate(raw)),
       exportData: () => {
         const { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, updatedAt, syncMeta } = getState()
@@ -750,6 +770,7 @@ export const useAppStore = create<AppState>()(
           ...(p.events && { events: sanitizeEvents(p.events) }),
           ...(p.tasks && { tasks: sanitizeTasks(p.tasks) }),
           ...(p.shopping && { shopping: sanitizeShopping(p.shopping) }),
+          ...(p.archives && { archives: sanitizeArchives(p.archives) }),
           ...(p.inventory && { inventory: withoutSamples({ subscriptions: [], inventory: sanitizeInventory(p.inventory) }).inventory }),
           ...(p.subscriptions && { subscriptions: withoutSamples({ subscriptions: sanitizeSubscriptions(p.subscriptions), inventory: [] }).subscriptions }),
           ...(p.places && { places: sanitizePlaces(p.places) }),

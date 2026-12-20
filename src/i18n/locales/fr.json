@@ -813,7 +813,8 @@
       "address": "Adresse",
       "plan": "Formule",
       "payment": "Paiement",
-      "detail": "Détails"
+      "detail": "Détails",
+      "invoice": "N° de facture"
     },
     "create": {
       "heading": "Ajout rapide",
@@ -1640,5 +1641,80 @@
     "weekdays": "En semaine (lun.–ven.)",
     "daysLabel": "Répéter le",
     "weeklyOn": "Chaque semaine : {{days}}"
+  },
+  "invoice": {
+    "title": "Importer des e-factures",
+    "open": "Importer des e-factures",
+    "settingsButton": "Importer un CSV d'e-factures taïwanaises",
+    "privacy": "Les CSV d'e-factures sont lus uniquement sur cet appareil, sans envoi. Les codes de support et numéros fiscaux des vendeurs ne sont pas enregistrés.",
+    "pick": "Choisir des fichiers CSV (plusieurs possibles)",
+    "reading": "Lecture des fichiers…",
+    "drop": "Ou glissez-déposez les fichiers ici",
+    "hint": "Prend en charge les exports de la plateforme d'e-factures du ministère des Finances de Taïwan (séparés par |) et les CSV classiques séparés par des virgules. Plusieurs mois à la fois ; les factures en double sont fusionnées. {{max}} Mo max par fichier.",
+    "paymentHint": "Appliqué à chaque dépense ajoutée cette fois. Laissez vide pour ne rien indiquer.",
+    "fileError": "{{name}} : {{reason}}",
+    "error": {
+      "tooLarge": "Fichier trop volumineux, non lu",
+      "tooManyItems": "Trop de lignes, fichier non lu",
+      "unknownFormat": "Non reconnu comme CSV d'e-factures"
+    },
+    "summaryLabel": "Résumé",
+    "summary": {
+      "importable": "{{count}} factures à importer, {{amount}} au total",
+      "periods": "{{periods}} période(s) ({{current}} en cours, {{archived}} archivée(s))",
+      "overlap": "{{count}} facture(s) en double fusionnée(s)",
+      "already": "{{count}} déjà importée(s), ignorée(s)",
+      "voidSkipped": "{{count}} facture(s) annulée(s) ignorée(s)",
+      "voidPending": "{{count}} facture(s) annulée(s) à retirer",
+      "collisions": "{{count}} doublon(s) possible(s) à vérifier",
+      "invalid": "{{count}} facture(s) sans date non importable(s)"
+    },
+    "filterLabel": "Filtre",
+    "filter": {
+      "all": "Tout ({{count}})",
+      "collisions": "À vérifier ({{count}})",
+      "voids": "Annulées ({{count}})"
+    },
+    "selectAll": "Tout cocher",
+    "selectNone": "Tout décocher",
+    "listLabel": "Factures",
+    "noVoids": "Aucune facture annulée à retirer",
+    "empty": "Aucune nouvelle facture à importer",
+    "select": "Importer « {{title}} »",
+    "edit": "Modifier le magasin et l'article de « {{title}} »",
+    "editStore": "Magasin",
+    "editTitle": "Article",
+    "category": "Catégorie",
+    "voidRow": "Retirer « {{title}} » annulée",
+    "badge": {
+      "current": "Période en cours",
+      "archive": "Archive {{month}}",
+      "subscription": "Abonnement : {{name}}",
+      "duplicate": "Doublon possible",
+      "zero": "Facture à 0",
+      "void": "Annulée"
+    },
+    "collision": {
+      "same_day_amount": "Même montant déjà noté ce jour-là : {{title}}",
+      "recurring_period": "Frais fixe déjà noté pour cette période : {{title}}",
+      "subscription_logged": "Abonnement déjà noté pour cette période : {{title}}"
+    },
+    "action": {
+      "label": "Que faire",
+      "skip": "Ignorer",
+      "attach": "Ajouter seulement le n° de facture à la dépense existante",
+      "add": "Ajouter comme dépense distincte"
+    },
+    "footer": "{{count}} sélectionnée(s), {{amount}} au total",
+    "reset": "Choisir d'autres fichiers",
+    "confirm": "Importer",
+    "toast": {
+      "done": "{{count}} facture(s) importée(s) ({{current}} en cours, {{archived}} archivée(s))",
+      "attached": "N° de facture ajouté à {{count}} dépense(s)",
+      "voided": "{{count}} facture(s) annulée(s) retirée(s)",
+      "nothing": "Aucune facture cochée, rien n'a changé"
+    },
+    "undo": "Annuler",
+    "undone": "Annulé. Les factures importées ont été retirées"
   }
 }

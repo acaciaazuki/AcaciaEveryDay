@@ -146,16 +146,39 @@ export function sanitizeShopping<T>(shopping: T): T {
     const badQty = e.quantity !== undefined && !(finiteNum(e.quantity) && e.quantity > 0)
     const badUnitPrice = e.unitPrice !== undefined && !finiteNum(e.unitPrice)
     const badDone = typeof e.done !== 'boolean'
-    if (!badAmt && !badQty && !badUnitPrice && !badDone) return e
+    const invoiceNo = e.invoiceNo === undefined ? undefined : typeof e.invoiceNo === 'string' ? e.invoiceNo.replace(/\s/g, '').toUpperCase() : ''
+    const badInvoice = invoiceNo !== undefined && invoiceNo !== e.invoiceNo
+    if (!badAmt && !badQty && !badUnitPrice && !badDone && !badInvoice) return e
     changed = true
     const copy: Record<string, unknown> = { ...e }
     if (badAmt) copy.amt = 0
     if (badQty) delete copy.quantity
     if (badUnitPrice) delete copy.unitPrice
     if (badDone) copy.done = Boolean(e.done)
+    // 發票號碼：去空白轉大寫後符合 AB12345678 才保留，否則移除
+    if (badInvoice) {
+      if (invoiceNo && INVOICE_NO.test(invoiceNo)) copy.invoiceNo = invoiceNo
+      else delete copy.invoiceNo
+    }
     return copy
   })
   return (changed ? out : shopping) as T
+}
+
+const INVOICE_NO = /^[A-Z]{2}\d{8}$/
+
+/** 歷史歸檔的保守清理：每一期的記帳用 sanitizeShopping 處理；沒有要清理的時候回傳原本的陣列 */
+export function sanitizeArchives<T>(archives: T): T {
+  if (!Array.isArray(archives)) return archives
+  let changed = false
+  const out = archives.map((a: unknown) => {
+    if (!isObj(a) || !Array.isArray(a.expenses)) return a
+    const expenses = sanitizeShopping(a.expenses)
+    if (expenses === a.expenses) return a
+    changed = true
+    return { ...a, expenses }
+  })
+  return (changed ? out : archives) as T
 }
 
 /** 庫存用品的保守清理：庫存與週期數值損毀時回到安全預設值 */

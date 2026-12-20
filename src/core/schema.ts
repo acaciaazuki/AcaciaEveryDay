@@ -156,6 +156,11 @@ export const expenseSchema = z.object({
    */
   stockedItemId: z.string().optional(),
   stockedQty: z.number().optional(),
+  /**
+   * 電子發票號碼（兩碼大寫英文＋八碼數字，例如 AB12345678），從電子發票 CSV 匯入時寫入，用來避免重複匯入與作廢沖銷。
+   * 舊資料沒有這個欄位；格式不對時當作沒有。載具號碼與商店統編一律不存。
+   */
+  invoiceNo: z.string().regex(/^[A-Z]{2}\d{8}$/).optional().catch(undefined),
 })
 
 /**

@@ -9,6 +9,7 @@ import { useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { BackupPanel } from '../components/BackupPanel'
 import { InstallAppCard } from '../components/InstallAppCard'
+import { InvoiceImportDialog } from '../components/LazyDialogs'
 import { ThemePicker } from '../components/ThemePicker'
 import { BudgetSettingsPanel } from '../components/BudgetPicker'
 import { CycleDayPicker } from '../components/CycleDayPicker'
@@ -48,6 +49,7 @@ export function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const icsFileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
+  const [invoiceOpen, setInvoiceOpen] = useState(false)
   const { hash } = useLocation()
   const navOrderRef = useRef<HTMLElement>(null)
 
@@ -307,6 +309,9 @@ export function SettingsPage() {
               <Button variant="ghost" onClick={() => icsFileRef.current?.click()}>
                 {t('settings.importIcs')}
               </Button>
+              <Button variant="ghost" onClick={() => setInvoiceOpen(true)} data-invoice-import>
+                {t('invoice.settingsButton')}
+              </Button>
               <input
                 ref={fileRef}
                 type="file"
@@ -330,7 +335,9 @@ export function SettingsPage() {
                 }}
               />
             </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">{t('invoice.privacy')}</p>
             {msg && <p role="status" className="mt-3 text-xs text-sage-dark">{msg}</p>}
+            <InvoiceImportDialog open={invoiceOpen} onOpenChange={setInvoiceOpen} />
             <BackupPanel />
           </section>
           <DeleteDataPanel className="min-[1180px]:col-span-2" />

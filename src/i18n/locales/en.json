@@ -813,7 +813,8 @@
       "address": "Address",
       "plan": "Plan",
       "payment": "Payment",
-      "detail": "Details"
+      "detail": "Details",
+      "invoice": "Invoice no."
     },
     "create": {
       "heading": "Quick add",
@@ -1640,5 +1641,80 @@
     "weekdays": "Weekdays (Mon–Fri)",
     "daysLabel": "Repeat on",
     "weeklyOn": "Weekly on {{days}}"
+  },
+  "invoice": {
+    "title": "Import e-invoices",
+    "open": "Import e-invoices",
+    "settingsButton": "Import Taiwan e-invoice CSV",
+    "privacy": "E-invoice CSV files are read only on this device and never uploaded. Carrier barcodes and seller tax IDs are not stored.",
+    "pick": "Choose CSV files (multiple allowed)",
+    "reading": "Reading files…",
+    "drop": "Or drag and drop files here",
+    "hint": "Supports exports from Taiwan's Ministry of Finance e-invoice platform (| separated) and regular comma-separated CSV. You can pick several months at once; overlapping invoices are merged automatically. Up to {{max}} MB per file.",
+    "paymentHint": "Applied to every entry added this time. Leave blank to skip.",
+    "fileError": "{{name}}: {{reason}}",
+    "error": {
+      "tooLarge": "File is too large and was not read",
+      "tooManyItems": "Too many rows; the file was not read",
+      "unknownFormat": "Not recognized as an e-invoice CSV"
+    },
+    "summaryLabel": "Summary",
+    "summary": {
+      "importable": "{{count}} invoices ready to import, {{amount}} in total",
+      "periods": "Covers {{periods}} billing periods ({{current}} this period, {{archived}} archived)",
+      "overlap": "{{count}} overlapping invoices merged",
+      "already": "{{count}} already imported, skipped",
+      "voidSkipped": "{{count}} voided invoices skipped",
+      "voidPending": "{{count}} voided invoices to reverse",
+      "collisions": "{{count}} possible duplicates to review",
+      "invalid": "{{count}} invoices without a date can't be imported"
+    },
+    "filterLabel": "Filter",
+    "filter": {
+      "all": "All ({{count}})",
+      "collisions": "To review ({{count}})",
+      "voids": "Voided ({{count}})"
+    },
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "listLabel": "Invoices",
+    "noVoids": "No voided invoices to reverse",
+    "empty": "No new invoices to import in these files",
+    "select": "Import “{{title}}”",
+    "edit": "Edit store and item for “{{title}}”",
+    "editStore": "Store",
+    "editTitle": "Item",
+    "category": "Category",
+    "voidRow": "Remove voided “{{title}}”",
+    "badge": {
+      "current": "This period",
+      "archive": "Archive {{month}}",
+      "subscription": "Linked: {{name}}",
+      "duplicate": "Possible duplicate",
+      "zero": "$0 invoice",
+      "void": "Voided"
+    },
+    "collision": {
+      "same_day_amount": "Same amount already recorded that day: {{title}}",
+      "recurring_period": "Fixed cost already recorded this period: {{title}}",
+      "subscription_logged": "Subscription already recorded this period: {{title}}"
+    },
+    "action": {
+      "label": "What to do",
+      "skip": "Skip",
+      "attach": "Only add the invoice number to the existing entry",
+      "add": "Add as a separate entry"
+    },
+    "footer": "{{count}} selected, {{amount}} in total",
+    "reset": "Choose other files",
+    "confirm": "Import",
+    "toast": {
+      "done": "Imported {{count}} invoices ({{current}} this period, {{archived}} archived)",
+      "attached": "Added invoice numbers to {{count}} entries",
+      "voided": "Reversed {{count}} voided invoices",
+      "nothing": "No invoices selected; nothing changed"
+    },
+    "undo": "Undo",
+    "undone": "Undone. The imported invoices were removed"
   }
 }

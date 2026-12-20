@@ -15,6 +15,7 @@ export const dialogs = {
   event: () => import('../components/EventDialog').then((m) => m.EventDialog),
   task: () => import('../components/TaskDialog').then((m) => m.TaskDialog),
   rhythm: () => import('../components/RhythmDialog').then((m) => m.RhythmDialog),
+  invoiceImport: () => import('../components/InvoiceImportDialog').then((m) => m.InvoiceImportDialog),
 }
 
 let prefetched = false
