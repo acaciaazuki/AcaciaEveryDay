@@ -130,6 +130,7 @@ export function TodayPage() {
   const [view, setView] = useState<View>('day')
   // 網址帶 ?date=YYYY-MM-DD（例如從行事曆「在時間軸查看這天」過來）：切到單日檢視並對準那一天；
   // 之後按往前／往後／回到今天時照常切換，並把網址參數清掉，不會卡在那一天
+  const now = useNow()
   const [params, setParams] = useSearchParams()
   const dateParam = params.get('date')
   // 參數變了才套用一次（在渲染時同步，不另外觸發一輪 effect）
@@ -139,7 +140,7 @@ export function TodayPage() {
     if (dateParam && isValidISODate(dateParam)) {
       setView('day')
       // 以「今天」（晚睡時就寢前仍是前一天）為基準算位移，網址指定的日期才會剛好對上
-      setOffset(daysBetween(logicalToday(new Date(), settings).iso, dateParam))
+      setOffset(daysBetween(logicalToday(now, settings).iso, dateParam))
     }
   }
   const clearDateParam = () => {
@@ -162,7 +163,6 @@ export function TodayPage() {
   // 匯入的國定假日（唯讀），顯示在時間軸最上面
   const holidaysByDate = useHolidaysByDate()
 
-  const now = useNow()
   const periodSetting = useMemo(
     () => ({ rhythm: settings.rhythm, busyPeriods: settings.busyPeriods, workHours: settings.workHours }),
     [settings.rhythm, settings.busyPeriods, settings.workHours],
