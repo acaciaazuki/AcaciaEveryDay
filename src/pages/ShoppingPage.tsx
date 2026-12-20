@@ -2,6 +2,7 @@ import { Icon } from '../components/AcaciaIcons'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../components/Button'
+import { PageAddButton } from '../components/IconButton'
 import { CardColorPicker } from '../components/CardColorPicker'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
@@ -171,7 +172,7 @@ export function ShoppingPage() {
               <Icon name="recurring" className="-my-1 size-[1.5em]" />
               {t('recurring.button')}
             </Button>
-            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => openNew()}>{t('shopping.add')}</Button>
+            <PageAddButton label={t('shopping.add')} hint={t('common.quickAddShortcut')} onClick={() => openNew()} />
           </>
         }
       />

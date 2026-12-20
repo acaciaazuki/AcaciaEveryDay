@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getLocationAdapter, type LocationError } from '../adapters/geofence'
 import { Button } from '../components/Button'
+import { PageAddButton } from '../components/IconButton'
 import { EventDialog } from '../components/LazyDialogs'
 import { PageHead } from '../components/PageHead'
 import { PlaceDialog } from '../components/PlaceDialog'
@@ -157,7 +158,7 @@ export function PlacesPage() {
             </label>
           )
         }
-        actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('places.add')}</Button>}
+        actions={<PageAddButton label={t('places.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />}
       />
 
       {reordering ? (

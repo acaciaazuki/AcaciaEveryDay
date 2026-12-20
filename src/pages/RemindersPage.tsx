@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notifyState, requestNotify, type NotifyState } from '../adapters/notify'
 import { Button } from '../components/Button'
+import { PageAddButton } from '../components/IconButton'
 import { PageHead } from '../components/PageHead'
 import { ReminderDialog } from '../components/ReminderDialog'
 import { whenText } from '../components/reminderText'
@@ -27,7 +28,7 @@ export function RemindersPage() {
 
   return (
     <>
-      <PageHead title={t('reminders.title')} actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('reminders.add')}</Button>} />
+      <PageHead title={t('reminders.title')} actions={<PageAddButton label={t('reminders.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />} />
 
       <section className="mb-4 grid gap-2 rounded-2xl border border-line bg-paper p-4 text-xs shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-2">

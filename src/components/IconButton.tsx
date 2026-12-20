@@ -1,0 +1,77 @@
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
+import { PlusIcon } from './ToolbarIcons'
+
+/**
+ * 頁面右上角（與左上角）的圖示按鈕：只放圖示，滑鼠移過去或用鍵盤移到上面時，下方浮出文字說明。
+ * - label 給螢幕閱讀器當按鈕名稱；tip 是浮出說明的文字（沒傳就用 label 去掉開頭的「＋」）
+ * - hint 是說明下方的小字（例如新增按鈕的快捷鍵）
+ * - variant="add"：圓形主色按鈕，裡面只有「＋」（各頁的新增按鈕）
+ * - 尺寸跟著「設定 → 字體大小」的 --fs 縮放，最小 44px 好點按
+ * - 不用原生 title，避免瀏覽器的說明框跟自訂說明重複出現
+ */
+type Variant = 'ghost' | 'add'
+const styles: Record<Variant, string> = {
+  ghost: 'rounded-(--radius-control) border border-line bg-paper text-sage-dark hover:bg-sage-light aria-pressed:border-sage aria-pressed:bg-sage-light',
+  add: 'rounded-full border border-transparent bg-sage text-on-sage shadow-[0_4px_12px_#527b6726] hover:bg-sage-dark',
+}
+const TIP_ALIGN = {
+  center: 'left-1/2 -translate-x-1/2',
+  start: 'left-0',
+  end: 'right-0',
+} as const
+
+/** 去掉按鈕文字開頭的「＋」或「+」（例如「＋ 新增行程」→「新增行程」），給浮出說明用 */
+export function stripPlus(label: string) {
+  return label.replace(/^[＋+]\s*/, '')
+}
+
+export function IconButton({
+  label,
+  tip,
+  hint,
+  variant = 'ghost',
+  tipAlign = 'center',
+  className = '',
+  children,
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> & {
+  label: string
+  tip?: string
+  hint?: string
+  variant?: Variant
+  tipAlign?: keyof typeof TIP_ALIGN
+  children: ReactNode
+  ref?: Ref<HTMLButtonElement>
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      data-icon-button={variant}
+      className={`group relative inline-grid size-[calc(46px*var(--fs))] min-h-11 min-w-11 shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${className}`}
+      {...props}
+    >
+      {children}
+      <span
+        aria-hidden="true"
+        data-icon-tip
+        className={`pointer-events-none absolute top-[calc(100%+8px)] z-30 rounded-lg bg-ink px-2.5 py-1.5 text-center text-[length:calc(12px*var(--fs))] leading-snug font-medium whitespace-nowrap text-paper opacity-0 shadow-soft transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${TIP_ALIGN[tipAlign]}`}
+      >
+        {tip ?? stripPlus(label)}
+        {hint && <span className="block text-[length:calc(11px*var(--fs))] font-normal opacity-80">{hint}</span>}
+      </span>
+    </button>
+  )
+}
+
+/**
+ * 各頁右上角的新增按鈕：圓形主色、只有「＋」，滑過顯示「新增○○」與快捷鍵說明。
+ * 保留 data-quick-add 與 aria-keyshortcuts="n"，鍵盤按 N 一樣會觸發。
+ */
+export function PageAddButton({ label, hint, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'children'> & { label: string; hint?: string }) {
+  return (
+    <IconButton variant="add" label={label} hint={hint} tipAlign="end" data-quick-add aria-keyshortcuts="n" {...props}>
+      <PlusIcon />
+    </IconButton>
+  )
+}

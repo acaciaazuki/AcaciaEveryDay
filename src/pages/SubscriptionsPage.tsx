@@ -2,6 +2,7 @@ import { useCallback, useId, useState, type FormEvent, type ReactNode, type Sele
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
+import { PageAddButton } from '../components/IconButton'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { IconSelect } from '../components/IconSelect'
@@ -87,7 +88,7 @@ export function SubscriptionsPage() {
 
   return (
     <>
-      <PageHead title={t('subs.title')} actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('subs.add')}</Button>} />
+      <PageHead title={t('subs.title')} actions={<PageAddButton label={t('subs.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />} />
 
       {/* A. 本月帳單控制台 */}
       <section className="mb-5 rounded-(--radius-card) bg-linear-to-br from-mint to-sage-light p-6">
