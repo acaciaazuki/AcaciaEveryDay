@@ -54,10 +54,15 @@ describe('庫存不足 → 緩緩提醒 → 購物清單打勾自動入庫', () 
     expect(useAppStore.getState().tasks).toHaveLength(0)
   })
 
-  it('在購物清單打勾後自動入庫並跳出提示，緩緩提醒消失；取消打勾扣回', () => {
+  it('在購物清單打勾後，收尾小條記帳並補進庫存、跳出提示，緩緩提醒消失；取消打勾扣回', () => {
     useAppStore.getState().addInventoryToShopping('i1', toLocalISO(), '10:00')
     const { unmount } = render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     fireEvent.click(screen.getByLabelText('標記為已購'))
+    // 打勾只改成已買，庫存等收尾小條決定
+    expect(useAppStore.getState().inventory[0]!.stock).toBe(1)
+    const amount = screen.getByLabelText('輸入金額')
+    fireEvent.change(amount, { target: { value: '99' } })
+    fireEvent.keyDown(amount, { key: 'Enter' })
     expect(useAppStore.getState().inventory[0]!.stock).toBe(4)
     expect(screen.getByRole('status')).toHaveTextContent('已補進庫存：衛生紙 +3 包')
     unmount()
