@@ -164,8 +164,6 @@
       "applyIcon": "Übernehmen",
       "iconUpdated": "Symbol für {{count}} Termine aktualisiert"
     },
-    "batchMenu": "Stapel",
-    "moreMenu": "Weitere Aktionen",
     "prevDay": "Vorheriger Tag",
     "nextDay": "Nächster Tag",
     "order": {
@@ -993,7 +991,6 @@
     "add": "+ Abo hinzufügen",
     "board": {
       "title": "Rechnungen diesen Monat",
-      "text": "Jetzt ein bisschen Ordnung, später keine überraschenden Abbuchungen.",
       "month": "Ausgaben diesen Monat",
       "year": "Geschätzt pro Jahr",
       "upcoming": "Fällig in {{days}} Tagen",
@@ -1285,7 +1282,6 @@
     "minuteInvalid": "Gib Minuten von 00–59 ein"
   },
   "recurring": {
-    "button": "Fixkosten",
     "importTitle": "Fixkosten",
     "importHint": "Hake an, was übernommen werden soll, und füge es mit einem Klick zur Liste hinzu; den Betrag für dieses Mal kannst du direkt in der Zeile ändern. Ab diesem Zeitraum ({{start}} – {{end}}) fügt jeder Posten so viele Zahlungen hinzu wie eingestellt; ist in diesem Zeitraum keine fällig, wird ab der nächsten gezählt. Bereits hinzugefügte Zahlungen werden übersprungen.",
     "empty": "Noch keine Fixkosten. Lege fest, was du jeden Zeitraum zahlst (Handyrechnung, Raten, Kredite, Versicherungen…), und füge alles pro Zeitraum mit einem Tipp hinzu.",

@@ -149,4 +149,20 @@ describe('PlacesPage', () => {
     expect(screen.queryByText('A 咖啡')).not.toBeInTheDocument()
     expect(screen.getByText('B 公園')).toBeInTheDocument()
   })
+
+  it('深色模式：地點卡片的分類圖示框維持原始粉彩色碼，線色套用 --icon-sticker-ink 不被壓暗染色', () => {
+    document.documentElement.dataset.theme = 'dark'
+    try {
+      useAppStore.setState({ places: [{ id: 'p1', name: '小日子手沖咖啡', cat: 'cafe', address: '', hours: '', note: '', url: '' }] })
+      render(<MemoryRouter><PlacesPage /></MemoryRouter>)
+      const card = screen.getByText('小日子手沖咖啡').closest('li')!
+      const frame = card.querySelector('[data-icon-name="cafe"]')!.parentElement as HTMLElement
+      // jsdom 會把行內樣式的 hex（#f6e7d8）轉成 rgb()
+      expect(frame.style.background).toBe('rgb(246, 231, 216)')
+      expect(frame.className).toContain('text-[color:var(--icon-sticker-ink)]')
+      expect(frame.className).not.toContain('--hc-text-')
+    } finally {
+      delete document.documentElement.dataset.theme
+    }
+  })
 })

@@ -164,8 +164,6 @@
       "applyIcon": "Apply icon",
       "iconUpdated": "Updated icon on {{count}} events"
     },
-    "batchMenu": "Batch",
-    "moreMenu": "More actions",
     "prevDay": "Previous day",
     "nextDay": "Next day",
     "order": {
@@ -993,7 +991,6 @@
     "add": "+ Add subscription",
     "board": {
       "title": "This month's bills",
-      "text": "A little tidying now means no surprise charges later.",
       "month": "Spending this month",
       "year": "Estimated per year",
       "upcoming": "Due in {{days}} days",
@@ -1285,7 +1282,6 @@
     "minuteInvalid": "Enter minutes from 00–59"
   },
   "recurring": {
-    "button": "Fixed costs",
     "importTitle": "Fixed costs",
     "importHint": "Tick what to bring in and add it to your list in one go; you can change this time’s amount right on the row. Starting this period ({{start}} – {{end}}), each item adds as many payments as it’s set to; if none is due this period, counting starts from the next one. Payments already added are skipped.",
     "empty": "No fixed costs yet. Set up what you pay every period (phone bill, installments, loans, insurance…) and add them all in one tap each period.",

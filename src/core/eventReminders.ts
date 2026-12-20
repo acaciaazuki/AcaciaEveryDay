@@ -10,8 +10,6 @@ import { coversDay, spanOn } from './span'
 
 /** 表單提供的選項（分鐘）：準時、5、10、15、30 分鐘、1、2 小時、1 天前 */
 export const REMIND_OPTIONS = [0, 5, 10, 15, 30, 60, 120, 1440] as const
-/** 最多提前一天 */
-export const REMIND_MAX = 1440
 /**
  * 錯過多久以內還補提醒：電腦睡眠、分頁在背景被暫停後醒來，10 分鐘內的提醒照樣跳出；
  * 再晚就不補，免得打開 App 時一次跳出一堆早就過去的提醒。

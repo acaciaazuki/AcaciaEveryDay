@@ -27,3 +27,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# 本機開發啟動設定、個人 CLI 權限與宣傳影片素材
+.claude/launch.json
+.claude/settings.json
+promo-video/

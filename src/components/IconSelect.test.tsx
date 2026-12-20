@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { IconSelect, type IconOption } from './IconSelect'
 
 const options: IconOption<'a' | 'b' | 'c'>[] = [
@@ -62,5 +62,32 @@ describe('IconSelect', () => {
     fireEvent.keyDown(box, { key: 'Enter' })
     expect(seen).toEqual(['b'])
     expect(box).toHaveTextContent('咖啡')
+  })
+
+  describe('深色模式：手帳貼紙鎖定原色', () => {
+    afterEach(() => {
+      delete document.documentElement.dataset.theme
+    })
+
+    it('圖示底框維持原始粉彩色碼，線色套用 --icon-sticker-ink 不被壓暗染色', () => {
+      document.documentElement.dataset.theme = 'dark'
+      const colored: IconOption<'x' | 'y'>[] = [
+        { value: 'x', label: '咖啡', icon: 'cafe', bg: '#f6e7d8' },
+        { value: 'y', label: '其他', icon: 'park' },
+      ]
+      render(<IconSelect label="分類" value="x" options={colored} onChange={() => {}} />)
+      const box = screen.getByRole('combobox', { name: '分類' })
+      fireEvent.click(box)
+      const opts = within(screen.getByRole('listbox')).getAllByRole('option')
+      const chipOf = (el: Element, icon: string) => el.querySelector(`[data-icon-name="${icon}"]`)!.parentElement as HTMLElement
+      // jsdom 會把行內樣式的 hex 轉成 rgb()
+      expect(chipOf(box, 'cafe').style.background).toBe('rgb(246, 231, 216)')
+      expect(chipOf(opts[0]!, 'cafe').style.background).toBe('rgb(246, 231, 216)')
+      expect(chipOf(opts[1]!, 'park').style.background).toBe('rgb(234, 246, 239)')
+      for (const chip of [chipOf(box, 'cafe'), chipOf(opts[0]!, 'cafe'), chipOf(opts[1]!, 'park')]) {
+        expect(chip.className).toContain('text-[color:var(--icon-sticker-ink)]')
+        expect(chip.className).not.toContain('--hc-text-')
+      }
+    })
   })
 })
