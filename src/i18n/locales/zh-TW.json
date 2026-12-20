@@ -955,7 +955,13 @@
       "upcoming": "{{days}} 天內即將扣款",
       "upcomingUnit": "{{count}} 筆",
       "active": "使用中的訂閱",
-      "activeUnit": "{{count}} 個"
+      "activeUnit": "{{count}} 個",
+      "short": {
+        "month": "本月",
+        "year": "年度預估",
+        "upcoming": "{{days}} 天內扣款",
+        "active": "使用中"
+      }
     },
     "soon": {
       "title": "即將扣款提醒",

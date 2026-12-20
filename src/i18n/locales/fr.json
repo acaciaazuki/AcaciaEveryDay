@@ -955,7 +955,13 @@
       "upcoming": "À payer sous {{days}} jours",
       "upcomingUnit": "{{count}} à venir",
       "active": "Abonnements actifs",
-      "activeUnit": "{{count}} actif(s)"
+      "activeUnit": "{{count}} actif(s)",
+      "short": {
+        "month": "Ce mois-ci",
+        "year": "Par an",
+        "upcoming": "{{days}} prochains jours",
+        "active": "Abonnements"
+      }
     },
     "soon": {
       "title": "Prochains prélèvements",

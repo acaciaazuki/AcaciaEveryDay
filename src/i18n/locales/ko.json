@@ -955,7 +955,13 @@
       "upcoming": "{{days}}일 이내 결제 예정",
       "upcomingUnit": "{{count}}건",
       "active": "사용 중인 구독",
-      "activeUnit": "{{count}}개"
+      "activeUnit": "{{count}}개",
+      "short": {
+        "month": "이번 달",
+        "year": "연간 예상",
+        "upcoming": "{{days}}일 이내",
+        "active": "사용 중"
+      }
     },
     "soon": {
       "title": "결제 예정 알림",

@@ -955,7 +955,13 @@
       "upcoming": "{{days}} 日以内の引き落とし",
       "upcomingUnit": "{{count}} 件",
       "active": "利用中のサブスク",
-      "activeUnit": "{{count}} 件"
+      "activeUnit": "{{count}} 件",
+      "short": {
+        "month": "今月",
+        "year": "年間見込み",
+        "upcoming": "{{days}} 日以内",
+        "active": "利用中"
+      }
     },
     "soon": {
       "title": "まもなく引き落とし",

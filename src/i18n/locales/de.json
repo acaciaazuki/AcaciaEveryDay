@@ -955,7 +955,13 @@
       "upcoming": "Fällig in {{days}} Tagen",
       "upcomingUnit": "Fällig: {{count}}",
       "active": "Aktive Abos",
-      "activeUnit": "Aktiv: {{count}}"
+      "activeUnit": "Aktiv: {{count}}",
+      "short": {
+        "month": "Diesen Monat",
+        "year": "Pro Jahr",
+        "upcoming": "Nächste {{days}} Tage",
+        "active": "Abos"
+      }
     },
     "soon": {
       "title": "Anstehende Abbuchungen",

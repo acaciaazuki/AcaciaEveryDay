@@ -955,7 +955,13 @@
       "upcoming": "Due in {{days}} days",
       "upcomingUnit": "{{count}} due",
       "active": "Active subscriptions",
-      "activeUnit": "{{count}} active"
+      "activeUnit": "{{count}} active",
+      "short": {
+        "month": "This month",
+        "year": "Per year",
+        "upcoming": "Next {{days}} days",
+        "active": "Subscriptions"
+      }
     },
     "soon": {
       "title": "Upcoming charges",

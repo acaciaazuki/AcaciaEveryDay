@@ -21,7 +21,7 @@ import { NAV_SECTIONS } from '../app/navSections'
 const PAGE_ACTION = ['px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whitespace-nowrap']
 
 // 各頁右上角的新增按鈕：按鈕名稱（給螢幕閱讀器）沿用原本的文字。
-// 第四欄有圖示名稱的頁面（記帳簿、庫存補給、最愛地點、防遺漏提醒）用「側邊欄圖示＋小＋」的淡綠圓形按鈕，其他頁是只有「＋」的主色圓形按鈕
+// 第四欄有圖示名稱的頁面（記帳簿、庫存補給、最愛地點、防遺漏提醒、訂閱與續費）用「側邊欄圖示＋小＋」的淡綠圓形按鈕，其他頁是只有「＋」的主色圓形按鈕
 const PAGES: [string, ComponentType, string, string | null][] = [
   ['行事曆', CalendarPage, '＋ 新增行程', null],
   ['最愛地點', PlacesPage, '＋ 新增地點', 'pin'],
@@ -29,7 +29,7 @@ const PAGES: [string, ComponentType, string, string | null][] = [
   ['購物清單與記帳本', ShoppingPage, '＋ 新增記帳', 'ledger'],
   ['防遺漏提醒', RemindersPage, '＋ 新增', 'reminders'],
   ['庫存與提醒', InventoryPage, '＋ 新增用品', 'inventory'],
-  ['訂閱與續費', SubscriptionsPage, '＋ 新增訂閱', null],
+  ['訂閱與續費', SubscriptionsPage, '＋ 新增訂閱', 'subscription'],
 ]
 
 describe('各頁右上角主按鈕', () => {
@@ -115,6 +115,20 @@ describe('各頁右上角主按鈕', () => {
     // 原本整排的提示區塊已拿掉
     expect(document.body.textContent).not.toContain('定位監測中，進出設定的範圍就會提醒網頁版')
     expect(head.querySelector('[data-page-head-actions] [data-add-icon="reminders"]')).toBeTruthy()
+  })
+
+  it('訂閱與續費：本月帳單縮成四個小膠囊，跟新增按鈕同一列；控制台標題與標語拿掉', () => {
+    render(<MemoryRouter><SubscriptionsPage /></MemoryRouter>)
+    const board = document.querySelector('[data-page-head-start] [data-subs-board]') as HTMLElement
+    expect(board).toHaveAttribute('aria-label', '本月帳單控制台')
+    const chips = [...board.querySelectorAll('[data-stat-chip]')]
+    expect(chips.map((c) => c.getAttribute('data-stat-chip'))).toEqual(['card', 'calendar', 'clock', 'subscription'])
+    // 畫面上是短名稱，滑過與螢幕閱讀器是完整名稱
+    expect(chips[0].querySelector('[data-icon-tip]')!.textContent).toBe('本月支出')
+    expect(chips[0]).toHaveTextContent('本月')
+    expect(chips[3]).toHaveTextContent('0 個')
+    expect(screen.queryByRole('heading', { name: '本月帳單控制台' })).toBeNull()
+    expect(document.body.textContent).not.toContain('慢慢整理，就不會被突然的扣款嚇到。')
   })
 
   it('側邊欄的記帳簿改用記事本＋筆的圖示（購物車圖示留給記帳項目）', () => {
