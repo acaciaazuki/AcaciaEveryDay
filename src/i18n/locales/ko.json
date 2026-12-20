@@ -854,6 +854,19 @@
       "error": "지금은 위치를 가져올 수 없어요. 계속 시도할게요",
       "enableNotify": "알림 켜기",
       "webNote": "웹 버전은 장소에 도착하거나 떠나는 것을 감지하려면 이 페이지를 열어 두어야 해요.",
+      "short": {
+        "idle": "위치 확인 전",
+        "watching": "위치 확인 중",
+        "denied": "위치 권한 거부됨",
+        "unsupported": "위치를 가져올 수 없음",
+        "error": "일시적으로 위치를 가져올 수 없음"
+      },
+      "notifyShort": {
+        "granted": "알림 켜짐",
+        "default": "알림 꺼짐",
+        "denied": "알림 차단됨",
+        "unsupported": "알림 미지원"
+      },
       "notify": {
         "granted": "시스템 알림이 켜져 있어요",
         "default": "시스템 알림이 아직 꺼져 있어 페이지 안에서만 알림이 표시돼요",

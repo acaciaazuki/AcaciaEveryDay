@@ -854,6 +854,19 @@
       "error": "暫時無法取得位置，會繼續嘗試",
       "enableNotify": "開啟通知",
       "webNote": "網頁版需要保持這個頁面開著，才能偵測你到達或離開某個地點。",
+      "short": {
+        "idle": "還沒開始定位",
+        "watching": "定位監測中",
+        "denied": "定位權限被拒絕",
+        "unsupported": "無法取得位置",
+        "error": "暫時無法取得位置"
+      },
+      "notifyShort": {
+        "granted": "系統通知已開啟",
+        "default": "系統通知未開啟",
+        "denied": "系統通知被封鎖",
+        "unsupported": "不支援系統通知"
+      },
       "notify": {
         "granted": "系統通知已開啟",
         "default": "系統通知還沒開啟，只會在頁面內顯示提醒",

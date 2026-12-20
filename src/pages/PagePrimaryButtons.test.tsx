@@ -21,13 +21,13 @@ import { NAV_SECTIONS } from '../app/navSections'
 const PAGE_ACTION = ['px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whitespace-nowrap']
 
 // 各頁右上角的新增按鈕：按鈕名稱（給螢幕閱讀器）沿用原本的文字。
-// 第四欄有圖示名稱的頁面（記帳簿、庫存補給、最愛地點）用「側邊欄圖示＋小＋」的淡綠圓形按鈕，其他頁是只有「＋」的主色圓形按鈕
+// 第四欄有圖示名稱的頁面（記帳簿、庫存補給、最愛地點、防遺漏提醒）用「側邊欄圖示＋小＋」的淡綠圓形按鈕，其他頁是只有「＋」的主色圓形按鈕
 const PAGES: [string, ComponentType, string, string | null][] = [
   ['行事曆', CalendarPage, '＋ 新增行程', null],
   ['最愛地點', PlacesPage, '＋ 新增地點', 'pin'],
   ['緩緩', TasksPage, '＋ 新增緩緩', null],
   ['購物清單與記帳本', ShoppingPage, '＋ 新增記帳', 'ledger'],
-  ['防遺漏提醒', RemindersPage, '＋ 新增', null],
+  ['防遺漏提醒', RemindersPage, '＋ 新增', 'reminders'],
   ['庫存與提醒', InventoryPage, '＋ 新增用品', 'inventory'],
   ['訂閱與續費', SubscriptionsPage, '＋ 新增訂閱', null],
 ]
@@ -98,6 +98,23 @@ describe('各頁右上角主按鈕', () => {
     unmount()
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
     expect(screen.getByRole('heading', { level: 1 }).className).toBe(places)
+  })
+
+  it('防遺漏提醒：定位與通知狀態縮成一條，跟新增按鈕同一列；完整說明收進 i 圖示', () => {
+    render(<MemoryRouter><RemindersPage /></MemoryRouter>)
+    const head = document.querySelector('[data-page-head]')!
+    const status = head.querySelector('[data-page-head-start] [data-reminder-status]') as HTMLElement
+    expect(status).toBeTruthy()
+    expect(status).toHaveClass('rounded-full')
+    // 畫面上是短字，螢幕閱讀器念完整句子
+    expect(within(status).getByRole('status')).toHaveTextContent('還沒開始定位')
+    expect(within(status).getByRole('status')).toHaveTextContent('還沒開始定位（需要至少一個已啟用、已設定座標的提醒）')
+    const info = within(status).getByRole('button', { name: '網頁版需要保持這個頁面開著，才能偵測你到達或離開某個地點。' })
+    expect(info.querySelector('[data-toolbar-icon="info"]')).toBeTruthy()
+    expect(info.querySelector('[data-icon-tip]')!.textContent).toContain('網頁版需要保持這個頁面開著')
+    // 原本整排的提示區塊已拿掉
+    expect(document.body.textContent).not.toContain('定位監測中，進出設定的範圍就會提醒網頁版')
+    expect(head.querySelector('[data-page-head-actions] [data-add-icon="reminders"]')).toBeTruthy()
   })
 
   it('側邊欄的記帳簿改用記事本＋筆的圖示（購物車圖示留給記帳項目）', () => {

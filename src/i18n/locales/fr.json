@@ -854,6 +854,19 @@
       "error": "Impossible d’obtenir votre position pour le moment. Nouvelle tentative en cours",
       "enableNotify": "Activer les notifications",
       "webNote": "La version web doit garder cette page ouverte pour détecter quand vous arrivez à un lieu ou le quittez.",
+      "short": {
+        "idle": "Localisation inactive",
+        "watching": "Localisation en cours",
+        "denied": "Localisation refusée",
+        "unsupported": "Localisation indisponible",
+        "error": "Localisation momentanément indisponible"
+      },
+      "notifyShort": {
+        "granted": "Notifications activées",
+        "default": "Notifications désactivées",
+        "denied": "Notifications bloquées",
+        "unsupported": "Notifications non prises en charge"
+      },
       "notify": {
         "granted": "Les notifications système sont activées",
         "default": "Les notifications système sont désactivées : les rappels s’affichent uniquement sur la page",

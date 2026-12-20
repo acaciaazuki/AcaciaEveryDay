@@ -80,3 +80,23 @@ export function PlusIcon() {
     </svg>
   )
 }
+
+/** 開啟通知：鈴鐺 */
+export function BellIcon() {
+  return (
+    <svg {...svgProps} fill="none" data-toolbar-icon="bell" className="size-[calc(21px*var(--fs))]">
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="var(--color-sage-light)" />
+      <path d="M10 20.5a2 2 0 0 0 4 0M19.5 4.5l-1.6 1.6M4.5 4.5l1.6 1.6" />
+    </svg>
+  )
+}
+
+/** 說明：圓圈裡的 i */
+export function InfoIcon() {
+  return (
+    <svg {...svgProps} strokeWidth={1.8} fill="none" data-toolbar-icon="info" className="size-[calc(17px*var(--fs))]">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8v.1" />
+    </svg>
+  )
+}

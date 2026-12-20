@@ -35,13 +35,19 @@ export function IconButton({
   hint,
   variant = 'ghost',
   tipAlign = 'center',
+  tipWide = false,
+  small = false,
   className = '',
   children,
   ...props
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> & {
   label: string
   tip?: string
-  hint?: string
+  hint?: string | string[]
+  /** 說明較長時允許換行 */
+  tipWide?: boolean
+  /** 小一號的圓形按鈕（放在提示列裡，例如開啟通知） */
+  small?: boolean
   variant?: Variant
   tipAlign?: keyof typeof TIP_ALIGN
   children: ReactNode
@@ -52,11 +58,11 @@ export function IconButton({
       type="button"
       aria-label={label}
       data-icon-button={variant}
-      className={`group relative inline-grid ${variant === 'iconAdd' ? 'size-[calc(58px*var(--fs))]' : 'size-[calc(46px*var(--fs))]'} min-h-11 min-w-11 shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`group relative inline-grid ${variant === 'iconAdd' ? 'size-[calc(58px*var(--fs))] min-h-11 min-w-11' : small ? 'size-[calc(36px*var(--fs))] min-h-9 min-w-9' : 'size-[calc(46px*var(--fs))] min-h-11 min-w-11'} shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${small ? 'rounded-full!' : ''} ${className}`}
       {...props}
     >
       {children}
-      <IconTip text={tip ?? stripPlus(label)} hint={hint} align={tipAlign} />
+      <IconTip text={tip ?? stripPlus(label)} hint={hint} align={tipAlign} wide={tipWide} />
     </button>
   )
 }
@@ -90,7 +96,7 @@ export function PageAddButton({ label, hint, icon, ...props }: Omit<ButtonHTMLAt
  * 圖示按鈕的浮出說明：放在 group relative 的元素裡，滑鼠移過去或用鍵盤移到上面時顯示。
  * aria-hidden：按鈕名稱已經由 aria-label 提供，避免螢幕閱讀器重複念。
  */
-export function IconTip({ text, hint, align = 'center', wide = false }: { text: string; hint?: string; align?: keyof typeof TIP_ALIGN; /** 說明較長時允許換行，最寬 16rem */ wide?: boolean }) {
+export function IconTip({ text, hint, align = 'center', wide = false }: { text: string; hint?: string | string[]; align?: keyof typeof TIP_ALIGN; /** 說明較長時允許換行，最寬 16rem */ wide?: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -98,7 +104,11 @@ export function IconTip({ text, hint, align = 'center', wide = false }: { text: 
       className={`pointer-events-none absolute top-[calc(100%+8px)] z-30 rounded-lg bg-ink px-2.5 py-1.5 text-center text-[length:calc(12px*var(--fs))] leading-snug font-medium text-paper opacity-0 shadow-soft transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${wide ? 'w-max max-w-[16rem] whitespace-normal' : 'whitespace-nowrap'} ${TIP_ALIGN[align]}`}
     >
       {text}
-      {hint && <span className="block text-[length:calc(11px*var(--fs))] font-normal opacity-80">{hint}</span>}
+      {(Array.isArray(hint) ? hint : hint ? [hint] : []).map((h) => (
+        <span key={h} className="mt-0.5 block text-[length:calc(11px*var(--fs))] font-normal opacity-80">
+          {h}
+        </span>
+      ))}
     </span>
   )
 }

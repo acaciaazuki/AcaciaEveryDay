@@ -854,6 +854,19 @@
       "error": "Standort gerade nicht verfügbar. Es wird weiter versucht",
       "enableNotify": "Mitteilungen aktivieren",
       "webNote": "In der Web-Version muss diese Seite geöffnet bleiben, damit erkannt wird, wenn du an einem Ort ankommst oder ihn verlässt.",
+      "short": {
+        "idle": "Standort nicht aktiv",
+        "watching": "Standort wird überwacht",
+        "denied": "Standortzugriff verweigert",
+        "unsupported": "Standort nicht verfügbar",
+        "error": "Standort gerade nicht verfügbar"
+      },
+      "notifyShort": {
+        "granted": "Benachrichtigungen an",
+        "default": "Benachrichtigungen aus",
+        "denied": "Benachrichtigungen blockiert",
+        "unsupported": "Benachrichtigungen nicht unterstützt"
+      },
       "notify": {
         "granted": "Systemmitteilungen sind aktiv",
         "default": "Systemmitteilungen sind aus, Erinnerungen erscheinen nur auf der Seite",
