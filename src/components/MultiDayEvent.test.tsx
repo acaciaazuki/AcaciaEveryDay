@@ -84,6 +84,7 @@ describe('月曆：跨日行程的連續橫條', () => {
       events: [
         { id: 'trip', title: '家庭旅遊', dateISO: '2026-12-20', endDateISO: '2026-12-22', start: '', end: '', note: '' },
         { id: 'night', title: '大夜班', dateISO: '2026-12-10', endDateISO: '2026-12-11', start: '22:30', end: '02:00', note: '' },
+        { id: 'camp', title: '露營', dateISO: '2026-12-04', endDateISO: '2026-12-06', start: '15:00', end: '11:00', note: '' },
       ],
     })
   })
@@ -91,13 +92,42 @@ describe('月曆：跨日行程的連續橫條', () => {
 
   const cell = (iso: string) => screen.getByRole('gridcell', { name: new RegExp(iso) })
 
-  it('個人行程：涵蓋的每一天都有標籤，依位置接成橫條；跨午夜顯示這一天那一段的時間', () => {
+  const bar = (title: string) => screen.getAllByRole('button', { name: new RegExp(title) }).filter((x) => x.hasAttribute('data-bar'))
+
+  it('跨日行程畫成一條連續橫條，標題只出現一次；格子裡不再重複列出', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    const chipIn = (iso: string, title: string) => within(cell(iso)).getByRole('button', { name: new RegExp(title) })
-    expect(['2026-12-20', '2026-12-21', '2026-12-22'].map((d) => chipIn(d, '家庭旅遊').getAttribute('data-span'))).toEqual(['start', 'middle', 'end'])
-    expect(within(cell('2026-12-23')).queryByRole('button', { name: /家庭旅遊/ })).toBeNull()
-    expect(chipIn('2026-12-10', '大夜班')).toHaveTextContent('22:30 → 大夜班')
-    expect(chipIn('2026-12-11', '大夜班')).toHaveTextContent('→ 02:00 大夜班')
+    // 12/20（日）–12/22（二）在同一週：一條橫條，橫跨第 1–3 欄
+    const [trip, ...rest] = bar('家庭旅遊')
+    expect(rest).toHaveLength(0)
+    expect(trip!.style.gridColumn).toBe('1 / 4')
+    expect(trip).toHaveAttribute('data-bar-start', 'true')
+    expect(trip).toHaveAttribute('data-bar-end', 'true')
+    for (const d of ['2026-12-20', '2026-12-21', '2026-12-22']) expect(within(cell(d)).queryByRole('button', { name: /家庭旅遊/ })).toBeNull()
+    // 涵蓋的那幾天在最上面空出一列給橫條
+    expect(cell('2026-12-21').querySelectorAll('[data-phone-chips] [data-bar-spacer]')).toHaveLength(1)
+    expect(cell('2026-12-23').querySelector('[data-bar-spacer]')).toBeNull()
+  })
+
+  it('跨週的行程每一週各畫一段；只有真正的第一天顯示開始時間', () => {
+    render(<MemoryRouter><CalendarPage /></MemoryRouter>)
+    // 12/4（五）15:00 – 12/6（日）11:00：第一週畫星期五、六，第二週從星期日接著畫
+    const [first, second] = bar('露營')
+    expect(first!.style.gridColumn).toBe('6 / 8')
+    expect(first).toHaveAttribute('data-bar-start', 'true')
+    expect(first).toHaveAttribute('data-bar-end', 'false')
+    expect(first).toHaveTextContent('15:00露營')
+    expect(second!.style.gridColumn).toBe('1 / 2')
+    expect(second).toHaveAttribute('data-bar-start', 'false')
+    expect(second).toHaveTextContent(/^露營$/)
+    // 點橫條打開編輯，標題列出完整起訖
+    expect(first).toHaveAccessibleName(/露營 12\/4 15:00 – 12\/6 11:00/)
+  })
+
+  it('不到 24 小時的跨午夜行程只在開始那天放一個標籤，寫完整時段', () => {
+    render(<MemoryRouter><CalendarPage /></MemoryRouter>)
+    expect(bar('大夜班')).toHaveLength(0)
+    expect(within(cell('2026-12-10')).getByRole('button', { name: /大夜班/ })).toHaveTextContent('22:30–02:00 大夜班')
+    expect(within(cell('2026-12-11')).queryByRole('button', { name: /大夜班/ })).toBeNull()
   })
 
   it('當天清單顯示完整起訖', () => {

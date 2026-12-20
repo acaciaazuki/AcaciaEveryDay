@@ -8,6 +8,7 @@ import { Toast } from '../components/Toast'
 import { TrashDialog } from '../components/TrashDialog'
 import { spanChipClass } from '../components/spanChip'
 import { spanTimeText, type DaySpan } from '../core/span'
+import { isShortOvernight, layoutWeek } from '../core/weekBars'
 import { useRangeText } from '../hooks/useRangeText'
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
@@ -48,7 +49,9 @@ export function CalendarPage() {
   const tc = useThemedColors()
   const range = useRangeText()
   /** 月曆標籤的時間：同一天只顯示開始時間；跨日顯示這一天那一段（22:30 →、→ 02:00，中間的日子不顯示） */
-  const chipTime = (span: DaySpan) => (span.pos === 'single' ? (span.start ? formatTime(span.start) : '') : spanTimeText(span))
+  // 不到 24 小時的跨午夜行程（例如 21:30–00:30）只在開始那天顯示一個標籤，直接寫完整時段
+  const chipTime = (span: DaySpan, e?: CalendarEvent) =>
+    e && span.pos === 'start' && isShortOvernight(e) ? formatTimeRange(e.start, e.end) : span.pos === 'single' ? (span.start ? formatTime(span.start) : '') : spanTimeText(span)
   // 「最近刪除」裡的行程不顯示
   const events = useAppStore((s) => liveEvents(s.events))
   const now = useNow()
@@ -129,6 +132,12 @@ export function CalendarPage() {
     for (const [iso, items] of raw) raw.set(iso, applyDayOrder(items, orderByDay.get(iso)))
     return raw
   }, [events, shopByDate, cells, orderByDay])
+  // 跨日行程在每一週畫成一條連續的橫條（見 core/weekBars.ts）；批次管理時維持每天一個可勾選的標籤
+  // 軌道最多畫到格子列數減一，留一列給「還有 X 個」
+  const weekLayouts = useMemo(
+    () => (managing ? null : Array.from({ length: weeks }, (_, w) => layoutWeek(cells.slice(w * 7, w * 7 + 7), monthAgenda, Math.max(0, maxChips - 1)))),
+    [managing, weeks, cells, monthAgenda, maxChips],
+  )
   const dayItems = useMemo(
     () => monthAgenda.get(selected) ?? applyDayOrder(agendaOn(events, shopByDate, selected), orderByDay.get(selected)),
     [monthAgenda, events, shopByDate, selected, orderByDay],
@@ -353,30 +362,44 @@ export function CalendarPage() {
             data-weeks={weeks}
             style={{ '--weeks': weeks } as CSSProperties}
             // 週列依當月週數平均分配（1fr）；最小高度：手機 5.5rem（放得下 3 筆精簡標籤）、平板 5rem、桌面 4.5rem，極矮的視窗才會整頁捲動
-            className="mt-3 grid flex-1 grid-cols-7 grid-rows-[auto_repeat(var(--weeks),minmax(var(--row-min),1fr))] gap-0.5 [--row-min:5.5rem] sm:mt-4 sm:gap-1 min-[640px]:[--row-min:5rem] min-[1001px]:[--row-min:4.5rem]!"
+            // 跨日橫條疊在格子上方，位置用這些變數對齊格子裡的標籤列：--bar-top 是邊框＋內距＋日期列，--bar-h／--bar-gap 與標籤的高度、間距相同
+            className="mt-3 grid flex-1 grid-cols-7 grid-rows-[auto_repeat(var(--weeks),minmax(var(--row-min),1fr))] gap-0.5 [--bar-gap:2px] [--bar-h:0.875rem] [--bar-top:calc(2px+0.125rem+1.25rem)] [--cell-pad:0.125rem] [--row-min:5.5rem] sm:mt-4 sm:gap-1 sm:[--bar-gap:3px] sm:[--bar-h:calc(1.125rem+2px)] sm:[--bar-top:calc(1px+0.375rem+1.5rem+0.25rem)] sm:[--cell-pad:0.375rem] min-[640px]:[--row-min:5rem] min-[1001px]:[--bar-top:calc(1px+0.5rem+1.5rem+0.25rem)]! min-[1001px]:[--cell-pad:0.5rem]! min-[1001px]:[--row-min:4.5rem]!"
           >
             {weekdayNames(i18n.resolvedLanguage).map((w, i) => (
-              <div key={i} role="columnheader" className="pb-1 text-center text-[length:calc(11px*var(--fs))] font-bold text-muted">
+              <div key={i} role="columnheader" style={{ gridColumn: i + 1, gridRow: 1 }} className="pb-1 text-center text-[length:calc(11px*var(--fs))] font-bold text-muted">
                 {w}
               </div>
             ))}
             {cells.map((iso, i) => {
-              if (!iso) return <div key={`pad-${i}`} />
+              // 每一格明確指定欄列，後面的跨日橫條才能疊到同一列上
+              const place = { gridColumn: (i % 7) + 1, gridRow: Math.floor(i / 7) + 2 }
+              if (!iso) return <div key={`pad-${i}`} style={place} />
               // 每週從星期日開始，第 0 欄是日、第 6 欄是六
               const weekend = i % 7 === 0 || i % 7 === 6
-              const evs = monthAgenda.get(iso) ?? []
+              const layout = weekLayouts?.[Math.floor(i / 7)]
+              // 已經畫成橫條的跨日行程、短的跨午夜行程的結束那天，格子裡不再列出（「這一天」面板仍會列出）
+              const evs = (monthAgenda.get(iso) ?? []).filter(
+                (it) => !layout || it.kind !== 'event' || (!layout.inBar.has(it.event.id) && !(it.span.pos === 'end' && isShortOvernight(it.event))),
+              )
+              const reserved = layout?.reserved[i % 7] ?? 0
+              const hiddenBars = layout?.hiddenAt[i % 7] ?? 0
+              const spacers = Array.from({ length: reserved }, (_, k) => <div key={`bar-${k}`} aria-hidden data-bar-spacer className="h-(--bar-h)" />)
+              // 最上面幾列留給橫條，剩下的列數才給國定假日、行程與待辦
+              const rows = Math.max(0, maxChips - reserved)
               const cellTasks = managing ? [] : (tasksByDate.get(iso) ?? [])
               const hols = holidaysByDate.get(iso) ?? []
               // 放假日（不含補班）的日期數字用假日色
               const isHoliday = hols.some((h) => !h.work)
               // 桌機：國定假日一律顯示，其餘行程與待辦依剩下的列數顯示，放不下才出現「還有 X 個」
-              const chipRoom = Math.max(0, visibleChips(hols.length + evs.length + cellTasks.length, maxChips) - hols.length)
+              const chipRoom = Math.max(0, (hiddenBars ? Math.max(0, rows - 1) : visibleChips(hols.length + evs.length + cellTasks.length, rows)) - hols.length)
+              const moreCount = evs.length + cellTasks.length - Math.min(chipRoom, evs.length + cellTasks.length) + hiddenBars
               const isSel = iso === selected
               const isToday = iso === todayISO
               const pickable = managing ? selectablesOn(iso) : []
               return (
                 <div
                   key={iso}
+                  style={place}
                   role="gridcell"
                   aria-selected={isSel}
                   tabIndex={0}
@@ -405,6 +428,7 @@ export function CalendarPage() {
                   </div>
                   {/* 手機寬度：精簡標籤只顯示標題（不顯示時間），整格點下去開「這一天」面板，標籤本身不攔截點擊 */}
                   <div data-phone-chips className="pointer-events-none grid gap-[2px] sm:hidden">
+                    {spacers}
                     {[
                       ...hols.map((h) => <PhoneHolidayChip key={h.id} holiday={h} />),
                       ...evs.map((it) =>
@@ -421,11 +445,20 @@ export function CalendarPage() {
                       ),
                       ...cellTasks.map((task) => <PhoneTaskChip key={task.id} task={task} />),
                     ].flatMap((chip, n, all) => {
-                      const shown = visibleChips(all.length, maxChips, 1)
-                      return n < shown ? [chip] : n === shown ? [<span key="more" data-phone-more className="px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium text-muted">{t('calendar.moreShort', { count: all.length - shown })}</span>] : []
+                      const shown = hiddenBars ? Math.min(all.length, Math.max(0, rows - 1)) : visibleChips(all.length, rows, 1)
+                      const more = all.length - shown + hiddenBars
+                      const moreChip = <span key="more" data-phone-more className="px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium text-muted">{t('calendar.moreShort', { count: more })}</span>
+                      // 「+N」接在最後一個顯示的標籤後面（被隱藏的只有橫條時，放在全部標籤之後）
+                      if (n < shown) return n === all.length - 1 && more > 0 ? [chip, moreChip] : [chip]
+                      return n === shown && more > 0 ? [moreChip] : []
                     })}
+                    {/* 格子裡沒有其他標籤、只有被隱藏的橫條時，「+N」放在這裡 */}
+                    {hiddenBars > 0 && hols.length + evs.length + cellTasks.length === 0 && (
+                      <span data-phone-more className="px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium text-muted">{t('calendar.moreShort', { count: hiddenBars })}</span>
+                    )}
                   </div>
                   <div className="hidden gap-[3px] sm:grid">
+                    {spacers}
                     {hols.map((h) => (
                       <HolidayChip key={h.id} holiday={h} />
                     ))}
@@ -440,7 +473,7 @@ export function CalendarPage() {
                         return managing ? <span key={it.id} data-unpickable className="pointer-events-none grid opacity-40">{chip}</span> : chip
                       }
                       const e = it.event
-                      const timeText = chipTime(it.span)
+                      const timeText = chipTime(it.span, e)
                       const resolvedIcon = resolveEventIcon(e)
                       const chipLabel = `${timeText ? `${timeText} ` : ''}${e.title}`
                       return (
@@ -472,7 +505,7 @@ export function CalendarPage() {
                     {cellTasks.slice(0, Math.max(0, chipRoom - evs.length)).map((task) => (
                       <TaskChip key={task.id} task={task} />
                     ))}
-                    {evs.length + cellTasks.length > chipRoom && (
+                    {moreCount > 0 && (
                       <button
                         type="button"
                         onClick={(ev) => {
@@ -481,13 +514,54 @@ export function CalendarPage() {
                         }}
                         className="justify-self-start rounded px-1.5 text-[length:calc(11px*var(--fs))] leading-[1.125rem] text-muted hover:bg-sage-light hover:text-selected"
                       >
-                        {t('calendar.more', { count: evs.length + cellTasks.length - chipRoom })}
+                        {t('calendar.more', { count: moreCount })}
                       </button>
                     )}
                   </div>
                 </div>
               )
             })}
+            {weekLayouts?.flatMap(({ bars }, w) =>
+              bars.map((b) => {
+                const e = b.event
+                const c = tc.pick(e.bgColor, e.titleColor, '#eaf6ef', '#263633')
+                // 開始時間只在真正的第一天顯示；接續的那一段只顯示標題
+                const timeText = b.startsHere && e.start ? formatTime(e.start) : ''
+                const label = `${e.title} ${range(e)}`
+                return (
+                  <button
+                    key={`bar-${w}-${e.id}-${b.c1}`}
+                    type="button"
+                    data-bar
+                    data-bar-start={b.startsHere}
+                    data-bar-end={b.endsHere}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => {
+                      setEditingOccurrence(b.firstISO)
+                      setEditing(e)
+                    }}
+                    // 手機：和格子裡的精簡標籤一樣只顯示標題、不攔截點擊（點下去開那一天）；平板以上點橫條直接編輯
+                    // 只有真正的起點與終點圓角，跨週接續的那一邊是平的
+                    className={`pointer-events-none flex h-(--bar-h) min-w-0 items-center gap-0.5 self-start overflow-hidden px-1 text-left text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium sm:pointer-events-auto sm:px-1.5 sm:text-[length:calc(11px*var(--fs))] sm:leading-[1.125rem] ${b.startsHere ? 'rounded-l-sm sm:rounded-l' : ''} ${b.endsHere ? 'rounded-r-sm sm:rounded-r' : ''}`}
+                    style={{
+                      gridColumn: `${b.c1 + 1} / ${b.c2 + 2}`,
+                      gridRow: w + 2,
+                      marginTop: `calc(var(--bar-top) + ${b.lane} * (var(--bar-h) + var(--bar-gap)))`,
+                      marginInline: 'calc(1px + var(--cell-pad))',
+                      background: c.bg,
+                      color: c.text,
+                    }}
+                  >
+                    {timeText && <span className="hidden shrink-0 sm:inline">{timeText}</span>}
+                    <span className="hidden sm:contents">
+                      <EventChipIcon icon={resolveEventIcon(e)} />
+                    </span>
+                    <span className="min-w-0 truncate">{e.title}</span>
+                  </button>
+                )
+              }),
+            )}
           </div>
       </section>
 
