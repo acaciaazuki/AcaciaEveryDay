@@ -8,6 +8,7 @@ import { TasksPage } from '../pages/TasksPage'
 import { useAppStore } from '../store/useAppStore'
 import { useState } from 'react'
 import { CommandPaletteHost } from './CommandPaletteHost'
+import { useToastStore } from '../store/useToastStore'
 
 // 命中的關鍵字會被切成多個節點，所以用整段文字比對
 const title = (text: string) => screen.getByText((_, el) => el?.tagName === 'SPAN' && el.textContent === text && el.className.includes('truncate'))
@@ -125,5 +126,60 @@ describe('CommandPalette', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     // Radix 在對話框卸載後的下一輪才歸還焦點
     await waitFor(() => expect(trigger).toHaveFocus())
+  })
+
+  describe('快速新增', () => {
+    const openPalette = async () => {
+      render(
+        <MemoryRouter>
+          <Harness />
+        </MemoryRouter>,
+      )
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+      return screen.findByPlaceholderText('搜尋任務、備註、行程或地點…')
+    }
+    const option = (name: string) => screen.queryByRole('option', { name: new RegExp(name) })
+
+    it('沒有結果時底部列出三個新增選項；有結果時不列', async () => {
+      const input = await openPalette()
+      fireEvent.change(input, { target: { value: '設計師' } })
+      expect(option('新增為緩緩待辦')).not.toBeInTheDocument()
+      fireEvent.change(input, { target: { value: '午餐 120' } })
+      expect(screen.getByText('找不到相符的內容')).toBeInTheDocument()
+      expect(option('新增為緩緩待辦')).toBeInTheDocument()
+      expect(option('新增為今日行程')).toBeInTheDocument()
+      expect(option('新增為記帳')).toHaveTextContent(/午餐 · .*120/)
+    })
+
+    it('新增為記帳：拆出尾端金額、記成已付款，提示可以復原', async () => {
+      const input = await openPalette()
+      fireEvent.change(input, { target: { value: '午餐 120' } })
+      fireEvent.click(option('新增為記帳')!)
+      const [e] = useAppStore.getState().shopping
+      expect(e).toMatchObject({ title: '午餐', amt: 120, done: true })
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      const toast = useToastStore.getState().toast
+      expect(toast?.message).toBe('已新增記帳「午餐」')
+      toast!.action!.onClick()
+      expect(useAppStore.getState().shopping).toHaveLength(0)
+    })
+
+    it('以「+」開頭：有搜尋結果也列出選項，新增的內容不含「+」', async () => {
+      const input = await openPalette()
+      fireEvent.change(input, { target: { value: '+設計師' } })
+      expect(title('回覆設計師')).toBeInTheDocument()
+      fireEvent.click(option('新增為緩緩待辦')!)
+      expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '設計師', date: '', time: '', done: false })
+    })
+
+    it('新增為今日行程：排在今天', async () => {
+      const input = await openPalette()
+      fireEvent.change(input, { target: { value: '+下午三點開會' } })
+      fireEvent.click(option('新增為今日行程')!)
+      const [ev] = useAppStore.getState().events
+      expect(ev).toMatchObject({ title: '開會', start: '15:00', end: '16:00' })
+      useToastStore.getState().toast!.action!.onClick()
+      expect(useAppStore.getState().events).toHaveLength(0)
+    })
   })
 })

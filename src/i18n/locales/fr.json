@@ -814,6 +814,17 @@
       "plan": "Formule",
       "payment": "Paiement",
       "detail": "Détails"
+    },
+    "create": {
+      "heading": "Ajout rapide",
+      "hint": "Commencez par « + » pour ajouter directement une tâche, un événement ou une dépense, par ex. « +Déjeuner 120 »",
+      "task": "Ajouter comme tâche « Plus tard »",
+      "event": "Ajouter comme événement d’aujourd’hui",
+      "expense": "Ajouter comme dépense",
+      "expenseMeta": "{{title}} · {{amount}}",
+      "addedTask": "Tâche « {{title}} » ajoutée",
+      "addedEvent": "Événement « {{title}} » ajouté",
+      "addedExpense": "Dépense « {{title}} » ajoutée"
     }
   },
   "sync": {

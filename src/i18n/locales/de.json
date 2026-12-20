@@ -814,6 +814,17 @@
       "plan": "Tarif",
       "payment": "Zahlung",
       "detail": "Details"
+    },
+    "create": {
+      "heading": "Schnell hinzufügen",
+      "hint": "Mit „+“ am Anfang fügst du direkt eine Aufgabe, einen Termin oder eine Ausgabe hinzu, z. B. „+Mittagessen 120“",
+      "task": "Als „Später“-Aufgabe hinzufügen",
+      "event": "Als heutigen Termin hinzufügen",
+      "expense": "Als Ausgabe hinzufügen",
+      "expenseMeta": "{{title}} · {{amount}}",
+      "addedTask": "Aufgabe „{{title}}“ hinzugefügt",
+      "addedEvent": "Termin „{{title}}“ hinzugefügt",
+      "addedExpense": "Ausgabe „{{title}}“ hinzugefügt"
     }
   },
   "sync": {

@@ -13,6 +13,11 @@ import { invCatLabel } from '../hooks/useInvCategories'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
 import { scheduleText } from '../core/recurringText'
+import { quickCreateInput, quickEventDraft, quickTaskDraft, showQuickCreate, splitAmount } from '../core/quickCreate'
+import { DEFAULT_EVENT_TEXT } from '../core/categories'
+import { toLocalISO } from '../core/date'
+import { nowHHMM } from '../core/time'
+import { showToast } from '../store/useToastStore'
 
 const RECENT_KEY = 'acacia_recent_search'
 const RECENT_MAX = 8
@@ -87,7 +92,10 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
   const currency = useCurrency()
 
-  const tokens = useMemo(() => tokenize(query), [query])
+  // 以「+」開頭代表要新增：搜尋用去掉「+」的文字，底部固定列出新增選項
+  const create = useMemo(() => quickCreateInput(query), [query])
+  const searchQuery = create.forced ? create.text : query
+  const tokens = useMemo(() => tokenize(searchQuery), [searchQuery])
   const fmt = useMemo<SearchFormat>(
     () => ({
       money: (n, cur) => formatMoney(n, lng, cur || currency),
@@ -106,10 +114,10 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
     () => ({ events, tasks, shopping, archives, places, subscriptions, inventory, recurring }),
     [events, tasks, shopping, archives, places, subscriptions, inventory, recurring],
   )
-  const hits = useMemo(() => searchAll(data, query, scope, fmt), [data, query, scope, fmt])
+  const hits = useMemo(() => searchAll(data, searchQuery, scope, fmt), [data, searchQuery, scope, fmt])
 
   const counts = useMemo(() => {
-    const all = searchAll(data, query, 'all', fmt)
+    const all = searchAll(data, searchQuery, 'all', fmt)
     const c: Record<SearchScope, number> = {
       all: all.length,
       events: 0,
@@ -122,7 +130,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
     }
     for (const h of all) c[h.kind]++
     return c
-  }, [data, query, fmt])
+  }, [data, searchQuery, fmt])
 
   const remember = () => {
     const q = query.trim()
@@ -136,6 +144,42 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
     onOpenChange(false)
     void navigate(hit.path)
   }
+  // 快速新增：沿用各頁的新增函式與預設值，新增後關閉面板，提示裡可以一鍵復原
+  const showCreate = tokens.length > 0 && showQuickCreate(create, hits.length)
+  const taskDraft = showCreate ? quickTaskDraft(create.text) : null
+  const eventDraft = showCreate ? quickEventDraft(create.text) : null
+  const expenseDraft = showCreate ? splitAmount(create.text) : null
+  const whenText = (date: string, time: string) =>
+    [date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : '', time].filter(Boolean).join(' ')
+  const finishCreate = (message: string, undo: () => void) => {
+    onOpenChange(false)
+    showToast({ message, action: { label: t('trash.undo'), onClick: undo } })
+  }
+  const createTask = () => {
+    if (!taskDraft) return
+    const id = useAppStore.getState().addTask({ title: taskDraft.title, loc: '', date: taskDraft.date, time: taskDraft.time })
+    finishCreate(t('search.create.addedTask', { title: taskDraft.title }), () => useAppStore.getState().discardTask(id))
+  }
+  const createEvent = () => {
+    if (!eventDraft) return
+    const id = useAppStore.getState().addEvent({ ...eventDraft, note: '', titleColor: DEFAULT_EVENT_TEXT, bgColor: '#eaf6ef' })
+    finishCreate(t('search.create.addedEvent', { title: eventDraft.title }), () => useAppStore.getState().discardEvents([id]))
+  }
+  const createExpense = () => {
+    if (!expenseDraft) return
+    const st = useAppStore.getState()
+    const amt = expenseDraft.amount ?? 0
+    const id = st.addExpense({ title: expenseDraft.title, amt, store: '', cat: 'other', customCat: '', date: toLocalISO(), time: nowHHMM(), bgColor: '#ffffff', currency })
+    // 跟記帳視窗一樣：有金額就當作已經花掉了（已付款），沒有金額就當購物清單
+    if (amt > 0) st.toggleExpense(id)
+    finishCreate(t('search.create.addedExpense', { title: expenseDraft.title }), () => {
+      const s = useAppStore.getState()
+      // 已付款時先取消打勾，連動補進的庫存一起扣回，再移除這一筆
+      if (s.shopping.find((x) => x.id === id)?.done) s.toggleExpense(id)
+      s.removeExpense(id)
+    })
+  }
+
   const clearRecent = () => {
     setRecent([])
     saveRecent([])
@@ -178,6 +222,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
         {tokens.length === 0 ? (
           <div className="px-3 py-4">
             <p className="text-[length:calc(13px*var(--fs))] text-muted">{t('search.hint')}</p>
+            <p className="mt-1 text-[length:calc(11px*var(--fs))] text-muted">{t('search.create.hint')}</p>
             {recent.length > 0 && (
               <div className="mt-4">
                 <div className="mb-2 flex items-center justify-between">
@@ -198,10 +243,15 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
               </div>
             )}
           </div>
-        ) : hits.length === 0 ? (
-          <Command.Empty className="py-8 text-center text-[length:calc(13px*var(--fs))] text-muted">{t('search.empty')}</Command.Empty>
         ) : (
-          hits.map((h) => (
+          <>
+          {hits.length === 0 &&
+            (showCreate ? (
+              <p className="px-3 pt-3 pb-2 text-[length:calc(13px*var(--fs))] text-muted">{t('search.empty')}</p>
+            ) : (
+              <Command.Empty className="py-8 text-center text-[length:calc(13px*var(--fs))] text-muted">{t('search.empty')}</Command.Empty>
+            ))}
+          {hits.map((h) => (
             <Command.Item key={h.key} value={h.key} onSelect={() => go(h)} className={item}>
               <span className={`${badge} inline-flex items-center gap-1`}>
                 {h.kind === 'subscriptions' && <Icon name="subscription" className="size-[1.7em]" />}
@@ -228,7 +278,51 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
               </span>
               {h.archived && <span className="shrink-0 rounded-md border border-line px-1.5 py-0.5 text-[length:calc(10px*var(--fs))] text-muted">{t('search.archived')}</span>}
             </Command.Item>
-          ))
+          ))}
+          {showCreate && taskDraft && eventDraft && expenseDraft && (
+            <Command.Group
+              data-quick-create
+              heading={t('search.create.heading')}
+              className={`${hits.length > 0 ? 'mt-1 border-t border-line pt-1' : ''} [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[length:calc(10px*var(--fs))] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-muted`}
+            >
+              <Command.Item value="__create_task" onSelect={createTask} className={item}>
+                <span aria-hidden className="grid size-[calc(26px*var(--fs))] shrink-0 place-items-center rounded-lg bg-mint text-sage-dark">
+                  <Icon name="tasks" className="size-[1.5em]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{t('search.create.task')}</span>
+                  <small className="block truncate text-[length:calc(11px*var(--fs))] text-muted">
+                    {[taskDraft.title, whenText(taskDraft.date, taskDraft.time)].filter(Boolean).join(' · ')}
+                  </small>
+                </span>
+              </Command.Item>
+              <Command.Item value="__create_event" onSelect={createEvent} className={item}>
+                <span aria-hidden className="grid size-[calc(26px*var(--fs))] shrink-0 place-items-center rounded-lg bg-mint text-sage-dark">
+                  <Icon name="calendar" className="size-[1.5em]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{t('search.create.event')}</span>
+                  <small className="block truncate text-[length:calc(11px*var(--fs))] text-muted">
+                    {[eventDraft.title, whenText(eventDraft.dateISO, eventDraft.start)].filter(Boolean).join(' · ')}
+                  </small>
+                </span>
+              </Command.Item>
+              <Command.Item value="__create_expense" onSelect={createExpense} className={item}>
+                <span aria-hidden className="grid size-[calc(26px*var(--fs))] shrink-0 place-items-center rounded-lg bg-mint text-sage-dark">
+                  <Icon name="ledger" className="size-[1.5em]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{t('search.create.expense')}</span>
+                  <small className="block truncate text-[length:calc(11px*var(--fs))] text-muted">
+                    {expenseDraft.amount != null
+                      ? t('search.create.expenseMeta', { title: expenseDraft.title, amount: formatMoney(expenseDraft.amount, lng, currency) })
+                      : expenseDraft.title}
+                  </small>
+                </span>
+              </Command.Item>
+            </Command.Group>
+          )}
+          </>
         )}
       </Command.List>
     </Command>
