@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent, Task } from './schema'
 import { settingsSchema } from './schema'
-import { dayRhythm, dayTime, freeGap, greetingKey, logicalToday, rhythmLength, rhythmTimes, busyBlocksOn, busyPeriodsOf, rhythmOn, remainingFree } from './today'
+import { busyBlocksWithin, busyCarryOn, dayRhythm, dayTime, freeGap, greetingKey, isOvernightBlock, logicalToday, rhythmLength, rhythmTimes, busyBlocksOn, busyPeriodsOf, rhythmOn, remainingFree } from './today'
 
 const ev = (start: string, end: string): CalendarEvent => ({ id: start, title: '', dateISO: '2026-11-21', start, end, note: '' })
 
@@ -130,7 +130,8 @@ describe('自訂固定時段', () => {
     const parse = (busyPeriods: unknown) => settingsSchema.parse({ busyPeriods }).busyPeriods
     expect(parse('壞掉')).toBeUndefined()
     const ok = (id: string) => ({ id, name: id, enabled: true, days: [5, 1, 1], start: '09:00', end: '10:00' })
-    expect(parse([ok('a'), { ...ok('b'), start: '11:00' }, ok('c'), ok('d'), ok('e')])?.map((p) => p.id)).toEqual(['a', 'c', 'd'])
+    // 開始等於結束的組別略過（結束早於開始是跨午夜，見下方「跨午夜的自訂固定時段」）
+    expect(parse([ok('a'), { ...ok('b'), start: '10:00' }, ok('c'), ok('d'), ok('e')])?.map((p) => p.id)).toEqual(['a', 'c', 'd'])
     expect(parse([ok('a')])?.[0].days).toEqual([1, 5])
     expect(parse([{ ...ok('a'), name: '很'.repeat(30) }])?.[0].name).toHaveLength(20)
     // 忙碌時段與作息都是選填，但只填一半或不合理時那一組會被略過
@@ -265,5 +266,36 @@ describe('logicalToday：晚睡時到就寢才換日', () => {
   })
   it('就寢在午夜前時照常在 00:00 換日', () => {
     expect(logicalToday(new Date(2026, 11, 21, 0, 30), {})).toEqual({ iso: '2026-12-21', nowMin: 30 })
+  })
+})
+
+describe('跨午夜的自訂固定時段（例如大夜班 22:00–06:00）', () => {
+  // 2026-12-18 是週五、12-19 是週六
+  const night = (end: string) => ({ busyPeriods: [{ id: 'n', name: '大夜班', enabled: true, days: [5], start: '22:00', end }] })
+  const run = (settings: ReturnType<typeof night>, iso: string) => dayTime({ events: [], tasks: [], settings }, iso)
+
+  it('設定可以存跨午夜的時段，開始等於結束仍然不行', () => {
+    expect(settingsSchema.parse(night('06:00')).busyPeriods).toHaveLength(1)
+    expect(settingsSchema.parse({ busyPeriods: [{ id: 'x', name: '', enabled: true, days: [1], start: '08:00', end: '08:00' }] }).busyPeriods).toEqual([])
+  })
+
+  it('週五 22:00 開始：週五扣到隔天 06:00（15 小時），區間撐到 06:00', () => {
+    const r = run(night('06:00'), '2026-12-18')
+    expect(r.freeMinutes / 60).toBe(15)
+    expect(r.end).toBe('06:00')
+  })
+
+  it('週六凌晨延續的那段：06:00 結束早於起床，不影響週六；到 08:00 時扣 07:00–08:00', () => {
+    expect(run(night('06:00'), '2026-12-19').freeMinutes / 60).toBe(16)
+    expect(run(night('08:00'), '2026-12-19').freeMinutes / 60).toBe(15)
+  })
+
+  it('busyCarryOn 依前一天的星期判斷；busyBlocksWithin 把跨午夜的段落切在當天 00:00–24:00 之內', () => {
+    expect(busyCarryOn(night('06:00'), '2026-12-19')).toEqual([{ id: 'n', name: '大夜班', start: '00:00', end: '06:00' }])
+    expect(busyCarryOn(night('06:00'), '2026-12-20')).toEqual([])
+    expect(busyBlocksWithin(night('06:00'), '2026-12-18')).toEqual([{ start: '22:00', end: '24:00' }])
+    expect(busyBlocksWithin(night('06:00'), '2026-12-19')).toEqual([{ start: '00:00', end: '06:00' }])
+    expect(isOvernightBlock({ start: '22:00', end: '06:00' })).toBe(true)
+    expect(isOvernightBlock({ start: '09:00', end: '18:00' })).toBe(false)
   })
 })

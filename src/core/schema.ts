@@ -276,7 +276,8 @@ export const busyPeriodSchema = z
     wake: strictHHMM.optional(),
     sleep: strictHHMM.optional(),
   })
-  .refine((p) => (p.start === undefined && p.end === undefined) || (!!p.start && !!p.end && p.start < p.end))
+  // 結束時間早於開始時間代表跨過午夜（例如大夜班 22:00–06:00），延續到隔天；開始等於結束不算
+  .refine((p) => (p.start === undefined && p.end === undefined) || (!!p.start && !!p.end && p.start !== p.end))
   .refine((p) => (p.wake === undefined && p.sleep === undefined) || (!!p.wake && !!p.sleep && p.wake !== p.sleep))
 
 export const settingsSchema = z.object({

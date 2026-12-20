@@ -47,7 +47,7 @@ const fromDraft = (p: DraftPeriod): BusyPeriod => ({
   name: p.name.trim(),
   enabled: p.enabled,
   days: p.days,
-  ...(p.busyOn && p.start < p.end ? { start: p.start, end: p.end } : {}),
+  ...(p.busyOn && p.start && p.end && p.start !== p.end ? { start: p.start, end: p.end } : {}),
   ...(p.ownRhythm && p.wake && p.sleep && p.wake !== p.sleep ? { wake: p.wake, sleep: p.sleep } : {}),
 })
 
@@ -90,7 +90,7 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
       if (!p.enabled) continue
       if (p.days.length === 0) return setError(t('rhythm.periodNoDays', { name: periodLabel(p, n) }))
       if (!p.busyOn && !p.ownRhythm) return setError(t('rhythm.periodEmpty', { name: periodLabel(p, n) }))
-      if (p.busyOn && (!p.start || !p.end || p.start >= p.end)) return setError(t('rhythm.periodInvalid', { name: periodLabel(p, n) }))
+      if (p.busyOn && (!p.start || !p.end || p.start === p.end)) return setError(t('rhythm.periodInvalid', { name: periodLabel(p, n) }))
       if (p.ownRhythm && (!p.wake || !p.sleep)) return setError(t('rhythm.periodRhythmRequired', { name: periodLabel(p, n) }))
       if (p.ownRhythm && p.wake === p.sleep) return setError(t('rhythm.periodRhythmSame', { name: periodLabel(p, n) }))
     }
@@ -167,6 +167,12 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
                       <div className="grid gap-3 min-[30rem]:grid-cols-2">
                         <TimeField label={t('rhythm.workStart')} value={p.start} onChange={(start) => setPeriod(n, { start })} />
                         <TimeField label={t('rhythm.workEnd')} value={p.end} onChange={(end) => setPeriod(n, { end })} />
+                        {/* 結束早於開始：跨過午夜，延續到隔天（例如大夜班 22:00–06:00） */}
+                        {p.start && p.end && p.end < p.start && (
+                          <p data-period-overnight className="text-[length:calc(12px*var(--fs))] text-muted min-[30rem]:col-span-2">
+                            {t('rhythm.periodOvernight')}
+                          </p>
+                        )}
                       </div>
                     )}
                     <label className="flex items-center gap-2 text-[length:calc(13px*var(--fs))]">
