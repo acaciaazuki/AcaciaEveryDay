@@ -178,6 +178,8 @@ export function SettingsPage() {
               })}
             </div>
           </section>
+          {/* 安裝到電腦桌面放在外觀主題下方、字體大小右邊 */}
+          <InstallAppCard />
           <section id="nav-order" ref={navOrderRef} className="scroll-mt-4 rounded-(--radius-card) border border-line bg-paper p-6 shadow-card min-[1180px]:col-span-2">
             <h3 className="mb-1 font-bold">{t('settings.navOrder.title')}</h3>
             <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.navOrder.help')}</p>
@@ -308,8 +310,7 @@ export function SettingsPage() {
             {msg && <p role="status" className="mt-3 text-xs text-sage-dark">{msg}</p>}
             <BackupPanel />
           </section>
-          <InstallAppCard />
-          <DeleteDataPanel />
+          <DeleteDataPanel className="min-[1180px]:col-span-2" />
         </section>
       </div>
     </>

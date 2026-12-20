@@ -130,4 +130,12 @@ describe('設定頁區塊順序', () => {
     expect(within(group('記帳與預算')).getByRole('heading', { name: '預設貨幣' })).toBeInTheDocument()
     expect(within(group('同步與資料')).getByRole('heading', { name: '刪除所有資料' })).toBeInTheDocument()
   })
+
+  it('安裝到電腦桌面放在外觀與語言，緊接在字體大小後面，不再出現在同步與資料', () => {
+    render(<MemoryRouter><SettingsPage /></MemoryRouter>)
+    const group = (name: string) => screen.getByRole('region', { name })
+    const appearance = within(group('外觀與語言')).getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim())
+    expect(appearance.indexOf('安裝到電腦桌面')).toBe(appearance.indexOf('字體大小') + 1)
+    expect(within(group('同步與資料')).queryByRole('heading', { name: '安裝到電腦桌面' })).toBeNull()
+  })
 })
