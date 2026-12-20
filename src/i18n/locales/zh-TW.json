@@ -99,7 +99,8 @@
     "dueStockAlso": "另有 {{count}} 項即將到期或該汰換，側邊欄「庫存補給」合計 {{total}} 項",
     "freeBasis": "自由時間＝作息 {{range}} 扣掉已安排的時間",
     "freeBasisToday": "剩餘自由時間＝作息 {{range}} 扣掉已安排與已經過去的時間",
-    "workEndNamed": "{{name}}結束"
+    "workEndNamed": "{{name}}結束",
+    "rhythmFrom": "{{range}}（{{name}}）"
   },
   "calendar": {
     "title": "行事曆",
@@ -1484,16 +1485,22 @@
     "same": "起床與就寢時間不能相同",
     "workStart": "開始",
     "workEnd": "結束",
-    "workHelp": "啟用後，這些時間不算自由時間，時間軸會用淡色區段標示，不會標成空檔；同一天有多組重疊時只算一次。",
+    "workHelp": "忙碌時段不算自由時間，時間軸會用淡色區段標示，不會標成空檔；同一天有多組重疊時只算一次。同一天有多組設了自己的起床與就寢時間時，以排在前面的組別為準。",
     "periodsTitle": "自訂固定時段",
-    "periodsHelp": "最多可以設定 3 組，每組自己取名稱（例如：上班、暑假、出國旅遊），再選擇星期日到星期六的哪幾天與時段。",
+    "periodsHelp": "最多可以設定 3 組，每組自己取名稱（例如：上班、暑假、出國旅遊），選擇星期日到星期六的哪幾天，再設定這幾天的固定忙碌時段，或改用自己的起床與就寢時間。",
     "periodN": "第 {{n}} 組",
     "periodEnable": "啟用",
     "periodName": "第 {{n}} 組名稱",
     "periodNamePlaceholder": "例如：上班、暑假、出國旅遊",
     "periodDays": "「{{name}}」生效的星期",
     "periodNoDays": "「{{name}}」請至少選擇一天",
-    "periodInvalid": "「{{name}}」的開始時間要早於結束時間"
+    "periodInvalid": "「{{name}}」的開始時間要早於結束時間",
+    "periodBusy": "這幾天有固定忙碌時段",
+    "periodOwnRhythm": "這幾天用自己的起床與就寢時間",
+    "periodEmpty": "「{{name}}」請至少設定忙碌時段或起床與就寢時間其中一項",
+    "periodRhythmRequired": "請填寫「{{name}}」的起床與就寢時間",
+    "periodRhythmSame": "「{{name}}」的起床與就寢時間不能相同",
+    "periodUnnamed": "未命名組別"
   },
   "errorScreen": {
     "title": "畫面發生問題",

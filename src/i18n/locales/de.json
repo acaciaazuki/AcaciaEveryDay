@@ -99,7 +99,8 @@
     "dueStockAlso": "Dazu {{count}} ablaufend oder zu ersetzen (insgesamt {{total}} unter „Vorräte & Nachkauf“)",
     "freeBasis": "Freie Zeit = dein Tag {{range}} abzüglich geplanter Zeit",
     "freeBasisToday": "Verbleibende freie Zeit = dein Tag {{range}} abzüglich geplanter und vergangener Zeit",
-    "workEndNamed": "Ende: {{name}}"
+    "workEndNamed": "Ende: {{name}}",
+    "rhythmFrom": "{{range}} ({{name}})"
   },
   "calendar": {
     "title": "Kalender",
@@ -1484,16 +1485,22 @@
     "same": "Aufsteh- und Schlafenszeit dürfen nicht gleich sein",
     "workStart": "Beginn",
     "workEnd": "Ende",
-    "workHelp": "Wenn aktiviert, zählen diese Zeiten nicht als freie Zeit und erscheinen als helle Streifen in der Zeitleiste, nicht als Lücke. Überschneidungen am selben Tag zählen nur einmal.",
+    "workHelp": "Beschäftigte Zeiten zählen nicht als freie Zeit und erscheinen als helle Streifen in der Zeitleiste, nicht als Lücke. Überschneidungen am selben Tag zählen nur einmal. Legen mehrere Zeiten für denselben Tag eine Aufsteh- und Schlafenszeit fest, gilt die weiter oben stehende.",
     "periodsTitle": "Eigene feste Zeiten",
-    "periodsHelp": "Bis zu 3 Zeiten möglich. Gib jeder einen Namen (z. B. Arbeit, Sommerferien, Auslandsreise) und wähle die Wochentage von Sonntag bis Samstag sowie die Uhrzeit.",
+    "periodsHelp": "Bis zu 3 Zeiten möglich. Gib jeder einen Namen (z. B. Arbeit, Sommerferien, Auslandsreise), wähle die Wochentage von Sonntag bis Samstag und lege für diese Tage feste beschäftigte Zeiten oder eigene Aufsteh- und Schlafenszeiten fest.",
     "periodN": "Zeit {{n}}",
     "periodEnable": "Aktivieren",
     "periodName": "Name von Zeit {{n}}",
     "periodNamePlaceholder": "z. B. Arbeit, Sommerferien, Auslandsreise",
     "periodDays": "Wochentage für „{{name}}“",
     "periodNoDays": "Wähle für „{{name}}“ mindestens einen Tag",
-    "periodInvalid": "„{{name}}“ muss vor dem Ende beginnen"
+    "periodInvalid": "„{{name}}“ muss vor dem Ende beginnen",
+    "periodBusy": "An diesen Tagen feste beschäftigte Zeit",
+    "periodOwnRhythm": "An diesen Tagen eigene Aufsteh- und Schlafenszeit",
+    "periodEmpty": "Lege für „{{name}}“ eine beschäftigte Zeit oder eine Aufsteh- und Schlafenszeit fest",
+    "periodRhythmRequired": "Gib für „{{name}}“ eine Aufsteh- und Schlafenszeit ein",
+    "periodRhythmSame": "Bei „{{name}}“ dürfen Aufstehen und Schlafengehen nicht gleich sein",
+    "periodUnnamed": "Ohne Namen"
   },
   "errorScreen": {
     "title": "Etwas ist schiefgelaufen",

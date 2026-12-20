@@ -29,9 +29,18 @@ export function busyPeriodsOf(settings: Pick<Settings, 'busyPeriods' | 'workHour
 export function busyBlocksOn(settings: Pick<Settings, 'busyPeriods' | 'workHours'>, iso: string): BusyBlock[] {
   const day = weekdayOf(iso)
   return busyPeriodsOf(settings)
-    .filter((p) => p.enabled && p.days.includes(day))
-    .map(({ id, name, start, end }) => ({ id, name, start, end }))
+    .flatMap((p) => (p.enabled && p.days.includes(day) && p.start && p.end ? [{ id: p.id, name: p.name, start: p.start, end: p.end }] : []))
     .sort((a, b) => a.start.localeCompare(b.start))
+}
+
+/**
+ * 某一天的起床與就寢時間：有啟用、選到那天星期、而且設了自己作息的組別優先（多組都有時以排在前面的組別為準），
+ * 都沒有就用平常的作息。from 是套用的組別名稱（沒有套用組別時是 undefined，組別沒取名時是空字串）
+ */
+export function rhythmOn(settings: Pick<Settings, 'rhythm' | 'busyPeriods' | 'workHours'>, iso: string): { wake: string; sleep: string; from?: string } {
+  const day = weekdayOf(iso)
+  const p = busyPeriodsOf(settings).find((x) => x.enabled && x.days.includes(day) && x.wake && x.sleep)
+  return p ? { wake: p.wake!, sleep: p.sleep!, from: p.name } : rhythmTimes(settings)
 }
 
 /** 兩個時間（"HH:mm"）之間、扣掉固定時段之後真正空出來的分鐘數（固定時段彼此重疊只扣一次） */

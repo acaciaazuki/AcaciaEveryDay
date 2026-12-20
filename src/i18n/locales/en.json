@@ -99,7 +99,8 @@
     "dueStockAlso": "Plus {{count}} expiring or due for replacement ({{total}} in total under “Supplies & restock”)",
     "freeBasis": "Free time = your day {{range}} minus scheduled time",
     "freeBasisToday": "Free time left = your day {{range}} minus scheduled and elapsed time",
-    "workEndNamed": "{{name}} ends"
+    "workEndNamed": "{{name}} ends",
+    "rhythmFrom": "{{range}} ({{name}})"
   },
   "calendar": {
     "title": "Calendar",
@@ -1484,16 +1485,22 @@
     "same": "Wake and bedtime can't be the same",
     "workStart": "Start",
     "workEnd": "End",
-    "workHelp": "When on, these times aren't counted as free time and show as light bands on the timeline, not as gaps. Overlapping blocks on the same day count only once.",
+    "workHelp": "Busy hours aren't counted as free time and show as light bands on the timeline, not as gaps. Overlapping blocks on the same day count only once. If several blocks set a wake-up and bedtime for the same day, the higher one wins.",
     "periodsTitle": "Custom fixed blocks",
-    "periodsHelp": "Set up to 3 blocks. Give each a name (e.g. Work, Summer break, Trip abroad), then pick which days from Sunday to Saturday and the time range.",
+    "periodsHelp": "Set up to 3 blocks. Give each a name (e.g. Work, Summer break, Trip abroad), pick which days from Sunday to Saturday, then set fixed busy hours for those days or use a different wake-up and bedtime.",
     "periodN": "Block {{n}}",
     "periodEnable": "Enable",
     "periodName": "Block {{n}} name",
     "periodNamePlaceholder": "e.g. Work, Summer break, Trip abroad",
     "periodDays": "Days for “{{name}}”",
     "periodNoDays": "Pick at least one day for “{{name}}”",
-    "periodInvalid": "“{{name}}” must start before it ends"
+    "periodInvalid": "“{{name}}” must start before it ends",
+    "periodBusy": "Fixed busy hours on these days",
+    "periodOwnRhythm": "Use a different wake-up and bedtime on these days",
+    "periodEmpty": "Set busy hours or a wake-up and bedtime for “{{name}}”",
+    "periodRhythmRequired": "Enter a wake-up and bedtime for “{{name}}”",
+    "periodRhythmSame": "“{{name}}” can't wake up and go to bed at the same time",
+    "periodUnnamed": "Unnamed block"
   },
   "errorScreen": {
     "title": "Something went wrong",

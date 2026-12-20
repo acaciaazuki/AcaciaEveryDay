@@ -99,7 +99,8 @@
     "dueStockAlso": "Plus {{count}} bientôt périmé(s) ou à remplacer ({{total}} au total dans « Stock et réassort »)",
     "freeBasis": "Temps libre = votre journée {{range}} moins le temps planifié",
     "freeBasisToday": "Temps libre restant = votre journée {{range}} moins le temps planifié et écoulé",
-    "workEndNamed": "Fin : {{name}}"
+    "workEndNamed": "Fin : {{name}}",
+    "rhythmFrom": "{{range}} ({{name}})"
   },
   "calendar": {
     "title": "Calendrier",
@@ -1484,16 +1485,22 @@
     "same": "Le lever et le coucher ne peuvent pas être à la même heure",
     "workStart": "Début",
     "workEnd": "Fin",
-    "workHelp": "Activés, ces créneaux ne sont pas comptés comme temps libre et apparaissent en bandes claires sur la chronologie, pas comme des moments libres. Les chevauchements le même jour ne comptent qu’une fois.",
+    "workHelp": "Les heures occupées ne sont pas comptées comme temps libre et apparaissent en bandes claires sur la chronologie, pas comme des moments libres. Les chevauchements le même jour ne comptent qu’une fois. Si plusieurs créneaux fixent un lever et un coucher le même jour, celui placé le plus haut l’emporte.",
     "periodsTitle": "Créneaux fixes personnalisés",
-    "periodsHelp": "Jusqu’à 3 créneaux. Donnez un nom à chacun (ex. Travail, Vacances d’été, Voyage à l’étranger), puis choisissez les jours du dimanche au samedi et l’horaire.",
+    "periodsHelp": "Jusqu’à 3 créneaux. Donnez un nom à chacun (ex. Travail, Vacances d’été, Voyage à l’étranger), choisissez les jours du dimanche au samedi, puis définissez des heures occupées fixes ou une heure de lever et de coucher propre à ces jours.",
     "periodN": "Créneau {{n}}",
     "periodEnable": "Activer",
     "periodName": "Nom du créneau {{n}}",
     "periodNamePlaceholder": "ex. Travail, Vacances d’été, Voyage à l’étranger",
     "periodDays": "Jours de « {{name}} »",
     "periodNoDays": "Choisissez au moins un jour pour « {{name}} »",
-    "periodInvalid": "« {{name}} » doit commencer avant de se terminer"
+    "periodInvalid": "« {{name}} » doit commencer avant de se terminer",
+    "periodBusy": "Heures occupées fixes ces jours-là",
+    "periodOwnRhythm": "Heure de lever et de coucher propre à ces jours",
+    "periodEmpty": "Définissez des heures occupées ou une heure de lever et de coucher pour « {{name}} »",
+    "periodRhythmRequired": "Indiquez l’heure de lever et de coucher de « {{name}} »",
+    "periodRhythmSame": "« {{name}} » ne peut pas avoir la même heure de lever et de coucher",
+    "periodUnnamed": "Créneau sans nom"
   },
   "errorScreen": {
     "title": "Un problème est survenu",

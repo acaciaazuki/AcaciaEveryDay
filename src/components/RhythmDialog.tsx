@@ -11,7 +11,45 @@ import { weekdayLabels } from './reminderText'
 import { TimeField } from './TimeField'
 
 /** 新的一組時段預填的時間；第 1 組預設週一到週五，其他組先不選星期 */
-const blankPeriod = (n: number): BusyPeriod => ({ id: newId(), name: '', enabled: false, days: n === 0 ? [1, 2, 3, 4, 5] : [], start: '09:00', end: '18:00' })
+/** 編輯中的一組：忙碌時段與自己的作息各有開關，關閉時欄位內容先留著，不存進設定 */
+type DraftPeriod = { id: string; name: string; enabled: boolean; days: number[]; busyOn: boolean; start: string; end: string; ownRhythm: boolean; wake: string; sleep: string }
+
+/** 新的一組預填的內容；第 1 組預設週一到週五，其他組先不選星期 */
+const blankPeriod = (n: number, base: { wake: string; sleep: string }): DraftPeriod => ({
+  id: newId(),
+  name: '',
+  enabled: false,
+  days: n === 0 ? [1, 2, 3, 4, 5] : [],
+  busyOn: true,
+  start: '09:00',
+  end: '18:00',
+  ownRhythm: false,
+  wake: base.wake,
+  sleep: base.sleep,
+})
+
+const toDraft = (p: BusyPeriod, base: { wake: string; sleep: string }): DraftPeriod => ({
+  id: p.id,
+  name: p.name,
+  enabled: p.enabled,
+  days: p.days,
+  busyOn: !!(p.start && p.end),
+  start: p.start ?? '09:00',
+  end: p.end ?? '18:00',
+  ownRhythm: !!(p.wake && p.sleep),
+  wake: p.wake ?? base.wake,
+  sleep: p.sleep ?? base.sleep,
+})
+
+/** 存檔用：關閉的開關不存對應欄位 */
+const fromDraft = (p: DraftPeriod): BusyPeriod => ({
+  id: p.id,
+  name: p.name.trim(),
+  enabled: p.enabled,
+  days: p.days,
+  ...(p.busyOn && p.start < p.end ? { start: p.start, end: p.end } : {}),
+  ...(p.ownRhythm && p.wake && p.sleep && p.wake !== p.sleep ? { wake: p.wake, sleep: p.sleep } : {}),
+})
 
 /** 調整今天頁「節奏」的起床與就寢時間，以及最多 3 組自訂固定時段（存在設定裡，跟著備份與同步） */
 export function RhythmDialog({ onClose }: { onClose: () => void }) {
@@ -21,9 +59,10 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
   const setBusyPeriods = useAppStore((s) => s.setBusyPeriods)
   const [draft, setDraft] = useState(() => rhythmTimes(settings))
   // 一律顯示 3 組，沒設定的組別用空白預設值補滿
-  const [periods, setPeriods] = useState<BusyPeriod[]>(() => {
+  const [periods, setPeriods] = useState<DraftPeriod[]>(() => {
     const saved = busyPeriodsOf(settings)
-    return Array.from({ length: MAX_BUSY_PERIODS }, (_, n) => saved[n] ?? blankPeriod(n))
+    const base = rhythmTimes(settings)
+    return Array.from({ length: MAX_BUSY_PERIODS }, (_, n) => (saved[n] ? toDraft(saved[n], base) : blankPeriod(n, base)))
   })
   const [error, setError] = useState('')
   const dayNames = weekdayLabels(i18n.resolvedLanguage)
@@ -37,11 +76,11 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
     setError('')
   }
 
-  const setPeriod = (n: number, patch: Partial<BusyPeriod>) => {
+  const setPeriod = (n: number, patch: Partial<DraftPeriod>) => {
     setPeriods((list) => list.map((p, i) => (i === n ? { ...p, ...patch } : p)))
     setError('')
   }
-  const periodLabel = (p: BusyPeriod, n: number) => p.name.trim() || t('rhythm.periodN', { n: n + 1 })
+  const periodLabel = (p: DraftPeriod, n: number) => p.name.trim() || t('rhythm.periodN', { n: n + 1 })
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -50,15 +89,19 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
     for (const [n, p] of periods.entries()) {
       if (!p.enabled) continue
       if (p.days.length === 0) return setError(t('rhythm.periodNoDays', { name: periodLabel(p, n) }))
-      if (!p.start || !p.end || p.start >= p.end) return setError(t('rhythm.periodInvalid', { name: periodLabel(p, n) }))
+      if (!p.busyOn && !p.ownRhythm) return setError(t('rhythm.periodEmpty', { name: periodLabel(p, n) }))
+      if (p.busyOn && (!p.start || !p.end || p.start >= p.end)) return setError(t('rhythm.periodInvalid', { name: periodLabel(p, n) }))
+      if (p.ownRhythm && (!p.wake || !p.sleep)) return setError(t('rhythm.periodRhythmRequired', { name: periodLabel(p, n) }))
+      if (p.ownRhythm && p.wake === p.sleep) return setError(t('rhythm.periodRhythmSame', { name: periodLabel(p, n) }))
     }
     // 跟預設一樣就不存，之後預設值若調整也能跟著走
     setRhythm(isDefault ? null : draft)
     // 有啟用或取過名稱的組別才保留（關閉的組別留著名稱與設定，下次可以直接打開）；完全沒動過的空白組不存
     const keep = periods
-      .map((p) => ({ ...p, name: p.name.trim() }))
-      .filter((p) => p.enabled || p.name)
-      .map((p) => (p.start < p.end ? p : { ...p, enabled: false, start: '09:00', end: '18:00' }))
+      .filter((p) => p.enabled || p.name.trim())
+      .map(fromDraft)
+      // 關閉的組別若沒有任何可用的設定，存成關閉狀態也不會生效
+      .map((p) => (p.start || p.wake ? p : { ...p, enabled: false }))
     setBusyPeriods(keep)
     onClose()
   }
@@ -116,10 +159,26 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
                         )
                       })}
                     </div>
-                    <div className="grid gap-3 min-[30rem]:grid-cols-2">
-                      <TimeField label={t('rhythm.workStart')} value={p.start} onChange={(start) => setPeriod(n, { start })} />
-                      <TimeField label={t('rhythm.workEnd')} value={p.end} onChange={(end) => setPeriod(n, { end })} />
-                    </div>
+                    <label className="flex items-center gap-2 text-[length:calc(13px*var(--fs))]">
+                      <input type="checkbox" checked={p.busyOn} onChange={(e) => setPeriod(n, { busyOn: e.target.checked })} className="size-4 accent-sage" />
+                      {t('rhythm.periodBusy')}
+                    </label>
+                    {p.busyOn && (
+                      <div className="grid gap-3 min-[30rem]:grid-cols-2">
+                        <TimeField label={t('rhythm.workStart')} value={p.start} onChange={(start) => setPeriod(n, { start })} />
+                        <TimeField label={t('rhythm.workEnd')} value={p.end} onChange={(end) => setPeriod(n, { end })} />
+                      </div>
+                    )}
+                    <label className="flex items-center gap-2 text-[length:calc(13px*var(--fs))]">
+                      <input type="checkbox" checked={p.ownRhythm} onChange={(e) => setPeriod(n, { ownRhythm: e.target.checked })} className="size-4 accent-sage" />
+                      {t('rhythm.periodOwnRhythm')}
+                    </label>
+                    {p.ownRhythm && (
+                      <div className="grid gap-3 min-[30rem]:grid-cols-2">
+                        <TimeField label={t('rhythm.wake')} value={p.wake} onChange={(wake) => setPeriod(n, { wake })} />
+                        <TimeField label={t('rhythm.sleep')} value={p.sleep} onChange={(sleep) => setPeriod(n, { sleep })} />
+                      </div>
+                    )}
                   </>
                 )}
               </fieldset>

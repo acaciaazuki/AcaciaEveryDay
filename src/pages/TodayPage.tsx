@@ -16,7 +16,7 @@ import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
-import { busyBlocksOn, busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, remainingFree, rhythmTimes, type BusyBlock } from '../core/today'
+import { busyBlocksOn, busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, remainingFree, rhythmOn, type BusyBlock } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isDue, isLow } from '../core/inventory'
 import { formatTime, formatTimeRange, nowHHMM as nowHHMMOf } from '../core/time'
@@ -99,7 +99,6 @@ export function TodayPage() {
   const tasks = useAppStore((s) => liveTasks(s.tasks))
   const toggleTask = useAppStore((s) => s.toggleTask)
   const settings = useAppStore((s) => s.settings)
-  const { wake, sleep } = rhythmTimes(settings)
   const [editingRhythm, setEditingRhythm] = useState(false)
   const [editing, setEditing] = useState<CalendarEvent | 'new' | null>(null)
   const [editingOccurrence, setEditingOccurrence] = useState<string | undefined>(undefined)
@@ -128,7 +127,12 @@ export function TodayPage() {
   // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）與平日固定上班時段計算
   // 自由時間＝起床到就寢 − 行程 − 上班時段；跨日（含跨午夜）的行程只算這一天那一段，
   // 行程、待辦、上班時段彼此重疊的部分只算一次（dayRhythm 會合併重疊），不會重複扣除
-  const periodSetting = useMemo(() => ({ busyPeriods: settings.busyPeriods, workHours: settings.workHours }), [settings.busyPeriods, settings.workHours])
+  // 每一天的作息可能不同：有啟用的組別設了自己的起床與就寢時間時，那幾天改用組別的時間
+  const periodSetting = useMemo(
+    () => ({ rhythm: settings.rhythm, busyPeriods: settings.busyPeriods, workHours: settings.workHours }),
+    [settings.rhythm, settings.busyPeriods, settings.workHours],
+  )
+  const { wake, sleep, from: rhythmFrom } = rhythmOn(periodSetting, viewISO)
   // 今天的自由時間只算「從現在到就寢」還剩多少（已經過去的時段不算空檔）；
   // 「排得很滿」的語氣仍依整天的空檔判斷，免得晚上打開就被說成很忙
   const { timelineByDate, rangeCount, rhythm, freeMinutes, fullFreeMinutes, viewFreeMinutes } = useMemo(() => {
@@ -136,7 +140,8 @@ export function TodayPage() {
     let count = 0
     let free = 0
     let fullFree = 0
-    let viewRhythm = dayRhythm([], wake, sleep)
+    const viewDay = rhythmOn(periodSetting, viewISO)
+    let viewRhythm = dayRhythm([], viewDay.wake, viewDay.sleep)
     let viewFree = viewRhythm.freeMinutes
     for (const d of days) {
       const dayAgenda = agendaByDate.get(d) ?? agendaOn(allEvents, shopByDate, d)
@@ -145,8 +150,9 @@ export function TodayPage() {
       const dayTasks = scheduledTasksOn(tasks, d)
       const blocks = busyBlocksOn(periodSetting, d)
       const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end })), ...blocks.map(({ start, end }) => ({ start, end }))]
-      const r = dayRhythm(busy, wake, sleep)
-      const dayFree = d === todayISO ? remainingFree(busy, wake, sleep, nowHHMM) : r.freeMinutes
+      const dr = rhythmOn(periodSetting, d)
+      const r = dayRhythm(busy, dr.wake, dr.sleep)
+      const dayFree = d === todayISO ? remainingFree(busy, dr.wake, dr.sleep, nowHHMM) : r.freeMinutes
       free += dayFree
       fullFree += r.freeMinutes
       if (d === viewISO) {
@@ -169,7 +175,7 @@ export function TodayPage() {
       }
     }
     return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free, fullFreeMinutes: fullFree, viewFreeMinutes: viewFree }
-  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO, periodSetting, todayISO, nowHHMM])
+  }, [days, agendaByDate, allEvents, shopByDate, tasks, viewISO, periodSetting, todayISO, nowHHMM])
   const passedMinutes = Math.max(0, rhythm.totalMinutes - rhythm.busyMinutes - viewFreeMinutes)
 
   const timeline = (d: string): TimelineItem[] => timelineByDate.get(d) ?? []
@@ -214,7 +220,10 @@ export function TodayPage() {
         rhythm={
           view === 'day'
             ? {
-                range: `${formatTime(rhythm.start)} – ${formatTime(rhythm.end)}`,
+                range:
+                  rhythmFrom !== undefined
+                    ? t('today.rhythmFrom', { range: `${formatTime(rhythm.start)} – ${formatTime(rhythm.end)}`, name: rhythmFrom || t('rhythm.periodUnnamed') })
+                    : `${formatTime(rhythm.start)} – ${formatTime(rhythm.end)}`,
                 rangeHint: rhythm.extended ? t('today.rhythmExtended', { wake: formatTime(wake), sleep: formatTime(sleep) }) : undefined,
                 busyMinutes: rhythm.busyMinutes,
                 totalMinutes: rhythm.totalMinutes,

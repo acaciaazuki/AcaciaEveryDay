@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent } from './schema'
 import { settingsSchema } from './schema'
-import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, busyBlocksOn, busyPeriodsOf, remainingFree } from './today'
+import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, busyBlocksOn, busyPeriodsOf, rhythmOn, remainingFree } from './today'
 
 const ev = (start: string, end: string): CalendarEvent => ({ id: start, title: '', dateISO: '2026-11-21', start, end, note: '' })
 
@@ -88,6 +88,21 @@ describe('自訂固定時段', () => {
     expect(busyBlocksOn(settings, '2026-12-07')).toEqual([])
   })
 
+  it('組別可以只設自己的起床與就寢時間，選到的星期改用組別的作息，多組時以前面的組別為準', () => {
+    const settings = {
+      rhythm: { wake: '06:00', sleep: '23:00' },
+      busyPeriods: [
+        { id: 'a', name: '暑假', enabled: true, days: [6], wake: '09:00', sleep: '01:00' },
+        { id: 'b', name: '補習', enabled: true, days: [6], start: '13:00', end: '15:00', wake: '07:00', sleep: '22:00' },
+        { id: 'c', name: '關閉', enabled: false, days: [0], wake: '10:00', sleep: '23:30' },
+      ],
+    }
+    expect(rhythmOn(settings, '2026-12-05')).toEqual({ wake: '09:00', sleep: '01:00', from: '暑假' })
+    expect(rhythmOn(settings, '2026-12-06')).toEqual({ wake: '06:00', sleep: '23:00' })
+    // 只設作息的組別沒有忙碌區段
+    expect(busyBlocksOn(settings, '2026-12-05').map((b) => b.name)).toEqual(['補習'])
+  })
+
   it('空檔扣掉跟固定時段重疊的部分，多組彼此重疊只扣一次', () => {
     const work = [{ start: '09:00', end: '18:00' }]
     expect(freeGap('08:00', '10:00', work)).toBe(60)
@@ -118,6 +133,12 @@ describe('自訂固定時段', () => {
     expect(parse([ok('a'), { ...ok('b'), start: '11:00' }, ok('c'), ok('d'), ok('e')])?.map((p) => p.id)).toEqual(['a', 'c', 'd'])
     expect(parse([ok('a')])?.[0].days).toEqual([1, 5])
     expect(parse([{ ...ok('a'), name: '很'.repeat(30) }])?.[0].name).toHaveLength(20)
+    // 忙碌時段與作息都是選填，但只填一半或不合理時那一組會被略過
+    const bare = { id: 'z', name: '', enabled: true, days: [1] }
+    expect(parse([{ ...bare, wake: '07:00', sleep: '23:00' }])).toHaveLength(1)
+    expect(parse([{ ...bare, wake: '07:00' }])).toEqual([])
+    expect(parse([{ ...bare, wake: '07:00', sleep: '07:00' }])).toEqual([])
+    expect(parse([{ ...bare, start: '09:00' }])).toEqual([])
   })
 })
 

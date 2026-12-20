@@ -404,6 +404,29 @@ describe('TodayPage', () => {
       expect(document.querySelector('[data-today-work]')).toHaveTextContent('暑假')
     })
 
+    it('組別可以設定自己的起床與就寢時間，今天頁改用組別的作息計算', async () => {
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
+      const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
+      const third = within(dialog).getAllByRole('group', { name: /第 \d 組/ })[2]
+      fireEvent.click(within(third).getByLabelText('啟用'))
+      fireEvent.change(within(third).getByLabelText('第 3 組名稱'), { target: { value: '寒假' } })
+      fireEvent.click(within(within(third).getByRole('group', { name: '「寒假」生效的星期' })).getByRole('button', { name: '週一' }))
+      // 不要忙碌時段、只改作息
+      fireEvent.click(within(third).getByLabelText('這幾天有固定忙碌時段'))
+      fireEvent.click(within(dialog).getByText('儲存'))
+      expect(within(dialog).getByRole('alert')).toHaveTextContent('「寒假」請至少設定忙碌時段或起床與就寢時間其中一項')
+      fireEvent.click(within(third).getByLabelText('這幾天用自己的起床與就寢時間'))
+      fireEvent.change(within(third).getByLabelText('起床 小時'), { target: { value: '09' } })
+      fireEvent.click(within(dialog).getByText('儲存'))
+      expect(useAppStore.getState().settings.busyPeriods).toEqual([
+        { id: expect.any(String), name: '寒假', enabled: true, days: [1], wake: '09:00', sleep: '23:00' },
+      ])
+      // 今天（星期一）06:30 還沒起床：09:00–23:00 共 14 小時，並標出套用的組別
+      expect(screen.getByText('09:00 – 23:00（寒假）')).toBeInTheDocument()
+      expect(screen.getByText('還有 14 小時空檔')).toBeInTheDocument()
+    })
+
     it('開始時間不早於結束時間時不能儲存', async () => {
       renderPage()
       fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))

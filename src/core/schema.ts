@@ -242,7 +242,11 @@ export const MAX_BUSY_PERIODS = 3
 export const BUSY_PERIOD_NAME_MAX = 20
 const strictHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 
-/** 一組自訂固定時段：名稱可以留白（畫面上會顯示預設名稱），沒選任何星期時不會生效 */
+/**
+ * 一組自訂固定時段：名稱可以留白（畫面上會顯示預設名稱），沒選任何星期時不會生效。
+ * - start／end：這幾天的固定忙碌時段（選填，要嘛兩個都有且開始早於結束，要嘛都沒有）
+ * - wake／sleep：這幾天自己的起床與就寢時間（選填，要嘛兩個都有且不相同，要嘛都沒有；沒有時沿用平常的作息）
+ */
 export const busyPeriodSchema = z
   .object({
     id: z.string().min(1),
@@ -252,10 +256,13 @@ export const busyPeriodSchema = z
       .array(z.number().int().min(0).max(6))
       .catch([])
       .transform((d) => [...new Set(d)].sort((a, b) => a - b)),
-    start: strictHHMM,
-    end: strictHHMM,
+    start: strictHHMM.optional(),
+    end: strictHHMM.optional(),
+    wake: strictHHMM.optional(),
+    sleep: strictHHMM.optional(),
   })
-  .refine((p) => p.start < p.end)
+  .refine((p) => (p.start === undefined && p.end === undefined) || (!!p.start && !!p.end && p.start < p.end))
+  .refine((p) => (p.wake === undefined && p.sleep === undefined) || (!!p.wake && !!p.sleep && p.wake !== p.sleep))
 
 export const settingsSchema = z.object({
   fontSize: z.enum(FONT_SIZES).default('md'),
@@ -310,7 +317,7 @@ export const settingsSchema = z.object({
     .optional()
     .catch(undefined),
   /**
-   * 自訂固定時段（最多 3 組，例如上班、暑假、出國旅遊）：每組有名稱、啟用開關、星期（0 是星期日、6 是星期六）與時段。
+   * 自訂固定時段（最多 3 組，例如上班、暑假、出國旅遊）：每組有名稱、啟用開關、星期（0 是星期日、6 是星期六），以及選填的忙碌時段與自己的起床、就寢時間。
    * 有這個欄位時取代舊的 workHours；格式不對或開始不早於結束的那一組會被略過，其他組照常保留
    */
   busyPeriods: z
