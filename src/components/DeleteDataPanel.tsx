@@ -5,7 +5,7 @@ import { useSyncStore } from '../store/useSyncStore'
 import { Button } from './Button'
 
 /** 設定頁「刪除所有資料」：刪除本機資料、自動備份，已登入時一併刪除 Drive 上的 ACACIA 檔案 */
-export function DeleteDataPanel() {
+export function DeleteDataPanel({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   const signedIn = useSyncStore((s) => s.token !== null)
   const [busy, setBusy] = useState(false)
@@ -26,7 +26,7 @@ export function DeleteDataPanel() {
   }
 
   return (
-    <section className="rounded-(--radius-card) bg-paper p-6 shadow-card">
+    <section className={`rounded-(--radius-card) bg-paper p-6 shadow-card ${className}`}>
       <h3 className="mb-1 font-bold">{t('deleteData.title')}</h3>
       <p className="mb-2 text-xs leading-relaxed text-muted">{t('deleteData.help')}</p>
       <p className="mb-4 text-xs leading-relaxed text-muted">{signedIn ? t('deleteData.cloudOn') : t('deleteData.cloudOff')}</p>
