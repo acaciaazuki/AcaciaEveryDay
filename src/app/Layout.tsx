@@ -31,11 +31,11 @@ import { SearchOpenContext } from './searchContext'
 // 同意面板含政策全文與授權清單，只有需要詢問時才下載
 const ConsentGate = lazy(() => import('../components/ConsentGate'))
 
+// 電腦版側欄的主導覽：生活頁裡的五項已經列在下方「收集與整理」，一點就到，所以側欄不放「生活」（手機底部導覽才有生活，因為手機沒有側欄）
 const MAIN = [
   { to: '/', ico: 'today', key: 'today', end: true },
   { to: '/calendar', ico: 'calendar', key: 'calendar' },
   { to: '/tasks', ico: 'tasks', key: 'tasks' },
-  { to: '/life', ico: 'life', key: 'life' },
 ] as const satisfies readonly { to: string; ico: IconName; key: string; end?: boolean }[]
 
 /**
