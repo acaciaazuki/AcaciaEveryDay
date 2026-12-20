@@ -70,26 +70,38 @@ export function matchesEventRecurrence(baseISO: string, candidateISO: string, re
   return cy > by && cm === bm && cd === Math.min(bd, daysInMonth(cy, cm))
 }
 
-/** 找出涵蓋 iso 那一天的那一期行程區間 [startISO, endISO]；沒有涵蓋（或該期已請假略過）時回傳 null */
-function activeWindowOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string): { startISO: string; endISO: string } | null {
-  if (!x.dateISO || iso < x.dateISO) return null
+type Window = { startISO: string; endISO: string }
+
+/**
+ * 找出涵蓋 iso 那一天的各期行程區間 [startISO, endISO]，依開始日由晚到早（第一個就是原本的「那一期」）。
+ * all 為 false 時找到第一期就停；重複的跨日行程（例如每天 22:00 → 隔天 06:00）同一天可能同時有
+ * 「前一期延續過來」與「這一期開始」兩期，all 為 true 時都會列出。略過日期的規則跟原本一樣。
+ */
+function windowsOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string, all: boolean): Window[] {
+  if (!x.dateISO || iso < x.dateISO) return []
   const excluded = x.excludedDates?.length ? new Set(x.excludedDates) : null
   const last = lastDayOf(x)
   if (!x.recurrence || x.recurrence === 'none') {
-    if (excluded && (excluded.has(iso) || excluded.has(x.dateISO))) return null
-    return iso <= last ? { startISO: x.dateISO, endISO: last } : null
+    if (excluded && (excluded.has(iso) || excluded.has(x.dateISO))) return []
+    return iso <= last ? [{ startISO: x.dateISO, endISO: last }] : []
   }
+  const out: Window[] = []
   const durationDays = Math.max(0, Math.min(366, utcDayNumber(last) - utcDayNumber(x.dateISO)))
   for (let offset = 0; offset <= durationDays; offset++) {
     const candidate = offset === 0 ? iso : addDays(iso, -offset)
     if (candidate < x.dateISO) break
     if (matchesEventRecurrence(x.dateISO, candidate, x.recurrence, x.weekDays)) {
       if (excluded && (excluded.has(candidate) || excluded.has(iso))) continue
-      return { startISO: candidate, endISO: durationDays === 0 ? candidate : addDays(candidate, durationDays) }
+      out.push({ startISO: candidate, endISO: durationDays === 0 ? candidate : addDays(candidate, durationDays) })
+      if (!all) break
     }
   }
-  return null
+  return out
 }
+
+/** 找出涵蓋 iso 那一天的那一期行程區間 [startISO, endISO]；沒有涵蓋（或該期已請假略過）時回傳 null */
+const activeWindowOn = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string): Window | null =>
+  windowsOn(x, iso, false)[0] ?? null
 
 /** 這個行程有沒有涵蓋某一天（支援單次、跨日、重複週期與單次略過日期） */
 export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string) => activeWindowOn(x, iso) !== null
@@ -104,14 +116,29 @@ export function spanDayIndex(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recur
   return { day: utcDayNumber(iso) - utcDayNumber(win.startISO) + 1, total: utcDayNumber(win.endISO) - utcDayNumber(win.startISO) + 1 }
 }
 
-/** 某一天要顯示的那一段 */
-export function spanOn(x: Spanning, iso: string): DaySpan {
+const spanOfWindow = (x: Spanning, iso: string, win: Window): DaySpan => {
   const allDay = !x.start && !x.end
-  const win = activeWindowOn(x, iso) ?? { startISO: x.dateISO, endISO: lastDayOf(x) }
   if (win.endISO === win.startISO) return { pos: 'single', start: x.start, end: x.end, allDay }
   if (iso <= win.startISO) return { pos: 'start', start: x.start, end: '', allDay }
   if (iso >= win.endISO) return { pos: 'end', start: '', end: x.end, allDay }
   return { pos: 'middle', start: '', end: '', allDay }
+}
+
+/** 某一天要顯示的那一段 */
+export function spanOn(x: Spanning, iso: string): DaySpan {
+  return spanOfWindow(x, iso, activeWindowOn(x, iso) ?? { startISO: x.dateISO, endISO: lastDayOf(x) })
+}
+
+/**
+ * 某一天要顯示的所有段落（今天頁時間軸用）：通常只有一段，跟 spanOn 相同；
+ * 重複的跨午夜行程在同一天會有兩段：前一期延續過來的那段（pos 'end' 或 'middle'）排在前面，
+ * 這一期開始的那段排在後面。primary 標出跟 spanOn 相同的那一段（id 不變，月曆與當天排序沿用）。
+ */
+export function spansOn(x: Spanning, iso: string): { span: DaySpan; startISO: string; primary: boolean }[] {
+  const wins = windowsOn(x, iso, true)
+  return wins
+    .map((win, i) => ({ span: spanOfWindow(x, iso, win), startISO: win.startISO, primary: i === 0 }))
+    .reverse()
 }
 
 /**

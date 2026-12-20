@@ -47,3 +47,25 @@ describe('購物記帳映射到行事曆', () => {
     }
   })
 })
+
+describe('今天頁：重複的跨午夜行程同一天列出兩段', () => {
+  const daily = ev({ id: 'night', dateISO: '2026-11-20', endDateISO: '2026-11-21', start: '22:00', end: '06:00', recurrence: 'daily' })
+
+  it('allSegments：延續過來的那段在前，id 加上開始日；原本那段 id 不變', () => {
+    const items = agendaOn([daily], new Map(), '2026-11-22', { allSegments: true })
+    expect(items.map((i) => [i.id, i.kind === 'event' ? i.span.pos : ''])).toEqual([
+      ['night@2026-11-21', 'end'],
+      ['night', 'start'],
+    ])
+  })
+
+  it('沒傳 allSegments（月曆）維持每天一段', () => {
+    expect(agendaOn([daily], new Map(), '2026-11-22').map((i) => i.id)).toEqual(['night'])
+  })
+
+  it('indexAgendaByDays 傳 allSegments 時跟逐日呼叫 agendaOn 結果一致', () => {
+    const days = ['2026-11-20', '2026-11-21', '2026-11-22']
+    const indexed = indexAgendaByDays([daily, ev({ id: 'meet', dateISO: '2026-11-22' })], new Map(), days, { allSegments: true })
+    for (const d of days) expect(indexed.get(d) ?? []).toEqual(agendaOn([daily, ev({ id: 'meet', dateISO: '2026-11-22' })], new Map(), d, { allSegments: true }))
+  })
+})
