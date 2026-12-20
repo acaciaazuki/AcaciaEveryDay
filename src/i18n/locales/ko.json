@@ -98,7 +98,9 @@
     "dueStock": "기한이 임박했거나 교체할 용품이 {{count}}개 있어요. 확인해 주세요",
     "dueStockAlso": "기한 임박·교체 대상 {{count}}개가 더 있어요(사이드바 ‘재고 보충’ 합계 {{total}}개)",
     "freeBasis": "자유 시간 = 생활 리듬 {{range}}에서 일정을 뺀 시간",
-    "freeBasisToday": "남은 자유 시간 = 생활 리듬 {{range}}에서 일정과 지난 시간을 뺀 시간"
+    "freeBasisToday": "남은 자유 시간 = 생활 리듬 {{range}}에서 일정과 지난 시간을 뺀 시간",
+    "workEndNamed": "{{name}} 종료",
+    "rhythmFrom": "{{range}} ({{name}})"
   },
   "calendar": {
     "title": "캘린더",
@@ -1481,12 +1483,24 @@
     "reset": "기본값으로 복원 ({{range}})",
     "required": "기상 시간과 취침 시간을 입력해 주세요",
     "same": "기상 시간과 취침 시간은 같을 수 없어요",
-    "workTitle": "평일 고정 근무 시간",
-    "workToggle": "월~금에 고정 근무 또는 일상적으로 바쁜 시간이 있어요",
     "workStart": "시작",
     "workEnd": "종료",
-    "workHelp": "켜면 이 시간은 자유 시간에서 빠지고, 타임라인에 옅은 구간으로 표시돼요(빈 시간으로 표시하지 않아요).",
-    "workInvalid": "근무 시작 시간은 종료 시간보다 빨라야 해요"
+    "workHelp": "바쁜 시간은 자유 시간에서 빠지고, 타임라인에 옅은 구간으로 표시돼요(빈 시간으로 표시하지 않아요). 같은 날 겹치는 시간은 한 번만 계산해요. 같은 날 여러 그룹이 기상·취침 시간을 정했다면 위에 있는 그룹이 우선이에요.",
+    "periodsTitle": "사용자 지정 고정 시간",
+    "periodsHelp": "최대 3개까지 설정할 수 있어요. 각각 이름(예: 출근, 여름방학, 해외여행)을 정하고 일요일~토요일 중 요일을 고른 뒤, 그날의 고정 바쁜 시간이나 따로 쓸 기상·취침 시간을 설정하세요.",
+    "periodN": "{{n}}번째",
+    "periodEnable": "사용",
+    "periodName": "{{n}}번째 이름",
+    "periodNamePlaceholder": "예: 출근, 여름방학, 해외여행",
+    "periodDays": "‘{{name}}’ 요일",
+    "periodNoDays": "‘{{name}}’의 요일을 하나 이상 선택하세요",
+    "periodInvalid": "‘{{name}}’의 시작 시간은 종료 시간보다 빨라야 해요",
+    "periodBusy": "이 요일에는 고정으로 바쁜 시간이 있어요",
+    "periodOwnRhythm": "이 요일에는 따로 정한 기상·취침 시간을 써요",
+    "periodEmpty": "‘{{name}}’에 바쁜 시간이나 기상·취침 시간 중 하나는 설정하세요",
+    "periodRhythmRequired": "‘{{name}}’의 기상·취침 시간을 입력하세요",
+    "periodRhythmSame": "‘{{name}}’의 기상 시간과 취침 시간은 같을 수 없어요",
+    "periodUnnamed": "이름 없음"
   },
   "errorScreen": {
     "title": "화면에 문제가 발생했습니다",

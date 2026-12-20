@@ -1,4 +1,5 @@
-import type { CalendarEvent, Settings } from './schema'
+import type { BusyPeriod, CalendarEvent, Settings } from './schema'
+import { weekdayOf } from './weekDays'
 import { busyTimesOn, coversDay, type Spanning } from './span'
 
 /** 沒有自訂時的作息：07:00 起床、23:00 就寢 */
@@ -11,22 +12,53 @@ export const rhythmTimes = (settings: Pick<Settings, 'rhythm'>) => ({
   sleep: settings.rhythm?.sleep ?? DEFAULT_SLEEP,
 })
 
-/** 平日固定上班時段：只在週一到週五回傳，沒設定或週末回傳 null */
-export function workHoursOn(settings: Pick<Settings, 'workHours'>, iso: string): { start: string; end: string } | null {
+/** 一天裡的固定時段（已依開始時間排序）；name 是使用者取的名稱，留白時為空字串 */
+export type BusyBlock = { id: string; name: string; start: string; end: string }
+
+/**
+ * 取出使用者的自訂固定時段（最多 3 組）。
+ * 還沒用過新版設定、只有舊的 workHours 時，轉成「週一到週五」的第 1 組，舊資料不用遷移
+ */
+export function busyPeriodsOf(settings: Pick<Settings, 'busyPeriods' | 'workHours'>): BusyPeriod[] {
+  if (settings.busyPeriods) return settings.busyPeriods
   const w = settings.workHours
-  if (!w) return null
-  const day = new Date(`${iso}T00:00`).getDay()
-  return day === 0 || day === 6 ? null : w
+  return w ? [{ id: 'work', name: '', enabled: true, days: [1, 2, 3, 4, 5], start: w.start, end: w.end }] : []
 }
 
-/** 兩個時間（"HH:mm"）之間、扣掉上班時段之後真正空出來的分鐘數 */
-export function freeGap(from: string, to: string, work: { start: string; end: string } | null) {
+/** 某一天生效的固定時段：只算有啟用、且有選到那天星期的組別 */
+export function busyBlocksOn(settings: Pick<Settings, 'busyPeriods' | 'workHours'>, iso: string): BusyBlock[] {
+  const day = weekdayOf(iso)
+  return busyPeriodsOf(settings)
+    .flatMap((p) => (p.enabled && p.days.includes(day) && p.start && p.end ? [{ id: p.id, name: p.name, start: p.start, end: p.end }] : []))
+    .sort((a, b) => a.start.localeCompare(b.start))
+}
+
+/**
+ * 某一天的起床與就寢時間：有啟用、選到那天星期、而且設了自己作息的組別優先（多組都有時以排在前面的組別為準），
+ * 都沒有就用平常的作息。from 是套用的組別名稱（沒有套用組別時是 undefined，組別沒取名時是空字串）
+ */
+export function rhythmOn(settings: Pick<Settings, 'rhythm' | 'busyPeriods' | 'workHours'>, iso: string): { wake: string; sleep: string; from?: string } {
+  const day = weekdayOf(iso)
+  const p = busyPeriodsOf(settings).find((x) => x.enabled && x.days.includes(day) && x.wake && x.sleep)
+  return p ? { wake: p.wake!, sleep: p.sleep!, from: p.name } : rhythmTimes(settings)
+}
+
+/** 兩個時間（"HH:mm"）之間、扣掉固定時段之後真正空出來的分鐘數（固定時段彼此重疊只扣一次） */
+export function freeGap(from: string, to: string, blocks: readonly { start: string; end: string }[]) {
   const a = toMin(from)
   const b = toMin(to)
   if (b <= a) return 0
-  if (!work) return b - a
-  const overlap = Math.max(0, Math.min(b, toMin(work.end)) - Math.max(a, toMin(work.start)))
-  return b - a - overlap
+  let taken = 0
+  let cursor = a
+  for (const blk of [...blocks].sort((x, y) => x.start.localeCompare(y.start))) {
+    const s = Math.max(cursor, toMin(blk.start))
+    const e = Math.min(b, toMin(blk.end))
+    if (e > s) {
+      taken += e - s
+      cursor = e
+    }
+  }
+  return b - a - taken
 }
 
 /** 作息總長（分鐘）；就寢早於或等於起床時當作睡到隔天 */

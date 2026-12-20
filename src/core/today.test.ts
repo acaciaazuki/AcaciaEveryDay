@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent } from './schema'
 import { settingsSchema } from './schema'
-import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, workHoursOn, remainingFree } from './today'
+import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, busyBlocksOn, busyPeriodsOf, rhythmOn, remainingFree } from './today'
 
 const ev = (start: string, end: string): CalendarEvent => ({ id: start, title: '', dateISO: '2026-11-21', start, end, note: '' })
 
@@ -63,21 +63,53 @@ describe('greetingKey', () => {
   })
 })
 
-describe('平日固定上班時段', () => {
-  it('只在週一到週五生效，沒設定時回傳 null', () => {
+describe('自訂固定時段', () => {
+  it('舊資料的 workHours 轉成週一到週五的第 1 組，只在平日生效', () => {
     const settings = { workHours: { start: '09:00', end: '18:00' } }
-    expect(workHoursOn(settings, '2026-12-07')).toEqual({ start: '09:00', end: '18:00' })
-    expect(workHoursOn(settings, '2026-12-05')).toBeNull()
-    expect(workHoursOn(settings, '2026-12-06')).toBeNull()
-    expect(workHoursOn({}, '2026-12-07')).toBeNull()
+    expect(busyPeriodsOf(settings)).toEqual([{ id: 'work', name: '', enabled: true, days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }])
+    // 2026-12-07 是星期一、12-05 星期六、12-06 星期日
+    expect(busyBlocksOn(settings, '2026-12-07')).toEqual([{ id: 'work', name: '', start: '09:00', end: '18:00' }])
+    expect(busyBlocksOn(settings, '2026-12-05')).toEqual([])
+    expect(busyBlocksOn(settings, '2026-12-06')).toEqual([])
+    expect(busyBlocksOn({}, '2026-12-07')).toEqual([])
   })
 
-  it('空檔扣掉跟上班時段重疊的部分', () => {
-    const work = { start: '09:00', end: '18:00' }
+  it('依每組選的星期與啟用狀態決定當天有哪些時段，新設定優先於舊的 workHours', () => {
+    const settings = {
+      workHours: { start: '08:00', end: '17:00' },
+      busyPeriods: [
+        { id: 'a', name: '暑假', enabled: true, days: [0, 6], start: '13:00', end: '15:00' },
+        { id: 'b', name: '補習', enabled: true, days: [6], start: '09:00', end: '11:00' },
+        { id: 'c', name: '出國旅遊', enabled: false, days: [6], start: '07:00', end: '22:00' },
+      ],
+    }
+    expect(busyBlocksOn(settings, '2026-12-05').map((b) => b.name)).toEqual(['補習', '暑假'])
+    expect(busyBlocksOn(settings, '2026-12-06').map((b) => b.name)).toEqual(['暑假'])
+    expect(busyBlocksOn(settings, '2026-12-07')).toEqual([])
+  })
+
+  it('組別可以只設自己的起床與就寢時間，選到的星期改用組別的作息，多組時以前面的組別為準', () => {
+    const settings = {
+      rhythm: { wake: '06:00', sleep: '23:00' },
+      busyPeriods: [
+        { id: 'a', name: '暑假', enabled: true, days: [6], wake: '09:00', sleep: '01:00' },
+        { id: 'b', name: '補習', enabled: true, days: [6], start: '13:00', end: '15:00', wake: '07:00', sleep: '22:00' },
+        { id: 'c', name: '關閉', enabled: false, days: [0], wake: '10:00', sleep: '23:30' },
+      ],
+    }
+    expect(rhythmOn(settings, '2026-12-05')).toEqual({ wake: '09:00', sleep: '01:00', from: '暑假' })
+    expect(rhythmOn(settings, '2026-12-06')).toEqual({ wake: '06:00', sleep: '23:00' })
+    // 只設作息的組別沒有忙碌區段
+    expect(busyBlocksOn(settings, '2026-12-05').map((b) => b.name)).toEqual(['補習'])
+  })
+
+  it('空檔扣掉跟固定時段重疊的部分，多組彼此重疊只扣一次', () => {
+    const work = [{ start: '09:00', end: '18:00' }]
     expect(freeGap('08:00', '10:00', work)).toBe(60)
     expect(freeGap('12:00', '14:00', work)).toBe(0)
     expect(freeGap('17:00', '19:00', work)).toBe(60)
-    expect(freeGap('08:00', '19:00', null)).toBe(660)
+    expect(freeGap('08:00', '19:00', [])).toBe(660)
+    expect(freeGap('08:00', '20:00', [{ start: '10:00', end: '12:00' }, { start: '11:00', end: '13:00' }, { start: '18:00', end: '19:00' }])).toBe(12 * 60 - 4 * 60)
   })
 
   it('上班時段跟行程重疊只算一次', () => {
@@ -92,6 +124,21 @@ describe('平日固定上班時段', () => {
     expect(parse({ start: '9:00', end: '18:00' })).toBeUndefined()
     expect(parse('壞掉')).toBeUndefined()
     expect(parse({ start: '08:30', end: '17:30' })).toEqual({ start: '08:30', end: '17:30' })
+  })
+
+  it('自訂固定時段：格式不對的組別略過、最多保留 3 組，名稱與星期會整理', () => {
+    const parse = (busyPeriods: unknown) => settingsSchema.parse({ busyPeriods }).busyPeriods
+    expect(parse('壞掉')).toBeUndefined()
+    const ok = (id: string) => ({ id, name: id, enabled: true, days: [5, 1, 1], start: '09:00', end: '10:00' })
+    expect(parse([ok('a'), { ...ok('b'), start: '11:00' }, ok('c'), ok('d'), ok('e')])?.map((p) => p.id)).toEqual(['a', 'c', 'd'])
+    expect(parse([ok('a')])?.[0].days).toEqual([1, 5])
+    expect(parse([{ ...ok('a'), name: '很'.repeat(30) }])?.[0].name).toHaveLength(20)
+    // 忙碌時段與作息都是選填，但只填一半或不合理時那一組會被略過
+    const bare = { id: 'z', name: '', enabled: true, days: [1] }
+    expect(parse([{ ...bare, wake: '07:00', sleep: '23:00' }])).toHaveLength(1)
+    expect(parse([{ ...bare, wake: '07:00' }])).toEqual([])
+    expect(parse([{ ...bare, wake: '07:00', sleep: '07:00' }])).toEqual([])
+    expect(parse([{ ...bare, start: '09:00' }])).toEqual([])
   })
 })
 
