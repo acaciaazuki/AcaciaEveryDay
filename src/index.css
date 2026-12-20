@@ -42,12 +42,10 @@
   --color-on-sage: #ffffff;
   /* 週末格子：存在感很低的淡綠，不搶行程的焦點 */
   --color-weekend: #edf2ec;
-  --color-weekend-hover: #e9f0e9;
   --color-cal-weekend: #edf2ec;
   --color-cal-weekend-hover: #e9f0e9;
   /* 今天頁問候區塊 */
   --color-moss: #dce7dc;
-  --color-moss-deep: #dce7dc;
   --color-hero-ink: #293a34;
   --color-hero-muted: #52665b;
   /* 字體大小：所有文字尺寸都乘上 --fs（小 0.9、標準 1、大 1.15、特大 1.3），版面間距不跟著變 */
@@ -235,15 +233,6 @@
 */
 :root {
   color-scheme: light;
-  /* 語意色票名稱（對照用，元件請用 @theme 的 Tailwind 色名） */
-  --bg-canvas: var(--color-oat);
-  --bg-surface: var(--color-paper);
-  --bg-elevated: var(--color-elevated);
-  --bg-subtle: var(--color-mint);
-  --ink-primary: var(--color-ink);
-  --ink-secondary: var(--color-muted);
-  --brand-primary: var(--color-sage);
-  --border-subtle: var(--color-line);
   /* 左上角 ACACIA 字樣（src/components/BrandMark.tsx） */
   --brand-text: #2c4a3f;
 }
@@ -268,14 +257,11 @@ html[data-theme='dark'] {
   --color-mint: #254237;
   --color-on-sage: #14231c;
   --color-weekend: #202a22;
-  --color-weekend-hover: #22332c;
   --color-cal-weekend: #202a22;
   --color-cal-weekend-hover: #22332c;
   --color-moss: #22352c;
-  --color-moss-deep: #22352c;
   --color-hero-ink: #e7f0ea;
   --color-hero-muted: #a4b6ab;
-  --ink-faint: #81958a;
   --brand-text: #cfe5da;
   --shadow-card: 0 1px 2px #00000040, 0 10px 30px #00000033;
   --shadow-soft: 0 2px 8px #00000033;
@@ -289,22 +275,16 @@ html[data-theme='dark'] {
 */
 :root {
   --hc-bg-26363355: #26363355;
-  --hc-bg-888: #888;
   --hc-bg-b9c9bd: #b9c9bd;
   --hc-bg-c9c4b6: #c9c4b6;
   --hc-bg-cfd8d3: #788980; /* 開關關閉軌道：對卡片與頁面底色 ≥ 3:1 */
   --hc-bg-d5ddd9: #788980; /* 開關關閉軌道：對卡片與頁面底色 ≥ 3:1 */
-  --hc-bg-e08a7e: #e08a7e;
   --hc-bg-e0f2fe: #e0f2fe;
   --hc-bg-e1eae5: #e1eae5;
-  --hc-bg-e6ece8: #e6ece8;
-  --hc-bg-ebe8e0: #ebe8e0;
   --hc-bg-eeece6: #eeece6;
   --hc-bg-eef1ef: #eef1ef;
   --hc-bg-eef6f0: #eef6f0;
   --hc-bg-c87a68: #c87a68; /* 超出預算的進度條：手帳暖赤陶色，取代刺眼的正紅 */
-  --hc-bg-ef4444: #ef4444;
-  --hc-bg-efe6fb: #efe6fb;
   --hc-bg-f0b766: #f0b766;
   --hc-bg-f1e9d9: #f1e9d9;
   --hc-bg-f1efe9: #f1efe9;
@@ -312,13 +292,11 @@ html[data-theme='dark'] {
   --hc-bg-f3ecdf: #f3ecdf;
   --hc-bg-f3f4f3: #f3f4f3;
   --hc-bg-f3f8f4: #f3f8f4;
-  --hc-bg-f4f3ee: #f4f3ee;
   --hc-bg-f6fbf8: #f6fbf8;
   --hc-bg-f7f2e8: #f7f2e8;
   --hc-bg-f9f8f4: #f9f8f4;
   --hc-bg-f9fbf9: #f9fbf9;
   --hc-bg-fcf5d7: #fcf5d7;
-  --hc-bg-fde2e1: #fde2e1;
   --hc-bg-fde68a: #fde68a;
   --hc-bg-fdecea: #fdecea;
   --hc-bg-ffe6d1: #ffe6d1;
@@ -327,39 +305,29 @@ html[data-theme='dark'] {
   --hc-bg-fff4f1: #fff4f1;
   --hc-bg-fff6f2: #fff6f2;
   --hc-bg-fff8e4: #fff8e4;
-  --hc-line-888: #888;
   --hc-line-b9c4be: #b9c4be;
   --hc-line-c2583d: #c2583d;
   --hc-line-c3d1c7: #c3d1c7;
   --hc-line-cfd8d3: #cfd8d3;
   --hc-line-cfdcd4: #cfdcd4;
   --hc-line-cfe3d8: #cfe3d8;
-  --hc-line-d2ddd4: #d2ddd4;
   --hc-line-d9d5ca: #d9d5ca;
   --hc-line-e0a493: #e0a493;
   --hc-line-e8dfcc: #e8dfcc;
   --hc-line-f0d4c8: #f0d4c8;
   --hc-line-f3e3b0: #f3e3b0;
   --hc-text-1d6fa5: #1d6fa5;
-  --hc-text-2b3832: #2b3832;
-  --hc-text-36443e: #36443e;
-  --hc-text-4c5b54: #4c5b54;
-  --hc-text-4f6b60: #4f6b60;
   /* 生活小圖示「手帳貼紙」線色：深淺色主題都鎖定同一個顏色，不跟著卡片文字色變 */
   --icon-sticker-ink: #4f6b60;
   --hc-text-55645d: #55645d;
-  --hc-text-55655d: #55655d;
   --hc-text-5a6d63: #5a6d63;
   --hc-text-5f6b65: #5f6b65;
-  --hc-text-5f6e67: #5f6e67;
   --hc-text-5f7a70: var(--color-muted);
   --hc-text-66726c: #66726c;
   --hc-text-66766e: var(--color-muted);
-  --hc-text-6b3fa0: #6b3fa0;
   --hc-text-6f624a: #6f624a;
   --hc-text-6f7a74: var(--color-muted);
   --hc-text-6f7d77: var(--color-muted);
-  --hc-text-78837e: var(--color-muted);
   --hc-text-78867f: var(--color-muted);
   --hc-text-7a5e12: #7a5e12;
   --hc-text-7a6232: #7a6232;
@@ -379,34 +347,25 @@ html[data-theme='dark'] {
   --hc-text-a24f37: #a24f37;
   --hc-text-a4afaa: var(--color-faint);
   --hc-text-a5b0aa: var(--color-faint);
-  --hc-text-a8b1ac: var(--color-faint);
   --hc-text-b4532a: #b4532a;
   --hc-text-b4533c: #b4533c;
-  --hc-text-b83a2e: #b83a2e;
   --hc-text-b8c2bd: var(--color-faint);
   --hc-text-c2583d: #a54b34;
   --hc-text-c2cbc6: var(--color-faint);
-  --hc-text-ef4444: #a54b34;
   --hc-text-c87a68: #9a5646; /* 超出預算時的總額文字：暖赤陶色加深，白底對比 ≥ 4.5:1 */
 }
 html[data-theme='dark'] {
   --hc-bg-26363355: #26363355;
-  --hc-bg-888: #888888;
   --hc-bg-b9c9bd: #3c463e;
   --hc-bg-c9c4b6: #47443c;
   --hc-bg-cfd8d3: #687c72;
   --hc-bg-d5ddd9: #687c72;
-  --hc-bg-e08a7e: #5f3b36;
   --hc-bg-e0f2fe: #1d2a32;
   --hc-bg-e1eae5: #28312c;
-  --hc-bg-e6ece8: #272e2a;
-  --hc-bg-ebe8e0: #322f27;
   --hc-bg-eeece6: #2f2d25;
   --hc-bg-eef1ef: #252926;
   --hc-bg-eef6f0: #1f2d22;
   --hc-bg-c87a68: #b0705f;
-  --hc-bg-ef4444: #ef4444;
-  --hc-bg-efe6fb: #251c31;
   --hc-bg-f0b766: #615038;
   --hc-bg-f1e9d9: #393121;
   --hc-bg-f1efe9: #2e2b23;
@@ -414,13 +373,11 @@ html[data-theme='dark'] {
   --hc-bg-f3ecdf: #362e1f;
   --hc-bg-f3f4f3: #242624;
   --hc-bg-f3f8f4: #1e2920;
-  --hc-bg-f4f3ee: #2b2a21;
   --hc-bg-f6fbf8: #1a2a21;
   --hc-bg-f7f2e8: #322b1d;
   --hc-bg-f9f8f4: #29271d;
   --hc-bg-f9fbf9: #1d251d;
   --hc-bg-fcf5d7: #36321f;
-  --hc-bg-fde2e1: #321e1d;
   --hc-bg-fde68a: #504a2e;
   --hc-bg-fdecea: #2f1d1b;
   --hc-bg-ffe6d1: #372a20;
@@ -429,39 +386,29 @@ html[data-theme='dark'] {
   --hc-bg-fff4f1: #2c1d19;
   --hc-bg-fff6f2: #2b1f19;
   --hc-bg-fff8e4: #302b1c;
-  --hc-line-888: #626262;
   --hc-line-b9c4be: #4b534e;
   --hc-line-c2583d: #c2583d;
   --hc-line-c3d1c7: #455148;
   --hc-line-cfd8d3: #434c47;
   --hc-line-cfdcd4: #404d45;
   --hc-line-cfe3d8: #3a5044;
-  --hc-line-d2ddd4: #404c42;
   --hc-line-d9d5ca: #4f4b41;
   --hc-line-e0a493: #64463d;
   --hc-line-e8dfcc: #554b35;
   --hc-line-f0d4c8: #553e34;
   --hc-line-f3e3b0: #595137;
   --hc-text-1d6fa5: #5c9eca;
-  --hc-text-2b3832: #b9c7c0;
-  --hc-text-36443e: #bac6c1;
-  --hc-text-4c5b54: #a4b1ab;
-  --hc-text-4f6b60: #88a399;
   /* 貼紙圓底維持原本的淺粉彩，所以深色主題的線色同樣鎖定深綠灰 */
   --icon-sticker-ink: #4f6b60;
   --hc-text-55645d: #99a6a0;
-  --hc-text-55655d: #97a59e;
   --hc-text-5a6d63: #8c9d94;
   --hc-text-5f6b65: #929c97;
-  --hc-text-5f6e67: #8c9a93;
   --hc-text-5f7a70: #789288;
   --hc-text-66726c: #8a948f;
   --hc-text-66766e: var(--color-muted);
-  --hc-text-6b3fa0: #bea9d7;
   --hc-text-6f624a: #aa9e87;
   --hc-text-6f7a74: var(--color-muted);
   --hc-text-6f7d77: var(--color-muted);
-  --hc-text-78837e: var(--color-muted);
   --hc-text-78867f: var(--color-muted);
   --hc-text-7a5e12: #c09d3e;
   --hc-text-7a6232: #b59a63;
@@ -481,14 +428,11 @@ html[data-theme='dark'] {
   --hc-text-a24f37: #c98d7c;
   --hc-text-a4afaa: var(--color-muted);
   --hc-text-a5b0aa: var(--color-muted);
-  --hc-text-a8b1ac: var(--color-muted);
   --hc-text-b4532a: #cb7e5e;
   --hc-text-b4533c: #c47e6d;
-  --hc-text-b83a2e: #d68780;
   --hc-text-b8c2bd: var(--color-muted);
   --hc-text-c2583d: #ca8877;
   --hc-text-c2cbc6: var(--color-muted);
-  --hc-text-ef4444: #d68080;
   --hc-text-c87a68: #dba293;
 }
 /* hardcoded-colors:end */

@@ -164,8 +164,6 @@
       "applyIcon": "Appliquer",
       "iconUpdated": "Icône mise à jour pour {{count}} événements"
     },
-    "batchMenu": "Par lot",
-    "moreMenu": "Plus d’actions",
     "prevDay": "Jour précédent",
     "nextDay": "Jour suivant",
     "order": {
@@ -993,7 +991,6 @@
     "add": "+ Ajouter un abonnement",
     "board": {
       "title": "Les factures du mois",
-      "text": "Un peu de rangement maintenant, et plus de prélèvements surprises.",
       "month": "Dépenses du mois",
       "year": "Estimation annuelle",
       "upcoming": "À payer sous {{days}} jours",
@@ -1285,7 +1282,6 @@
     "minuteInvalid": "Saisissez des minutes entre 00 et 59"
   },
   "recurring": {
-    "button": "Frais fixes",
     "importTitle": "Frais fixes",
     "importHint": "Cochez ce qu’il faut reprendre et ajoutez-le à la liste en une fois ; vous pouvez modifier le montant de cette fois directement sur la ligne. À partir de cette période ({{start}} – {{end}}), chaque élément ajoute le nombre de paiements défini ; sans paiement cette période, le décompte commence au suivant. Les paiements déjà ajoutés sont ignorés.",
     "empty": "Aucun frais fixe pour l’instant. Définissez ce que vous payez à chaque période (forfait téléphone, mensualités, prêts, assurances…) et ajoutez-les tous d’un geste à chaque période.",

@@ -184,7 +184,7 @@ export function detectEventIcon(title: string): EventIconKey {
 
 /**
  * 掃描文字裡所有命中的圖示（不含 'default'），依「在文字中第一次出現的位置」排序，位置相同再看優先順序，
- * 最多回傳 limit 個：像「爬山完吃火鍋」會同時推薦運動與用餐、「去路易莎看書」推薦咖啡與課本。
+ * 最多回傳 limit 個：像「爬山完吃火鍋」會同時推薦運動與用餐、「去路易莎看書」推薦飲料與學習。
  */
 export function suggestEventIcons(text: string, limit = 3): EventIconKey[] {
   const t = text.toLowerCase()

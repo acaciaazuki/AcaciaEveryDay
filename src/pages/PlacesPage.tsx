@@ -21,7 +21,6 @@ import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore } from '../store/useAppStore'
 import { useConsentStore } from '../store/useConsentStore'
-import { useThemedColors } from '../theme/useThemedColors'
 
 /** 依距離排序用的目前位置：只放在記憶體，不儲存、不上傳 */
 type Loc = { kind: 'idle' } | { kind: 'locating' } | { kind: 'ok'; here: LatLng } | { kind: 'error'; reason: LocationError | 'unsupported' | 'consent' }
@@ -39,7 +38,6 @@ const pill = (on: boolean) =>
 
 export function PlacesPage() {
   const { t } = useTranslation()
-  const tc = useThemedColors()
   const cardStyle = useCardStyle()
   const places = useAppStore((s) => s.places)
   const sort: PlaceSort = useAppStore((s) => s.settings.placeSort) ?? 'custom'
@@ -247,7 +245,7 @@ export function PlacesPage() {
             return (
               <li key={p.id} className="flex flex-col rounded-(--radius-card) p-5 shadow-card" style={cs ?? { background: 'var(--color-paper)' }}>
                 <div className="flex items-start gap-3.5">
-                  <div className="grid size-[calc(48px*var(--fs))] shrink-0 place-items-center rounded-(--radius-card) text-[color:var(--hc-text-4f6b60)] shadow-soft" style={{ background: tc.bg(c.bg) }} aria-hidden>
+                  <div className="grid size-[calc(48px*var(--fs))] shrink-0 place-items-center rounded-(--radius-card) text-[color:var(--icon-sticker-ink)] shadow-soft" style={{ background: c.bg }} aria-hidden>
                     <Icon name={c.icon} className="size-[68%]" />
                   </div>
                   <div className="min-w-0 flex-1">

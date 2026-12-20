@@ -219,9 +219,6 @@ export function bindMemory(binding: MemoryBinding) {
   memory = binding
 }
 
-/** 目前的寫入是不是因為套用別的視窗（或磁碟上較新）的資料而觸發的 */
-export const isApplyingPeer = () => applying
-
 function applyToMemory(data: AppData) {
   if (!memory) return
   applying = true
