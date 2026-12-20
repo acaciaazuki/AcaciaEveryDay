@@ -42,8 +42,8 @@ import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Expense, 'id' | 'done'>
-/** 每日收據小卡的排版：一律單欄由新到舊往下排，日期、品項、金額上下對齊，查帳時不用左右跳著看；寬螢幕限制寬度，品項和金額不會隔太遠 */
-const DAY_GRID = 'grid max-w-4xl grid-cols-1 gap-3'
+/** 記帳明細表：一張白底表格由新到舊往下排，每天一段、每筆一行，日期、品項、金額上下對齊；寬螢幕限制寬度，品項和金額不會隔太遠（不能加 overflow-hidden，日期欄才能固定在上方） */
+const DAY_GRID = 'max-w-4xl rounded-2xl border border-receipt-line bg-receipt'
 /** 固定支出的彈窗：範本清單兼批次帶入、批次管理、編輯範本（存檔後回到固定支出清單） */
 type RecurringView = 'import' | 'manage' | { edit: Recurring }
 type EditingTarget =
@@ -495,7 +495,7 @@ export function ShoppingPage() {
                 )}
               </div>
             )}
-            {/* 每日收據小卡：單欄時間軸，由新到舊 */}
+            {/* 記帳明細表：每筆一行，全部攤開 */}
             {listDays.length > 0 && (
               <ul className={DAY_GRID} aria-label={t('shopping.list')}>
                 {listDays.map((d) => (
