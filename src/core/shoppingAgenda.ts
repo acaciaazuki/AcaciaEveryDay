@@ -21,7 +21,7 @@ export interface ShoppingEntry {
  * 行事曆上的一列：一般行程或連動的購物記帳。
  * span：跨日（含跨午夜）的行程在這一天顯示的那一段（見 core/span.ts）；start 是這一段的開始時間，用來排序。
  */
-export type AgendaItem = { kind: 'event'; id: string; start: string; span: DaySpan; event: CalendarEvent } | { kind: 'shopping'; id: string; start: string; entry: ShoppingEntry }
+export type AgendaItem = { kind: 'event'; id: string; start: string; span: DaySpan; event: CalendarEvent; segStartISO?: string } | { kind: 'shopping'; id: string; start: string; entry: ShoppingEntry }
 
 /** 目前的購物清單加上所有歸檔裡的記帳；沒有日期的記帳無法放進行事曆，略過 */
 export function shoppingEntries(shopping: Expense[], archives: Archive[]): ShoppingEntry[] {
@@ -77,7 +77,7 @@ function eventItems(e: CalendarEvent, iso: string, opts: AgendaOptions): AgendaI
     const span = spanOn(e, iso)
     return [{ kind: 'event', id: e.id, start: span.start, span, event: e }]
   }
-  return spansOn(e, iso).map(({ span, startISO, primary }): AgendaItem => ({ kind: 'event', id: primary ? e.id : `${e.id}@${startISO}`, start: span.start, span, event: e }))
+  return spansOn(e, iso).map(({ span, startISO, primary }): AgendaItem => ({ kind: 'event', id: primary ? e.id : `${e.id}@${startISO}`, start: span.start, span, event: e, segStartISO: startISO }))
 }
 
 /**
@@ -119,7 +119,7 @@ export function indexAgendaByDays(events: readonly CalendarEvent[], byDate: Map<
     if (singleOnce) {
       if (daySet.has(e.dateISO)) {
         const span: DaySpan = { pos: 'single', start: e.start, end: e.end, allDay: !e.start && !e.end }
-        push(e.dateISO, { kind: 'event', id: e.id, start: span.start, span, event: e })
+        push(e.dateISO, { kind: 'event', id: e.id, start: span.start, span, event: e, ...(opts.allSegments ? { segStartISO: e.dateISO } : {}) })
       }
       continue
     }

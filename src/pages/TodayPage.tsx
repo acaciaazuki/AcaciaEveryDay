@@ -19,7 +19,7 @@ import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } fr
 import { busyBlocksOn, dayTime, freeGap, greetingKey, hours, logicalToday, rhythmOn, type BusyBlock } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isDue, isLow } from '../core/inventory'
-import { formatTime, formatTimeRange, nowHHMM as nowHHMMOf } from '../core/time'
+import { formatTime, formatTimeRange, nowHHMM as nowHHMMOf, toHHMM } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useShoppingByDate } from '../hooks/useShoppingAgenda'
 import { useHolidaysByDate } from '../hooks/useHolidays'
@@ -60,6 +60,29 @@ function withWorkBand(rest: FlowItem[], blocks: readonly BusyBlock[]): FlowItem[
     list = insert(list, { kind: 'workEnd', id: `work-end-${b.id}`, name: b.name, start: b.end })
   }
   return list
+}
+const hm = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
+}
+/**
+ * 時間軸的排序位置（當天的分鐘數）：前一天延續過來或整天進行中的段落、沒有時間的項目是 -1，排在最上面；
+ * 其餘依實際開始時間，今天晚上開始的跨午夜行程排在它的開始時間，不再一律置頂。
+ */
+function flowKey(it: FlowItem): number {
+  if (it.kind === 'event' && (it.span.pos === 'end' || it.span.pos === 'middle')) return -1
+  return it.start ? hm(it.start) : -1
+}
+/** 這一項在當天結束的分鐘數（算空檔用）：延續到明天的段落算到 24:00，沒有時長的項目以開始時間計 */
+function flowEnd(it: FlowItem): number {
+  if (it.kind === 'event') {
+    if (it.span.pos === 'start' || it.span.pos === 'middle') return 24 * 60
+    const end = it.span.end || it.span.start
+    return end ? hm(end) : -1
+  }
+  if (it.kind === 'task') return hm(it.entry.end)
+  if (it.kind === 'work') return hm(it.end)
+  return it.start ? hm(it.start) : -1
 }
 /** 時間軸的垂直連接線位置（第二欄中央） */
 const LINE_X = 'left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)]'
@@ -204,19 +227,12 @@ export function TodayPage() {
         viewFree = dayFree
       }
 
-      if (dayTasks.length === 0) {
-        tlMap.set(d, dayAgenda)
-      } else {
-        // 跨日行程維持排在最前面（跟行事曆一樣），其餘依開始時間穩定排序
-        const isMulti = (i: TimelineItem) => i.kind === 'event' && i.span.pos !== 'single'
-        const list: TimelineItem[] = dayAgenda
-        const extra = dayTasks.map((x): TimelineItem => ({ kind: 'task', id: `task-${x.task.id}`, start: x.start, entry: x }))
-        const multi = list.filter(isMulti)
-        const rest = [...list.filter((i) => !isMulti(i)), ...extra]
-        const order = new Map(rest.map((i, n) => [i, n]))
-        rest.sort((a, b) => a.start.localeCompare(b.start) || order.get(a)! - order.get(b)!)
-        tlMap.set(d, [...multi, ...rest])
-      }
+      // 依實際時間排：前一天延續過來的段落排最上面，今天晚上開始的跨午夜行程排在它的開始時間（月曆仍把跨日置頂）
+      const extra = dayTasks.map((x): TimelineItem => ({ kind: 'task', id: `task-${x.task.id}`, start: x.start, entry: x }))
+      const list: TimelineItem[] = [...dayAgenda, ...extra]
+      const order = new Map(list.map((i, n) => [i, n]))
+      list.sort((a, b) => flowKey(a) - flowKey(b) || order.get(a)! - order.get(b)!)
+      tlMap.set(d, list)
     }
     return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free, fullFreeMinutes: fullFree, viewFreeMinutes: viewFree }
   }, [days, agendaByDate, allEvents, shopByDate, tasks, viewISO, periodSetting, todayISO, nowMin])
@@ -228,6 +244,12 @@ export function TodayPage() {
   const work = busyBlocksOn(periodSetting, viewISO)
   const allDayItems = items.filter(isAllDayItem)
   const flow = withWorkBand(items.filter((it) => !isAllDayItem(it)), work)
+  // 每一項之後的空檔從「目前為止最晚的結束時間」算起
+  let latestEnd = -1
+  const gapFrom = flow.map((it) => (latestEnd = Math.max(latestEnd, flowEnd(it))))
+  const yesterdayISO = addDays(viewISO, -1)
+  const carryLabel = (startISO: string) =>
+    startISO === yesterdayISO ? t('today.relative.yesterday') : new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: 'numeric', day: 'numeric' }).format(new Date(`${startISO}T00:00`))
   const openTasks = useMemo(() => tasks.filter((x) => !x.done), [tasks])
   // 時間軸最上方的「今天也要留意」：沒排時間的緩緩、這天扣款的訂閱、要補貨或快到期的用品（只有看今天時）
   const subscriptions = useAppStore((s) => s.subscriptions)
@@ -428,12 +450,15 @@ export function TodayPage() {
               )}
               {flow.length > 0 && (
                 <ol className="grid gap-4">
-                  {withNowMarker(offset === 0 ? nowHHMM : null, flow, (it, i) => {
+                  {withNowMarker(offset === 0 ? { hhmm: nowHHMM, min: nowMin } : null, flow, (it, i) => {
                     const next = flow.at(i + 1)
                     const line = next && <span aria-hidden className={`absolute top-[calc(36px*var(--fs)+0.25rem)] -bottom-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${LINE_X}`} />
-                    // 跟下一項之間真正空出來的時間（扣掉上班時段，上班時間不算「留給自己的空檔」）
-                    const gapAfter = (endHere: string) => {
-                      const gap = next && endHere && next.start > endHere ? freeGap(endHere, next.start, work) : 0
+                    // 跟下一項之間真正空出來的時間（扣掉上班時段，上班時間不算「留給自己的空檔」）：
+                    // 從目前為止最晚的結束時間算起（被包在大行程裡的小行程不會算出假的空檔），而且不早於起床
+                    const gapAfter = () => {
+                      const from = Math.max(gapFrom[i] ?? -1, rhythm.lo)
+                      const to = next && flowKey(next) >= 0 ? hm(next.start) : -1
+                      const gap = from >= 0 && from < 24 * 60 && to > from ? freeGap(toHHMM(Math.floor(from / 60), from % 60), next!.start, work) : 0
                       return (
                         gap >= 30 && (
                           <p className="col-start-3 flex items-center gap-1.5 py-1.5 pl-1 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-939b96)]">
@@ -469,7 +494,7 @@ export function TodayPage() {
                           <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${next ? '-bottom-2' : 'bottom-1/2'} ${LINE_X}`} />
                           <span aria-hidden className="relative z-10 mx-auto size-[calc(10px*var(--fs))] rounded-full border-2 border-[color:var(--hc-line-d9d5ca)] bg-paper ring-4 ring-paper" />
                           <span className="px-2 text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-939b96)]">{it.name ? t('today.workEndNamed', { name: it.name }) : t('today.workEnd')}</span>
-                          {gapAfter(it.start)}
+                          {gapAfter()}
                         </li>
                       )
                     if (it.kind === 'task')
@@ -497,8 +522,8 @@ export function TodayPage() {
                       setEditingOccurrence(viewISO)
                       setEditing(e)
                     }
-                    // 跨日行程用這一天那一段的結束時間（第一天到午夜，不算空檔）
-                    const endHere = it.span.end
+                    // 前一天延續過來的段落：時間欄標「昨天」或開始日期，卡片上方標出從哪裡接續
+                    const carry = it.span.pos === 'end' ? carryLabel(it.segStartISO ?? e.dateISO) : ''
                     if (isShortItem(it))
                       return (
                         <li key={it.id} data-today-milestone className={`${ROW} items-center`}>
@@ -512,12 +537,12 @@ export function TodayPage() {
                               {range(e)} {shownNote(e.note) && `· ${e.note}`}
                             </small>
                           </button>
-                          {gapAfter(endHere || it.span.start)}
+                          {gapAfter()}
                         </li>
                       )
                     return (
                       <li key={it.id} className={`${ROW} items-start`}>
-                        <TimelineTime hhmm={it.span.start} />
+                        <TimelineTime hhmm={it.span.start} label={carry || undefined} />
                         <EventIconBadge event={e} className="relative z-10 ring-4 ring-paper" />
                         {/* 垂直時間軸線：從這顆徽章連到下一顆 */}
                         {line}
@@ -526,8 +551,14 @@ export function TodayPage() {
                           onClick={open}
                           className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
                           data-today-event={e.id}
+                          data-span-pos={it.span.pos}
                           style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: todayAccent(tc, e) }}
                         >
+                          {carry && (
+                            <small data-today-span-from className="mb-2 block border-t-2 border-dashed border-[color:var(--hc-line-d9d5ca)] pt-1.5 text-[length:calc(11.5px*var(--fs))] text-muted tabular-nums">
+                              {t('today.spanFrom', { when: [carry, e.start && formatTime(e.start)].filter(Boolean).join(' ') })}
+                            </small>
+                          )}
                           <span className="flex items-start justify-between gap-2">
                             <h3 className="text-[length:calc(15px*var(--fs))] font-bold text-ink">{e.title}</h3>
                             <ModuleTag kind="event" />
@@ -535,8 +566,13 @@ export function TodayPage() {
                           <small className="mt-1.5 block text-[length:calc(12.5px*var(--fs))] text-muted tabular-nums">
                             {range(e)} {shownNote(e.note) && `· ${e.note}`}
                           </small>
+                          {it.span.pos === 'start' && (
+                            <small data-today-span-until className="mt-2 block border-b-2 border-dashed border-[color:var(--hc-line-d9d5ca)] pb-1.5 text-[length:calc(11.5px*var(--fs))] text-muted">
+                              {t('today.spanUntil')}
+                            </small>
+                          )}
                         </button>
-                        {gapAfter(endHere)}
+                        {gapAfter()}
                       </li>
                     )
                   })}
@@ -594,11 +630,12 @@ export function TodayPage() {
  * 今天的時間軸插入「現在」標記：放在第一個還沒開始的項目前面（全都開始了就放最後）。
  * 標記不算進 flow，空檔與連接線仍依前後兩個真正的項目計算。
  */
-function withNowMarker<T extends { start: string }>(now: string | null, flow: T[], render: (it: T, i: number) => ReactNode) {
+function withNowMarker(now: { hhmm: string; min: number } | null, flow: FlowItem[], render: (it: FlowItem, i: number) => ReactNode) {
   const rendered = flow.map(render)
   if (!now) return rendered
-  const at = flow.findIndex((it) => it.start && it.start > now)
-  rendered.splice(at < 0 ? rendered.length : at, 0, <NowMarker key="now" hhmm={now} last={at < 0} />)
+  // 依排序位置比較：前一天延續過來的段落永遠早於現在；晚睡時過了午夜（min 超過 1440）就放在最後
+  const at = flow.findIndex((it) => flowKey(it) > now.min)
+  rendered.splice(at < 0 ? rendered.length : at, 0, <NowMarker key="now" hhmm={now.hhmm} last={at < 0} />)
   return rendered
 }
 
@@ -619,8 +656,10 @@ function NowMarker({ hhmm, last }: { hhmm: string; last: boolean }) {
   )
 }
 
-function TimelineTime({ hhmm, compact = false }: { hhmm: string; compact?: boolean }) {
+function TimelineTime({ hhmm, compact = false, label }: { hhmm: string; compact?: boolean; label?: string }) {
   const { t } = useTranslation()
+  // 前一天延續過來的段落：標「昨天」或開始日期，不顯示「整天」
+  if (label) return <span data-today-time-carry className="pt-2 text-[length:calc(12px*var(--fs))] leading-tight font-semibold text-muted">{label}</span>
   // 沒有時間的購物記帳當作整天
   if (!hhmm) return <span className="pt-1.5 text-xs leading-tight font-bold text-muted">{t('calendar.shopping.allDay')}</span>
   return (

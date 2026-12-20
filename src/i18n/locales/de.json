@@ -54,6 +54,8 @@
     "busy": "{{h}} Std. verplant",
     "free": "{{h}} Std. frei",
     "gap": "Zeit für dich",
+    "spanFrom": "Fortsetzung von {{when}}",
+    "spanUntil": "Geht bis morgen weiter",
     "quick": "Schnell erledigt",
     "all": "Alle →",
     "quickEmpty": "Nichts zu tun",
