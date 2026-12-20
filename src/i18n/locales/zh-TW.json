@@ -814,6 +814,17 @@
       "plan": "方案",
       "payment": "付款方式",
       "detail": "細節"
+    },
+    "create": {
+      "heading": "快速新增",
+      "hint": "輸入「+」開頭可以直接新增待辦、行程或記帳，例如「+午餐 120」",
+      "task": "新增為緩緩待辦",
+      "event": "新增為今日行程",
+      "expense": "新增為記帳",
+      "expenseMeta": "{{title}} · {{amount}}",
+      "addedTask": "已新增待辦「{{title}}」",
+      "addedEvent": "已新增行程「{{title}}」",
+      "addedExpense": "已新增記帳「{{title}}」"
     }
   },
   "sync": {
