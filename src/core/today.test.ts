@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { CalendarEvent } from './schema'
+import type { CalendarEvent, Task } from './schema'
 import { settingsSchema } from './schema'
-import { dayRhythm, freeGap, greetingKey, rhythmLength, rhythmTimes, busyBlocksOn, busyPeriodsOf, rhythmOn, remainingFree } from './today'
+import { dayRhythm, dayTime, freeGap, greetingKey, logicalToday, rhythmLength, rhythmTimes, busyBlocksOn, busyPeriodsOf, rhythmOn, remainingFree } from './today'
 
 const ev = (start: string, end: string): CalendarEvent => ({ id: start, title: '', dateISO: '2026-11-21', start, end, note: '' })
 
@@ -158,5 +158,112 @@ describe('remainingFree：今天從現在到就寢還剩的自由時間', () => 
   })
   it('就寢在隔天凌晨（01:00）：晚上 23:00 還剩 2 小時', () => {
     expect(remainingFree([], '07:00', '01:00', '23:00')).toBe(120)
+  })
+})
+
+describe('dayTime：以清醒區間為一天、跨午夜依實際起訖計算（邊界案例表）', () => {
+  const D = '2026-12-20'
+  const at = (id: string, dateISO: string, start: string, end: string, x: Partial<CalendarEvent> = {}): CalendarEvent => ({ id, title: id, dateISO, start, end, note: '', ...x })
+  const task = (p: Partial<Task> & { id: string }): Task => ({ title: p.id, loc: '', date: D, time: '', done: false, ...p })
+  const h = (min: number) => min / 60
+  const run = (events: CalendarEvent[], opts: { tasks?: Task[]; settings?: Parameters<typeof dayTime>[0]['settings']; iso?: string; now?: number } = {}) =>
+    dayTime({ events, tasks: opts.tasks ?? [], settings: opts.settings ?? {} }, opts.iso ?? D, opts.now)
+  const late = { rhythm: { wake: '07:00', sleep: '01:00' } }
+
+  it('1. 單日行程 09:00–10:00：15 小時', () => {
+    expect(h(run([at('a', D, '09:00', '10:00')]).freeMinutes)).toBe(15)
+  })
+  it('2. 今天 22:30 → 明天 02:00：15.5 小時，區間撐到 02:00', () => {
+    const r = run([at('n', D, '22:30', '02:00', { endDateISO: '2026-12-21' })])
+    expect(h(r.freeMinutes)).toBe(15.5)
+    expect(r).toMatchObject({ start: '07:00', end: '02:00', extended: true })
+  })
+  it('3. 昨天 22:30 → 今天 02:00：不影響今天，16 小時，區間不往前撐到 00:00', () => {
+    const r = run([at('n', '2026-12-19', '22:30', '02:00', { endDateISO: D })])
+    expect(h(r.freeMinutes)).toBe(16)
+    expect(r).toMatchObject({ start: '07:00', end: '23:00', extended: false })
+  })
+  it('4. 昨天 22:00 → 今天 08:00：只扣 07:00–08:00，15 小時', () => {
+    const r = run([at('n', '2026-12-19', '22:00', '08:00', { endDateISO: D })])
+    expect(h(r.freeMinutes)).toBe(15)
+    expect(r.start).toBe('07:00')
+  })
+  it('5. 作息到 01:00、今天 23:30 → 明天 00:30：今天 17 小時，明天 18 小時（不會變成 24 小時）', () => {
+    const e = [at('n', D, '23:30', '00:30', { endDateISO: '2026-12-21' })]
+    expect(h(run(e, { settings: late }).freeMinutes)).toBe(17)
+    expect(h(run(e, { settings: late, iso: '2026-12-21' }).freeMinutes)).toBe(18)
+  })
+  it('5b. 作息到 01:00 時，明天 00:30 開始的行程算在今天的區間裡，明天不重複扣', () => {
+    const e = [at('m', '2026-12-21', '00:30', '01:30')]
+    expect(h(run(e, { settings: late }).freeMinutes)).toBe(17.5)
+    expect(h(run(e, { settings: late, iso: '2026-12-21' }).freeMinutes)).toBe(18)
+  })
+  it('6. 作息到 01:00、現在是隔天 00:30（還算今天）：剩 0.5 小時', () => {
+    expect(h(run([], { settings: late, now: 24 * 60 + 30 }).remainingMinutes)).toBe(0.5)
+  })
+  it('7. 有時間的多日行程，今天是中間日：整天扣，0 小時', () => {
+    expect(run([at('trip', '2026-12-19', '09:00', '17:00', { endDateISO: '2026-12-21' })]).freeMinutes).toBe(0)
+  })
+  it('8. 同上，今天是最後一天到 17:00：6 小時，作息不顯示延伸', () => {
+    const r = run([at('trip', '2026-12-18', '09:00', '17:00', { endDateISO: D })])
+    expect(h(r.freeMinutes)).toBe(6)
+    expect(r.extended).toBe(false)
+  })
+  it('9–10. 整天行程（含多日）不扣時間', () => {
+    expect(h(run([at('a', D, '', ''), at('b', '2026-12-19', '', '', { endDateISO: '2026-12-21' })]).freeMinutes)).toBe(16)
+  })
+  it('11. 每天重複 22:00 → 隔天 06:00：15 小時（延續段早於起床，今晚那段扣到 23:00 之後）', () => {
+    const r = run([at('n', '2026-12-10', '22:00', '06:00', { endDateISO: '2026-12-11', recurrence: 'daily' })])
+    expect(h(r.freeMinutes)).toBe(15)
+    expect(r).toMatchObject({ start: '07:00', end: '06:00' })
+  })
+  it('12. 重疊的行程只扣一次：13 小時', () => {
+    expect(h(run([at('a', D, '09:00', '11:00'), at('b', D, '10:00', '12:00')]).freeMinutes)).toBe(13)
+  })
+  it('13. 固定時段 09:00–18:00 加上其中的會議：7 小時', () => {
+    const settings = { busyPeriods: [{ id: 'w', name: '', enabled: true, days: [0, 1, 2, 3, 4, 5, 6], start: '09:00', end: '18:00' }] }
+    expect(h(run([at('m', D, '10:00', '11:00')], { settings }).freeMinutes)).toBe(7)
+  })
+  it('14. 現在 15:00：剩 7 小時（已過 7 小時）', () => {
+    const r = run([at('a', D, '09:00', '10:00'), at('b', D, '16:00', '17:00')], { now: 15 * 60 })
+    expect(h(r.remainingMinutes)).toBe(7)
+    expect(h(r.freeMinutes - r.remainingMinutes)).toBe(7)
+  })
+  it('15. 05:00–06:00 的早起行程：區間從 05:00 起算，17 小時', () => {
+    const r = run([at('a', D, '05:00', '06:00')])
+    expect(h(r.freeMinutes)).toBe(17)
+    expect(r).toMatchObject({ start: '05:00', extended: true })
+  })
+  it('16. 22:00–23:30 超過就寢：15 小時', () => {
+    expect(h(run([at('a', D, '22:00', '23:30')]).freeMinutes)).toBe(15)
+  })
+  it('17. 待辦 23:30、沒填時長：16.5 小時', () => {
+    expect(h(run([], { tasks: [task({ id: 't', time: '23:30' })] }).freeMinutes)).toBe(16.5)
+  })
+  it('18–19. 過了就寢剩 0；還沒起床時等於整天的空檔', () => {
+    const e = [at('a', D, '09:00', '10:00')]
+    expect(run(e, { now: 23 * 60 + 30 }).remainingMinutes).toBe(0)
+    expect(run(e, { now: 6 * 60 }).remainingMinutes).toBe(run(e).freeMinutes)
+  })
+  it('20–22. 只有開始時間、結束不晚於開始的行程不扣', () => {
+    expect(h(run([at('a', D, '09:00', ''), at('b', D, '10:00', '09:00')]).freeMinutes)).toBe(16)
+  })
+  it('沒有跨日行程、就寢在午夜前時，結果跟 dayRhythm 相同', () => {
+    const evs = [at('a', D, '06:00', '08:00'), at('b', D, '12:00', '13:30'), at('c', D, '13:00', '14:00'), at('d', D, '22:30', '23:59')]
+    const old = dayRhythm(evs)
+    expect(run(evs)).toMatchObject({ busyMinutes: old.busyMinutes, freeMinutes: old.freeMinutes, totalMinutes: old.totalMinutes, start: old.start, end: old.end, extended: old.extended })
+  })
+})
+
+describe('logicalToday：晚睡時到就寢才換日', () => {
+  const late = { rhythm: { wake: '07:00', sleep: '01:00' } }
+  it('作息到 01:00：00:30 還是前一天，現在換成前一天的分鐘數', () => {
+    expect(logicalToday(new Date(2026, 11, 21, 0, 30), late)).toEqual({ iso: '2026-12-20', nowMin: 24 * 60 + 30 })
+  })
+  it('作息到 01:00：01:00 起換成新的一天', () => {
+    expect(logicalToday(new Date(2026, 11, 21, 1, 0), late)).toEqual({ iso: '2026-12-21', nowMin: 60 })
+  })
+  it('就寢在午夜前時照常在 00:00 換日', () => {
+    expect(logicalToday(new Date(2026, 11, 21, 0, 30), {})).toEqual({ iso: '2026-12-21', nowMin: 30 })
   })
 })
