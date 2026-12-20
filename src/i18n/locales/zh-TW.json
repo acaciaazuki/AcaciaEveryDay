@@ -525,7 +525,13 @@
       "pending": "待買",
       "done": "已購",
       "clearCategory": "清除分類篩選",
-      "emptyFiltered": "沒有符合目前篩選條件的項目"
+      "emptyFiltered": "沒有符合目前篩選條件的項目",
+      "payment": "付款方式",
+      "paymentAll": "全部",
+      "noLarge": "不含大額（{{amount}} 以上）",
+      "noLargeHint": "單筆 {{amount}} 以上的支出不列入清單與篩選後合計",
+      "noFixed": "不含固定支出",
+      "filteredTotal": "篩選後合計"
     },
     "addMode": {
       "label": "新增方式",

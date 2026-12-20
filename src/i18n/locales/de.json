@@ -525,7 +525,13 @@
       "pending": "Offen",
       "done": "Gekauft",
       "clearCategory": "Kategoriefilter löschen",
-      "emptyFiltered": "Keine Einträge entsprechen dem aktuellen Filter"
+      "emptyFiltered": "Keine Einträge entsprechen dem aktuellen Filter",
+      "payment": "Zahlungsart",
+      "paymentAll": "Alle",
+      "noLarge": "Ohne große Beträge (ab {{amount}})",
+      "noLargeHint": "Einzelausgaben ab {{amount}} werden in Liste und gefilterter Summe ausgeblendet",
+      "noFixed": "Ohne Fixkosten",
+      "filteredTotal": "Gefilterte Summe"
     },
     "addMode": {
       "label": "Art des Hinzufügens",
