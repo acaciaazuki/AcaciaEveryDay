@@ -78,6 +78,8 @@ export interface MultiDayCommon {
   customCat?: string
   currency: string
   payment?: string
+  /** 商店（每一筆都套用；沒填時是空字串） */
+  store?: string
   note?: string
 }
 
@@ -105,13 +107,14 @@ export function planMultiDayExpenses(common: MultiDayCommon, rows: readonly Amou
   if (!currency) return { ok: false, error: 'invalid' }
   const customCat = common.cat === 'other' ? common.customCat?.trim() || undefined : undefined
   const payment = common.payment?.trim() || undefined
+  const store = common.store?.trim() ?? ''
   const note = common.note?.trim() || undefined
   const items = clean.map((r): Omit<Expense, 'id'> => {
     const amt = parseAmount(r.amount)!
     return {
       title,
       amt,
-      store: '',
+      store,
       cat: common.cat,
       ...(customCat && { customCat }),
       currency,
@@ -183,4 +186,80 @@ export function lastExpenseInput(shopping: readonly Expense[], archives: readonl
     amt: found.amt,
     ...(found.currency && { currency: found.currency }),
   }
+}
+
+/** 「常記品項」膠囊可以帶入的欄位：除了「沿用上次」的欄位，再加上最常去的商店與出現次數 */
+export interface FrequentExpenseInput extends LastExpenseInput {
+  store?: string
+  /** 歷史出現次數（排序依據） */
+  count: number
+}
+
+/** 取眾數：次數最多的值；平手時取最近一次出現的（values 依時間由新到舊排列） */
+function modeOf<T>(values: readonly T[], key: (v: T) => string = (v) => String(v)): T | undefined {
+  const counts = new Map<string, { n: number; first: number; value: T }>()
+  values.forEach((v, i) => {
+    const k = key(v)
+    const c = counts.get(k)
+    if (c) c.n++
+    else counts.set(k, { n: 1, first: i, value: v })
+  })
+  let best: { n: number; first: number; value: T } | undefined
+  for (const c of counts.values()) if (!best || c.n > best.n || (c.n === best.n && c.first < best.first)) best = c
+  return best?.value
+}
+
+/**
+ * 常記品項 Top N（給新增記帳頂部的膠囊）：掃描本期清單與所有歸檔裡的手動記帳（排除固定支出、訂閱入帳與空白品名），
+ * 依品名分組計算出現次數；次數多的排前面，次數相同時最近記過的排前面。
+ * 每個品項帶入歷史上最常搭配的分類（含自訂分類）、金額（只看大於 0 的；全部都是 0 元待買時為 0）、幣別、付款方式與商店，
+ * 各欄位平手時取最近一次的值。日期不帶入，由使用者確認。
+ */
+export function frequentExpenseInputs(shopping: readonly Expense[], archives: readonly Archive[] = [], limit = 10): FrequentExpenseInput[] {
+  const manual = (e: Expense) => !e.recurringId && !e.subscriptionId && e.title.trim() !== ''
+  const groups = new Map<string, Expense[]>()
+  for (const e of [...shopping, ...archives.flatMap((a) => a.expenses)]) {
+    if (!manual(e)) continue
+    const name = e.title.trim()
+    const g = groups.get(name)
+    if (g) g.push(e)
+    else groups.set(name, [e])
+  }
+  const stamp = (e: Expense) => `${e.date}${e.time ? `T${e.time}` : ''}`
+  const out = [...groups.entries()].map(([title, list]) => {
+    // 由新到舊：眾數平手時取最近一次
+    const recent = [...list].sort((a, b) => stamp(b).localeCompare(stamp(a)))
+    const catPick = modeOf(recent, (e) => `${e.cat}\u0000${e.cat === 'other' ? (e.customCat?.trim() ?? '') : ''}`)!
+    const amt = modeOf(recent.filter((e) => e.amt > 0).map((e) => e.amt)) ?? 0
+    const currency = modeOf(recent.map((e) => e.currency?.trim() ?? '').filter(Boolean))
+    const payment = modeOf(recent.map((e) => e.payment?.trim() ?? '').filter(Boolean))
+    const store = modeOf(recent.map((e) => e.store?.trim() ?? '').filter(Boolean))
+    const customCat = catPick.cat === 'other' ? catPick.customCat?.trim() : undefined
+    const item: FrequentExpenseInput = {
+      title,
+      cat: catPick.cat,
+      ...(customCat && { customCat }),
+      amt,
+      ...(currency && { currency }),
+      ...(payment && { payment }),
+      ...(store && { store }),
+      count: list.length,
+    }
+    return { item, latest: stamp(recent[0]!) }
+  })
+  out.sort((a, b) => b.item.count - a.item.count || b.latest.localeCompare(a.latest))
+  return out.slice(0, Math.max(0, limit)).map((x) => x.item)
+}
+
+/** 記帳出現過的商店，依出現次數由多到少（次數相同時依名稱），最多 limit 筆（給商店欄位的下拉建議） */
+export function frequentStores(shopping: readonly Expense[], archives: readonly Archive[] = [], limit = 20): string[] {
+  const counts = new Map<string, number>()
+  for (const e of [...shopping, ...archives.flatMap((a) => a.expenses)]) {
+    const s = e.store?.trim()
+    if (s) counts.set(s, (counts.get(s) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([s]) => s)
 }

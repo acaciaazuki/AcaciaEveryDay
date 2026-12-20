@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/AcaciaIcons'
 import { BatchEventsDialog } from '../components/BatchEventsDialog'
@@ -7,7 +8,7 @@ import { BatchAddIcon, BatchManageIcon, HolidayIcon, RecycleBinIcon } from '../c
 import { Toast } from '../components/Toast'
 import { TrashDialog } from '../components/TrashDialog'
 import { spanChipClass } from '../components/spanChip'
-import { spanTimeText, type DaySpan } from '../core/span'
+import { shiftEndDate, spanTimeText, type DaySpan } from '../core/span'
 import { holidayRuns } from '../core/holidayRuns'
 import { isShortOvernight, layoutWeek } from '../core/weekBars'
 import { useRangeText } from '../hooks/useRangeText'
@@ -101,6 +102,45 @@ export function CalendarPage() {
   const [iconBatchOpen, setIconBatchOpen] = useState(false)
   const [batchIcon, setBatchIcon] = useState<string | undefined>(undefined)
   const closeBatchToast = useCallback(() => setBatchToast(null), [])
+  const navigate = useNavigate()
+  // 桌面版拖曳改期：拖著行程標籤或跨日橫條放到其他日期格，開始日（與跨日的結束日）一起平移
+  const dragRef = useRef<string | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const [dropTarget, setDropTarget] = useState<string | null>(null)
+  const dragProps = (id: string) =>
+    managing
+      ? {}
+      : {
+          draggable: true,
+          'data-draggable': '',
+          onDragStart: (ev: DragEvent) => {
+            dragRef.current = id
+            ev.dataTransfer?.setData('text/plain', id)
+            if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move'
+            // 拖曳開始後下一輪才讓橫條不攔截滑鼠，放開時才落在日期格上（同一輪改動被拖的元素會中斷拖曳）
+            setTimeout(() => dragRef.current && setDragging(true))
+          },
+          onDragEnd: () => {
+            dragRef.current = null
+            setDragging(false)
+            setDropTarget(null)
+          },
+        }
+  const dropOn = (targetISO: string) => {
+    const id = dragRef.current
+    dragRef.current = null
+    setDragging(false)
+    setDropTarget(null)
+    const ev = id ? useAppStore.getState().events.find((x) => x.id === id) : undefined
+    if (!ev || ev.dateISO === targetISO) return
+    const before = { dateISO: ev.dateISO, endDateISO: ev.endDateISO ?? '' }
+    updateEvent(ev.id, { dateISO: targetISO, endDateISO: shiftEndDate(ev.dateISO, targetISO, ev.endDateISO ?? '') })
+    setBatchToast({
+      message: t('calendar.drag.moved', { date: targetISO.slice(5).replace('-', '/'), title: ev.title }),
+      undo: () => updateEvent(ev.id, before),
+      undone: t('calendar.drag.undone'),
+    })
+  }
   // 匯入的國定假日：唯讀，排在每天最前面
   const holidaysByDate = useHolidaysByDate()
   const holidayLabel = useHolidayLabel()
@@ -418,12 +458,28 @@ export function CalendarPage() {
                   // p-2 加 !：Tailwind 產生的 CSS 裡 sm: 排在 min-[1001px]: 之後，不加會被 sm:p-1.5 蓋掉
                   aria-label={t('calendar.openDay', { date: iso })}
                   onClick={() => openDay(iso)}
+                  data-drop-target={dropTarget === iso || undefined}
+                  onDragOver={(ev) => {
+                    if (managing || !dragRef.current) return
+                    ev.preventDefault()
+                    if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move'
+                    if (dropTarget !== iso) setDropTarget(iso)
+                  }}
+                  onDragLeave={(ev) => {
+                    if (ev.relatedTarget instanceof Node && ev.currentTarget.contains(ev.relatedTarget)) return
+                    setDropTarget((cur) => (cur === iso ? null : cur))
+                  }}
+                  onDrop={(ev) => {
+                    if (managing || !dragRef.current) return
+                    ev.preventDefault()
+                    dropOn(iso)
+                  }}
                   onKeyDown={(e) => {
                     if (e.key !== 'Enter' && e.key !== ' ') return
                     e.preventDefault()
                     openDay(iso)
                   }}
-                  className={`min-h-0 cursor-pointer overflow-hidden rounded-lg border p-0.5 text-left transition [contain:size] sm:p-1.5 min-[1001px]:p-2! ${
+                  className={`min-h-0 cursor-pointer overflow-hidden rounded-lg border p-0.5 text-left transition [contain:size] sm:p-1.5 min-[1001px]:p-2! ${dropTarget === iso ? 'ring-2 ring-sage/60 ring-offset-1' : ''} ${
                     isSel ? `border-sage ${weekend ? 'bg-cal-weekend' : 'bg-sage-light/60'}` : `border-transparent ${weekend ? 'bg-cal-weekend hover:bg-cal-weekend-hover' : 'hover:bg-surface'}`
                   }`}
                 >
@@ -499,6 +555,7 @@ export function CalendarPage() {
                           setEditing(e)
                         }}
                         data-span={it.span.pos}
+                        {...dragProps(e.id)}
                         className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium`}
                         style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(e.bgColor, e.titleColor, '#eaf6ef', '#263633'))}
                       >
@@ -582,7 +639,8 @@ export function CalendarPage() {
                     }}
                     // 手機：和格子裡的精簡標籤一樣只顯示標題、不攔截點擊（點下去開那一天）；平板以上點橫條直接編輯
                     // 只有真正的起點與終點圓角，跨週接續的那一邊是平的
-                    className={`pointer-events-none sm:pointer-events-auto ${barShape}`}
+                    {...dragProps(e.id)}
+                    className={`pointer-events-none ${dragging ? '' : 'sm:pointer-events-auto'} ${barShape}`}
                     style={{ ...barPlace, background: c.bg, color: c.text }}
                   >
                     {timeText && <span className="hidden shrink-0 sm:inline">{timeText}</span>}
@@ -604,7 +662,20 @@ export function CalendarPage() {
           title={selectedLabel}
           sheet={isPhone}
           headerAction={
-            isPhone && (
+            <>
+              {/* 到今天頁的時間軸看這一天（單日檢視，含自由時間統計） */}
+              <button
+                type="button"
+                data-view-timeline
+                onClick={() => {
+                  setDayOpen(false)
+                  navigate(`/?date=${selected}`)
+                }}
+                className="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-sage hover:bg-sage-light hover:text-sage-dark"
+              >
+                {t('calendar.viewTimeline')}
+              </button>
+              {isPhone && (
               <>
                 <button type="button" onClick={() => shiftDay(-1)} aria-label={t('calendar.prevDay')} className="tap-target grid size-8 shrink-0 place-items-center rounded-full border border-line text-sage-dark">
                   ‹
@@ -613,7 +684,8 @@ export function CalendarPage() {
                   ›
                 </button>
               </>
-            )
+              )}
+            </>
           }
         >
           {isPhone ? (

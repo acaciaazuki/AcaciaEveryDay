@@ -100,7 +100,8 @@
     "freeBasis": "Temps libre = votre journée {{range}} moins le temps planifié",
     "freeBasisToday": "Temps libre restant = votre journée {{range}} moins le temps planifié et écoulé",
     "workEndNamed": "Fin : {{name}}",
-    "rhythmFrom": "{{range}} ({{name}})"
+    "rhythmFrom": "{{range}} ({{name}})",
+    "editTask": "Modifier la tâche « {{title}} »"
   },
   "calendar": {
     "title": "Calendrier",
@@ -179,6 +180,11 @@
       "title": "Barres de congés fériés",
       "help": "Affiche les congés fériés consécutifs (week-ends adjacents compris) sous forme d’une seule barre continue dans le calendrier, par exemple « Congés : Nouvel An lunaire ». Désactivez pour afficher une étiquette de jour férié par jour.",
       "toggleLabel": "Afficher les congés fériés en barres continues"
+    },
+    "viewTimeline": "Voir sur la chronologie →",
+    "drag": {
+      "moved": "« {{title}} » déplacé au {{date}}",
+      "undone": "Remis à la date d’origine"
     }
   },
   "places": {
@@ -385,6 +391,10 @@
       "badge": "Heure dépassée",
       "postpone": "Reporter à {{time}}",
       "postponed": "« {{title}} » reporté à {{time}}"
+    },
+    "convert": {
+      "button": "Convertir en événement",
+      "done": "« {{title}} » converti en événement"
     }
   },
   "shopping": {
@@ -501,11 +511,6 @@
       "multiHint": "Choisissez plusieurs dates : une dépense distincte est créée pour chaque jour, modifiable séparément ensuite.",
       "recurringHint": "Les paiements réguliers à long terme (abonnements, loyer, échéances) deviennent un modèle. L’enregistrement ajoute ce lot ; ensuite, un clic dans « Frais fixes » suffit à chaque période."
     },
-    "reuse": {
-      "button": "Reprendre « {{title}} »",
-      "applied": "Nom, catégorie, moyen de paiement et montant précédents repris. La date reste aujourd’hui, vérifiez-la.",
-      "appliedMulti": "Nom, catégorie, moyen de paiement et montant précédents repris. Choisissez à nouveau les dates."
-    },
     "multi": {
       "name": "Nom de la dépense",
       "namePlaceholder": "ex. Déjeuner, Parking",
@@ -526,7 +531,7 @@
       "copyPrev": "Idem",
       "copyPrevLabel": "Copier le montant précédent pour le {{date}}",
       "pickDatesFirst": "Choisissez d’abord des dates ; le montant de chaque jour s’affichera ici.",
-      "extra": "Moyen de paiement et note",
+      "extra": "Magasin, moyen de paiement et note",
       "summary": "{{count}} à créer · Total {{total}}",
       "summaryEmpty": "Aucune date sélectionnée",
       "preview": "Aperçu ({{count}})",
@@ -559,6 +564,20 @@
       "title": "Dépenses prévues à venir",
       "summary": "{{count}} éléments · estimé",
       "hint": "Les dépenses datées après aujourd’hui (frais récurrents, éléments ajoutés sur plusieurs jours) sont regroupées ici. Passez à « À acheter » pour tout voir."
+    },
+    "frequent": {
+      "label": "Achats fréquents",
+      "chip": "Reprendre l’achat fréquent « {{title}} » ({{count}} fois)",
+      "applied": "Catégorie, montant, moyen de paiement et magasin habituels de « {{title}} » repris. La date reste aujourd’hui, vérifiez-la.",
+      "appliedMulti": "Catégorie, montant, moyen de paiement et magasin habituels de « {{title}} » repris. Choisissez à nouveau les dates."
+    },
+    "deleted": "« {{title}} » supprimé",
+    "search": {
+      "open": "Rechercher dans la période",
+      "close": "Fermer la recherche",
+      "label": "Rechercher dans la période",
+      "placeholder": "Article, magasin, note…",
+      "clear": "Effacer la recherche"
     }
   },
   "settings": {
@@ -716,6 +735,10 @@
       "inHours": "Commence dans {{count}} h",
       "message": "{{when}} : {{title}} ({{time}})",
       "notifyTitle": "Rappel d’événement"
+    },
+    "convert": {
+      "button": "Convertir en tâche",
+      "done": "« {{title}} » converti en tâche"
     }
   },
   "icons": {
@@ -1153,7 +1176,12 @@
       "restocked": "Ajouté au stock : {{name}} +{{count}} {{unit}}",
       "replaced": "Remplacement noté : {{name}}, compte à rebours relancé",
       "unstocked": "Décoché, stock rétabli : {{name}} −{{count}} {{unit}}",
-      "movedToAll": "« {{name}} » enregistré. Rien à faire pour l’instant : il est dans « Tous les articles »"
+      "movedToAll": "« {{name}} » enregistré. Rien à faire pour l’instant : il est dans « Tous les articles »",
+      "stockUsed": "Stock de {{name}} −{{count}} (reste {{stock}} {{unit}})",
+      "stockAdded": "Stock de {{name}} +{{count}} ({{stock}} {{unit}} au total)",
+      "stockSame": "Stock de {{name}} inchangé : {{stock}} {{unit}}",
+      "replacedOpened": "Remplacement noté et date d’ouverture mise à jour : « {{name}} »",
+      "keepOpened": "Garder la date d’ouverture"
     },
     "cat": {
       "personal": "Hygiène personnelle",

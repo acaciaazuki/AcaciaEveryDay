@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MobileSearchButton } from './MobileSearchButton'
 import { WeatherArt } from './WeatherArt'
 
 const stepBtn = 'grid size-[calc(28px*var(--fs))] place-items-center rounded-full bg-paper/85 text-base text-ink shadow-soft transition-colors hover:bg-paper'
@@ -83,8 +84,7 @@ export function TodayHero({
     <section
       data-page-head
       aria-labelledby="today-greeting"
-      // 手機排在右上角浮動的搜尋鈕下方（clear-right），寬度才會跟下面的卡片對齊
-      className={`mt-4 mb-6 clear-right grid gap-y-4 rounded-[24px] border border-line/60 bg-moss px-5 py-5 min-[681px]:mb-7 min-[681px]:gap-y-6 min-[681px]:px-9 min-[681px]:py-8 min-[1280px]:grid-cols-[auto_1px_minmax(0,1fr)_auto] min-[1280px]:items-center min-[1280px]:gap-x-10 min-[1280px]:px-10 min-[1280px]:py-9`}
+      className={`mt-4 mb-6 grid gap-y-4 rounded-[24px] border border-line/60 bg-moss px-5 py-5 min-[681px]:mb-7 min-[681px]:gap-y-6 min-[681px]:px-9 min-[681px]:py-8 min-[1280px]:grid-cols-[auto_1px_minmax(0,1fr)_auto] min-[1280px]:items-center min-[1280px]:gap-x-10 min-[1280px]:px-10 min-[1280px]:py-9`}
     >
       {/* 1. 日期切換＋天氣插畫＋大問候 */}
       <div data-hero-greet className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 min-[681px]:col-[1] min-[681px]:row-[1] min-[681px]:gap-x-4`}>
@@ -104,6 +104,8 @@ export function TodayHero({
               {t('today.backToToday')}
             </button>
           )}
+          {/* 手機版搜尋鈕：日期列最右側（681px 以上改用側邊欄的搜尋） */}
+          <MobileSearchButton className="ml-auto" />
         </div>
         <WeatherArt
           variant={night ? 'night' : 'day'}

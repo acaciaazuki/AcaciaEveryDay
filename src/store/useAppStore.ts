@@ -31,7 +31,8 @@ export type InventoryInput = Omit<InventoryItem, 'id'>
 export type RecurringInput = Omit<Recurring, 'id'>
 
 interface Actions {
-  addEvent: (input: EventInput) => void
+  /** 新增一筆行程；回傳新行程的 id（「轉為正式行程」的復原用） */
+  addEvent: (input: EventInput) => string
   /** 一次新增多筆（批次建立）；回傳新行程的 id，給「復原」使用 */
   addEvents: (inputs: EventInput[]) => string[]
   updateEvent: (id: string, patch: Partial<EventInput>) => void
@@ -64,7 +65,8 @@ interface Actions {
   addReminder: (input: ReminderInput) => void
   updateReminder: (id: string, patch: Partial<ReminderInput>) => void
   removeReminder: (id: string) => void
-  addTask: (input: TaskInput) => void
+  /** 新增一筆待辦；回傳新待辦的 id（「轉為緩緩待辦」的復原用） */
+  addTask: (input: TaskInput) => string
   updateTask: (id: string, patch: Partial<TaskInput>) => void
   /**
    * 勾選／取消勾選。設有重複週期的待辦完成時自動建立下一期（依原本的預定日期往後推），回傳下一期；
@@ -100,6 +102,11 @@ interface Actions {
   /** 打勾／取消打勾；對得到庫存用品時會自動補進（或扣回）庫存，回傳庫存變動 */
   toggleExpense: (id: string) => StockChange | undefined
   removeExpense: (id: string) => void
+  /**
+   * 復原剛刪除的單筆記帳：放回本期清單，或指定 archivedPeriodStart 放回那一期的歸檔（歸檔已經空掉被移除時重新建立）。
+   * recurring 是刪除前的分期範本：刪除時退回了期數的話，連同期數與完成狀態一起還原。已經存在同一個 id 時不重複加入。
+   */
+  restoreExpense: (expense: Expense, opts?: { archivedPeriodStart?: string; recurring?: Recurring }) => void
   /** 批次管理：一次修改好幾筆記帳（例如批次加入的固定支出） */
   updateExpenses: (ids: string[], patch: Partial<ExpenseInput>) => void
   /** 批次管理：一次刪除好幾筆記帳，刪到最新的分期款時把期數退回 */
@@ -114,8 +121,12 @@ interface Actions {
   removeInventory: (id: string) => void
   /** 使用 −1／補充 +1；庫存不會小於 0 */
   adjustStock: (id: string, delta: number) => void
-  /** 今天更換了：上次更換日改成今天，重新開始倒數 */
-  markReplaced: (id: string, todayISO: string) => void
+  /**
+   * 今天更換了：上次更換日改成今天，重新開始倒數。
+   * 設有開封後保存期限（paoMonths > 0）時，開封日也一起改成今天，回傳更換前的開封日（給「保留原開封日」復原）；
+   * 沒有同步開封日時回傳 undefined
+   */
+  markReplaced: (id: string, todayISO: string) => { prevOpenedDate: string } | undefined
   /**
    * 把待補貨的用品寫進購物清單（記帳清單的一筆：品名＋建議數量，金額先記 0），
    * 並記下連結。已經在清單中（還沒買）就不重複加入。回傳加入的數量，沒加入回傳 0
@@ -221,7 +232,11 @@ export const useAppStore = create<AppState>()(
       return {
       ...emptyAppData(),
 
-      addEvent: (input) => setState((s) => ({ events: [...s.events, { ...input, id: newId() }], ...touch() })),
+      addEvent: (input) => {
+        const id = newId()
+        setState((s) => ({ events: [...s.events, { ...input, id }], ...touch() }))
+        return id
+      },
       addEvents: (inputs) => {
         const created = inputs.map((i) => ({ ...i, id: newId() }))
         setState((s) => ({ events: [...s.events, ...created], ...touch() }))
@@ -351,8 +366,11 @@ export const useAppStore = create<AppState>()(
         setState((s) => ({ reminders: s.reminders.map((x) => (x.id === id ? { ...x, ...patch } : x)), ...touch() })),
       removeReminder: (id) => setState((s) => ({ reminders: s.reminders.filter((x) => x.id !== id), ...touch() })),
 
-      addTask: (input) =>
-        setState((s) => ({ tasks: [{ id: newId(), done: false, ...input }, ...s.tasks], ...touch() })),
+      addTask: (input) => {
+        const id = newId()
+        setState((s) => ({ tasks: [{ id, done: false, ...input }, ...s.tasks], ...touch() }))
+        return id
+      },
       updateTask: (id, patch) => {
         const now = Date.now()
         // 細項記下修改時間與刪除紀錄，兩台裝置離線同時修改時才能逐項合併（core/tasks.ts 的 stampSubtasks）
@@ -484,6 +502,24 @@ export const useAppStore = create<AppState>()(
             ...touch(),
           }
         }),
+      restoreExpense: (expense, opts = {}) =>
+        setState((s) => {
+          const exists = s.shopping.some((x) => x.id === expense.id) || s.archives.some((a) => a.expenses.some((x) => x.id === expense.id))
+          if (exists) return {}
+          // 刪除時退回了分期期數：還原成刪除前的範本期數與完成狀態（範本已被刪掉就不處理）
+          const snap = opts.recurring
+          const recurring =
+            expense.recurringId && snap && snap.id === expense.recurringId
+              ? s.recurring.map((r) => (r.id === snap.id ? { ...r, ...(snap.installments && { installments: snap.installments }), done: snap.done } : r))
+              : s.recurring
+          const start = opts.archivedPeriodStart
+          if (!start) return { shopping: [expense, ...s.shopping], recurring, ...touch() }
+          const arch = s.archives.find((a) => a.start === start)
+          const archives = arch
+            ? s.archives.map((a) => (a.start === start ? { ...a, expenses: [...a.expenses, expense] } : a))
+            : [...s.archives, { ...periodOf(expense.date || start, cycleStartDayOf(s.settings)), start, archivedAt: Date.now(), expenses: [expense] }].sort((a, b) => b.start.localeCompare(a.start))
+          return { archives, recurring, ...touch() }
+        }),
 
       updateExpenses: (ids, patch) => {
         const set = new Set(ids)
@@ -535,8 +571,16 @@ export const useAppStore = create<AppState>()(
       removeInventory: (id) => setState((s) => ({ inventory: s.inventory.filter((x) => x.id !== id), ...touch() })),
       adjustStock: (id, delta) =>
         setState((s) => ({ inventory: s.inventory.map((x) => (x.id === id ? { ...x, stock: Math.max(0, x.stock + delta) } : x)), ...touch() })),
-      markReplaced: (id, todayISO) =>
-        setState((s) => ({ inventory: s.inventory.map((x) => (x.id === id ? { ...x, lastReplaced: todayISO } : x)), ...touch() })),
+      markReplaced: (id, todayISO) => {
+        const item = getState().inventory.find((x) => x.id === id)
+        if (!item) return undefined
+        const syncOpened = item.paoMonths > 0
+        setState((s) => ({
+          inventory: s.inventory.map((x) => (x.id === id ? { ...x, lastReplaced: todayISO, ...(syncOpened && { openedDate: todayISO }) } : x)),
+          ...touch(),
+        }))
+        return syncOpened ? { prevOpenedDate: item.openedDate } : undefined
+      },
       addInventoryToShopping: (id, todayISO, time) => {
         const { inventory, shopping, settings } = getState()
         const item = inventory.find((x) => x.id === id)

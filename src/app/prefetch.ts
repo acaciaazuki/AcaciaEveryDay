@@ -10,9 +10,10 @@ export const pages = {
   settings: () => import('../pages/SettingsPage').then((m) => m.SettingsPage),
 }
 
-/** 不常用但比較大的對話框（新增／編輯行程、作息節奏）：用到時才下載，閒置時也先下載好 */
+/** 不常用但比較大的對話框（新增／編輯行程、待辦、作息節奏）：用到時才下載，閒置時也先下載好 */
 export const dialogs = {
   event: () => import('../components/EventDialog').then((m) => m.EventDialog),
+  task: () => import('../components/TaskDialog').then((m) => m.TaskDialog),
   rhythm: () => import('../components/RhythmDialog').then((m) => m.RhythmDialog),
 }
 

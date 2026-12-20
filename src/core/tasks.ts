@@ -293,3 +293,23 @@ export function nextHalfHour(nowHHMM: string): string | null {
   if (mins >= 24 * 60) return null
   return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
 }
+
+/**
+ * 今天頁「順手完成」要列出的待辦：只看未完成（也沒在回收桶）的，依下列順序穩定排序後取前 limit 筆：
+ * 1. 今天到期（有填時間的依時間由早到晚排前面，沒填時間的排在今天的最後）
+ * 2. 已逾期（依日期由早到晚、同一天依時間）
+ * 3. 排了之後的日期（依日期由近到遠、同一天依時間由早到晚）
+ * 4. 未排期（維持原本的順序）
+ */
+export function prioritizeQuickTasks(tasks: readonly Task[], todayISO: string, limit = 5): Task[] {
+  const rank = (t: Task) => (t.date === todayISO ? 0 : t.date && t.date < todayISO ? 1 : t.date ? 2 : 3)
+  // 沒填時間的排在同一天有時間的後面
+  const timeKey = (t: Task) => t.time || '99:99'
+  const open = tasks.filter((t) => isLiveTask(t) && !t.done).map((t, i) => ({ t, i, r: rank(t) }))
+  open.sort((a, b) => {
+    if (a.r !== b.r) return a.r - b.r
+    if (a.r === 3) return a.i - b.i
+    return a.t.date.localeCompare(b.t.date) || timeKey(a.t).localeCompare(timeKey(b.t)) || a.i - b.i
+  })
+  return open.slice(0, Math.max(0, limit)).map((x) => x.t)
+}
