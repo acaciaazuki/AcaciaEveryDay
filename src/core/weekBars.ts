@@ -1,6 +1,7 @@
 import { addDays } from './date'
 import type { CalendarEvent } from './schema'
 import type { AgendaItem } from './shoppingAgenda'
+import type { HolidayRun } from './holidayRuns'
 import { lastDayOf, type SpanPos } from './span'
 
 /**
@@ -14,18 +15,20 @@ import { lastDayOf, type SpanPos } from './span'
  *   只在開始那天放一般標籤、顯示「21:30–00:30」（見 isShortOvernight）
  */
 
-export interface WeekBar {
-  event: CalendarEvent
+interface BarBase {
   /** 這一週裡從第幾欄到第幾欄（0 是星期日） */
   c1: number
   c2: number
   lane: number
   /** 這一段的第一天（點橫條時當作這一期的日期） */
   firstISO: string
-  /** 這一段包含整個行程真正的第一天／最後一天（決定圓角與是否顯示開始時間） */
+  /** 這一段包含整個行程（連假）真正的第一天／最後一天（決定圓角與是否顯示開始時間） */
   startsHere: boolean
   endsHere: boolean
 }
+
+/** 跨日行程或國定假日連假（見 core/holidayRuns.ts）的一段橫條 */
+export type WeekBar = BarBase & ({ kind: 'event'; event: CalendarEvent } | { kind: 'holiday'; run: HolidayRun })
 
 export interface WeekLayout {
   bars: WeekBar[]
@@ -35,6 +38,8 @@ export interface WeekLayout {
   hiddenAt: number[]
   /** 已經畫成橫條、格子裡不必再列出的行程 id */
   inBar: Set<string>
+  /** 已經畫成連假橫條、格子裡不必再列出的國定假日 id（國家:日期） */
+  holidayIds: Set<string>
 }
 
 /** 不到 24 小時的跨午夜行程：有時間、隔天結束、結束時間早於開始時間 */
@@ -49,12 +54,36 @@ const barEvent = (it: AgendaItem): CalendarEvent | null =>
 /**
  * 排好一週（7 格，月初月底不在本月的格子是 null）的橫條。
  * maxLanes：最多畫幾條軌道（通常是格子放得下的列數減一，留一列給「還有 X 個」）。
+ * holidays：要畫成橫條的國定假日連假（設定頁關掉時傳空陣列）；連假排在行程上面，跟格子裡假日排最前面一致。
  */
-export function layoutWeek(week: readonly (string | null)[], agenda: ReadonlyMap<string, readonly AgendaItem[]>, maxLanes: number): WeekLayout {
-  type Run = { event: CalendarEvent; c1: number; c2: number; order: number; first: SpanPos; last: SpanPos }
+export function layoutWeek(
+  week: readonly (string | null)[],
+  agenda: ReadonlyMap<string, readonly AgendaItem[]>,
+  maxLanes: number,
+  holidays: readonly HolidayRun[] = [],
+): WeekLayout {
+  type Run = { item: { kind: 'event'; event: CalendarEvent } | { kind: 'holiday'; run: HolidayRun }; c1: number; c2: number; order: number; startsHere: boolean; endsHere: boolean }
   const runs: Run[] = []
-  const open = new Map<string, Run>()
   let order = 0
+  const holidayIds = new Set<string>()
+  for (const h of holidays) {
+    let cur: Run | null = null
+    week.forEach((iso, col) => {
+      if (!iso || iso < h.start || iso > h.end) {
+        cur = null
+        return
+      }
+      holidayIds.add(`${h.country}:${iso}`)
+      if (cur) {
+        cur.c2 = col
+        cur.endsHere = iso === h.end
+      } else {
+        cur = { item: { kind: 'holiday', run: h }, c1: col, c2: col, order: order++, startsHere: iso === h.start, endsHere: iso === h.end }
+        runs.push(cur)
+      }
+    })
+  }
+  const open = new Map<string, Run & { last: SpanPos }>()
   week.forEach((iso, col) => {
     const here = new Set<string>()
     for (const it of (iso && agenda.get(iso)) || []) {
@@ -67,15 +96,17 @@ export function layoutWeek(week: readonly (string | null)[], agenda: ReadonlyMap
       if (run && run.c2 === col - 1 && run.last !== 'end' && it.span.pos !== 'start') {
         run.c2 = col
         run.last = it.span.pos
+        run.endsHere = it.span.pos === 'end'
       } else {
-        const r = { event: e, c1: col, c2: col, order: order++, first: it.span.pos, last: it.span.pos }
+        const r = { item: { kind: 'event' as const, event: e }, c1: col, c2: col, order: order++, startsHere: it.span.pos === 'start', endsHere: it.span.pos === 'end', last: it.span.pos }
         runs.push(r)
         open.set(e.id, r)
       }
     }
   })
-  // 越早開始越上面；同一天開始的，越長的越上面；其餘照當天的順序（置頂與手動排序）
-  runs.sort((a, b) => a.c1 - b.c1 || b.c2 - b.c1 - (a.c2 - a.c1) || a.order - b.order)
+  // 連假在最上面；其餘越早開始越上面，同一天開始的越長的越上面，再照當天的順序（置頂與手動排序）
+  const rank = (r: Run) => (r.item.kind === 'holiday' ? 0 : 1)
+  runs.sort((a, b) => rank(a) - rank(b) || a.c1 - b.c1 || b.c2 - b.c1 - (a.c2 - a.c1) || a.order - b.order)
 
   const used: boolean[][] = []
   const bars: WeekBar[] = []
@@ -93,7 +124,9 @@ export function layoutWeek(week: readonly (string | null)[], agenda: ReadonlyMap
       row[c] = true
       reserved[c] = Math.max(reserved[c]!, lane + 1)
     }
-    bars.push({ event: r.event, c1: r.c1, c2: r.c2, lane, firstISO: week[r.c1]!, startsHere: r.first === 'start', endsHere: r.last === 'end' })
+    bars.push({ ...r.item, c1: r.c1, c2: r.c2, lane, firstISO: week[r.c1]!, startsHere: r.startsHere, endsHere: r.endsHere })
   }
-  return { bars, reserved, hiddenAt, inBar: new Set(runs.map((r) => r.event.id)) }
+  const inBar = new Set<string>()
+  for (const r of runs) if (r.item.kind === 'event') inBar.add(r.item.event.id)
+  return { bars, reserved, hiddenAt, inBar, holidayIds }
 }

@@ -175,6 +175,12 @@
       "down": "Nach unten: {{title}}",
       "reset": "Wieder nach Uhrzeit sortieren",
       "pinned": "Angeheftet"
+    },
+    "holidayRun": "Feiertage: {{name}}",
+    "holidayBars": {
+      "title": "Leisten für Feiertagsblöcke",
+      "help": "Zeigt zusammenhängende Feiertage (einschließlich angrenzender Wochenenden) im Kalender als eine durchgehende Leiste an, zum Beispiel „Feiertage: Neujahr“. Ausgeschaltet erscheint pro Tag ein eigenes Feiertagsetikett.",
+      "toggleLabel": "Feiertagsblöcke als durchgehende Leisten anzeigen"
     }
   },
   "places": {

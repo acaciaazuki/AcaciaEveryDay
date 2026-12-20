@@ -122,12 +122,14 @@ export function sanitizeSettings<T>(settings: T): T {
   const badBudget = settings.monthlyBudget !== undefined && !(typeof settings.monthlyBudget === 'number' && Number.isFinite(settings.monthlyBudget) && settings.monthlyBudget >= 0 && settings.monthlyBudget <= 1_000_000_000)
   const badOnlyPaid = settings.budgetOnlyPaid !== undefined && typeof settings.budgetOnlyPaid !== 'boolean'
   const badPlaceOnline = settings.placeSearchOnline !== undefined && typeof settings.placeSearchOnline !== 'boolean'
-  if (!badCycle && !badBudget && !badOnlyPaid && !badPlaceOnline) return settings
+  const badHolidayBars = settings.holidayBars !== undefined && typeof settings.holidayBars !== 'boolean'
+  if (!badCycle && !badBudget && !badOnlyPaid && !badPlaceOnline && !badHolidayBars) return settings
   const copy = { ...settings }
   if (badCycle) delete copy.cycleStartDay
   if (badBudget) delete copy.monthlyBudget
   if (badOnlyPaid) delete copy.budgetOnlyPaid
   if (badPlaceOnline) delete copy.placeSearchOnline
+  if (badHolidayBars) delete copy.holidayBars
   return copy as T
 }
 

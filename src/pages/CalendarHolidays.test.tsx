@@ -23,7 +23,8 @@ describe('行事曆的國定假日', () => {
   })
 
   it('月曆格子與當日清單用專屬樣式與「國定假日」標籤顯示，且不能點開編輯', () => {
-    useAppStore.setState({ holidays: [set()] })
+    // 驗證的是每天一個的假日標籤；今天碰巧是週末或週五、週一時會和週末接成連假橫條，所以關掉連假橫條（橫條另見 HolidayBars.test.tsx）
+    useAppStore.setState({ holidays: [set()], settings: { ...emptyAppData().settings, holidayBars: false } })
     renderPage(<CalendarPage />)
     const chip = selectedCell().querySelector('[data-holiday]')!
     expect(chip).toHaveTextContent('測試假日')
