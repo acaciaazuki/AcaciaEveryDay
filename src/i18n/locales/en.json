@@ -466,8 +466,6 @@
       "payment": "Payment method",
       "paymentPlaceholder": "e.g. credit card, cash, Apple Pay"
     },
-    "promptAmountToast": "Marked “{{title}}” bought — want to enter the amount spent?",
-    "promptAmountAction": "Enter amount",
     "archive": {
       "button": "Archive this period",
       "nothing": "Nothing to archive in this period yet",
@@ -1207,7 +1205,6 @@
     "action": {
       "replaced": "Replaced today",
       "addToList": "+ Add to shopping list ({{count}} {{unit}})",
-      "inList": "On shopping list ({{count}} {{unit}})",
       "restock": "Bought, add to stock +{{count}} {{unit}}"
     },
     "toast": {
@@ -1759,5 +1756,18 @@
     "subsSoon": "{{count}} charges in {{days}} days",
     "subsActive": "{{count}} active",
     "other": "More"
+  },
+  "bridge": {
+    "addToShopping": "+ Add to list",
+    "inShoppingList": "In shopping list",
+    "promptLedger": "Log this expense too?",
+    "amountPlaceholder": "Amount",
+    "alsoRestock": "Restock inventory",
+    "saveExpense": "Log",
+    "saveAndRestock": "Log & restock",
+    "restockOnly": "Restock only",
+    "skip": "Skip",
+    "recordedBadge": "Logged",
+    "keptInLedgerHint": "Logged entry remains in your ledger"
   }
 }

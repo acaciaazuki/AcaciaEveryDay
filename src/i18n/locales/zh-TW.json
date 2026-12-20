@@ -466,8 +466,6 @@
       "payment": "付款方式",
       "paymentPlaceholder": "例如：信用卡、現金、LINE Pay"
     },
-    "promptAmountToast": "已買完「{{title}}」— 要順手記下實際花費金額嗎？",
-    "promptAmountAction": "填寫金額",
     "archive": {
       "button": "歸檔本期",
       "nothing": "本期還沒有記帳可以歸檔",
@@ -1207,7 +1205,6 @@
     "action": {
       "replaced": "今天已更換",
       "addToList": "＋ 加入購物清單（{{count}} {{unit}}）",
-      "inList": "已在購物清單中（{{count}} {{unit}}）",
       "restock": "已買到，補進庫存 +{{count}} {{unit}}"
     },
     "toast": {
@@ -1759,5 +1756,18 @@
     "subsSoon": "{{days}} 天內 {{count}} 筆扣款",
     "subsActive": "{{count}} 個使用中",
     "other": "其他"
+  },
+  "bridge": {
+    "addToShopping": "＋加入待買",
+    "inShoppingList": "已在待買",
+    "promptLedger": "順便記一筆？",
+    "amountPlaceholder": "輸入金額",
+    "alsoRestock": "同步補回庫存",
+    "saveExpense": "記帳",
+    "saveAndRestock": "記帳並補庫存",
+    "restockOnly": "僅補庫存",
+    "skip": "略過",
+    "recordedBadge": "已記帳",
+    "keptInLedgerHint": "已記帳目仍保留於家計簿"
   }
 }

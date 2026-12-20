@@ -466,8 +466,6 @@
       "payment": "Moyen de paiement",
       "paymentPlaceholder": "ex. carte bancaire, espèces, Apple Pay"
     },
-    "promptAmountToast": "« {{title}} » coché — souhaitez-vous saisir le montant payé ?",
-    "promptAmountAction": "Saisir le montant",
     "archive": {
       "button": "Archiver cette période",
       "nothing": "Rien à archiver pour cette période",
@@ -1207,7 +1205,6 @@
     "action": {
       "replaced": "Remplacé aujourd’hui",
       "addToList": "+ Ajouter à la liste d’achats ({{count}} {{unit}})",
-      "inList": "Dans la liste d’achats ({{count}} {{unit}})",
       "restock": "Acheté, ajouter au stock +{{count}} {{unit}}"
     },
     "toast": {
@@ -1759,5 +1756,18 @@
     "subsSoon": "{{count}} prélèvements sous {{days}} jours",
     "subsActive": "{{count}} actifs",
     "other": "Autres"
+  },
+  "bridge": {
+    "addToShopping": "＋À acheter",
+    "inShoppingList": "Dans la liste",
+    "promptLedger": "Noter aussi la dépense ?",
+    "amountPlaceholder": "Montant",
+    "alsoRestock": "Réapprovisionner le stock",
+    "saveExpense": "Noter",
+    "saveAndRestock": "Noter et stocker",
+    "restockOnly": "Stocker seul",
+    "skip": "Passer",
+    "recordedBadge": "Noté",
+    "keptInLedgerHint": "La dépense notée reste dans le budget"
   }
 }

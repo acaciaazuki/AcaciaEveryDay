@@ -466,8 +466,6 @@
       "payment": "결제 수단",
       "paymentPlaceholder": "예: 신용카드, 현금, 카카오페이"
     },
-    "promptAmountToast": "「{{title}}」 구매 완료 — 실제 지출 금액도 입력할까요?",
-    "promptAmountAction": "금액 입력",
     "archive": {
       "button": "이번 기간 보관",
       "nothing": "이번 기간에 보관할 기록이 없어요",
@@ -1207,7 +1205,6 @@
     "action": {
       "replaced": "오늘 교체함",
       "addToList": "＋ 쇼핑 목록에 추가 ({{count}} {{unit}})",
-      "inList": "쇼핑 목록에 있음 ({{count}} {{unit}})",
       "restock": "구매 완료, 재고에 +{{count}} {{unit}}"
     },
     "toast": {
@@ -1759,5 +1756,18 @@
     "subsSoon": "{{days}}일 안에 결제 {{count}}건",
     "subsActive": "사용 중 {{count}}개",
     "other": "기타"
+  },
+  "bridge": {
+    "addToShopping": "＋장보기에 추가",
+    "inShoppingList": "장보기에 담김",
+    "promptLedger": "가계부에도 기록할까요?",
+    "amountPlaceholder": "금액 입력",
+    "alsoRestock": "재고도 함께 채우기",
+    "saveExpense": "기록",
+    "saveAndRestock": "기록 및 재고 보충",
+    "restockOnly": "재고만 보충",
+    "skip": "건너뛰기",
+    "recordedBadge": "기록됨",
+    "keptInLedgerHint": "기록된 내역은 가계부에 유지됩니다"
   }
 }

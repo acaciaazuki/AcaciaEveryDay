@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import { useCallback, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
+import { suggestedRestockQty } from '../core/shoppingBridge'
 import { Button } from '../components/Button'
 import { PageAddButton } from '../components/IconButton'
 import { Dialog } from '../components/Dialog'
@@ -475,9 +476,12 @@ function ItemRow({
               {t('inv.action.restock', { count: link.expense.quantity ?? 1, unit })}
             </button>
           ) : link.state === 'pending' ? (
-            <span className={`${actionBtn} bg-sage-light text-sage-dark`} aria-live="polite">
+            <span data-in-shopping className={`${actionBtn} bg-sage-light text-sage-dark`} aria-live="polite">
               <Icon name="check" className="size-[1.2em]" />
-              {t('inv.action.inList', { count: link.expense.quantity ?? 1, unit })}
+              {t('bridge.inShoppingList')}
+              <span className="font-medium tabular-nums">
+                {link.expense.quantity ?? 1} {unit}
+              </span>
             </span>
           ) : (
             low && (
@@ -489,7 +493,10 @@ function ItemRow({
                   if (n > 0) onToast(t('inv.toast.added', { name: x.name, count: n, unit }))
                 }}
               >
-                {t('inv.action.addToList', { count: restockQty(x), unit })}
+                {t('bridge.addToShopping')}
+                <span className="font-medium tabular-nums">
+                  {suggestedRestockQty(x)} {unit}
+                </span>
               </button>
             )
           )}

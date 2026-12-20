@@ -161,6 +161,16 @@ export const expenseSchema = z.object({
    * 舊資料沒有這個欄位；格式不對時當作沒有。載具號碼與商店統編一律不存。
    */
   invoiceNo: z.string().regex(/^[A-Z]{2}\d{8}$/).optional().catch(undefined),
+  /**
+   * 從哪一個庫存用品加入購物清單（單向備查，見 core/shoppingBridge.ts）。用品被刪掉不影響這一筆；
+   * 舊資料沒有這個欄位，連動時改用庫存的 shoppingId 或同名比對。格式壞掉時當作沒有
+   */
+  sourceInventoryId: z.string().min(1).optional().catch(undefined),
+  /**
+   * 透過打勾後的「順便記一筆」確認金額的時間（毫秒）。有這個欄位就代表這一筆已經記過帳，
+   * 再按一次記帳不會重複寫入；取消打勾也不會清掉，帳目金額保留在記帳簿。舊資料沒有這個欄位
+   */
+  loggedAt: z.number().int().nonnegative().optional().catch(undefined),
 })
 
 /**
@@ -438,6 +448,15 @@ export const inventoryItemSchema = z.object({
   note: z.string().default(''),
   /** 加入購物清單時記下那一筆的 id，用來顯示「已在購物清單中」 */
   shoppingId: z.string().optional(),
+  /**
+   * 常備目標存量（選填）：加入購物清單時建議買到這個數量（目標 − 目前庫存，至少 1）。
+   * 舊資料沒有這個欄位，沿用安全庫存量 minStock 計算。格式壞掉時當作沒有
+   */
+  targetQuantity: z.number().min(0).optional().catch(undefined),
+  /** 記帳時預設用的支出分類（選填）；沒有時依用品分類自動對應（core/inventory.ts 的 invToExpense） */
+  defaultCategoryId: z.enum(EXPENSE_CATEGORIES).optional().catch(undefined),
+  /** 最近一次透過「順便記一筆」記下的單價（選填），下次打勾時預先帶入金額 */
+  lastUnitPrice: z.number().min(0).optional().catch(undefined),
   /** 卡片背景色與文字顏色（選填，舊資料沒有就是預設樣式） */
   titleColor: color,
   bgColor: color,

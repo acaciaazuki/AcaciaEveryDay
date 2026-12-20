@@ -466,8 +466,6 @@
       "payment": "Zahlungsart",
       "paymentPlaceholder": "z. B. Kreditkarte, bar, Apple Pay"
     },
-    "promptAmountToast": "„{{title}}“ abgehakt – möchtest du gleich den Betrag eintragen?",
-    "promptAmountAction": "Betrag eingeben",
     "archive": {
       "button": "Zeitraum archivieren",
       "nothing": "In diesem Zeitraum gibt es noch nichts zu archivieren",
@@ -1207,7 +1205,6 @@
     "action": {
       "replaced": "Heute gewechselt",
       "addToList": "+ Auf die Einkaufsliste ({{count}} {{unit}})",
-      "inList": "Auf der Einkaufsliste ({{count}} {{unit}})",
       "restock": "Gekauft, zum Bestand +{{count}} {{unit}}"
     },
     "toast": {
@@ -1759,5 +1756,18 @@
     "subsSoon": "{{count}} Abbuchungen in {{days}} Tagen",
     "subsActive": "{{count}} aktiv",
     "other": "Weiteres"
+  },
+  "bridge": {
+    "addToShopping": "＋Zur Einkaufsliste",
+    "inShoppingList": "Auf der Liste",
+    "promptLedger": "Ausgabe auch eintragen?",
+    "amountPlaceholder": "Betrag",
+    "alsoRestock": "Vorrat auffüllen",
+    "saveExpense": "Eintragen",
+    "saveAndRestock": "Eintragen & auffüllen",
+    "restockOnly": "Nur auffüllen",
+    "skip": "Überspringen",
+    "recordedBadge": "Eingetragen",
+    "keptInLedgerHint": "Der Eintrag bleibt im Haushaltsbuch erhalten"
   }
 }

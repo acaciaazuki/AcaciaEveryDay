@@ -98,7 +98,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
     })
   })
 
-  it('購物清單：$0 補貨項目打勾買完時提示「填寫金額」，一點即可補填實際花費', async () => {
+  it('購物清單：$0 補貨項目打勾買完時在下方展開收尾小條，輸入金額按 Enter 即可補記實際花費', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 11, 4, 10, 0))
     useAppStore.setState({
@@ -113,16 +113,17 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
       </MemoryRouter>,
     )
 
-    // 打勾買完 $0 項目：自動入庫並附上「填寫金額」按鈕
+    // 打勾買完 $0 項目：不跳視窗，直接在那一筆下方問「順便記一筆？」
     fireEvent.click(screen.getByRole('button', { name: '標記為已購' }))
-    const fillBtn = screen.getByRole('button', { name: '填寫金額' })
-    fireEvent.click(fillBtn)
-
-    const dialog = screen.getByRole('dialog', { name: '編輯記帳' })
-    fireEvent.change(within(dialog).getByLabelText(/^總金額/), { target: { value: '139' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    const bar = screen.getByRole('group', { name: /順便記一筆/ })
+    const amount = within(bar).getByLabelText('輸入金額')
+    expect(amount).toHaveAttribute('inputmode', 'decimal')
+    fireEvent.change(amount, { target: { value: '139' } })
+    fireEvent.keyDown(amount, { key: 'Enter' })
 
     expect(useAppStore.getState().shopping[0]).toMatchObject({ title: '抽取式衛生紙', amt: 139, done: true })
+    expect(useAppStore.getState().inventory[0]).toMatchObject({ stock: 3 })
   })
 
   it('歷史歸檔帳本：支援跨期搜尋、單筆點擊回頭修改，以及補記上期舊帳即時提示與自動展開', () => {
