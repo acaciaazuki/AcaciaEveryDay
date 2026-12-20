@@ -66,6 +66,8 @@ const LINE_X = 'left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)]'
 const ROW = 'relative grid grid-cols-[calc(48px*var(--fs))_calc(36px*var(--fs))_1fr] gap-x-3'
 const VIEW_DAYS: Record<View, number> = { day: 1, week: 7, two: 14 }
 const VIEWS: View[] = ['day', 'week', 'two']
+/** 今天頁的日程：重複的跨午夜行程在同一天的兩段（前一期延續過來、這一期開始）都列出來 */
+const TODAY_AGENDA = { allSegments: true } as const
 // 相對今天的天數 → 翻譯 key（昨天、明天、後天、大後天）
 const RELATIVE: Record<number, string> = { [-1]: 'yesterday', 1: 'tomorrow', 2: 'dayAfter', 3: 'threeDays' }
 
@@ -166,7 +168,7 @@ export function TodayPage() {
   const span = VIEW_DAYS[view]
   const days = useMemo(() => dateRange(viewISO, span), [viewISO, span])
   // 一次建好當期所有日期（1／7／14 天）的行程與購物索引，避免統計與時間軸重複掃描全部行程
-  const agendaByDate = useMemo(() => indexAgendaByDays(allEvents, shopByDate, days), [allEvents, shopByDate, days])
+  const agendaByDate = useMemo(() => indexAgendaByDays(allEvents, shopByDate, days, TODAY_AGENDA), [allEvents, shopByDate, days])
   // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）與平日固定上班時段計算
   // 自由時間＝起床到就寢 − 行程 − 上班時段；跨日（含跨午夜）的行程只算這一天那一段，
   // 行程、待辦、上班時段彼此重疊的部分只算一次（dayRhythm 會合併重疊），不會重複扣除
@@ -187,7 +189,7 @@ export function TodayPage() {
     let viewRhythm = dayRhythm([], viewDay.wake, viewDay.sleep)
     let viewFree = viewRhythm.freeMinutes
     for (const d of days) {
-      const dayAgenda = agendaByDate.get(d) ?? agendaOn(allEvents, shopByDate, d)
+      const dayAgenda = agendaByDate.get(d) ?? agendaOn(allEvents, shopByDate, d, TODAY_AGENDA)
       // 「個行程」只算真正的行程；購物記帳只是順便顯示在時間軸上，不算進行程數
       for (const item of dayAgenda) if (item.kind === 'event') count++
       const dayTasks = scheduledTasksOn(tasks, d)
@@ -391,7 +393,7 @@ export function TodayPage() {
                     // 跨日行程畫成整列的橫條，標出「第幾天／共幾天」
                     const dayOf = spanDayIndex(e, viewISO)
                     return (
-                      <li key={e.id} className={dayOf ? 'basis-full' : undefined} data-today-multiday={dayOf ? e.id : undefined}>
+                      <li key={it.id} className={dayOf ? 'basis-full' : undefined} data-today-multiday={dayOf ? e.id : undefined}>
                         <button
                           type="button"
                           onClick={() => {
@@ -500,7 +502,7 @@ export function TodayPage() {
                     const endHere = it.span.end
                     if (isShortItem(it))
                       return (
-                        <li key={e.id} data-today-milestone className={`${ROW} items-center`}>
+                        <li key={it.id} data-today-milestone className={`${ROW} items-center`}>
                           <TimelineTime hhmm={it.span.start} compact />
                           {/* 小節點：跟一般行程、記帳項目一樣畫行程本身的圓形圖示，連接線從上方穿過 */}
                           <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${next ? '-bottom-2' : 'bottom-1/2'} ${LINE_X}`} />
@@ -515,7 +517,7 @@ export function TodayPage() {
                         </li>
                       )
                     return (
-                      <li key={e.id} className={`${ROW} items-start`}>
+                      <li key={it.id} className={`${ROW} items-start`}>
                         <TimelineTime hhmm={it.span.start} />
                         <EventIconBadge event={e} className="relative z-10 ring-4 ring-paper" />
                         {/* 垂直時間軸線：從這顆徽章連到下一顆 */}
@@ -692,7 +694,7 @@ function RangeList({
                     )
                   const e = it.event
                   return (
-                  <li key={e.id}>
+                  <li key={it.id}>
                     <button
                       type="button"
                       onClick={() => onEdit(e, d)}

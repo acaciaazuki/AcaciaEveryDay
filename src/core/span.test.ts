@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildIcs } from './ics'
 import { agendaOn } from './shoppingAgenda'
-import { busyTimesOn, checkEnd, coversDay, rangeText, shiftEndDate, spanOn, spanTimeText } from './span'
+import { busyTimesOn, checkEnd, coversDay, rangeText, shiftEndDate, spanOn, spansOn, spanTimeText } from './span'
 import { busyTimesOnDay, dayRhythm } from './today'
 import type { CalendarEvent } from './schema'
 
@@ -93,5 +93,42 @@ describe('畫面與匯出', () => {
     )
     expect(ics).toContain('DTSTART:20261210T223000\r\nDTEND:20261211T020000')
     expect(ics).toContain('DTSTART;VALUE=DATE:20261220\r\nDTEND;VALUE=DATE:20261223')
+  })
+})
+
+describe('重複的跨午夜行程：同一天的兩段', () => {
+  /** 每天 22:00 → 隔天 06:00 的大夜班，從 12/10 開始 */
+  const daily = { dateISO: '2026-12-10', endDateISO: '2026-12-11', start: '22:00', end: '06:00', recurrence: 'daily' as const }
+
+  it('第二天起同時有前一期延續到 06:00 的那段，以及 22:00 開始的那段，延續的排前面', () => {
+    expect(spansOn(daily, '2026-12-11').map((x) => [x.span.pos, x.span.start, x.span.end, x.startISO, x.primary])).toEqual([
+      ['end', '', '06:00', '2026-12-10', false],
+      ['start', '22:00', '', '2026-12-11', true],
+    ])
+  })
+
+  it('第一天只有開始的那段；primary 那段跟 spanOn 相同', () => {
+    expect(spansOn(daily, '2026-12-10').map((x) => x.span.pos)).toEqual(['start'])
+    const primary = spansOn(daily, '2026-12-11').find((x) => x.primary)!
+    expect(primary.span).toEqual(spanOn(daily, '2026-12-11'))
+  })
+
+  it('每週一三五的跨午夜行程：週二只有週一延續過來的那段，週三兩段都有', () => {
+    // 2026-12-14 是週一
+    const mwf = { ...daily, dateISO: '2026-12-14', endDateISO: '2026-12-15', recurrence: 'weekly' as const, weekDays: [1, 3, 5] }
+    expect(spansOn(mwf, '2026-12-15').map((x) => x.span.pos)).toEqual(['end'])
+    expect(spansOn(mwf, '2026-12-16').map((x) => x.span.pos)).toEqual(['start'])
+    expect(spansOn(mwf, '2026-12-17').map((x) => x.span.pos)).toEqual(['end'])
+  })
+
+  it('略過其中一期時，那一期延續到隔天的那段也跟著不見', () => {
+    const skip = { ...daily, excludedDates: ['2026-12-11'] }
+    // 12/11 那一期略過；12/12 只剩 12/12 開始的那段（12/11 那期延續過來的不顯示）
+    expect(spansOn(skip, '2026-12-12').map((x) => [x.span.pos, x.startISO])).toEqual([['start', '2026-12-12']])
+  })
+
+  it('不重複的行程跟 spanOn 一樣只有一段', () => {
+    expect(spansOn(night, '2026-12-11').map((x) => x.span)).toEqual([spanOn(night, '2026-12-11')])
+    expect(spansOn(night, '2026-12-12')).toEqual([])
   })
 })

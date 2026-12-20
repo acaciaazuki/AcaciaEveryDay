@@ -1,5 +1,5 @@
 import type { Archive, CalendarEvent, Expense } from './schema'
-import { coversDay, spanOn, type DaySpan } from './span'
+import { coversDay, spanOn, spansOn, type DaySpan } from './span'
 import { dayPartRank } from './expenses'
 
 /**
@@ -49,27 +49,45 @@ const multi = (i: AgendaItem) => (i.kind === 'event' && i.span.pos !== 'single' 
 const firstDay = (i: AgendaItem) => (i.kind === 'event' ? i.event.dateISO : '')
 // 同一時間的兩筆記帳（例如都沒填時間）依「上班 → 一般 → 下班」排，避免下班的計程車排在上班前面
 const part = (i: AgendaItem) => (i.kind === 'shopping' ? dayPartRank(i.entry.expense.title) : 1)
+// 同一個重複跨午夜行程在同一天的兩段：前一期延續過來的那段排在這一期開始的那段前面
+const POS_RANK = { end: 0, middle: 1, start: 2, single: 3 } as const
+const sameEventPos = (a: AgendaItem, b: AgendaItem) =>
+  a.kind === 'event' && b.kind === 'event' && a.event.id === b.event.id ? POS_RANK[a.span.pos] - POS_RANK[b.span.pos] : 0
 const sortAgenda = (items: AgendaItem[]) =>
   items.sort(
     (a, b) =>
       multi(a) - multi(b) ||
-      (multi(a) === 0 ? firstDay(a).localeCompare(firstDay(b)) || a.id.localeCompare(b.id) : 0) ||
+      (multi(a) === 0 ? firstDay(a).localeCompare(firstDay(b)) || sameEventPos(a, b) || a.id.localeCompare(b.id) : 0) ||
       a.start.localeCompare(b.start) ||
       rank(a) - rank(b) ||
       part(a) - part(b),
   )
+
+export interface AgendaOptions {
+  /**
+   * 列出重複跨午夜行程在同一天的所有段落（今天頁時間軸用）：例如每天 22:00 → 隔天 06:00，
+   * 這一天除了 22:00 開始的那段，也列出前一期延續到 06:00 的那段。
+   * 多出來的那段 id 是「行程 id@開始日」，原本那段的 id 不變；月曆維持每天一段（不傳）。
+   */
+  allSegments?: boolean
+}
+
+function eventItems(e: CalendarEvent, iso: string, opts: AgendaOptions): AgendaItem[] {
+  if (!opts.allSegments) {
+    const span = spanOn(e, iso)
+    return [{ kind: 'event', id: e.id, start: span.start, span, event: e }]
+  }
+  return spansOn(e, iso).map(({ span, startISO, primary }): AgendaItem => ({ kind: 'event', id: primary ? e.id : `${e.id}@${startISO}`, start: span.start, span, event: e }))
+}
 
 /**
  * 某天要顯示的行程與購物記帳，依開始時間排序。
  * 沒有時間的記帳（舊資料或沒填）當作「整天」，跟沒有開始時間的行程一樣排在最前面；
  * 同一時間時依序是一般行程、購物。
  */
-export function agendaOn(events: CalendarEvent[], byDate: Map<string, ShoppingEntry[]>, iso: string): AgendaItem[] {
+export function agendaOn(events: CalendarEvent[], byDate: Map<string, ShoppingEntry[]>, iso: string, opts: AgendaOptions = {}): AgendaItem[] {
   const items: AgendaItem[] = [
-    ...events.filter((e) => coversDay(e, iso)).map((e): AgendaItem => {
-      const span = spanOn(e, iso)
-      return { kind: 'event', id: e.id, start: span.start, span, event: e }
-    }),
+    ...events.filter((e) => coversDay(e, iso)).flatMap((e) => eventItems(e, iso, opts)),
     ...(byDate.get(iso) ?? []).map((x): AgendaItem => ({ kind: 'shopping', id: `shop-${x.id}`, start: x.expense.time, entry: x })),
   ]
   return sortAgenda(items)
@@ -81,7 +99,7 @@ export function agendaOn(events: CalendarEvent[], byDate: Map<string, ShoppingEn
  * - 跨日與週期重複行程只針對區間內的日期展開
  * 結果與對每一天單獨呼叫 agendaOn 完全一致。
  */
-export function indexAgendaByDays(events: readonly CalendarEvent[], byDate: Map<string, ShoppingEntry[]>, days: readonly string[]): Map<string, AgendaItem[]> {
+export function indexAgendaByDays(events: readonly CalendarEvent[], byDate: Map<string, ShoppingEntry[]>, days: readonly string[], opts: AgendaOptions = {}): Map<string, AgendaItem[]> {
   const uniqueDays = [...new Set(days.filter(Boolean))]
   const out = new Map<string, AgendaItem[]>()
   if (uniqueDays.length === 0) return out
@@ -107,8 +125,7 @@ export function indexAgendaByDays(events: readonly CalendarEvent[], byDate: Map<
     }
     for (const iso of uniqueDays) {
       if (iso < e.dateISO || !coversDay(e, iso)) continue
-      const span = spanOn(e, iso)
-      push(iso, { kind: 'event', id: e.id, start: span.start, span, event: e })
+      for (const item of eventItems(e, iso, opts)) push(iso, item)
     }
   }
 
