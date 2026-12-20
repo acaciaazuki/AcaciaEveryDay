@@ -150,19 +150,20 @@ const ART: Record<IconName, ReactNode> = {
   // ---- 導覽 ----
   today: (
     <>
-      <circle cx="12" cy="12" r="8.5" fill="#dff2e9" />
-      <path d="M12 7.2V12l3.2 2" />
+      <circle cx="12" cy="12" r="6.6" fill="#fff1c1" stroke="none" />
+      <path d="M12 2.4v2M12 19.6v2M2.4 12h2M19.6 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />
+      <circle cx="12" cy="12" r="4.2" fill="#ffe08a" />
     </>
   ),
   calendar: (
     <>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="3.2" fill="#dff2e9" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-      <circle cx="8.2" cy="14" r=".6" />
-      <circle cx="12" cy="14" r=".6" />
-      <circle cx="15.8" cy="14" r=".6" />
-      <circle cx="8.2" cy="17.2" r=".6" />
-      <circle cx="12" cy="17.2" r=".6" />
+      <rect x="3.5" y="4.6" width="17" height="16" rx="3" fill="#fff7dc" />
+      <path d="M3.5 9.6V7.6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v2z" fill="#cfeadb" />
+      <path d="M8 2.8v3.6M16 2.8v3.6" />
+      <rect x="6.2" y="11.8" width="5" height="3" rx="1" fill="#f7b7a3" stroke="none" />
+      <rect x="12.8" y="11.8" width="5" height="3" rx="1" fill="#ffe08a" stroke="none" />
+      <rect x="6.2" y="16" width="5" height="2.6" rx="1" fill="#c8bbef" stroke="none" />
+      <rect x="12.8" y="16" width="5" height="2.6" rx="1" fill="#9fd4b8" stroke="none" />
     </>
   ),
   pin: (
@@ -173,8 +174,13 @@ const ART: Record<IconName, ReactNode> = {
   ),
   tasks: (
     <>
-      <rect x="4" y="4" width="16" height="16" rx="4.2" fill="#dff2e9" />
-      <path d="M8.4 12.3l2.5 2.5 4.8-5.2" />
+      <path d="M3 19.4h15.6a2.6 2.6 0 0 0 2.6-2.6v-4.2a2.6 2.6 0 0 0-5.2 0v3.6H5.6C4 16.2 3 17.6 3 19.4z" fill="#cfeadb" />
+      <path d="M17.4 10.4l-.9-2.4M19.8 10.4l.9-2.4" />
+      <circle cx="16.3" cy="7.4" r=".7" fill="currentColor" />
+      <circle cx="20.9" cy="7.4" r=".7" fill="currentColor" />
+      <circle cx="19.4" cy="13.2" r=".55" fill="currentColor" stroke="none" />
+      <circle cx="9.2" cy="11.8" r="5.4" fill="#e4dbfa" />
+      <path d="M8.30 11.80L8.26 11.60L8.26 11.39L8.31 11.17L8.41 10.96L8.57 10.77L8.77 10.60L9.01 10.48L9.29 10.40L9.59 10.39L9.89 10.44L10.19 10.56L10.47 10.75L10.71 11.00L10.90 11.30L11.03 11.66L11.09 12.04L11.06 12.44L10.94 12.83L10.74 13.20L10.46 13.54L10.11 13.82L9.70 14.02L9.24 14.14L8.75 14.16L8.26 14.08L7.78 13.89L7.34 13.60L6.96 13.22L6.66 12.76L6.46 12.23L6.37 11.67L6.39 11.08L6.54 10.50L6.81 9.95L7.19 9.45L7.68 9.04L8.26 8.73L8.89 8.54L9.57 8.48L10.25 8.57" />
     </>
   ),
   settings: (

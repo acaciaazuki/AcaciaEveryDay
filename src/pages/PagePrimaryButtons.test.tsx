@@ -23,9 +23,9 @@ const PAGE_ACTION = ['px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whit
 // 各頁右上角的新增按鈕：按鈕名稱（給螢幕閱讀器）沿用原本的文字。
 // 第四欄有圖示名稱的頁面（記帳簿、庫存補給、最愛地點、防遺漏提醒、訂閱與續費）用「側邊欄圖示＋小＋」的淡綠圓形按鈕，其他頁是只有「＋」的主色圓形按鈕
 const PAGES: [string, ComponentType, string, string | null][] = [
-  ['行事曆', CalendarPage, '＋ 新增行程', null],
+  ['行事曆', CalendarPage, '＋ 新增行程', 'calendar'],
   ['最愛地點', PlacesPage, '＋ 新增地點', 'pin'],
-  ['緩緩', TasksPage, '＋ 新增緩緩', null],
+  ['緩緩', TasksPage, '＋ 新增緩緩', 'tasks'],
   ['購物清單與記帳本', ShoppingPage, '＋ 新增記帳', 'ledger'],
   ['防遺漏提醒', RemindersPage, '＋ 新增', 'reminders'],
   ['庫存與提醒', InventoryPage, '＋ 新增用品', 'inventory'],
