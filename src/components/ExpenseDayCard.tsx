@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './AcaciaIcons'
 import { TotalsText } from './TotalsText'
@@ -19,6 +20,7 @@ export function ExpenseDayCard({
   money,
   onToggle,
   onEdit,
+  renderAfter,
 }: {
   day: ExpenseDay
   todayISO: string
@@ -27,6 +29,8 @@ export function ExpenseDayCard({
   money: (n: number, cur: string) => string
   onToggle: (e: Expense) => void
   onEdit: (e: Expense) => void
+  /** 某一筆下方要額外顯示的內容（例如打勾後的收尾小條）；沒有就不顯示 */
+  renderAfter?: (e: Expense) => ReactNode
 }) {
   const { t } = useTranslation()
   const subtotal = currencyTotals(day.expenses, currency)
@@ -54,9 +58,15 @@ export function ExpenseDayCard({
         )}
       </header>
       <ul className="divide-y divide-receipt-line">
-        {day.expenses.map((s) => (
-          <ExpenseRow key={s.id} expense={s} currency={currency} money={money} onToggle={onToggle} onEdit={onEdit} />
-        ))}
+        {day.expenses.map((s) => {
+          const after = renderAfter?.(s)
+          return (
+            <Fragment key={s.id}>
+              <ExpenseRow expense={s} currency={currency} money={money} onToggle={onToggle} onEdit={onEdit} />
+              {after && <li data-expense-after={s.id}>{after}</li>}
+            </Fragment>
+          )
+        })}
       </ul>
     </section>
   )

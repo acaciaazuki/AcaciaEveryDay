@@ -442,7 +442,8 @@ html[data-theme='dark'] {
   沿用同一組語意色，只在淺色模式把數值微調得更清爽——淡灰綠白頁面、暖綠白側欄、帶暖調的白卡片、沉穩鼠尾草綠主按鈕。
   其他頁面與深色模式（森林夜色）完全不受影響。
   對比：主要文字 #35443a 在頁面底 9.5:1；次要文字 #5f6b63 在摘要區、側欄、卡片上都 ≥ 4.6:1；白字疊 #587e6b 4.55:1。
-  --inv-* 是這一頁的提醒色：陶土色＝逾期／急迫（框線與色條用 #d9795b，文字用加深的 #9c4a2c 才達 AA）、薰衣草灰紫＝待補貨。
+  --inv-* 是這一頁的提醒色：陶土色＝逾期／急迫（框線與色條用 #d9795b，文字用加深的 #9c4a2c 才達 AA）、
+  柔和暖赤陶＝快用完／需補貨（色條 #c87a68，底色用 color-mix 低濃度混進卡片色，不用刺眼的純紅）。
   顏色只是輔助，每個狀態都有文字標籤。
 */
 [data-page='inventory'] {
@@ -450,9 +451,9 @@ html[data-theme='dark'] {
   --inv-urgent: #d9795b;
   --inv-urgent-bg: #fbeee7;
   --inv-urgent-text: #9c4a2c;
-  --inv-restock: #a99bc8;
-  --inv-restock-bg: #efebf6;
-  --inv-restock-text: #5f5185;
+  --inv-restock: #c87a68;
+  --inv-restock-bg: color-mix(in srgb, #c87a68 13%, var(--color-paper));
+  --inv-restock-text: #8e4c3d;
   --inv-enough-bg: #e5efe4;
   --inv-enough-text: #3d604f;
 }
@@ -476,9 +477,9 @@ html[data-theme='dark'] [data-page='inventory'] {
   --inv-urgent: #b86f55;
   --inv-urgent-bg: #372a20;
   --inv-urgent-text: #e0a088;
-  --inv-restock: #7d6aa0;
-  --inv-restock-bg: #251c31;
-  --inv-restock-text: #bea9d7;
+  --inv-restock: #b9715f;
+  --inv-restock-bg: color-mix(in srgb, #c87a68 16%, var(--color-paper));
+  --inv-restock-text: #e2a898;
   --inv-enough-bg: #254237;
   --inv-enough-text: #b9ddca;
 }
@@ -491,4 +492,47 @@ html[data-theme='dark'] [data-page='inventory'] {
 [data-picked] .text-muted {
   color: inherit;
   opacity: 1;
+}
+
+/*
+ * 購物清單打勾後的行內收尾小條（components/ShoppingFollowUpBar.tsx）：
+ * 用 grid-template-rows 0fr → 1fr 加淡入平滑展開，不跳出遮住畫面的視窗。
+ * 只列出要轉場的屬性（不用 transition: all）；系統開了減少動態效果時由上面的全域規則縮成瞬間完成。
+ */
+.follow-up-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.follow-up-reveal[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.follow-up-reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
+/* 收尾小條的按鈕：按下時輕輕縮小回饋，鍵盤聚焦時有清楚的外框 */
+.follow-up-press {
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.follow-up-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.follow-up-press:focus-visible,
+.follow-up-amount:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .follow-up-press:active:not(:disabled) {
+    transform: none;
+  }
 }
