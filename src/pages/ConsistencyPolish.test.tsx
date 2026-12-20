@@ -24,7 +24,7 @@ describe('名稱一致與記帳清單細節', () => {
 
   it('手機底部導覽的名稱跟側邊欄是同一個詞（可以縮短，但不能換成別的說法）', () => {
     for (const [lng, d] of Object.entries(LOCALES)) {
-      for (const key of ['places', 'tasks', 'shopping'] as const) {
+      for (const key of ['places', 'tasks', 'shopping', 'life'] as const) {
         const short = d.nav.mobile[key].toLowerCase()
         const full = d.nav[key].toLowerCase()
         expect(full.includes(short), `${lng} nav.mobile.${key}「${short}」應該是「${full}」的一部分`).toBe(true)

@@ -8,6 +8,7 @@
     "calendar": "Kalender",
     "places": "Lieblingsorte",
     "tasks": "Später",
+    "life": "Alltag",
     "shopping": "Haushaltsbuch",
     "settings": "Einstellungen",
     "sectionCollect": "Sammeln & ordnen",
@@ -15,8 +16,7 @@
       "places": "Orte",
       "tasks": "Später",
       "shopping": "Haushalt",
-      "more": "Mehr",
-      "moreTitle": "Weitere Funktionen"
+      "life": "Alltag"
     },
     "reminders": "Nicht vergessen",
     "subscriptions": "Abos",
@@ -57,6 +57,7 @@
     "quick": "Schnell erledigt",
     "all": "Alle →",
     "quickEmpty": "Nichts zu tun",
+    "quickInTimeline": "Die heutigen „Später“-Einträge stehen in der Zeitleiste",
     "quickPlaceholder": "Aufgabe eingeben und Enter drücken…",
     "quickAdd": "+ Neue Aufgabe",
     "prev": "Zurück",
@@ -101,7 +102,30 @@
     "freeBasisToday": "Verbleibende freie Zeit = dein Tag {{range}} abzüglich geplanter und vergangener Zeit",
     "workEndNamed": "Ende: {{name}}",
     "rhythmFrom": "{{range}} ({{name}})",
-    "editTask": "Aufgabe „{{title}}“ bearbeiten"
+    "editTask": "Aufgabe „{{title}}“ bearbeiten",
+    "also": {
+      "title": "Heute auch",
+      "tagEvent": "Termin",
+      "tagTask": "Später",
+      "tagSub": "Abo",
+      "tagInv": "Vorräte",
+      "whenEarlier": "Früher",
+      "whenAllDay": "Ganztägig",
+      "whenRestock": "Nachkauf",
+      "whenDays": "{{count}} T.",
+      "invPast": "Datum überschritten",
+      "invDueToday": "Heute fällig",
+      "invDueIn": "In {{count}} Tagen fällig",
+      "invReplacePast": "Zeit zum Austauschen",
+      "invReplaceToday": "Heute austauschen",
+      "invReplaceIn": "In {{count}} Tagen austauschen",
+      "invLow": "Wird knapp, bitte nachkaufen",
+      "earlier": "Von einem früheren Tag, ganz in Ruhe",
+      "subCharge": "Abbuchung {{amount}}",
+      "moreTasks": "Noch {{count}} in Später →",
+      "moreInv": "Noch {{count}} Vorräte →",
+      "dayOf": "Tag {{day}} von {{total}}"
+    }
   },
   "calendar": {
     "title": "Kalender",
@@ -1716,5 +1740,21 @@
     },
     "undo": "Rückgängig",
     "undone": "Rückgängig gemacht. Die importierten Rechnungen wurden entfernt"
+  },
+  "life": {
+    "intro": "Haushalt, Abos, Vorräte und Orte findest du hier. Tippe auf einen Bereich, um ihn zu öffnen.",
+    "shoppingPeriod": "Dieser Zeitraum",
+    "shoppingNone": "In diesem Zeitraum noch nichts gebucht",
+    "invNone": "Noch keine Vorräte",
+    "invAttention": "{{count}} brauchen Aufmerksamkeit",
+    "invOk": "Alles gut gefüllt",
+    "places": "{{count}} Orte",
+    "placesNone": "Noch keine Orte",
+    "reminders": "{{count}} Erinnerungen",
+    "remindersNone": "Noch keine Erinnerungen",
+    "subsNone": "Noch keine Abos",
+    "subsSoon": "{{count}} Abbuchungen in {{days}} Tagen",
+    "subsActive": "{{count}} aktiv",
+    "other": "Weiteres"
   }
 }

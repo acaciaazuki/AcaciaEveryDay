@@ -146,12 +146,15 @@ describe('今天頁：色條、指定日期與待辦排序', () => {
     expect(document.querySelector('[data-today-event="now"]')).not.toBeNull()
   })
 
-  it('順手完成：今天到期的排最前面，再來是逾期、近期與未排期', () => {
+  it('今天和之前日期的緩緩列在時間軸「今天也要留意」（今天的在前），順手完成只放近期與未排期，不重複', () => {
     useAppStore.setState({
       tasks: [task({ id: '未排期' }), task({ id: '下週', date: addDays(today(), 5) }), task({ id: '逾期', date: addDays(today(), -2) }), task({ id: '今天', date: today() })],
     })
     render(<MemoryRouter><TodayPage /></MemoryRouter>)
-    expect([...document.querySelectorAll('[data-quick-task]')].map((x) => x.textContent)).toEqual(['今天', '逾期', '下週', '未排期'])
+    expect([...document.querySelectorAll('[data-also-task] strong')].map((x) => x.textContent)).toEqual(['今天', '逾期'])
+    expect([...document.querySelectorAll('[data-quick-task]')].map((x) => x.textContent)).toEqual(['下週', '未排期'])
+    // 之前日期的緩緩只輕輕提醒，不用紅字標逾期
+    expect(screen.getByText('之前排的，慢慢來就好')).toBeInTheDocument()
   })
 })
 
@@ -349,8 +352,8 @@ describe('Layout：手機搜尋鈕與底部導覽快速新增', () => {
 
   it('在其他分頁點兩下只是切換分頁，不會打開新增表單', () => {
     const router = renderLayout('/tasks')
-    fireEvent.click(tab('/shopping'))
-    expect(router.state.location.pathname).toBe('/shopping')
+    fireEvent.click(tab('/'))
+    expect(router.state.location.pathname).toBe('/')
     expect(added).toEqual([])
   })
 
@@ -375,10 +378,23 @@ describe('Layout：手機搜尋鈕與底部導覽快速新增', () => {
   it('長按其他分頁：先切過去，畫面好了再自動打開那一頁的新增表單', () => {
     vi.useFakeTimers()
     const router = renderLayout('/tasks')
-    fireEvent.pointerDown(tab('/shopping'), { clientX: 10, clientY: 10 })
+    fireEvent.pointerDown(tab('/'), { clientX: 10, clientY: 10 })
     act(() => vi.advanceTimersByTime(450))
-    expect(router.state.location.pathname).toBe('/shopping')
+    expect(router.state.location.pathname).toBe('/')
     act(() => vi.advanceTimersByTime(300))
-    expect(added).toEqual(['記帳'])
+    expect(added).toEqual(['今天'])
+  })
+
+  it('底部導覽只有今天、行事曆、緩緩、生活四格；在記帳頁時「生活」是選取狀態，長按「生活」不會打開新增表單', () => {
+    vi.useFakeTimers()
+    const router = renderLayout('/shopping')
+    const bar = document.querySelector<HTMLElement>('nav:has([data-mobile-tab])')!
+    expect([...bar.querySelectorAll('[data-mobile-tab]')].map((a) => a.textContent)).toEqual(['今天', '行事曆', '緩緩', '生活'])
+    expect(tab('/life')).toHaveClass('text-selected')
+    expect(tab('/tasks')).toHaveClass('text-muted')
+    fireEvent.pointerDown(tab('/life'), { clientX: 10, clientY: 10 })
+    act(() => vi.advanceTimersByTime(800))
+    expect(router.state.location.pathname).toBe('/shopping')
+    expect(added).toEqual([])
   })
 })

@@ -24,7 +24,6 @@ import { GlobalToast } from '../components/GlobalToast'
 import { AccountSwitchDialog } from '../components/AccountSwitchDialog'
 import { ResumeSyncPrompt } from '../components/ResumeSyncPrompt'
 import { useConsentStore } from '../store/useConsentStore'
-import { MobileMoreMenu } from './MobileMoreMenu'
 import { prefetchPages } from './prefetch'
 import { quickAddWhenReady, triggerQuickAdd } from './quickAdd'
 import { SearchOpenContext } from './searchContext'
@@ -36,7 +35,26 @@ const MAIN = [
   { to: '/', ico: 'today', key: 'today', end: true },
   { to: '/calendar', ico: 'calendar', key: 'calendar' },
   { to: '/tasks', ico: 'tasks', key: 'tasks' },
+  { to: '/life', ico: 'life', key: 'life' },
 ] as const satisfies readonly { to: string; ico: IconName; key: string; end?: boolean }[]
+
+/**
+ * 手機底部導覽只放四格：今天、行事曆、緩緩、生活。
+ * 購物記帳、庫存補給、最愛地點、防遺漏提醒、訂閱續費與設定都收進「生活」頁，在這些頁面時「生活」顯示為選取狀態。
+ * 「生活」頁沒有新增按鈕，所以不支援長按／雙擊快速新增。
+ */
+const MOBILE_TABS = [
+  { to: '/', ico: 'today', label: 'nav.today', end: true },
+  { to: '/calendar', ico: 'calendar', label: 'nav.calendar' },
+  { to: '/tasks', ico: 'tasks', label: 'nav.mobile.tasks' },
+  {
+    to: '/life',
+    ico: 'life',
+    label: 'nav.mobile.life',
+    noQuickAdd: true,
+    alsoActive: ['/shopping', '/inventory', '/places', '/reminders', '/subscriptions', '/settings'],
+  },
+] as const satisfies readonly { to: string; ico: IconName; label: string; end?: boolean; noQuickAdd?: boolean; alsoActive?: readonly string[] }[]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex w-full items-center gap-3 rounded-(--radius-control) px-3 py-2.5 text-[length:calc(14px*var(--fs))] font-medium transition-colors ${
@@ -221,16 +239,19 @@ function AppShell() {
       <ResumeSyncPrompt />
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-paper px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#29483a08] min-[681px]:hidden">
-        {[
-          { to: '/', ico: 'today' as IconName, label: t('nav.today'), end: true },
-          { to: '/calendar', ico: 'calendar' as IconName, label: t('nav.calendar') },
-          { to: '/places', ico: 'pin' as IconName, label: t('nav.mobile.places') },
-          { to: '/tasks', ico: 'tasks' as IconName, label: t('nav.mobile.tasks') },
-          { to: '/shopping', ico: 'ledger' as IconName, label: t('nav.mobile.shopping') },
-        ].map((n) => (
-          <MobileTabLink key={n.to} to={n.to} end={n.end} ico={n.ico} label={n.label} pathname={pathname} onQuickAdd={quickAddOn} />
+        {MOBILE_TABS.map((n) => (
+          <MobileTabLink
+            key={n.to}
+            to={n.to}
+            end={'end' in n}
+            ico={n.ico}
+            label={t(n.label)}
+            pathname={pathname}
+            onQuickAdd={'noQuickAdd' in n ? undefined : quickAddOn}
+            alsoActive={'alsoActive' in n ? n.alsoActive : undefined}
+            alert={n.to === '/life' && invAlerts > 0 ? t('inv.navBadge', { count: invAlerts }) : undefined}
+          />
         ))}
-        <MobileMoreMenu invAlerts={invAlerts} />
       </nav>
     </div>
   )
@@ -254,15 +275,23 @@ function MobileTabLink({
   label,
   pathname,
   onQuickAdd,
+  alsoActive,
+  alert,
 }: {
   to: string
   end?: boolean
   ico: IconName
   label: string
   pathname: string
-  onQuickAdd: (to: string, active: boolean) => void
+  /** 沒傳時不支援長按／雙擊快速新增（例如「生活」頁沒有新增按鈕） */
+  onQuickAdd?: (to: string, active: boolean) => void
+  /** 在這些頁面時也顯示為選取狀態（例如收進「生活」的各功能頁） */
+  alsoActive?: readonly string[]
+  /** 有傳時在圖示右上角加小圓點，文字給螢幕閱讀器 */
+  alert?: string
 }) {
-  const active = end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)
+  const matches = (p: string) => pathname === p || pathname.startsWith(`${p}/`)
+  const active = end ? pathname === to : matches(to) || (alsoActive?.some(matches) ?? false)
   const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null)
   const fired = useRef(false)
   const lastTap = useRef(0)
@@ -276,10 +305,11 @@ function MobileTabLink({
       to={to}
       end={end}
       data-mobile-tab={to}
-      className={({ isActive }) => `grid touch-manipulation justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium select-none [-webkit-touch-callout:none] ${isActive ? 'text-selected' : 'text-muted'}`}
+      className={`relative grid min-w-[calc(56px*var(--fs))] touch-manipulation justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium select-none [-webkit-touch-callout:none] ${active ? 'text-selected' : 'text-muted'}`}
       onPointerDown={(e) => {
         fired.current = false
         cancel()
+        if (!onQuickAdd) return
         press.current = {
           x: e.clientX ?? 0,
           y: e.clientY ?? 0,
@@ -287,7 +317,7 @@ function MobileTabLink({
             press.current = null
             fired.current = true
             lastTap.current = 0
-            onQuickAdd(to, active)
+            onQuickAdd?.(to, active)
           }, LONG_PRESS_MS),
         }
       }}
@@ -309,7 +339,7 @@ function MobileTabLink({
           return
         }
         const now = Date.now()
-        if (active && lastTap.current && now - lastTap.current <= DOUBLE_TAP_MS) {
+        if (onQuickAdd && active && lastTap.current && now - lastTap.current <= DOUBLE_TAP_MS) {
           e.preventDefault()
           lastTap.current = 0
           onQuickAdd(to, true)
@@ -320,6 +350,8 @@ function MobileTabLink({
     >
       <Icon name={ico} className="size-[2.4em]" />
       {label}
+      {alert && <span aria-hidden className="absolute top-0 right-2 size-2 rounded-full bg-[color:var(--hc-text-b4532a)]" />}
+      {alert && <span className="sr-only">{alert}</span>}
     </NavLink>
   )
 }

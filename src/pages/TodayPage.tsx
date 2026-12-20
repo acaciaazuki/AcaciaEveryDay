@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BATCH_NOTES as ALL_BATCH_NOTES } from '../i18n/cross'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../components/Button'
-import { Icon } from '../components/AcaciaIcons'
+import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { EventChipIcon, EventIconBadge } from '../components/EventIcon'
 import { resolveEventIcon } from '../core/eventIcons'
 import { EventDialog, RhythmDialog, TaskDialog } from '../components/LazyDialogs'
@@ -27,6 +27,8 @@ import type { HolidayEntry } from '../core/holidays'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
 import { isPastTime, liveTasks, prioritizeQuickTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
+import { spanDayIndex } from '../core/span'
+import { todayAlso, type TodayAlsoItem } from '../core/todayAlso'
 import { parseQuickTask } from '../core/quickParse'
 import { QuickParseHint } from '../components/QuickParseHint'
 import { useThemedColors } from '../theme/useThemedColors'
@@ -226,6 +228,21 @@ export function TodayPage() {
   const allDayItems = items.filter(isAllDayItem)
   const flow = withWorkBand(items.filter((it) => !isAllDayItem(it)), work)
   const openTasks = useMemo(() => tasks.filter((x) => !x.done), [tasks])
+  // 時間軸最上方的「今天也要留意」：沒排時間的緩緩、這天扣款的訂閱、要補貨或快到期的用品（只有看今天時）
+  const subscriptions = useAppStore((s) => s.subscriptions)
+  const inventory = useAppStore((s) => s.inventory)
+  const shoppingAll = useAppStore((s) => s.shopping)
+  const archives = useAppStore((s) => s.archives)
+  const also = useMemo(
+    () => todayAlso({ tasks, subscriptions, inventory, shopping: shoppingAll, archives }, viewISO, todayISO),
+    [tasks, subscriptions, inventory, shoppingAll, archives, viewISO, todayISO],
+  )
+  const hasDayContent = items.length > 0 || also.items.length > 0
+  // 時間軸裡列出的緩緩（含放不下、收在「還有 N 個」裡的），右邊的「順手完成」不再重複列出
+  const alsoTaskIds = useMemo(
+    () => new Set(todayAlso({ tasks, subscriptions: [], inventory: [], shopping: [], archives: [] }, todayISO, todayISO, Infinity, 0).items.map((x) => (x.kind === 'task' ? x.task.id : ''))),
+    [tasks, todayISO],
+  )
   const lng = i18n.resolvedLanguage
   const { dateLabel, weekdayDateLabel } = useMemo(() => {
     const d = new Date(`${viewISO}T00:00`)
@@ -351,7 +368,7 @@ export function TodayPage() {
               onOpenTask={setEditingTask}
               onShop={setViewingShop}
             />
-          ) : items.length === 0 ? (
+          ) : !hasDayContent ? (
             <button
               type="button"
               onClick={() => {
@@ -371,26 +388,42 @@ export function TodayPage() {
                     const e = it.event
                     const c = tc.card(TODAY_EVENT_BG, undefined)
                     const chipIcon = resolveEventIcon(e)
+                    // 跨日行程畫成整列的橫條，標出「第幾天／共幾天」
+                    const dayOf = spanDayIndex(e, viewISO)
                     return (
-                      <li key={e.id}>
+                      <li key={e.id} className={dayOf ? 'basis-full' : undefined} data-today-multiday={dayOf ? e.id : undefined}>
                         <button
                           type="button"
                           onClick={() => {
                             setEditingOccurrence(viewISO)
                             setEditing(e)
                           }}
-                          className="inline-flex max-w-full items-center gap-2 rounded-full border border-line/70 px-3.5 py-1.5 text-left text-[length:calc(13px*var(--fs))] font-semibold transition hover:-translate-y-px"
+                          className={`inline-flex max-w-full items-center gap-2 border border-line/70 text-left text-[length:calc(13px*var(--fs))] font-semibold transition hover:-translate-y-px ${dayOf ? 'w-full rounded-xl px-4 py-2' : 'rounded-full px-3.5 py-1.5'}`}
                           style={{ background: c.bg, color: c.text || 'var(--color-ink)' }}
                         >
                           {/* 有圖示就顯示行程本身的小圖示，選「無圖示」時維持原本的色點 */}
                           {chipIcon ? <EventChipIcon icon={chipIcon} /> : <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: tc.fg(TODAY_ACCENT) }} />}
                           <span className="truncate">{e.title}</span>
-                          <small className="shrink-0 text-[length:calc(11px*var(--fs))] font-normal text-muted">{t('calendar.shopping.allDay')}</small>
+                          <small className={`shrink-0 text-[length:calc(11px*var(--fs))] font-normal text-muted ${dayOf ? 'ml-auto tabular-nums' : ''}`}>
+                            {dayOf ? t('today.also.dayOf', dayOf) : t('calendar.shopping.allDay')}
+                          </small>
                         </button>
                       </li>
                     )
                   })}
                 </ul>
+              )}
+              {also.items.length > 0 && (
+                <TodayAlsoList
+                  items={also.items}
+                  moreTasks={also.moreTasks}
+                  moreInv={also.moreInv}
+                  isToday={offset === 0}
+                  lng={lng}
+                  hasFlow={flow.length > 0}
+                  onToggleTask={handleToggleTimelineTask}
+                  onOpenTask={setEditingTask}
+                />
               )}
               {flow.length > 0 && (
                 <ol className="grid gap-4">
@@ -494,9 +527,10 @@ export function TodayPage() {
                           data-today-event={e.id}
                           style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: todayAccent(tc, e) }}
                         >
-                          <h3 className="text-[length:calc(15px*var(--fs))] font-bold text-ink">
-                            {e.title}
-                          </h3>
+                          <span className="flex items-start justify-between gap-2">
+                            <h3 className="text-[length:calc(15px*var(--fs))] font-bold text-ink">{e.title}</h3>
+                            <ModuleTag kind="event" />
+                          </span>
                           <small className="mt-1.5 block text-[length:calc(12.5px*var(--fs))] text-muted tabular-nums">
                             {range(e)} {shownNote(e.note) && `· ${e.note}`}
                           </small>
@@ -509,7 +543,7 @@ export function TodayPage() {
               )}
             </>
           )}
-          {(view !== 'day' || items.length > 0) && (
+          {(view !== 'day' || hasDayContent) && (
             <button
               type="button"
               onClick={() => {
@@ -524,7 +558,11 @@ export function TodayPage() {
         </section>
 
         <div className="grid content-start gap-6 min-[1001px]:grid-cols-2 min-[1001px]:items-start min-[1280px]:col-[2] min-[1280px]:row-[1] min-[1280px]:grid-cols-1 min-[1280px]:gap-7">
-          <QuickTasks onOpen={setEditingTask} />
+          <QuickTasks
+            onOpen={setEditingTask}
+            // 看今天的單日時間軸時，今天和之前日期的緩緩已經列在時間軸裡，這裡不重複
+            inTimeline={offset === 0 && view === 'day' ? alsoTaskIds : undefined}
+          />
           <UpcomingSubscriptionsCard todayISO={todayISO} lng={lng} onToast={setToast} />
         </div>
 
@@ -737,7 +775,16 @@ function diffMin(a: string, b: string) {
   return m(b) - m(a)
 }
 
-function QuickTasks({ className = '', onOpen }: { className?: string; onOpen: (task: Task) => void }) {
+function QuickTasks({
+  className = '',
+  onOpen,
+  inTimeline,
+}: {
+  className?: string
+  onOpen: (task: Task) => void
+  /** 已經列在時間軸「今天也要留意」的緩緩 id，這裡不重複列出 */
+  inTimeline?: ReadonlySet<string>
+}) {
   const { t } = useTranslation()
   const tc = useThemedColors()
   const tasks = useAppStore((s) => liveTasks(s.tasks))
@@ -750,7 +797,8 @@ function QuickTasks({ className = '', onOpen }: { className?: string; onOpen: (t
   // 側邊欄「庫存與提醒」的數字還包含即將到期／該汰換的用品；這裡把差額說清楚，兩邊數字才對得起來
   const todayISO = toLocalISO(useNow())
   // 今天到期 → 已逾期 → 有排近期日期 → 未排期，取前 5 筆
-  const top = useMemo(() => prioritizeQuickTasks(tasks, todayISO, 5), [tasks, todayISO])
+  const top = useMemo(() => prioritizeQuickTasks(inTimeline ? tasks.filter((x) => !inTimeline.has(x.id)) : tasks, todayISO, 5), [tasks, todayISO, inTimeline])
+  const hiddenCount = inTimeline?.size ?? 0
   const dueCount = inventory.filter((x) => !isLow(x) && isDue(x, todayISO)).length
 
   // 沒寫日期就排今天；寫了「明天下午三點」就照寫的排
@@ -785,7 +833,9 @@ function QuickTasks({ className = '', onOpen }: { className?: string; onOpen: (t
         </Link>
       )}
       {top.length === 0 ? (
-        lowCount + dueCount === 0 && <p className="py-2.5 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-a5b0aa)]">{t('today.quickEmpty')}</p>
+        lowCount + dueCount === 0 && (
+          <p className="py-2.5 text-[length:calc(11px*var(--fs))] text-[color:var(--hc-text-a5b0aa)]">{hiddenCount > 0 ? t('today.quickInTimeline') : t('today.quickEmpty')}</p>
+        )
       ) : (
         <ul>
           {top.map((task) => (
@@ -897,5 +947,144 @@ function UpcomingSubscriptionsCard({ todayISO, lng, onToast }: { todayISO: strin
         })}
       </ul>
     </section>
+  )
+}
+
+/** 時間軸上每一列右上角的小標籤：一眼看出來自哪個功能（行程、緩緩、訂閱、庫存） */
+const MODULE_TAG = {
+  event: { bg: '#e3f1ea', fg: '#3f7a5c', key: 'today.also.tagEvent' },
+  task: { bg: '#fff1c1', fg: '#80621a', key: 'today.also.tagTask' },
+  sub: { bg: '#ece6fb', fg: '#66529f', key: 'today.also.tagSub' },
+  inv: { bg: '#ffe6d1', fg: '#a8522e', key: 'today.also.tagInv' },
+} as const
+/** 「今天也要留意」左側圓形徽章的粉彩底色（跟圖示庫的貼紙一樣鎖定原色） */
+const ALSO_BADGE = { task: '#fff1c1', sub: '#e4dbfa', inv: '#ffe3c4' } as const
+
+function ModuleTag({ kind }: { kind: keyof typeof MODULE_TAG }) {
+  const { t } = useTranslation()
+  const tc = useThemedColors()
+  const m = MODULE_TAG[kind]
+  return (
+    <span data-module-tag={kind} className="shrink-0 rounded-full px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-bold whitespace-nowrap" style={{ background: tc.bg(m.bg), color: tc.fg(m.fg) }}>
+      {t(m.key)}
+    </span>
+  )
+}
+
+/**
+ * 時間軸最上方的「今天也要留意」：沒排時間的緩緩、這天扣款的訂閱、要補貨或快到期的用品。
+ * 跟時間軸同一套三欄排法（左邊時間、中間圓形徽章、右邊卡片），每一列標出來自哪個功能。
+ * 之前日期沒完成的緩緩只輕輕寫「之前排的，慢慢來就好」，不用紅字標逾期。
+ */
+function TodayAlsoList({
+  items,
+  moreTasks,
+  moreInv,
+  isToday,
+  lng,
+  hasFlow,
+  onToggleTask,
+  onOpenTask,
+}: {
+  items: TodayAlsoItem[]
+  moreTasks: number
+  moreInv: number
+  isToday: boolean
+  lng: string | undefined
+  hasFlow: boolean
+  onToggleTask: (task: Task) => void
+  onOpenTask: (task: Task) => void
+}) {
+  const { t } = useTranslation()
+  const tc = useThemedColors()
+  const when = (it: TodayAlsoItem) => {
+    if (it.kind === 'task') return it.earlier ? t('today.also.whenEarlier') : t('today.also.whenAllDay')
+    if (it.kind === 'sub') return isToday ? t('today.todayBadge') : t('today.also.whenAllDay')
+    if (!it.due) return t('today.also.whenRestock')
+    return it.due.daysLeft <= 0 ? t('today.todayBadge') : t('today.also.whenDays', { count: it.due.daysLeft })
+  }
+  const invText = (it: Extract<TodayAlsoItem, { kind: 'inv' }>) => {
+    // 該更換的用品（牙刷、濾心）說「該更換」，有期限的說「到期」
+    const r = it.due?.kind === 'replace'
+    const due = it.due
+      ? it.due.daysLeft < 0
+        ? t(r ? 'today.also.invReplacePast' : 'today.also.invPast')
+        : it.due.daysLeft === 0
+          ? t(r ? 'today.also.invReplaceToday' : 'today.also.invDueToday')
+          : t(r ? 'today.also.invReplaceIn' : 'today.also.invDueIn', { count: it.due.daysLeft })
+      : ''
+    return [it.low ? t('today.also.invLow') : '', due].filter(Boolean).join(' · ')
+  }
+  const cardCls = 'flex min-w-0 items-start gap-2.5 rounded-xl border border-line px-4 py-3 text-left transition hover:-translate-y-px'
+  const titleCls = 'block min-w-0 flex-1 text-[length:calc(14px*var(--fs))] font-bold text-ink'
+  const subCls = 'mt-0.5 block text-[length:calc(12px*var(--fs))] text-muted tabular-nums'
+
+  return (
+    <div className={hasFlow ? 'mb-6' : ''}>
+      <h3 className="mb-3 text-[length:calc(12px*var(--fs))] font-bold tracking-wide text-[color:var(--hc-text-8c9993)]">{t('today.also.title')}</h3>
+      <ul aria-label={t('today.also.title')} data-today-also className="grid gap-3">
+        {items.map((it) => (
+          <li key={it.id} data-today-also-item={it.kind} className={`${ROW} items-start`}>
+            <span className="pt-2 text-[length:calc(12px*var(--fs))] leading-tight font-bold text-muted">{when(it)}</span>
+            <IconBadge name={it.kind === 'task' ? 'tasks' : it.kind === 'sub' ? 'subscription' : 'inventory'} bg={ALSO_BADGE[it.kind]} />
+            {it.kind === 'task' ? (
+              <div className={cardCls} style={{ background: tc.bg(TODAY_TASK_BG) }}>
+                <button
+                  type="button"
+                  aria-label={`${t('tasks.markDone')}：${it.task.title}`}
+                  title={t('tasks.markDone')}
+                  onClick={() => onToggleTask(it.task)}
+                  className="tap-target mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/70 hover:border-sage"
+                />
+                <button type="button" data-also-task={it.task.id} title={t('today.editTask', { title: it.task.title })} onClick={() => onOpenTask(it.task)} className="block min-w-0 flex-1 text-left">
+                  <span className="flex items-start gap-2">
+                    <strong className={titleCls}>{it.task.title}</strong>
+                    <ModuleTag kind="task" />
+                  </span>
+                  {(it.earlier || it.task.loc) && <small className={subCls}>{it.earlier ? t('today.also.earlier') : it.task.loc}</small>}
+                </button>
+              </div>
+            ) : it.kind === 'sub' ? (
+              <Link to="/subscriptions" data-also-sub={it.sub.id} className={`${cardCls} bg-surface`}>
+                <span className="block min-w-0 flex-1">
+                  <span className="flex items-start gap-2">
+                    <strong className={titleCls}>{it.sub.name}</strong>
+                    <ModuleTag kind="sub" />
+                  </span>
+                  <small className={subCls}>
+                    {t('today.also.subCharge', { amount: formatCurrency(it.sub.amount, it.sub.currency, lng ?? 'zh-TW') })}
+                    {it.logged && ` · ${t('subs.recordedBadge')}`}
+                  </small>
+                </span>
+              </Link>
+            ) : (
+              <Link to="/inventory" data-also-inv={it.item.id} className={`${cardCls} bg-surface`}>
+                <span className="block min-w-0 flex-1">
+                  <span className="flex items-start gap-2">
+                    <strong className={titleCls}>{it.item.name}</strong>
+                    <ModuleTag kind="inv" />
+                  </span>
+                  <small className={subCls}>{invText(it)}</small>
+                </span>
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+      {(moreTasks > 0 || moreInv > 0) && (
+        <p className="mt-2 flex flex-wrap gap-x-4 pl-[calc(48px*var(--fs)+36px*var(--fs)+1.5rem)]">
+          {moreTasks > 0 && (
+            <Link to="/tasks" className={linkBtn}>
+              {t('today.also.moreTasks', { count: moreTasks })}
+            </Link>
+          )}
+          {moreInv > 0 && (
+            <Link to="/inventory" className={linkBtn}>
+              {t('today.also.moreInv', { count: moreInv })}
+            </Link>
+          )}
+        </p>
+      )}
+    </div>
   )
 }
