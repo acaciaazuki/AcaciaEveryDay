@@ -323,6 +323,7 @@ export function CalendarPage() {
               <BatchManageIcon />
             </IconButton>
             <PageAddButton
+              icon="calendar"
               label={t('calendar.add')}
               hint={t('common.quickAddShortcut')}
               onClick={() => {

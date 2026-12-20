@@ -34,11 +34,13 @@ describe('行事曆頂部工具列', () => {
       ['最近刪除', '最近刪除', 'recycle-bin'],
       ['批次新增', '批次新增', 'batch-add'],
       ['批次管理', '批次管理', 'batch-manage'],
-      ['＋ 新增行程', '新增行程快捷鍵：按 N 快速新增', 'plus'],
+      ['＋ 新增行程', '新增行程快捷鍵：按 N 快速新增', 'calendar'],
     ]
     for (const [name, tip, icon] of expected) {
       const btn = screen.getByRole('button', { name })
-      expect(btn.querySelector(`[data-toolbar-icon="${icon}"]`), name).toBeTruthy()
+      // 新增行程：側邊欄的行事曆圖示＋右下角小「＋」；其他是工具列圖示
+      const iconEl = icon === 'calendar' ? btn.querySelector('[data-add-icon="calendar"] [data-icon-name="calendar"]') : btn.querySelector(`[data-toolbar-icon="${icon}"]`)
+      expect(iconEl, name).toBeTruthy()
       const tipEl = btn.querySelector('[data-icon-tip]')!
       expect(tipEl.textContent).toBe(tip)
       expect(tipEl).toHaveClass('opacity-0', 'group-hover:opacity-100', 'group-focus-visible:opacity-100')
