@@ -430,16 +430,29 @@ describe('TodayPage', () => {
       expect(screen.getByText('還有 14 小時空檔')).toBeInTheDocument()
     })
 
-    it('開始時間不早於結束時間時不能儲存', async () => {
+    it('開始和結束時間相同時不能儲存', async () => {
       renderPage()
       fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
       const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
       const first = within(dialog).getAllByRole('group', { name: /第 \d 組/ })[0]
       fireEvent.click(within(first).getByLabelText('啟用'))
-      fireEvent.change(within(first).getByLabelText('開始 小時'), { target: { value: '19' } })
+      fireEvent.change(within(first).getByLabelText('開始 小時'), { target: { value: '18' } })
       fireEvent.click(within(dialog).getByText('儲存'))
-      expect(within(dialog).getByRole('alert')).toHaveTextContent('「第 1 組」的開始時間要早於結束時間')
+      expect(within(dialog).getByRole('alert')).toHaveTextContent('「第 1 組」的開始和結束時間不能相同')
       expect(useAppStore.getState().settings.busyPeriods).toBeUndefined()
+    })
+
+    it('結束早於開始（大夜班 22:00–06:00）：提示會跨過午夜，可以儲存', async () => {
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
+      const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
+      const first = within(dialog).getAllByRole('group', { name: /第 \d 組/ })[0]
+      fireEvent.click(within(first).getByLabelText('啟用'))
+      fireEvent.change(within(first).getByLabelText('開始 小時'), { target: { value: '22' } })
+      fireEvent.change(within(first).getByLabelText('結束 小時'), { target: { value: '06' } })
+      expect(within(first).getByText('結束時間早於開始時間：會跨過午夜，延續到隔天')).toBeInTheDocument()
+      fireEvent.click(within(dialog).getByText('儲存'))
+      expect(useAppStore.getState().settings.busyPeriods?.[0]).toMatchObject({ start: '22:00', end: '06:00' })
     })
   })
 })

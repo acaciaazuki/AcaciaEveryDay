@@ -35,6 +35,29 @@ export function busyBlocksOn(settings: Pick<Settings, 'busyPeriods' | 'workHours
     .sort((a, b) => a.start.localeCompare(b.start))
 }
 
+/** 跨過午夜的固定時段（結束早於開始，例如大夜班 22:00–06:00）：從開始延續到隔天的結束時間 */
+export const isOvernightBlock = (b: Pick<BusyBlock, 'start' | 'end'>) => b.end < b.start
+
+/**
+ * 前一天開始、跨過午夜延續到這一天的固定時段（這一天 00:00 到結束時間那一段）。
+ * 依前一天的星期判斷有沒有生效，例如週五 22:00–06:00 的大夜班，週六凌晨會有 00:00–06:00 這段。
+ */
+export function busyCarryOn(settings: Pick<Settings, 'busyPeriods' | 'workHours'>, iso: string): BusyBlock[] {
+  const prevDay = (weekdayOf(iso) + 6) % 7
+  return busyPeriodsOf(settings)
+    .flatMap((p) => (p.enabled && p.days.includes(prevDay) && p.start && p.end && p.end < p.start ? [{ id: p.id, name: p.name, start: '00:00', end: p.end }] : []))
+    .sort((a, b) => a.end.localeCompare(b.end))
+}
+
+/**
+ * 某一天實際被固定時段佔用的時間（給「留給自己的空檔」扣除用，都在這一天 00:00–24:00 之內）：
+ * 這一天開始的時段（跨午夜的算到 24:00），加上前一天跨午夜延續過來的那段
+ */
+export const busyBlocksWithin = (settings: Pick<Settings, 'busyPeriods' | 'workHours'>, iso: string): { start: string; end: string }[] => [
+  ...busyCarryOn(settings, iso).map(({ start, end }) => ({ start, end })),
+  ...busyBlocksOn(settings, iso).map((b) => ({ start: b.start, end: isOvernightBlock(b) ? '24:00' : b.end })),
+]
+
 /**
  * 某一天的起床與就寢時間：有啟用、選到那天星期、而且設了自己作息的組別優先（多組都有時以排在前面的組別為準），
  * 都沒有就用平常的作息。from 是套用的組別名稱（沒有套用組別時是 undefined，組別沒取名時是空字串）
@@ -207,12 +230,17 @@ function eventSpansAround(events: readonly Spanning[], iso: string): { span: Spa
   return out
 }
 
+/** 這一天開始的固定時段（d 的分鐘數）；跨午夜的時段延續到隔天，結尾超過 1440 */
+function blockSpans(settings: RhythmSettings, d: string): Span[] {
+  return busyBlocksOn(settings, d).map((b): Span => [toMin(b.start), toMin(b.end) + (isOvernightBlock(b) ? DAY : 0)])
+}
+
 /** 這一天開始、會撐開區間的時段：這天開始的行程、排了時間的待辦、生效的固定時段 */
 function ownSpans(input: DayTimeInput, iso: string): Span[] {
   return [
     ...eventSpansAround(input.events, iso).flatMap((x) => (x.own ? [x.span] : [])),
     ...scheduledTasksOn(input.tasks, iso).map(({ start, end }): Span => [toMin(start), toMin(end)]),
-    ...busyBlocksOn(input.settings, iso).map(({ start, end }): Span => [toMin(start), toMin(end)]),
+    ...blockSpans(input.settings, iso),
   ].filter(([a, b]) => b > a)
 }
 
@@ -267,18 +295,20 @@ function busyBetween(spans: readonly Span[], from: number, to: number): number {
   return busy
 }
 
-/** 可能落在 iso 清醒區間裡的所有佔用時段：這天與隔天的行程（含前一天延續過來的）、待辦、固定時段 */
+/** 可能落在 iso 清醒區間裡的所有佔用時段：這天與隔天的行程（含前一天延續過來的）、待辦、固定時段（含前一天跨午夜延續過來的） */
 function busySpans(input: DayTimeInput, iso: string): Span[] {
   const next = addDays(iso, 1)
   const shift = ([a, b]: Span, by: number): Span => [a + by, b + by]
   const fixed = (d: string): Span[] => [
     ...scheduledTasksOn(input.tasks, d).map(({ start, end }): Span => [toMin(start), toMin(end)]),
-    ...busyBlocksOn(input.settings, d).map(({ start, end }): Span => [toMin(start), toMin(end)]),
+    ...blockSpans(input.settings, d),
   ]
   const events = eventSpansAround(input.events, iso).map((x) => x.span)
   // 隔天開始的行程（就寢在隔天凌晨時可能落在今天的區間裡）；跨過午夜的那幾期已經在上面
   const nextEvents = eventSpansAround(input.events, next).flatMap((x) => (x.own ? [shift(x.span, DAY)] : []))
-  return [...events, ...nextEvents, ...fixed(iso), ...fixed(next).map((x) => shift(x, DAY))]
+  // 前一天開始、跨午夜延續到今天的固定時段（例如昨晚 22:00–06:00 的大夜班）
+  const prevBlocks = blockSpans(input.settings, addDays(iso, -1)).flatMap((x) => (x[1] > DAY ? [shift(x, -DAY)] : []))
+  return [...events, ...nextEvents, ...prevBlocks, ...fixed(iso), ...fixed(next).map((x) => shift(x, DAY))]
 }
 
 /**

@@ -92,3 +92,25 @@ describe('晚睡作息：午夜分隔線與隔天凌晨的行程', () => {
     expect(document.querySelector('[data-today-midnight]')).toBeNull()
   })
 })
+
+describe('跨午夜的固定時段（大夜班 22:00–06:00，每週五）', () => {
+  const settings = () => ({ ...emptyAppData().settings, busyPeriods: [{ id: 'n', name: '大夜班', enabled: true, days: [5], start: '22:00', end: '06:00' }] })
+
+  it('週五：時段開始處顯示 22:00–06:00，當天不放結束節點', () => {
+    vi.setSystemTime(new Date(2026, 11, 18, 10, 0))
+    useAppStore.setState({ settings: settings() })
+    renderToday([ev('看牙醫', { dateISO: '2026-12-18', start: '14:00', end: '15:00' })])
+    expect(document.querySelector('[data-today-work]')?.textContent).toContain('22:00–06:00')
+    expect(document.querySelector('[data-today-work-end]')).toBeNull()
+  })
+
+  it('週六：昨晚延續過來的時段在 06:00 放結束節點，之後的空檔從 07:00 起床算起', () => {
+    vi.setSystemTime(new Date(2026, 11, 19, 6, 30))
+    useAppStore.setState({ settings: settings() })
+    renderToday([ev('早午餐', { dateISO: '2026-12-19', start: '10:00', end: '11:00' })])
+    const end = document.querySelector<HTMLElement>('[data-today-work-end]')!
+    expect(end.textContent).toContain('06:00')
+    expect(end.textContent).toContain('大夜班')
+    expect(screen.getByText(/留給自己的空檔 · 3h/)).toBeInTheDocument()
+  })
+})

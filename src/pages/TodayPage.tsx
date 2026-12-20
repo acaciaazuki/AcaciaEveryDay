@@ -16,7 +16,7 @@ import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
-import { busyBlocksOn, dayTime, freeGap, greetingKey, hours, logicalToday, rhythmOn, type BusyBlock } from '../core/today'
+import { busyBlocksOn, busyBlocksWithin, busyCarryOn, dayTime, freeGap, greetingKey, hours, isOvernightBlock, logicalToday, rhythmOn, type BusyBlock } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isDue, isLow } from '../core/inventory'
 import { formatTime, formatTimeRange, nowHHMM as nowHHMMOf, toHHMM } from '../core/time'
@@ -52,7 +52,7 @@ const isShortItem = (it: TimelineItem) =>
  * 把上班時段插進時間軸：開始處放淡色區段、下班時間放一個小節點，下班後的空檔才從下班節點開始標示。
  * 都排在同一時間開始的項目前面；跨日行程（排在最前面、沒有開始時間）維持在最上方
  */
-function withWorkBand(rest: FlowItem[], blocks: readonly BusyBlock[]): FlowItem[] {
+function withWorkBand(rest: FlowItem[], blocks: readonly BusyBlock[], carry: readonly BusyBlock[] = []): FlowItem[] {
   const insert = (list: FlowItem[], item: FlowItem) => {
     const at = list.findIndex((it) => it.start && it.start >= item.start)
     return at < 0 ? [...list, item] : [...list.slice(0, at), item, ...list.slice(at)]
@@ -60,8 +60,11 @@ function withWorkBand(rest: FlowItem[], blocks: readonly BusyBlock[]): FlowItem[
   let list = rest
   for (const b of blocks) {
     list = insert(list, { kind: 'work', id: `work-${b.id}`, name: b.name, start: b.start, end: b.end })
-    list = insert(list, { kind: 'workEnd', id: `work-end-${b.id}`, name: b.name, start: b.end })
+    // 跨午夜的時段（例如大夜班 22:00–06:00）結束在隔天，這一天不放結束節點
+    if (!isOvernightBlock(b)) list = insert(list, { kind: 'workEnd', id: `work-end-${b.id}`, name: b.name, start: b.end })
   }
+  // 前一天跨午夜延續過來的時段：只在結束時間放結束節點，之後的空檔從這裡開始
+  for (const b of carry) list = insert(list, { kind: 'workEnd', id: `work-carry-end-${b.id}`, name: b.name, start: b.end })
   return list
 }
 const hm = (hhmm: string) => {
@@ -86,7 +89,7 @@ function flowEnd(it: FlowItem): number {
     return end ? hm(end) : -1
   }
   if (it.kind === 'task') return hm(it.entry.end)
-  if (it.kind === 'work') return hm(it.end)
+  if (it.kind === 'work') return isOvernightBlock(it) ? 24 * 60 : hm(it.end)
   return it.start ? hm(it.start) : -1
 }
 /** 時間軸的垂直連接線位置（第二欄中央） */
@@ -247,6 +250,8 @@ export function TodayPage() {
   const items = timeline(viewISO)
   // 單日檢視：整天行程拿出來做成膠囊；其餘依時間排，再插入當天生效的自訂固定時段
   const work = busyBlocksOn(periodSetting, viewISO)
+  // 扣空檔用：這一天被固定時段佔用的時間（含前一天跨午夜延續過來的那段）
+  const workWithin = busyBlocksWithin(periodSetting, viewISO)
   const allDayItems = items.filter(isAllDayItem)
   // 就寢在隔天凌晨（或今天的行程拖過午夜）時，隔天 00:00 到區間結尾之間的行程也列在今天，放在「午夜」分隔線下面；
   // 自由時間已經算在今天（core/today.ts 的 dayTime），隔天不會重複扣
@@ -262,7 +267,7 @@ export function TodayPage() {
           .sort(([a, x], [b, y]) => flowKey(a) - flowKey(b) || x - y)
           .map(([it]) => ({ ...it, id: `next-${it.id}`, nextDay: true }))
       : []
-  const flow = [...withWorkBand(items.filter((it) => !isAllDayItem(it)), work), ...nextFlow]
+  const flow = [...withWorkBand(items.filter((it) => !isAllDayItem(it)), work, busyCarryOn(periodSetting, viewISO)), ...nextFlow]
   // 每一項之後的空檔從「目前為止最晚的結束時間」算起
   let latestEnd = -1
   const gapFrom = flow.map((it) => (latestEnd = Math.max(latestEnd, flowEnd(it))))
@@ -479,7 +484,7 @@ export function TodayPage() {
                     const gapAfter = () => {
                       const from = Math.max(gapFrom[i] ?? -1, rhythm.lo)
                       const to = next && !next.nextDay && flowKey(next) >= 0 ? hm(next.start) : -1
-                      const gap = from >= 0 && from < 24 * 60 && to > from ? freeGap(toHHMM(Math.floor(from / 60), from % 60), next!.start, work) : 0
+                      const gap = from >= 0 && from < 24 * 60 && to > from ? freeGap(toHHMM(Math.floor(from / 60), from % 60), next!.start, workWithin) : 0
                       return (
                         gap >= 30 && (
                           <p className="col-start-3 flex items-center gap-1.5 py-1.5 pl-1 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-939b96)]">
