@@ -8,6 +8,7 @@
     "calendar": "캘린더",
     "places": "즐겨찾는 장소",
     "tasks": "나중에 할 일",
+    "life": "생활",
     "shopping": "가계부",
     "settings": "설정",
     "sectionCollect": "모으고 정리하기",
@@ -15,8 +16,7 @@
       "places": "장소",
       "tasks": "나중에",
       "shopping": "가계부",
-      "more": "더보기",
-      "moreTitle": "더 많은 기능"
+      "life": "생활"
     },
     "reminders": "깜빡 방지 알림",
     "subscriptions": "구독 갱신",
@@ -57,6 +57,7 @@
     "quick": "간단히 끝내기",
     "all": "전체 →",
     "quickEmpty": "현재 할 일이 없어요",
+    "quickInTimeline": "오늘의 나중에 할 일은 타임라인에 있어요",
     "quickPlaceholder": "할 일을 입력하고 Enter…",
     "quickAdd": "＋ 할 일 추가",
     "prev": "이전",
@@ -101,7 +102,30 @@
     "freeBasisToday": "남은 자유 시간 = 생활 리듬 {{range}}에서 일정과 지난 시간을 뺀 시간",
     "workEndNamed": "{{name}} 종료",
     "rhythmFrom": "{{range}} ({{name}})",
-    "editTask": "할 일 “{{title}}” 편집"
+    "editTask": "할 일 “{{title}}” 편집",
+    "also": {
+      "title": "오늘 함께 챙길 것",
+      "tagEvent": "일정",
+      "tagTask": "나중에",
+      "tagSub": "구독",
+      "tagInv": "재고",
+      "whenEarlier": "이전",
+      "whenAllDay": "종일",
+      "whenRestock": "보충",
+      "whenDays": "{{count}}일",
+      "invPast": "기한이 지났어요",
+      "invDueToday": "오늘 기한",
+      "invDueIn": "{{count}}일 후 기한",
+      "invReplacePast": "교체할 때가 됐어요",
+      "invReplaceToday": "오늘 교체",
+      "invReplaceIn": "{{count}}일 후 교체",
+      "invLow": "재고가 부족해요, 보충하세요",
+      "earlier": "이전 날짜 일이에요, 천천히 해도 괜찮아요",
+      "subCharge": "결제 {{amount}}",
+      "moreTasks": "{{count}}개 더 →",
+      "moreInv": "용품 {{count}}개 더 →",
+      "dayOf": "{{total}}일 중 {{day}}일째"
+    }
   },
   "calendar": {
     "title": "캘린더",
@@ -1716,5 +1740,21 @@
     },
     "undo": "되돌리기",
     "undone": "되돌렸어요. 가져온 영수증을 삭제했어요"
+  },
+  "life": {
+    "intro": "가계부, 구독, 재고, 장소를 여기에 모았어요. 보고 싶은 것을 눌러 주세요.",
+    "shoppingPeriod": "이번 기간",
+    "shoppingNone": "이번 기간 기록이 없어요",
+    "invNone": "아직 용품이 없어요",
+    "invAttention": "{{count}}개 확인 필요",
+    "invOk": "모두 충분해요",
+    "places": "장소 {{count}}곳",
+    "placesNone": "아직 장소가 없어요",
+    "reminders": "알림 {{count}}개",
+    "remindersNone": "아직 알림이 없어요",
+    "subsNone": "아직 구독이 없어요",
+    "subsSoon": "{{days}}일 안에 결제 {{count}}건",
+    "subsActive": "사용 중 {{count}}개",
+    "other": "기타"
   }
 }

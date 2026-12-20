@@ -3,6 +3,7 @@ export const pages = {
   calendar: () => import('../pages/CalendarPage').then((m) => m.CalendarPage),
   places: () => import('../pages/PlacesPage').then((m) => m.PlacesPage),
   tasks: () => import('../pages/TasksPage').then((m) => m.TasksPage),
+  life: () => import('../pages/LifePage').then((m) => m.LifePage),
   shopping: () => import('../pages/ShoppingPage').then((m) => m.ShoppingPage),
   reminders: () => import('../pages/RemindersPage').then((m) => m.RemindersPage),
   subscriptions: () => import('../pages/SubscriptionsPage').then((m) => m.SubscriptionsPage),

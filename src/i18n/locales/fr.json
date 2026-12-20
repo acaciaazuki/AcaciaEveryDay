@@ -8,6 +8,7 @@
     "calendar": "Calendrier",
     "places": "Lieux favoris",
     "tasks": "Plus tard",
+    "life": "Quotidien",
     "shopping": "Carnet de comptes",
     "settings": "Réglages",
     "sectionCollect": "Collecter et organiser",
@@ -15,8 +16,7 @@
       "places": "Lieux",
       "tasks": "Plus tard",
       "shopping": "Comptes",
-      "more": "Plus",
-      "moreTitle": "Plus de fonctions"
+      "life": "Quotidien"
     },
     "reminders": "À ne pas oublier",
     "subscriptions": "Abonnements",
@@ -57,6 +57,7 @@
     "quick": "Petites victoires",
     "all": "Tout →",
     "quickEmpty": "Rien à faire",
+    "quickInTimeline": "Les éléments « Plus tard » du jour sont dans la chronologie",
     "quickPlaceholder": "Saisissez une tâche et appuyez sur Entrée…",
     "quickAdd": "+ Nouvelle tâche",
     "prev": "Précédent",
@@ -101,7 +102,30 @@
     "freeBasisToday": "Temps libre restant = votre journée {{range}} moins le temps planifié et écoulé",
     "workEndNamed": "Fin : {{name}}",
     "rhythmFrom": "{{range}} ({{name}})",
-    "editTask": "Modifier la tâche « {{title}} »"
+    "editTask": "Modifier la tâche « {{title}} »",
+    "also": {
+      "title": "Aussi aujourd’hui",
+      "tagEvent": "Événement",
+      "tagTask": "Plus tard",
+      "tagSub": "Abonnement",
+      "tagInv": "Stock",
+      "whenEarlier": "Avant",
+      "whenAllDay": "Journée",
+      "whenRestock": "Réassort",
+      "whenDays": "{{count}} j",
+      "invPast": "Date dépassée",
+      "invDueToday": "Échéance aujourd’hui",
+      "invDueIn": "Échéance dans {{count}} jours",
+      "invReplacePast": "À remplacer",
+      "invReplaceToday": "À remplacer aujourd’hui",
+      "invReplaceIn": "À remplacer dans {{count}} jours",
+      "invLow": "Stock bas, pensez au réassort",
+      "earlier": "D’un jour précédent, rien ne presse",
+      "subCharge": "Prélèvement {{amount}}",
+      "moreTasks": "Encore {{count}} dans Plus tard →",
+      "moreInv": "Encore {{count}} articles →",
+      "dayOf": "Jour {{day}} sur {{total}}"
+    }
   },
   "calendar": {
     "title": "Calendrier",
@@ -1716,5 +1740,21 @@
     },
     "undo": "Annuler",
     "undone": "Annulé. Les factures importées ont été retirées"
+  },
+  "life": {
+    "intro": "Comptes, abonnements, stock et lieux sont réunis ici. Touchez-en un pour l’ouvrir.",
+    "shoppingPeriod": "Cette période",
+    "shoppingNone": "Rien de noté cette période",
+    "invNone": "Aucun article pour l’instant",
+    "invAttention": "{{count}} à vérifier",
+    "invOk": "Tout est bien approvisionné",
+    "places": "{{count}} lieux",
+    "placesNone": "Aucun lieu pour l’instant",
+    "reminders": "{{count}} rappels",
+    "remindersNone": "Aucun rappel pour l’instant",
+    "subsNone": "Aucun abonnement pour l’instant",
+    "subsSoon": "{{count}} prélèvements sous {{days}} jours",
+    "subsActive": "{{count}} actifs",
+    "other": "Autres"
   }
 }

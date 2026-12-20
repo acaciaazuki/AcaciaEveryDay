@@ -8,6 +8,7 @@
     "calendar": "Calendar",
     "places": "Favorite places",
     "tasks": "Later",
+    "life": "Life",
     "shopping": "Ledger",
     "settings": "Settings",
     "sectionCollect": "Collect & organize",
@@ -15,8 +16,7 @@
       "places": "Places",
       "tasks": "Later",
       "shopping": "Ledger",
-      "more": "More",
-      "moreTitle": "More"
+      "life": "Life"
     },
     "reminders": "Don’t forget",
     "subscriptions": "Subscriptions",
@@ -57,6 +57,7 @@
     "quick": "Quick wins",
     "all": "All →",
     "quickEmpty": "Nothing to do",
+    "quickInTimeline": "Today’s Later items are in the timeline",
     "quickPlaceholder": "Type a task and press Enter…",
     "quickAdd": "+ New task",
     "prev": "Previous",
@@ -101,7 +102,30 @@
     "freeBasisToday": "Free time left = your day {{range}} minus scheduled and elapsed time",
     "workEndNamed": "{{name}} ends",
     "rhythmFrom": "{{range}} ({{name}})",
-    "editTask": "Edit to-do “{{title}}”"
+    "editTask": "Edit to-do “{{title}}”",
+    "also": {
+      "title": "Also today",
+      "tagEvent": "Event",
+      "tagTask": "Later",
+      "tagSub": "Subscription",
+      "tagInv": "Supplies",
+      "whenEarlier": "Earlier",
+      "whenAllDay": "All day",
+      "whenRestock": "Restock",
+      "whenDays": "{{count}} d",
+      "invPast": "Past its date",
+      "invDueToday": "Due today",
+      "invDueIn": "Due in {{count}} days",
+      "invReplacePast": "Time to replace",
+      "invReplaceToday": "Replace today",
+      "invReplaceIn": "Replace in {{count}} days",
+      "invLow": "Running low, time to restock",
+      "earlier": "From an earlier day, no rush",
+      "subCharge": "Charge {{amount}}",
+      "moreTasks": "{{count}} more in Later →",
+      "moreInv": "{{count}} more supplies →",
+      "dayOf": "Day {{day}} of {{total}}"
+    }
   },
   "calendar": {
     "title": "Calendar",
@@ -1716,5 +1740,21 @@
     },
     "undo": "Undo",
     "undone": "Undone. The imported invoices were removed"
+  },
+  "life": {
+    "intro": "Ledger, subscriptions, supplies and places all live here. Tap one to open it.",
+    "shoppingPeriod": "This period",
+    "shoppingNone": "Nothing logged this period",
+    "invNone": "No supplies yet",
+    "invAttention": "{{count}} need attention",
+    "invOk": "All well stocked",
+    "places": "{{count}} places",
+    "placesNone": "No places yet",
+    "reminders": "{{count}} reminders",
+    "remindersNone": "No reminders yet",
+    "subsNone": "No subscriptions yet",
+    "subsSoon": "{{count}} charges in {{days}} days",
+    "subsActive": "{{count}} active",
+    "other": "More"
   }
 }

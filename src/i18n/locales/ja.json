@@ -8,6 +8,7 @@
     "calendar": "カレンダー",
     "places": "お気に入りの場所",
     "tasks": "あとでやる",
+    "life": "暮らし",
     "shopping": "家計簿",
     "settings": "設定",
     "sectionCollect": "集めて整える",
@@ -15,8 +16,7 @@
       "places": "場所",
       "tasks": "あとで",
       "shopping": "家計簿",
-      "more": "その他",
-      "moreTitle": "その他の機能"
+      "life": "暮らし"
     },
     "reminders": "忘れ物防止",
     "subscriptions": "サブスク更新",
@@ -57,6 +57,7 @@
     "quick": "ついでにやる",
     "all": "すべて →",
     "quickEmpty": "タスクはありません",
+    "quickInTimeline": "今日の「あとで」はタイムラインにあります",
     "quickPlaceholder": "タスクを入力して Enter…",
     "quickAdd": "＋ タスクを追加",
     "prev": "前へ",
@@ -101,7 +102,30 @@
     "freeBasisToday": "残りの自由時間＝生活リズム {{range}} から予定と過ぎた時間を除いた時間",
     "workEndNamed": "{{name}} 終了",
     "rhythmFrom": "{{range}}（{{name}}）",
-    "editTask": "ToDo「{{title}}」を編集"
+    "editTask": "ToDo「{{title}}」を編集",
+    "also": {
+      "title": "今日はこちらも",
+      "tagEvent": "予定",
+      "tagTask": "あとで",
+      "tagSub": "サブスク",
+      "tagInv": "ストック",
+      "whenEarlier": "以前",
+      "whenAllDay": "終日",
+      "whenRestock": "補充",
+      "whenDays": "{{count}} 日",
+      "invPast": "期限を過ぎています",
+      "invDueToday": "今日が期限",
+      "invDueIn": "あと {{count}} 日で期限",
+      "invReplacePast": "交換の時期です",
+      "invReplaceToday": "今日が交換日",
+      "invReplaceIn": "あと {{count}} 日で交換",
+      "invLow": "在庫が少なめ、補充しましょう",
+      "earlier": "前の日の分、ゆっくりで大丈夫",
+      "subCharge": "引き落とし {{amount}}",
+      "moreTasks": "ほかに {{count}} 件 →",
+      "moreInv": "ほかに用品 {{count}} 件 →",
+      "dayOf": "{{day}} 日目／全 {{total}} 日"
+    }
   },
   "calendar": {
     "title": "カレンダー",
@@ -1716,5 +1740,21 @@
     },
     "undo": "元に戻す",
     "undone": "元に戻しました。取り込んだ発票は削除されました"
+  },
+  "life": {
+    "intro": "家計簿・サブスク・ストック・場所はここにまとめています。見たいものをタップしてください。",
+    "shoppingPeriod": "今期",
+    "shoppingNone": "今期の記録はまだありません",
+    "invNone": "用品はまだありません",
+    "invAttention": "確認が必要 {{count}} 件",
+    "invOk": "すべて十分あります",
+    "places": "場所 {{count}} 件",
+    "placesNone": "場所はまだありません",
+    "reminders": "リマインダー {{count}} 件",
+    "remindersNone": "リマインダーはまだありません",
+    "subsNone": "サブスクはまだありません",
+    "subsSoon": "{{days}} 日以内に {{count}} 件の引き落とし",
+    "subsActive": "利用中 {{count}} 件",
+    "other": "その他"
   }
 }

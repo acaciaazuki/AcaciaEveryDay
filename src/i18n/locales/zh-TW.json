@@ -8,6 +8,7 @@
     "calendar": "行事曆",
     "places": "最愛地點",
     "tasks": "緩緩",
+    "life": "生活",
     "shopping": "記帳簿",
     "settings": "設定",
     "sectionCollect": "收集與整理",
@@ -15,8 +16,7 @@
       "places": "地點",
       "tasks": "緩緩",
       "shopping": "記帳",
-      "more": "更多",
-      "moreTitle": "更多功能"
+      "life": "生活"
     },
     "reminders": "防遺漏提醒",
     "subscriptions": "訂閱續費",
@@ -57,6 +57,7 @@
     "quick": "順手完成",
     "all": "全部 →",
     "quickEmpty": "目前沒有待辦事項",
+    "quickInTimeline": "今天的緩緩都列在時間軸裡了",
     "quickPlaceholder": "輸入待辦事項按 Enter…",
     "quickAdd": "＋ 新增待辦",
     "prev": "往前",
@@ -101,7 +102,30 @@
     "freeBasisToday": "剩餘自由時間＝作息 {{range}} 扣掉已安排與已經過去的時間",
     "workEndNamed": "{{name}}結束",
     "rhythmFrom": "{{range}}（{{name}}）",
-    "editTask": "編輯待辦「{{title}}」"
+    "editTask": "編輯待辦「{{title}}」",
+    "also": {
+      "title": "今天也要留意",
+      "tagEvent": "行程",
+      "tagTask": "緩緩",
+      "tagSub": "訂閱",
+      "tagInv": "庫存",
+      "whenEarlier": "之前",
+      "whenAllDay": "全天",
+      "whenRestock": "補貨",
+      "whenDays": "{{count}} 天",
+      "invPast": "已經過了期限",
+      "invDueToday": "今天到期",
+      "invDueIn": "{{count}} 天後到期",
+      "invReplacePast": "已經到了更換時間",
+      "invReplaceToday": "今天該更換",
+      "invReplaceIn": "{{count}} 天後該更換",
+      "invLow": "庫存不足，記得補貨",
+      "earlier": "之前排的，慢慢來就好",
+      "subCharge": "扣款 {{amount}}",
+      "moreTasks": "還有 {{count}} 個緩緩 →",
+      "moreInv": "還有 {{count}} 樣用品 →",
+      "dayOf": "第 {{day}} 天／共 {{total}} 天"
+    }
   },
   "calendar": {
     "title": "行事曆",
@@ -1716,5 +1740,21 @@
     },
     "undo": "復原",
     "undone": "已復原，剛才匯入的發票都已移除"
+  },
+  "life": {
+    "intro": "記帳、訂閱、庫存和地點都收在這裡，想看哪個就點進去。",
+    "shoppingPeriod": "本期",
+    "shoppingNone": "本期還沒有記帳",
+    "invNone": "還沒有用品",
+    "invAttention": "{{count}} 樣要留意",
+    "invOk": "目前都很充足",
+    "places": "{{count}} 個地點",
+    "placesNone": "還沒有地點",
+    "reminders": "{{count}} 個提醒",
+    "remindersNone": "還沒有提醒",
+    "subsNone": "還沒有訂閱",
+    "subsSoon": "{{days}} 天內 {{count}} 筆扣款",
+    "subsActive": "{{count}} 個使用中",
+    "other": "其他"
   }
 }

@@ -25,6 +25,7 @@ export const router = createBrowserRouter([
       { path: 'calendar', lazy: page(pages.calendar) },
       { path: 'places', lazy: page(pages.places) },
       { path: 'tasks', lazy: page(pages.tasks) },
+      { path: 'life', lazy: page(pages.life) },
       { path: 'shopping', lazy: page(pages.shopping) },
       { path: 'reminders', lazy: page(pages.reminders) },
       { path: 'subscriptions', lazy: page(pages.subscriptions) },

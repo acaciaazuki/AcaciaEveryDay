@@ -94,6 +94,16 @@ function activeWindowOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence
 /** 這個行程有沒有涵蓋某一天（支援單次、跨日、重複週期與單次略過日期） */
 export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string) => activeWindowOn(x, iso) !== null
 
+/**
+ * 跨日行程在某一天是「第幾天／共幾天」（今天頁的跨日橫條用）。同一天的行程或那天沒有涵蓋時回傳 null。
+ * 重複的跨日行程以涵蓋這一天的那一期計算。
+ */
+export function spanDayIndex(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string): { day: number; total: number } | null {
+  const win = activeWindowOn(x, iso)
+  if (!win || win.endISO === win.startISO) return null
+  return { day: utcDayNumber(iso) - utcDayNumber(win.startISO) + 1, total: utcDayNumber(win.endISO) - utcDayNumber(win.startISO) + 1 }
+}
+
 /** 某一天要顯示的那一段 */
 export function spanOn(x: Spanning, iso: string): DaySpan {
   const allDay = !x.start && !x.end
