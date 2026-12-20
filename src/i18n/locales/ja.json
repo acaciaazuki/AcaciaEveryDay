@@ -463,8 +463,6 @@
       "payment": "支払い方法",
       "paymentPlaceholder": "例：クレジットカード、現金、PayPay"
     },
-    "promptAmountToast": "「{{title}}」を購入済みにしました — 実際の金額も記録しますか？",
-    "promptAmountAction": "金額を入力",
     "archive": {
       "button": "今期をアーカイブ",
       "nothing": "アーカイブできる記録がありません",
@@ -1204,7 +1202,6 @@
     "action": {
       "replaced": "今日交換した",
       "addToList": "＋ 買い物リストに追加（{{count}} {{unit}}）",
-      "inList": "買い物リストに追加済み（{{count}} {{unit}}）",
       "restock": "購入済み、在庫に追加 +{{count}} {{unit}}"
     },
     "toast": {
@@ -1756,5 +1753,18 @@
     "subsSoon": "{{days}} 日以内に {{count}} 件の引き落とし",
     "subsActive": "利用中 {{count}} 件",
     "other": "その他"
+  },
+  "bridge": {
+    "addToShopping": "＋買い物リストへ",
+    "inShoppingList": "リスト追加済み",
+    "promptLedger": "家計簿にも記録しますか？",
+    "amountPlaceholder": "金額を入力",
+    "alsoRestock": "在庫も補充する",
+    "saveExpense": "記録する",
+    "saveAndRestock": "記録して在庫補充",
+    "restockOnly": "在庫のみ補充",
+    "skip": "スキップ",
+    "recordedBadge": "記録済み",
+    "keptInLedgerHint": "記録済みの支出は家計簿に残ります"
   }
 }

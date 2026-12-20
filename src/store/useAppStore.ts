@@ -5,7 +5,8 @@ import { bindMemory, mergingStorage } from './crossWindow'
 import { archiveCurrent, archiveEnded, periodOf, restoreArchive as restoreArchiveData } from '../core/archive'
 import { clearCountry, importSets, type HolidayFile, type ImportResult } from '../core/holidays'
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
-import { invToExpense, restockQty, toggleShoppingStock, type StockChange } from '../core/inventory'
+import { toggleShoppingStock, type StockChange } from '../core/inventory'
+import { addInventoryToShopping as addToShoppingList, completeShoppingItem as completeShopping, recordExpenseAndRestock as recordAndRestock, restockOnly as restockOnlyCore, type FollowUp } from '../core/shoppingBridge'
 import { migrate } from '../core/migrate'
 import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions, sanitizeArchives } from '../core/sanitize'
 import { isDangerousKey } from '../core/importGuard'
@@ -133,6 +134,15 @@ interface Actions {
    * 並記下連結。已經在清單中（還沒買）就不重複加入。回傳加入的數量，沒加入回傳 0
    */
   addInventoryToShopping: (id: string, todayISO: string, time: string) => number
+  /**
+   * 購物清單打勾買到（不自動補庫存），回傳收尾小條要用的資訊；已經打勾或找不到時回傳 undefined。
+   * 補庫存與記帳交給 recordExpenseAndRestock／restockOnly（見 core/shoppingBridge.ts）
+   */
+  completeShoppingItem: (id: string) => FollowUp | undefined
+  /** 收尾小條「記帳」：把金額寫回這一筆（已記過帳不重複），restock 為 true 時同步補回連動用品。回傳是否有記帳與補進的數量 */
+  recordExpenseAndRestock: (id: string, amount: number, restock: boolean, todayISO: string, time?: string) => { recorded: boolean; restocked: number }
+  /** 收尾小條「僅補庫存」：不記帳，只把買到的數量補進連動用品，回傳補進的數量 */
+  restockOnly: (id: string) => number
   /** 購物清單那一筆已打勾：把買到的數量補進庫存，並解除連結。回傳補進的數量 */
   restockFromShopping: (id: string) => number
   /** 新增自訂庫存分類（名稱請先用 validateCatName 驗證），回傳新分類 id */
@@ -589,30 +599,29 @@ export const useAppStore = create<AppState>()(
       },
       addInventoryToShopping: (id, todayISO, time) => {
         const { inventory, shopping, settings } = getState()
-        const item = inventory.find((x) => x.id === id)
-        if (!item) return 0
-        const linked = item.shoppingId ? shopping.find((e) => e.id === item.shoppingId) : undefined
-        if (linked && !linked.done) return 0
-        const quantity = restockQty(item)
-        const expense: Expense = {
-          id: newId(),
-          title: item.name,
-          amt: 0,
-          store: '',
-          cat: invToExpense(item.cat),
-          quantity,
-          // 先記下當下的預設貨幣，之後改預設貨幣也不會讓這一筆跟著變
-          currency: settings.currency || DEFAULT_CURRENCY,
-          date: todayISO,
-          time,
-          done: false,
-        }
-        setState((s) => ({
-          shopping: [expense, ...s.shopping],
-          inventory: s.inventory.map((x) => (x.id === id ? { ...x, shoppingId: expense.id } : x)),
-          ...touch(),
-        }))
-        return quantity
+        const r = addToShoppingList({ shopping, inventory }, id, { id: newId(), todayISO, time, currency: settings.currency || DEFAULT_CURRENCY })
+        if (!r.created || !r.expense) return 0
+        setState({ shopping: r.state.shopping, inventory: r.state.inventory, ...touch() })
+        return r.expense.quantity ?? 1
+      },
+      completeShoppingItem: (id) => {
+        const { inventory, shopping } = getState()
+        const r = completeShopping({ shopping, inventory }, id)
+        if (!r.followUp) return undefined
+        setState({ shopping: r.state.shopping, ...touch() })
+        return r.followUp
+      },
+      recordExpenseAndRestock: (id, amount, restock, todayISO, time) => {
+        const { inventory, shopping } = getState()
+        const r = recordAndRestock({ shopping, inventory }, id, { amount, restock, todayISO, time })
+        if (r.recorded) setState({ shopping: r.state.shopping, inventory: r.state.inventory, ...touch() })
+        return { recorded: r.recorded, restocked: r.restocked }
+      },
+      restockOnly: (id) => {
+        const { inventory, shopping } = getState()
+        const r = restockOnlyCore({ shopping, inventory }, id)
+        if (r.restocked > 0) setState({ shopping: r.state.shopping, inventory: r.state.inventory, ...touch() })
+        return r.restocked
       },
       restockFromShopping: (id) => {
         const { inventory, shopping } = getState()

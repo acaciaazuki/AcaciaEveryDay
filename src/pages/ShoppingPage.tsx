@@ -12,6 +12,8 @@ import { CurrencyPicker } from '../components/CurrencyPicker'
 import { IconSelect } from '../components/IconSelect'
 import { LedgerBook } from '../components/LedgerBook'
 import { ExpenseDayCard } from '../components/ExpenseDayCard'
+import { ShoppingFollowUpBar } from '../components/ShoppingFollowUpBar'
+import { keptInLedger, type FollowUp } from '../core/shoppingBridge'
 import { AddModeTabs, FrequentExpenseChips, MultiDayExpenseDialog, PaymentField, StoreField, type AddExpenseCarry, type AddExpenseMode } from '../components/MultiDayExpenseDialog'
 import { frequentExpenseInputs, type FrequentExpenseInput } from '../core/multiDayExpenses'
 import { SavedPlaceChips } from '../components/SavedPlaceChips'
@@ -53,6 +55,12 @@ export function ShoppingPage() {
   const tc = useThemedColors()
   const shopping = useAppStore((s) => s.shopping)
   const toggleExpense = useAppStore((s) => s.toggleExpense)
+  const completeShoppingItem = useAppStore((s) => s.completeShoppingItem)
+  const recordExpenseAndRestock = useAppStore((s) => s.recordExpenseAndRestock)
+  const restockOnly = useAppStore((s) => s.restockOnly)
+  const inventory = useAppStore((s) => s.inventory)
+  // 打勾後展開在那一筆下方的收尾小條（同時只開一個）
+  const [followUp, setFollowUp] = useState<FollowUp | null>(null)
   const archives = useAppStore((s) => s.archives)
   const archiveShopping = useAppStore((s) => s.archiveShopping)
   const removeExpenses = useAppStore((s) => s.removeExpenses)
@@ -151,30 +159,55 @@ export function ShoppingPage() {
   const soonCount = soonList.length
   const soonTotals = currencyTotals(soonList, currency)
   const listDays = groupExpensesByDay(filteredVisible.filter((e) => !isSoon(e)))
+  const stockToast = (c: StockChange) => {
+    const unit = c.item.unit || t('inv.defaultUnit')
+    return c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit })
+  }
   const handleToggle = (s: Expense) => {
-    const wasUndone = !s.done
-    const wasZero = s.amt === 0 && !s.recurringId
-    // 對得到庫存用品時會自動補進（取消打勾則扣回）庫存，用提示告訴使用者；若金額仍為 0，順手附上「填寫金額」按鈕
-    const c = toggleExpense(s.id)
-    const fillAction =
-      wasUndone && wasZero
-        ? {
-            label: t('shopping.promptAmountAction'),
-            onClick: () => {
-              const latest = useAppStore.getState().shopping.find((x) => x.id === s.id)
-              if (latest) setEditing({ kind: 'live', expense: latest, focusAmount: true })
-            },
-          }
-        : undefined
-    if (c) {
-      const unit = c.item.unit || t('inv.defaultUnit')
-      showMsg(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }), fillAction)
-    } else if (fillAction) {
-      showMsg(t('shopping.promptAmountToast', { title: s.title }), fillAction)
+    if (!s.done) {
+      // 打勾買到：不跳出視窗，在這一筆下方展開收尾小條（順便記一筆、補庫存、略過）；
+      // 庫存改由收尾小條補進，略過時用品維持連結，庫存頁仍可一鍵補進
+      const f = completeShoppingItem(s.id)
+      const needsBar = !!f && (!!f.inventoryId || (s.amt === 0 && !s.recurringId && s.loggedAt == null))
+      setFollowUp(needsBar ? f : null)
+      return
     }
+    if (followUp?.expenseId === s.id) setFollowUp(null)
+    // 取消打勾：之前補進的庫存扣回；已記的帳一律保留在記帳簿，只溫和提示
+    const c = toggleExpense(s.id)
+    const kept = keptInLedger(s)
+    if (c) showMsg(kept ? `${stockToast(c)} · ${t('bridge.keptInLedgerHint')}` : stockToast(c))
+    else if (kept) showMsg(t('bridge.keptInLedgerHint'))
+  }
+  const renderFollowUp = (s: Expense) => {
+    if (!followUp || followUp.expenseId !== s.id || !s.done) return null
+    const item = followUp.inventoryId ? inventory.find((x) => x.id === followUp.inventoryId) : undefined
+    const canRestock = !!item && !s.stockedItemId
+    const unit = item?.unit || t('inv.defaultUnit')
+    const restockMsg = (count: number) => (item ? t('inv.toast.restocked', { name: item.name, count, unit }) : '')
+    return (
+      <ShoppingFollowUpBar
+        key={s.id}
+        title={s.title}
+        sym={currencySymbol(expenseCurrency(s, currency), lng)}
+        suggestedAmount={followUp.suggestedAmount}
+        canRestock={canRestock}
+        logged={s.loggedAt != null}
+        onRecord={(amount, restock) => {
+          const r = recordExpenseAndRestock(s.id, amount, restock, todayISO, nowHHMM())
+          if (r.restocked > 0) showMsg(restockMsg(r.restocked))
+        }}
+        onRestockOnly={() => {
+          const n = restockOnly(s.id)
+          if (n > 0) showMsg(restockMsg(n))
+        }}
+        onSkip={() => undefined}
+        onDone={() => setFollowUp((f) => (f?.expenseId === s.id ? null : f))}
+      />
+    )
   }
   const renderDay = (d: ExpenseDay) => (
-    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggle={handleToggle} onEdit={(e) => setEditing({ kind: 'live', expense: e })} />
+    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggle={handleToggle} onEdit={(e) => setEditing({ kind: 'live', expense: e })} renderAfter={renderFollowUp} />
   )
 
   return (
@@ -561,10 +594,7 @@ export function ShoppingPage() {
               }),
             )
           }}
-          onStockChange={(c) => {
-            const unit = c.item.unit || t('inv.defaultUnit')
-            showMsg(c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit }))
-          }}
+          onStockChange={(c) => showMsg(stockToast(c))}
           onClose={() => setEditing(null)}
         />
       )}

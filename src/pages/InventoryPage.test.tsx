@@ -148,20 +148,20 @@ describe('庫存補給頁', () => {
 
   it('加入購物清單：寫入建議數量、跳出提示、按鈕變成已在購物清單中，不會重複加入', () => {
     renderPage()
-    fireEvent.click(within(cardOf('抽取式衛生紙')).getByRole('button', { name: /加入購物清單/ }))
+    fireEvent.click(within(cardOf('抽取式衛生紙')).getByRole('button', { name: /加入待買/ }))
     const { shopping, inventory } = useAppStore.getState()
     expect(shopping).toHaveLength(1)
     expect(shopping[0]).toMatchObject({ title: '抽取式衛生紙', quantity: 2, amt: 0, cat: 'housing', done: false, currency: 'TWD' })
     expect(inventory.find((x) => x.name === '抽取式衛生紙')?.shoppingId).toBe(shopping[0]!.id)
     expect(screen.getByRole('status')).toHaveTextContent('已加入購物清單：抽取式衛生紙 × 2 包')
-    expect(within(cardOf('抽取式衛生紙')).getByText(/已在購物清單中/)).toBeInTheDocument()
-    expect(within(cardOf('抽取式衛生紙')).queryByRole('button', { name: /加入購物清單/ })).toBeNull()
+    expect(within(cardOf('抽取式衛生紙')).getByText(/已在待買/)).toBeInTheDocument()
+    expect(within(cardOf('抽取式衛生紙')).queryByRole('button', { name: /加入待買/ })).toBeNull()
     expect(useAppStore.getState().addInventoryToShopping(inventory.find((x) => x.name === '抽取式衛生紙')!.id, '2026-11-22', '12:00')).toBe(0)
   })
 
   it('購物清單打勾後自動補進庫存：用品離開待處理，在全部用品中顯示庫存充足', () => {
     renderPage()
-    fireEvent.click(within(cardOf('抽取式衛生紙')).getByRole('button', { name: /加入購物清單/ }))
+    fireEvent.click(within(cardOf('抽取式衛生紙')).getByRole('button', { name: /加入待買/ }))
     act(() => {
       useAppStore.getState().toggleExpense(useAppStore.getState().shopping[0]!.id)
     })
@@ -176,7 +176,7 @@ describe('庫存補給頁', () => {
 
   it('舊資料（自動入庫前就打勾的）仍可一鍵補進庫存，且只補一次', () => {
     renderPage()
-    fireEvent.click(within(cardOf('抽取式衛生紙')).getByRole('button', { name: /加入購物清單/ }))
+    fireEvent.click(within(cardOf('抽取式衛生紙')).getByRole('button', { name: /加入待買/ }))
     act(() => {
       useAppStore.setState((st) => ({ shopping: st.shopping.map((e) => ({ ...e, done: true })) }))
     })
