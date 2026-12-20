@@ -59,3 +59,36 @@ describe('今天時間軸：跨午夜行程依實際時間排序與延續標記'
     expect([...document.querySelectorAll<HTMLElement>('[data-today-event="夜班"]')].map((el) => el.dataset.spanPos)).toEqual(['end', 'start'])
   })
 })
+
+describe('晚睡作息：午夜分隔線與隔天凌晨的行程', () => {
+  const lateSettings = () => ({ ...emptyAppData().settings, rhythm: { wake: '07:00', sleep: '01:00' } })
+  const snack = ev('宵夜', { dateISO: '2026-12-21', start: '00:30', end: '00:50' })
+  const call = ev('跟朋友通話', { dateISO: '2026-12-21', start: '00:45', end: '01:30' })
+  const tooLate = ev('太晚的行程', { dateISO: '2026-12-21', start: '02:00', end: '03:00' })
+  const rows = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-today-event],[data-today-now],[data-today-midnight]')].map((el) =>
+      el.dataset.todayEvent ? el.querySelector('h3')?.textContent ?? el.textContent : el.hasAttribute('data-today-midnight') ? '午夜' : '現在',
+    )
+
+  it('就寢 01:00：明天 01:00 前的行程列在「午夜」分隔線下面，時間欄標「明天」，01:00 之後的不列', () => {
+    vi.setSystemTime(new Date(2026, 11, 20, 22, 0))
+    useAppStore.setState({ settings: lateSettings() })
+    renderToday([ev('會議', { start: '09:00', end: '10:00' }), call, tooLate])
+    expect(rows()).toEqual(['會議', '現在', '午夜', '跟朋友通話'])
+    const row = document.querySelector('[data-today-event="跟朋友通話"]')!.closest('li')!
+    expect(row).toHaveAttribute('data-today-next-day')
+    expect(row.querySelector('[data-today-time-carry]')?.textContent).toBe('明天 00:45')
+  })
+
+  it('過了午夜（00:40，還算 12/20）：「現在」排在分隔線下面、還沒開始的行程前面', () => {
+    vi.setSystemTime(new Date(2026, 11, 21, 0, 40))
+    useAppStore.setState({ settings: lateSettings() })
+    renderToday([snack, call])
+    expect(rows().filter((x) => x !== '宵夜')).toEqual(['午夜', '現在', '跟朋友通話'])
+  })
+
+  it('就寢在午夜前時沒有分隔線', () => {
+    renderToday([snack])
+    expect(document.querySelector('[data-today-midnight]')).toBeNull()
+  })
+})

@@ -56,6 +56,7 @@
     "gap": "Time for yourself",
     "spanFrom": "Continues from {{when}}",
     "spanUntil": "Continues into tomorrow",
+    "midnight": "Midnight · early tomorrow below",
     "quick": "Quick wins",
     "all": "All →",
     "quickEmpty": "Nothing to do",
