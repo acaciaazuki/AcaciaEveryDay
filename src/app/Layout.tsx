@@ -25,7 +25,7 @@ import { AccountSwitchDialog } from '../components/AccountSwitchDialog'
 import { ResumeSyncPrompt } from '../components/ResumeSyncPrompt'
 import { useConsentStore } from '../store/useConsentStore'
 import { prefetchPages } from './prefetch'
-import { quickAddWhenReady, triggerQuickAdd } from './quickAdd'
+import { pageAddLabelKey, quickAddWhenReady, triggerQuickAdd } from './quickAdd'
 import { SearchOpenContext } from './searchContext'
 
 // 同意面板含政策全文與授權清單，只有需要詢問時才下載
@@ -134,6 +134,20 @@ function AppShell() {
     },
     [navigate],
   )
+  // 側邊欄主按鈕：有自己新增按鈕的頁面（例如記帳簿）就開那一頁的新增表單，其他頁面開新增行程
+  const pageAddKey = pageAddLabelKey(pathname)
+  const sidebarAdd = () => {
+    cancelPending.current?.()
+    if (!pageAddKey) {
+      setAdding(true)
+      return
+    }
+    // 頁面程式還在下載、新增按鈕還沒出現時，等它畫好再按，不改開別的表單
+    if (!triggerQuickAdd()) {
+      const here = pathname
+      cancelPending.current = quickAddWhenReady(() => pathRef.current === here)
+    }
+  }
   // 行事曆撐滿視窗高度、最寬 2000px，月曆才放得下較多行程
   const wide = pathname.startsWith('/calendar')
   // 今天頁（儀表板）跟行事曆一樣最寬 2000px，寬螢幕不會在右邊空一大塊
@@ -147,8 +161,8 @@ function AppShell() {
       <PageLoadingBar />
       <aside className={`fixed inset-y-0 left-0 z-10 hidden w-60 flex-col border-r border-line px-4 py-6 min-[681px]:flex ${inventory ? 'bg-(--inv-sidebar)' : 'bg-paper'}`}>
         <BrandLogo name={t('app.name')} className="px-2.5 pb-6" />
-        <Button size="page" onClick={() => setAdding(true)} className="mb-3 w-full">
-          {t('today.addEvent')}
+        <Button size="page" onClick={sidebarAdd} data-sidebar-add={pageAddKey ?? 'event'} className="mb-3 w-full">
+          {t(pageAddKey ?? 'today.addEvent')}
         </Button>
         <button
           type="button"

@@ -175,8 +175,9 @@ export function LedgerBook({
                                   <strong>{e.title}</strong>
                                   <small className="block text-[length:calc(11px*var(--fs))] opacity-80">
                                     {e.date} · <Icon name={EXPENSE_STYLE[e.cat].icon} className="size-[1.5em]" /> {catLabel(e)}
+                                    {e.unitPrice != null && (e.quantity ?? 1) !== 1 && ` · ${e.quantity} × ${money(e.unitPrice, expenseCurrency(e, currency))}`}
+                                    {e.payment && ` · ${e.payment}`}
                                     {e.store && ` · ${e.store}`}
-                                    {e.unitPrice != null && ` · ${e.quantity ?? 1} × ${money(e.unitPrice, expenseCurrency(e, currency))}`}
                                     {e.note && ` · ${e.note}`}
                                   </small>
                                 </span>

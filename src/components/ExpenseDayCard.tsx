@@ -95,13 +95,16 @@ function ExpenseRow({
   // 沒金額的打勾＝購物清單買完了，劃掉；有金額的已付款是帳目，只淡化、不劃線，免得看起來像作廢
   const crossed = s.done && s.amt === 0
   const time = displayTime(s.time)
+  // 每一筆的說明固定同一個順序：分類 · 時間 · 數量 · 固定 · 付款方式 · 店家／地點 · 備註，掃過去欄位才會對齊；
+  // 數量是 1 時不顯示「1 × 單價」（金額已經在右邊），數量大於 1 才拆成「數量 × 單價」
+  const qty = s.quantity ?? 1
   const meta = [
-    s.store,
     catLabel,
     time && formatTime(time),
-    s.unitPrice != null ? `${formatQty(s.quantity)} × ${money(s.unitPrice, cur)}` : s.quantity != null && s.quantity !== 1 ? t('shopping.qtyOnly', { count: s.quantity }) : '',
+    qty !== 1 ? (s.unitPrice != null ? `${formatQty(s.quantity)} × ${money(s.unitPrice, cur)}` : t('shopping.qtyOnly', { count: qty })) : '',
     s.recurringId ? t('shopping.recurringTag') : '',
     s.payment,
+    s.store,
     s.note,
   ].filter(Boolean)
   return (
@@ -112,9 +115,10 @@ function ExpenseRow({
         aria-pressed={s.done}
         onClick={() => onToggle(s)}
         className={`tap-target grid size-5 shrink-0 place-items-center rounded-full border text-[length:calc(10px*var(--fs))] transition ${
-          s.done ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-cfd8d3)] bg-receipt hover:border-sage'
+          s.done ? 'border-[color:var(--hc-line-cfd8d3)] bg-receipt text-muted hover:border-sage' : 'border-sage bg-receipt hover:bg-sage/10'
         }`}
       >
+        {/* 已完成／已付款的勾勾用低對比的灰色，深綠色框留給還沒處理的那幾筆，一眼就看得出哪裡漏了 */}
         {s.done && <Icon name="check" className="size-[1.3em]" />}
       </button>
       <button type="button" className={`flex min-w-0 flex-1 items-center gap-3 text-left ${s.done ? 'opacity-65' : ''}`} onClick={() => onEdit(s)}>

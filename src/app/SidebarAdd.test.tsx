@@ -8,8 +8,10 @@ import { useAppStore } from '../store/useAppStore'
 import { useConsentStore } from '../store/useConsentStore'
 import { Layout } from './Layout'
 
+const clicked: string[] = []
+
 function renderAt(path: string) {
-  const router = createMemoryRouter([{ path: '/', Component: Layout, children: [{ path: 'tasks', element: <p>緩緩內容</p> }] }], { initialEntries: [path] })
+  const router = createMemoryRouter([{ path: '/', Component: Layout, children: [{ path: 'tasks', element: <p>緩緩內容</p> }, { path: 'life', element: <p>生活內容</p> }, { path: 'shopping', element: <button type="button" data-quick-add onClick={() => clicked.push('記帳')}>＋ 新增記帳</button> }] }], { initialEntries: [path] })
   render(<RouterProvider router={router} />)
   return screen.getByRole('complementary')
 }
@@ -20,8 +22,8 @@ describe('側邊欄的「＋ 新增行程」主按鈕', () => {
     useConsentStore.setState({ status: 'accepted', record: null, pending: [] })
   })
 
-  it('在品牌標誌與搜尋框之間，任何頁面都能直接開啟新增行程視窗', async () => {
-    const aside = renderAt('/tasks')
+  it('在品牌標誌與搜尋框之間，沒有自己新增按鈕的頁面（例如生活）直接開啟新增行程視窗', async () => {
+    const aside = renderAt('/life')
     const btn = within(aside).getByRole('button', { name: '＋ 新增行程' })
     expect(btn).toHaveClass('w-full', 'bg-sage')
     expect(btn.nextElementSibling).toHaveTextContent('搜尋')
@@ -49,5 +51,19 @@ describe('側邊欄的「＋ 新增行程」主按鈕', () => {
     const places = within(aside).getByRole('link', { name: '最愛地點' })
     expect(places).toHaveAttribute('href', '/places')
     expect(places.querySelector('[data-icon-name="pin"]')).not.toBeNull()
+  })
+
+  it('跟著頁面變：在記帳簿顯示「＋ 新增記帳」並按下那一頁的新增按鈕，不開新增行程', () => {
+    clicked.length = 0
+    const aside = renderAt('/shopping')
+    expect(within(aside).queryByRole('button', { name: '＋ 新增行程' })).not.toBeInTheDocument()
+    fireEvent.click(within(aside).getByRole('button', { name: '＋ 新增記帳' }))
+    expect(clicked).toEqual(['記帳'])
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('在緩緩頁顯示「＋ 新增緩緩」', () => {
+    const aside = renderAt('/tasks')
+    expect(within(aside).getByRole('button', { name: '＋ 新增緩緩' })).toBeInTheDocument()
   })
 })
