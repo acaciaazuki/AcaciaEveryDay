@@ -692,7 +692,7 @@ export function CalendarPage() {
       {iconBatchOpen && (
         <Dialog open onOpenChange={(o) => !o && setIconBatchOpen(false)} title={t('calendar.manage.iconDialogTitle', { count: picked.size })}>
           <div className="grid gap-4">
-            <EventIconPicker value={batchIcon} onChange={setBatchIcon} />
+            <EventIconPicker value={batchIcon} onChange={setBatchIcon} defaultExpanded />
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setIconBatchOpen(false)}>
                 {t('common.cancel')}

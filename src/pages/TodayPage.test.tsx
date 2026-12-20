@@ -158,14 +158,14 @@ describe('TodayPage', () => {
         { id: 'a', title: '早餐', dateISO: d, start: '08:00', end: '08:30', note: '' },
         { id: 'b', title: '開會', dateISO: d, start: '10:00', end: '11:00', note: '' },
         { id: 'c', title: '隨便', dateISO: d, start: '13:00', end: '14:00', note: '', icon: 'exercise' },
-        { id: 'd', title: '繳費', dateISO: d, start: '15:00', end: '15:30', note: '' },
+        { id: 'd', title: '整理思緒', dateISO: d, start: '15:00', end: '15:30', note: '' },
       ],
     })
     const { container } = renderPage()
     expect([...container.querySelectorAll('[data-icon]')].map((n) => n.getAttribute('data-icon'))).toEqual(['meal', 'work', 'exercise', 'default'])
   })
 
-  it('圖示只剩「自動」「無圖示」與直接輸入；舊資料存的內建圖示照常顯示，選回自動就清掉', async () => {
+  it('圖示選擇器是單行智慧膠囊列：舊資料存的內建圖示照常顯示並標示已選，選回自動就清掉', async () => {
     const d = toLocalISO()
     useAppStore.setState({ events: [{ id: 'a', title: '早餐', dateISO: d, start: '08:00', end: '08:30', note: '', icon: 'exercise' }] })
     const { container } = renderPage()
@@ -173,10 +173,11 @@ describe('TodayPage', () => {
     fireEvent.click(screen.getByText('早餐'))
     const dialog = await screen.findByRole('dialog')
     const icons = within(dialog).getByRole('radiogroup', { name: '圖示' })
-    expect(within(icons).getAllByRole('radio').map((r) => r.textContent)).toEqual(['自動', '無圖示'])
-    expect(within(dialog).queryByRole('radio', { name: '運動' })).toBeNull()
-    expect(within(dialog).getByLabelText('自訂 Emoji 或圖示名稱')).toBeInTheDocument()
-    fireEvent.click(within(icons).getByRole('radio', { name: '自動' }))
+    // 自動（依標題配到用餐）＋ 3 顆智慧候選（用餐、飲料、運動）＋ 無圖示；收合時不顯示自訂輸入框
+    expect(within(icons).getAllByRole('radio').map((r) => r.getAttribute('aria-label') ?? r.textContent)).toEqual(['自動（用餐）', '用餐', '飲料', '運動', '無圖示'])
+    expect(within(icons).getByRole('radio', { name: '運動' })).toHaveAttribute('aria-checked', 'true')
+    expect(within(dialog).queryByLabelText('自訂 Emoji 或圖示名稱')).toBeNull()
+    fireEvent.click(within(icons).getByRole('radio', { name: '自動（用餐）' }))
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(useAppStore.getState().events[0].icon).toBeUndefined()
     // 自動依關鍵字配內建圖示：早餐 → 用餐
@@ -221,23 +222,25 @@ describe('TodayPage', () => {
     expect(document.body.textContent).not.toMatch(/批次建立/)
   })
 
-  it('直接輸入 Emoji 會存進資料；選「無圖示」就不顯示圖示', async () => {
+  it('展開「更多圖示」後直接輸入 Emoji 會存進資料；選「無圖示」就不顯示圖示', async () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: '＋ 新增行程' }))
+    fireEvent.click(screen.getByText('＋ 新增行程'))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '小聚' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: '更多圖示' }))
     fireEvent.change(within(dialog).getByLabelText('自訂 Emoji 或圖示名稱'), { target: { value: '🎉' } })
     fireEvent.click(within(dialog).getByText('儲存'))
     expect(useAppStore.getState().events[0]).toMatchObject({ title: '小聚', icon: '🎉' })
 
     fireEvent.click(screen.getByText('小聚'))
     const edit = await screen.findByRole('dialog')
+    // 收合狀態也看得到已選的自訂 Emoji 膠囊
+    expect(within(edit).getByRole('radio', { name: '自訂圖示：🎉' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(edit).getByRole('radio', { name: '無圖示' }))
-    expect(within(edit).getByLabelText('自訂 Emoji 或圖示名稱')).toHaveValue('')
+    expect(within(edit).queryByRole('radio', { name: '自訂圖示：🎉' })).toBeNull()
     fireEvent.click(within(edit).getByText('儲存'))
     expect(useAppStore.getState().events[0].icon).toBe('none')
   })
-
   it('字級：大字問候、15px 鼓勵文字（手機 14px）、20px 摘要數字、17px 卡片標題；日期、按鈕、檢視切換與小連結 14px', () => {
     useAppStore.setState({ events: [{ id: 'x', title: '散步', dateISO: toLocalISO(), start: '18:00', end: '18:30', note: '' }] })
     renderPage()
@@ -288,18 +291,18 @@ describe('TodayPage', () => {
         { id: 'n', title: '上班日午休', dateISO: d, start: '12:00', end: '12:10', note: '' },
         { id: 'x', title: '午休結束', dateISO: d, start: '13:00', end: '', note: '', icon: '🔔' },
         { id: 'z', title: '吃藥', dateISO: d, start: '20:00', end: '', note: '', icon: 'none' },
-        { id: 'g', title: '繳費', dateISO: d, start: '21:00', end: '', note: '' },
+        { id: 'g', title: '整理思緒', dateISO: d, start: '21:00', end: '', note: '' },
       ],
     })
     renderPage()
     const badge = (title: string) => screen.getByText(title).closest('[data-today-milestone]')!.querySelector('[data-icon]')
     expect(badge('上班日起床')).toHaveAttribute('data-icon', 'wake')
-    expect(badge('上班日午休')).toHaveAttribute('data-icon', 'rest')
+    expect(badge('上班日午休')).toHaveAttribute('data-icon', 'sleep')
     expect(badge('午休結束')).toHaveAttribute('data-icon', 'emoji')
     expect(badge('午休結束')).toHaveTextContent('🔔')
     // 明確選「無圖示」維持空白節點；沒有關鍵字的回到通用預設圖示
     expect(badge('吃藥')).toHaveAttribute('data-icon', 'none')
-    expect(badge('繳費')).toHaveAttribute('data-icon', 'default')
+    expect(badge('整理思緒')).toHaveAttribute('data-icon', 'default')
   })
 
   it('整天行程膠囊帶出行程的小圖示', () => {

@@ -211,7 +211,7 @@ export function EventDialog({
         </div>
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title} showPreview={false} onChange={set} />
-        <EventIconPicker value={draft.icon} onChange={(icon) => set({ icon })} />
+        <EventIconPicker value={draft.icon} onChange={(icon) => set({ icon })} title={draft.title} note={draft.note} />
         <div className="grid gap-2">
           <Field label={t('event.note')} placeholder={t('event.notePlaceholder')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
           <SavedPlaceChips

@@ -345,6 +345,8 @@ html[data-theme='dark'] {
   --hc-text-36443e: #36443e;
   --hc-text-4c5b54: #4c5b54;
   --hc-text-4f6b60: #4f6b60;
+  /* 生活小圖示「手帳貼紙」線色：深淺色主題都鎖定同一個顏色，不跟著卡片文字色變 */
+  --icon-sticker-ink: #4f6b60;
   --hc-text-55645d: #55645d;
   --hc-text-55655d: #55655d;
   --hc-text-5a6d63: #5a6d63;
@@ -445,6 +447,8 @@ html[data-theme='dark'] {
   --hc-text-36443e: #bac6c1;
   --hc-text-4c5b54: #a4b1ab;
   --hc-text-4f6b60: #88a399;
+  /* 貼紙圓底維持原本的淺粉彩，所以深色主題的線色同樣鎖定深綠灰 */
+  --icon-sticker-ink: #4f6b60;
   --hc-text-55645d: #99a6a0;
   --hc-text-55655d: #97a59e;
   --hc-text-5a6d63: #8c9d94;
