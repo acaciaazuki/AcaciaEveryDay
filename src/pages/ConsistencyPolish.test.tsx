@@ -61,7 +61,36 @@ describe('名稱一致與記帳清單細節', () => {
       expect(within(list).getByText('晚餐')).not.toHaveClass('line-through')
       expect(within(list).getByText('牛奶')).toHaveClass('line-through')
       expect(within(list).queryByText(/未指定商店/)).not.toBeInTheDocument()
-      expect(within(list).getByText(/全聯 ·/)).toBeInTheDocument()
+      // 店家放在分類、時間、付款方式之後
+      expect(within(list).getByText(/食 · 全聯$/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('記帳清單：數量是 1 不顯示「1 ×」、大於 1 才拆單價；已付款的勾勾是灰色，深綠框留給還沒處理的', () => {
+    const d = '2026-12-04'
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 4, 20, 0))
+    try {
+      useAppStore.setState({
+        shopping: [
+          { id: 'a', title: '機車', amt: 55000, unitPrice: 55000, quantity: 1, store: '', cat: 'transport', date: d, time: '', payment: '現金', done: true },
+          { id: 'b', title: '雞蛋', amt: 120, unitPrice: 60, quantity: 2, store: '全聯', cat: 'food', date: d, time: '', done: false },
+        ],
+      })
+      render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+      const list = screen.getByRole('list', { name: '記帳清單' })
+      const rowA = list.querySelector('[data-expense-row="a"]')!
+      const rowB = list.querySelector('[data-expense-row="b"]')!
+      expect(rowA.textContent).not.toMatch(/1 ×/)
+      expect(rowA).toHaveTextContent('現金')
+      expect(rowB).toHaveTextContent(/2 × NT\$60 · 全聯/)
+      const checkA = within(rowA as HTMLElement).getByRole('button', { name: '標記為待購' })
+      const checkB = within(rowB as HTMLElement).getAllByRole('button')[0]!
+      expect(checkA).not.toHaveClass('bg-sage')
+      expect(checkA).toHaveClass('text-muted')
+      expect(checkB).toHaveClass('border-sage')
     } finally {
       vi.useRealTimers()
     }

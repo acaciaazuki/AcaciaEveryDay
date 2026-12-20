@@ -228,13 +228,13 @@ describe('ShoppingPage', () => {
       expect(screen.getByText(fullText('共 2 期 · NT$700+€25.5'))).toBeInTheDocument()
     })
   })
-  it('記帳清單是雙欄的每日收據小卡：窄螢幕單欄、1024px 起雙欄、各自貼合高度，打勾、編輯、刪除照常', () => {
+  it('記帳清單是單欄的每日收據小卡：不分螢幕寬度都單欄、寬螢幕限制寬度，打勾、編輯、刪除照常', () => {
     const d = toLocalISO()
     useAppStore.setState({ shopping: [ex('牛奶', d), ex('麵包', d), ex('雞蛋', d)] })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const list = screen.getByRole('list', { name: '記帳清單' })
-    expect(list).toHaveClass('grid', 'grid-cols-1', 'lg:grid-cols-2', 'items-start', 'gap-4')
-    expect(list.className).not.toMatch(/(^|\s)grid-cols-3/)
+    expect(list).toHaveClass('grid', 'grid-cols-1', 'max-w-4xl')
+    expect(list.className).not.toMatch(/grid-cols-[23]/)
     // 同一天的三筆收在同一張日卡裡
     const days = list.querySelectorAll('[data-expense-day]')
     expect(days).toHaveLength(1)
@@ -246,9 +246,9 @@ describe('ShoppingPage', () => {
     const milk = within(list).getByText('牛奶').closest('li') as HTMLElement
     fireEvent.click(within(milk).getByRole('button', { name: '標記為已購' }))
     expect(useAppStore.getState().shopping.find((x) => x.id === '牛奶')?.done).toBe(true)
-    // 已購的一列：勾選框變鼠尾草綠實心打勾、內容降彩
+    // 已購的一列：勾選框改成低對比灰勾、內容降彩
     expect(milk).toHaveAttribute('data-done')
-    expect(within(milk).getByRole('button', { name: '標記為待購' })).toHaveClass('bg-sage')
+    expect(within(milk).getByRole('button', { name: '標記為待購' })).toHaveClass('text-muted')
     fireEvent.click(within(list).getByText('麵包'))
     const dialog = screen.getByRole('dialog')
     fireEvent.click(within(dialog).getByText('刪除'))
