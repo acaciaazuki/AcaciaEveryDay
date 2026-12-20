@@ -94,7 +94,7 @@ export function BatchEventsDialog({
             if (p.titleColor !== undefined) setTitleColor(p.titleColor)
           }}
         />
-        <EventIconPicker value={icon} onChange={setIcon} />
+        <EventIconPicker value={icon} onChange={setIcon} title={title} />
         <fieldset className="grid gap-2 rounded-xl border border-line p-3">
           <legend className="px-1 text-xs font-medium text-muted">{t('calendar.batchForm.pickDates')}</legend>
           <MonthNav year={ym.year} month={ym.month} onShift={(d) => setYm(shiftMonth(ym.year, ym.month, d))} />
