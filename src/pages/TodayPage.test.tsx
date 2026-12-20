@@ -223,7 +223,7 @@ describe('TodayPage', () => {
 
   it('直接輸入 Emoji 會存進資料；選「無圖示」就不顯示圖示', async () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增行程'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增行程' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '小聚' } })
     fireEvent.change(within(dialog).getByLabelText('自訂 Emoji 或圖示名稱'), { target: { value: '🎉' } })

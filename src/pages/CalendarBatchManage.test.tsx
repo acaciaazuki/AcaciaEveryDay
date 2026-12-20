@@ -25,8 +25,7 @@ describe('行事曆批次管理', () => {
 
   const open = () => render(<MemoryRouter><CalendarPage /></MemoryRouter>)
   const startManaging = () => {
-    fireEvent.click(screen.getByRole('button', { name: '批次' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: '批次管理' }))
+    fireEvent.click(screen.getByRole('button', { name: '批次管理' }))
   }
 
   it('一般瀏覽時沒有勾選框與操作列；進入批次管理後才出現，操作列沒有「移至」', () => {

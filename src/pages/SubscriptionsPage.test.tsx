@@ -60,7 +60,7 @@ describe('訂閱與續費頁', () => {
 
   it('新增訂閱：出現在清單與即將扣款區，切換 7 天範圍會篩掉', () => {
     renderPage({ fixtures: false })
-    fireEvent.click(screen.getByText('＋ 新增訂閱'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增訂閱' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('服務名稱'), { target: { value: 'Netflix' } })
     fireEvent.change(within(dialog).getByLabelText('方案'), { target: { value: '標準' } })
@@ -82,7 +82,7 @@ describe('訂閱與續費頁', () => {
 
   it('可以從 10 色選卡片背景色，存檔後清單卡片套用', () => {
     renderPage({ fixtures: false })
-    fireEvent.click(screen.getByText('＋ 新增訂閱'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增訂閱' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('服務名稱'), { target: { value: '影音' } })
     fireEvent.change(within(dialog).getByLabelText('金額（NT$）'), { target: { value: '300' } })

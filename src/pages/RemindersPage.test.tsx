@@ -50,7 +50,7 @@ describe('防遺漏提醒頁', () => {
   it('建立提醒：預覽即時更新、物品標籤可新增與刪除', () => {
     renderPage()
     expect(screen.getByText(/還沒有提醒/)).toBeInTheDocument()
-    fireEvent.click(screen.getByText('＋ 新增'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增' }))
     const dialog = screen.getByRole('dialog')
     const preview = within(dialog).getByTestId('reminder-preview')
     expect(preview).toHaveTextContent('每天，離開（地點）時，請確認（隨身物品）。')
@@ -81,7 +81,7 @@ describe('防遺漏提醒頁', () => {
 
   it('可以從 10 色選卡片背景色，存檔後提醒卡片套用', () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('地點'), { target: { value: '健身房' } })
     fireEvent.change(within(dialog).getByLabelText('隨身物品'), { target: { value: '毛巾' } })
@@ -99,7 +99,7 @@ describe('防遺漏提醒頁', () => {
 
   it('自訂星期、預設通知範圍 300m，驗證必填欄位', () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('radio', { name: '300m' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(dialog).getByText('儲存'))
@@ -121,7 +121,7 @@ describe('防遺漏提醒頁', () => {
   it('用目前位置與貼上座標設定地點', async () => {
     setLocationAdapter(fakeLocation().adapter)
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/座標/), { target: { value: 'abc' } })
     expect(within(dialog).getByText(/看不懂這個座標/)).toBeInTheDocument()
@@ -138,7 +138,7 @@ describe('防遺漏提醒頁', () => {
   it('從最愛地點帶入名稱', () => {
     useAppStore.setState({ places: [{ id: 'p1', name: '星巴克', cat: 'cafe', address: '', hours: '', note: '', url: 'https://maps.google.com/?q=25.0330,121.5654' }] })
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('從最愛地點帶入'), { target: { value: 'p1' } })
     expect((within(dialog).getByLabelText('地點') as HTMLInputElement).value).toBe('星巴克')

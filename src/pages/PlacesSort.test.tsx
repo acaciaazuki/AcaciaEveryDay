@@ -176,7 +176,7 @@ describe('地點表單的座標', () => {
 
   it('貼上地圖連結會存成座標；看不懂時提示', () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText('地點名稱'), { target: { value: '小店' } })
     const coords = screen.getByLabelText('座標（選填，依距離排序用）')
     fireEvent.change(coords, { target: { value: '不是座標' } })
@@ -190,7 +190,7 @@ describe('地點表單的座標', () => {
   it('搜尋結果有座標時一起帶入', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ places: [{ displayName: { text: '春水堂' }, formattedAddress: '台中市', types: ['cafe'], location: { latitude: 24.1, longitude: 120.6 } }] })))
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '春水堂' } })
     fireEvent.click(screen.getByText('搜尋'))
     await waitFor(() => expect(screen.getByLabelText('座標（選填，依距離排序用）')).toHaveValue('24.1, 120.6'))

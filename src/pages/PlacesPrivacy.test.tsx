@@ -66,7 +66,7 @@ describe('最愛地點：本機解析 Google Maps 網址與線上搜尋隱私開
         <PlacesPage />
       </MemoryRouter>,
     )
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     expect(screen.getByTestId('place-search-privacy-hint')).toHaveTextContent('貼上 Google 地圖網址或直接填寫下方欄位則純本機處理、不連線')
 
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), {
@@ -98,7 +98,7 @@ describe('最愛地點：本機解析 Google Maps 網址與線上搜尋隱私開
         <PlacesPage />
       </MemoryRouter>,
     )
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     const sw = screen.getByTestId('toggle-place-online-search')
     expect(sw).toHaveAttribute('aria-checked', 'true')
 

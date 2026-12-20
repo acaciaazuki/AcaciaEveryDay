@@ -78,7 +78,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
     )
 
     // 1. 新增相似店名 → 跳溫和提醒並可一鍵切換編輯舊卡片
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText('地點名稱'), { target: { value: '春水堂創始店' } })
     const warn = screen.getByText(/這個地點可能已經收藏過囉/).closest('[data-duplicate-place-warning]')!
     expect(warn).toBeInTheDocument()
@@ -164,7 +164,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
     fireEvent.change(searchInput, { target: { value: '' } })
 
     // 3. 補記一筆上個月（2026-11-05）忘記記的帳：表單顯示歸屬週期提示，儲存後自動收進該期歷史帳本
-    fireEvent.click(screen.getByText('＋ 新增記帳'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     const addDialog = screen.getByRole('dialog', { name: '新增購物記帳' })
     fireEvent.change(within(addDialog).getByLabelText('購買項目'), { target: { value: '補記十月電費' } })
     fireEvent.change(within(addDialog).getByLabelText(/^總金額/), { target: { value: '1200' } })

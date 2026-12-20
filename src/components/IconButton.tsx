@@ -21,7 +21,7 @@ const TIP_ALIGN = {
 } as const
 
 /** 去掉按鈕文字開頭的「＋」或「+」（例如「＋ 新增行程」→「新增行程」），給浮出說明用 */
-export function stripPlus(label: string) {
+function stripPlus(label: string) {
   return label.replace(/^[＋+]\s*/, '')
 }
 
