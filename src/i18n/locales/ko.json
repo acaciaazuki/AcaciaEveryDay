@@ -815,6 +815,17 @@
       "payment": "결제 수단",
       "detail": "세부 정보",
       "invoice": "영수증 번호"
+    },
+    "create": {
+      "heading": "빠른 추가",
+      "hint": "“+”로 시작하면 할 일, 일정, 지출을 바로 추가할 수 있어요. 예: “+점심 120”",
+      "task": "나중에 할 일로 추가",
+      "event": "오늘 일정으로 추가",
+      "expense": "지출로 추가",
+      "expenseMeta": "{{title}} · {{amount}}",
+      "addedTask": "할 일 “{{title}}”을(를) 추가했어요",
+      "addedEvent": "일정 “{{title}}”을(를) 추가했어요",
+      "addedExpense": "지출 “{{title}}”을(를) 추가했어요"
     }
   },
   "sync": {

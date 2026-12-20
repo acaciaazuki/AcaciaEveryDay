@@ -815,6 +815,17 @@
       "payment": "支払い方法",
       "detail": "詳細",
       "invoice": "インボイス番号"
+    },
+    "create": {
+      "heading": "クイック追加",
+      "hint": "「+」で始めると、タスク・予定・支出をそのまま追加できます（例：「+ランチ 120」）",
+      "task": "「あとで」のタスクとして追加",
+      "event": "今日の予定として追加",
+      "expense": "支出として追加",
+      "expenseMeta": "{{title}} · {{amount}}",
+      "addedTask": "タスク「{{title}}」を追加しました",
+      "addedEvent": "予定「{{title}}」を追加しました",
+      "addedExpense": "支出「{{title}}」を追加しました"
     }
   },
   "sync": {

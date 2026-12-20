@@ -815,6 +815,17 @@
       "payment": "Payment",
       "detail": "Details",
       "invoice": "Invoice no."
+    },
+    "create": {
+      "heading": "Quick add",
+      "hint": "Start with “+” to add a to-do, event or expense right away, e.g. “+Lunch 120”",
+      "task": "Add as a Later to-do",
+      "event": "Add as today’s event",
+      "expense": "Add as an expense",
+      "expenseMeta": "{{title}} · {{amount}}",
+      "addedTask": "Added to-do “{{title}}”",
+      "addedEvent": "Added event “{{title}}”",
+      "addedExpense": "Added expense “{{title}}”"
     }
   },
   "sync": {
