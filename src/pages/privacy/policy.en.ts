@@ -153,6 +153,7 @@ const en: PolicyDoc = {
         { sub: '6.1 Access and export (data portability)' },
         'Go to “Settings → Backup and moving data” and tap “Export JSON” to download all your data as a JSON file, or tap “Export expenses CSV” to download a spreadsheet report of current and archived billing periods.',
         'In the same place, “Export calendar (.ics)” and “Import calendar (.ics)” let you move standard iCalendar files to and from Apple Calendar, Google Calendar, Outlook and other apps. All files are created and parsed locally on your device and never pass through a server.',
+        'You can also import Taiwan e-invoice CSV files from the ledger or the same place. The files are parsed only on your device and never uploaded; each imported entry keeps the store, item, amount, date and invoice number (used to avoid duplicate imports). Carrier numbers and seller tax IDs are never stored.',
         { sub: '6.2 Correction and restore' },
         'You can edit everything directly in the app. If you delete something by mistake, choose a snapshot under “Settings → Backup and moving data → Backup history” and restore it in one tap (a snapshot of your current data is saved first).',
         { sub: '6.3 Delete all local and cloud data' },

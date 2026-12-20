@@ -17,6 +17,7 @@ import { frequentExpenseInputs, type FrequentExpenseInput } from '../core/multiD
 import { SavedPlaceChips } from '../components/SavedPlaceChips'
 import { showToast } from '../store/useToastStore'
 import { PageHead } from '../components/PageHead'
+import { InvoiceImportDialog } from '../components/LazyDialogs'
 import { RecurringFormDialog, RecurringImportDialog, RecurringManageDialog, type RecurringCreated } from '../components/RecurringDialogs'
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
@@ -60,6 +61,7 @@ export function ShoppingPage() {
   const [confirmArchive, setConfirmArchive] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
   const [recView, setRecView] = useState<RecurringView | null>(null)
+  const [invoiceOpen, setInvoiceOpen] = useState(false)
   const [toast, setToast] = useState<{ message: string; action?: { label: string; onClick: () => void } } | null>(null)
   const showMsg = useCallback((message: string, action?: { label: string; onClick: () => void }) => setToast({ message, ...(action && { action }) }), [])
   const clearToast = useCallback(() => setToast(null), [])
@@ -188,6 +190,10 @@ export function ShoppingPage() {
             </IconButton>
             <IconButton label={t('recurring.manageButton')} onClick={() => setRecView('import')}>
               <BatchManageIcon />
+            </IconButton>
+            {/* 匯入電子發票 CSV（財政部格式或一般 CSV） */}
+            <IconButton label={t('invoice.open')} onClick={() => setInvoiceOpen(true)} data-invoice-import>
+              <Icon name="receipt" className="size-[calc(24px*var(--fs))]" />
             </IconButton>
             <PageAddButton icon="ledger" label={t('shopping.add')} hint={t('common.quickAddShortcut')} onClick={() => openNew()} />
           </>
@@ -508,6 +514,7 @@ export function ShoppingPage() {
       )}
       {recView === 'manage' && <RecurringManageDialog period={period} onClose={() => setRecView(null)} onDone={(m) => showMsg(m)} />}
       {recView && typeof recView === 'object' && <RecurringFormDialog key={recView.edit.id} item={recView.edit} onDone={() => setRecView('import')} />}
+      <InvoiceImportDialog open={invoiceOpen} onOpenChange={setInvoiceOpen} />
       {toast && <Toast message={toast.message} action={toast.action} duration={toast.action ? 8000 : 2600} onDone={clearToast} />}
 
       {editing === 'new' && addMode === 'multi' && (

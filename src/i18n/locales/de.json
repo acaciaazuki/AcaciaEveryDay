@@ -813,7 +813,8 @@
       "address": "Adresse",
       "plan": "Tarif",
       "payment": "Zahlung",
-      "detail": "Details"
+      "detail": "Details",
+      "invoice": "Rechnungsnr."
     }
   },
   "sync": {
@@ -1629,5 +1630,80 @@
     "weekdays": "Werktags (Mo–Fr)",
     "daysLabel": "Wiederholen am",
     "weeklyOn": "Wöchentlich: {{days}}"
+  },
+  "invoice": {
+    "title": "E-Rechnungen importieren",
+    "open": "E-Rechnungen importieren",
+    "settingsButton": "Taiwanische E-Rechnungs-CSV importieren",
+    "privacy": "E-Rechnungs-CSV-Dateien werden nur auf diesem Gerät gelesen und nicht hochgeladen. Träger-Barcodes und Steuernummern der Verkäufer werden nicht gespeichert.",
+    "pick": "CSV-Dateien auswählen (mehrere möglich)",
+    "reading": "Dateien werden gelesen…",
+    "drop": "Oder Dateien hierher ziehen",
+    "hint": "Unterstützt Exporte der E-Rechnungsplattform des taiwanischen Finanzministeriums (mit | getrennt) und normale kommagetrennte CSV-Dateien. Mehrere Monate auf einmal möglich; doppelte Rechnungen werden automatisch zusammengeführt. Höchstens {{max}} MB pro Datei.",
+    "paymentHint": "Gilt für jeden Eintrag, der dieses Mal hinzugefügt wird. Leer lassen für keine Angabe.",
+    "fileError": "{{name}}: {{reason}}",
+    "error": {
+      "tooLarge": "Datei zu groß, nicht gelesen",
+      "tooManyItems": "Zu viele Zeilen, nicht gelesen",
+      "unknownFormat": "Nicht als E-Rechnungs-CSV erkannt"
+    },
+    "summaryLabel": "Übersicht",
+    "summary": {
+      "importable": "{{count}} Rechnungen importierbar, insgesamt {{amount}}",
+      "periods": "{{periods}} Zeiträume (aktuell {{current}}, archiviert {{archived}})",
+      "overlap": "{{count}} doppelte Rechnungen zusammengeführt",
+      "already": "{{count}} bereits importiert, übersprungen",
+      "voidSkipped": "{{count}} stornierte Rechnungen übersprungen",
+      "voidPending": "{{count}} stornierte Rechnungen zum Ausbuchen",
+      "collisions": "{{count}} mögliche Duplikate zu prüfen",
+      "invalid": "{{count}} Rechnungen ohne Datum nicht importierbar"
+    },
+    "filterLabel": "Filter",
+    "filter": {
+      "all": "Alle ({{count}})",
+      "collisions": "Zu prüfen ({{count}})",
+      "voids": "Storniert ({{count}})"
+    },
+    "selectAll": "Alle auswählen",
+    "selectNone": "Keine auswählen",
+    "listLabel": "Rechnungen",
+    "noVoids": "Keine stornierten Rechnungen auszubuchen",
+    "empty": "Keine neuen Rechnungen zum Importieren",
+    "select": "„{{title}}“ importieren",
+    "edit": "Geschäft und Artikel von „{{title}}“ bearbeiten",
+    "editStore": "Geschäft",
+    "editTitle": "Artikel",
+    "category": "Kategorie",
+    "voidRow": "Stornierte „{{title}}“ entfernen",
+    "badge": {
+      "current": "Aktuell",
+      "archive": "Archiv {{month}}",
+      "subscription": "Abo verknüpft: {{name}}",
+      "duplicate": "Mögliches Duplikat",
+      "zero": "Rechnung über 0",
+      "void": "Storniert"
+    },
+    "collision": {
+      "same_day_amount": "Gleicher Betrag am selben Tag schon erfasst: {{title}}",
+      "recurring_period": "Fixkosten in diesem Zeitraum schon erfasst: {{title}}",
+      "subscription_logged": "Abo in diesem Zeitraum schon erfasst: {{title}}"
+    },
+    "action": {
+      "label": "Vorgehen",
+      "skip": "Überspringen",
+      "attach": "Nur die Rechnungsnummer beim vorhandenen Eintrag ergänzen",
+      "add": "Als eigenen Eintrag hinzufügen"
+    },
+    "footer": "{{count}} ausgewählt, insgesamt {{amount}}",
+    "reset": "Andere Dateien wählen",
+    "confirm": "Importieren",
+    "toast": {
+      "done": "{{count}} Rechnungen importiert (aktuell {{current}}, archiviert {{archived}})",
+      "attached": "Rechnungsnummer bei {{count}} Einträgen ergänzt",
+      "voided": "{{count}} stornierte Rechnungen ausgebucht",
+      "nothing": "Keine Rechnung ausgewählt, nichts geändert"
+    },
+    "undo": "Rückgängig",
+    "undone": "Rückgängig gemacht. Die importierten Rechnungen wurden entfernt"
   }
 }

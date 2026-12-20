@@ -110,7 +110,7 @@ describe('ShoppingPage', () => {
     expect(head.children).toHaveLength(2)
     expect(title).toHaveTextContent('購物清單')
     expect(title).toHaveClass('sr-only')
-    expect([...actions.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['＋ 新增固定支出', '管理固定支出', '＋ 新增記帳'])
+    expect([...actions.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['＋ 新增固定支出', '管理固定支出', '匯入電子發票', '＋ 新增記帳'])
     // 第二列：手機上下堆疊、768px 起雙欄等高
     const summary = document.querySelector('[data-shopping-summary]') as HTMLElement
     expect(summary).toHaveClass('grid', 'grid-cols-1', 'md:grid-cols-2', 'items-stretch')
