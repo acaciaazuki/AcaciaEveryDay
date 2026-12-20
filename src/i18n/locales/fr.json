@@ -1236,6 +1236,7 @@
     "imported": "{{count}} frais fixe(s) ajouté(s)",
     "importedLater": "{{count}} frais fixe(s) ajouté(s) ({{later}} pour des périodes suivantes, qui apparaîtront automatiquement dans la liste au début de celles-ci)",
     "add": "+ Nouveau frais fixe",
+    "manageButton": "Gérer les frais fixes",
     "edit": "Modifier",
     "editNamed": "Modifier « {{name}} »",
     "finished": "Éléments terminés ({{count}})",

@@ -24,7 +24,7 @@ describe('ShoppingPage：週期固定支出', () => {
 
   it('沒有範本時引導新增：從固定支出視窗打開「固定週期」分頁，存檔時一併加入本期', () => {
     page()
-    fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+    fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByText('＋ 新增固定支出'))
     const dialog = screen.getByRole('dialog', { name: '新增購物記帳' })
     expect(within(dialog).getByRole('button', { name: '固定週期' })).toHaveAttribute('aria-pressed', 'true')
@@ -42,6 +42,14 @@ describe('ShoppingPage：週期固定支出', () => {
     expect(screen.getByText('已加入 1 筆固定支出')).toBeInTheDocument()
   })
 
+  it('頂部「新增固定支出」圖示按鈕直接打開「固定週期」新增表單，不必先開固定支出清單', () => {
+    page()
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增固定支出' }))
+    const dialog = screen.getByRole('dialog', { name: '新增購物記帳' })
+    expect(within(dialog).getByRole('button', { name: '固定週期' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('dialog', { name: '固定支出' })).toBeNull()
+  })
+
   it('取消「立即加入」時只存範本，之後在固定支出視窗一鍵帶入', () => {
     page()
     openRecurringTab()
@@ -51,7 +59,7 @@ describe('ShoppingPage：週期固定支出', () => {
     fireEvent.click(screen.getByText('儲存'))
     expect(useAppStore.getState().shopping).toHaveLength(0)
     expect(screen.getByText('已儲存固定支出「管理費」')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+    fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('checkbox', { name: '管理費' })).toBeChecked()
     fireEvent.click(within(dialog).getByText('確認加入（1 筆）'))
@@ -78,7 +86,7 @@ describe('ShoppingPage：週期固定支出', () => {
   it('微調金額後批次加入，計入本期總額與分類；再開一次顯示「本期已加入」', () => {
     useAppStore.setState({ recurring: [tpl('房租', { amount: 12000, day: 10 }), tpl('手機', { cat: 'other', customCat: '通訊', amount: 599, day: 5, note: '含漫遊' }), tpl('舊分期', { done: true })] })
     page()
-    fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+    fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
     let dialog = screen.getByRole('dialog')
     expect(within(dialog).queryByText('舊分期')).toBeNull()
     expect(within(dialog).getAllByRole('checkbox')).toHaveLength(2)
@@ -95,7 +103,7 @@ describe('ShoppingPage：週期固定支出', () => {
     expect(screen.getByTestId('period-total').textContent).toBe('NT$12,650')
     expect(screen.getByText('已加入 2 筆固定支出')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+    fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
     dialog = screen.getByRole('dialog')
     expect(within(dialog).getAllByText('本期已加入')).toHaveLength(2)
     expect(within(dialog).getAllByRole('checkbox').every((c) => (c as HTMLInputElement).disabled)).toBe(true)
@@ -119,7 +127,7 @@ describe('ShoppingPage：週期固定支出', () => {
     expect(screen.getByText(/已加入 5 筆固定支出/)).toBeInTheDocument()
     // 範本清單顯示每週的排程
     const weekday = new Intl.DateTimeFormat('zh-TW', { weekday: 'long' }).format(new Date(`${p.start}T00:00`))
-    fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+    fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText(new RegExp(`每${weekday}`))).toBeInTheDocument()
     expect(within(dialog).getByText('這幾次都已加入')).toBeInTheDocument()
@@ -147,7 +155,7 @@ describe('ShoppingPage：週期固定支出', () => {
     const next = shiftPeriod(billingPeriod(), 6).start
     useAppStore.setState({ recurring: [tpl('年費', { freq: 'yearly', start: next })] })
     page()
-    fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+    fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('checkbox')).toBeChecked()
     expect(within(dialog).getByText(`${next} 扣款`)).toBeInTheDocument()
@@ -189,7 +197,7 @@ describe('ShoppingPage：週期固定支出', () => {
     expect(useAppStore.getState().shopping.map((e) => e.installment).sort()).toEqual([3, 4, 5])
     expect(screen.getByText('已加入 3 筆固定支出（其中 2 筆屬於之後各期，到期時會自動出現在記帳清單）')).toBeInTheDocument()
     // 固定支出視窗顯示目前進度
-    fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+    fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
     expect(within(screen.getByRole('dialog')).getByText('第 5 / 6 期')).toBeInTheDocument()
   })
 
@@ -216,7 +224,7 @@ describe('ShoppingPage：週期固定支出', () => {
       vi.setSystemTime(new Date(`${billingPeriod().start.slice(0, 8)}20T09:00`))
       useAppStore.setState({ recurring: [tpl('房租', { amount: 12000, day: 15, batchMonths: 3 })] })
       page()
-      fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+      fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
       fireEvent.click(within(screen.getByRole('dialog')).getByText('確認加入（3 筆）'))
 
       // 資料照樣一次寫入 3 筆

@@ -61,13 +61,25 @@ describe('各頁右上角主按鈕', () => {
     expect(btn).toHaveClass(...PAGE_ACTION)
   })
 
-  it('記帳本的「固定支出」次要按鈕維持文字按鈕，旁邊是圓形新增按鈕', () => {
+  it('記帳本：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，旁邊是圓形新增按鈕', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const actions = document.querySelector('[data-page-head-actions]')!
     const buttons = [...actions.querySelectorAll('button')]
-    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['固定支出', '＋ 新增記帳'])
-    expect(buttons[0]).toHaveClass(...PAGE_ACTION)
-    expect(buttons[1]).toHaveAttribute('data-icon-button', 'add')
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['＋ 新增固定支出', '管理固定支出', '＋ 新增記帳'])
+    expect(buttons[0].querySelector('[data-toolbar-icon="batch-add"]')).toBeTruthy()
+    expect(buttons[0].querySelector('[data-icon-tip]')!.textContent).toBe('新增固定支出')
+    expect(buttons[1].querySelector('[data-toolbar-icon="batch-manage"]')).toBeTruthy()
+    expect(buttons[1].querySelector('[data-icon-tip]')!.textContent).toBe('管理固定支出')
+    expect(buttons[2]).toHaveAttribute('data-icon-button', 'add')
+  })
+
+  it('緩緩：儲存狀態改成圓形圖示，狀態文字與說明在滑過時浮出', () => {
+    render(<MemoryRouter><TasksPage /></MemoryRouter>)
+    const badge = document.querySelector('[data-page-head-actions] [data-storage-badge]')!
+    expect(badge).toHaveAttribute('aria-label', '本機離線儲存')
+    expect(badge).toHaveClass('rounded-full')
+    expect(badge).not.toHaveAttribute('title')
+    expect(badge.querySelector('[data-icon-tip]')!.textContent).toBe('本機離線儲存目前的資料儲存狀態；點一下前往設定頁管理雲端同步與 JSON 備份')
   })
 
   it('行事曆主標題與其他頁 PageHead 主標題同樣式', () => {

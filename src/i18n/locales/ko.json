@@ -1236,6 +1236,7 @@
     "imported": "고정 지출 {{count}}건을 추가했어요",
     "importedLater": "고정 지출 {{count}}건을 추가했습니다 (그중 {{later}}건은 다음 기간 분으로, 해당 기간이 되면 자동으로 가계부 목록에 나타납니다)",
     "add": "＋ 고정 지출 추가",
+    "manageButton": "고정 지출 관리",
     "edit": "편집",
     "editNamed": "‘{{name}}’ 편집",
     "finished": "완료된 항목 ({{count}})",

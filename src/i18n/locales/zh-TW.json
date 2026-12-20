@@ -1236,6 +1236,7 @@
     "imported": "已加入 {{count}} 筆固定支出",
     "importedLater": "已加入 {{count}} 筆固定支出（其中 {{later}} 筆屬於之後各期，到期時會自動出現在記帳清單）",
     "add": "＋ 新增固定支出",
+    "manageButton": "管理固定支出",
     "edit": "編輯",
     "editNamed": "編輯「{{name}}」",
     "finished": "已完成的項目（{{count}}）",

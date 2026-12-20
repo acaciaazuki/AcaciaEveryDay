@@ -52,14 +52,7 @@ export function IconButton({
       {...props}
     >
       {children}
-      <span
-        aria-hidden="true"
-        data-icon-tip
-        className={`pointer-events-none absolute top-[calc(100%+8px)] z-30 rounded-lg bg-ink px-2.5 py-1.5 text-center text-[length:calc(12px*var(--fs))] leading-snug font-medium whitespace-nowrap text-paper opacity-0 shadow-soft transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${TIP_ALIGN[tipAlign]}`}
-      >
-        {tip ?? stripPlus(label)}
-        {hint && <span className="block text-[length:calc(11px*var(--fs))] font-normal opacity-80">{hint}</span>}
-      </span>
+      <IconTip text={tip ?? stripPlus(label)} hint={hint} align={tipAlign} />
     </button>
   )
 }
@@ -73,5 +66,22 @@ export function PageAddButton({ label, hint, ...props }: Omit<ButtonHTMLAttribut
     <IconButton variant="add" label={label} hint={hint} tipAlign="end" data-quick-add aria-keyshortcuts="n" {...props}>
       <PlusIcon />
     </IconButton>
+  )
+}
+
+/**
+ * 圖示按鈕的浮出說明：放在 group relative 的元素裡，滑鼠移過去或用鍵盤移到上面時顯示。
+ * aria-hidden：按鈕名稱已經由 aria-label 提供，避免螢幕閱讀器重複念。
+ */
+export function IconTip({ text, hint, align = 'center', wide = false }: { text: string; hint?: string; align?: keyof typeof TIP_ALIGN; /** 說明較長時允許換行，最寬 16rem */ wide?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-icon-tip
+      className={`pointer-events-none absolute top-[calc(100%+8px)] z-30 rounded-lg bg-ink px-2.5 py-1.5 text-center text-[length:calc(12px*var(--fs))] leading-snug font-medium text-paper opacity-0 shadow-soft transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${wide ? 'w-max max-w-[16rem] whitespace-normal' : 'whitespace-nowrap'} ${TIP_ALIGN[align]}`}
+    >
+      {text}
+      {hint && <span className="block text-[length:calc(11px*var(--fs))] font-normal opacity-80">{hint}</span>}
+    </span>
   )
 }

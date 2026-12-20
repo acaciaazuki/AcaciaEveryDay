@@ -1236,6 +1236,7 @@
     "imported": "固定費を {{count}} 件追加しました",
     "importedLater": "固定費を {{count}} 件追加しました（うち {{later}} 件は今後の期間の分で、その期になると自動で記帳リストに表示されます）",
     "add": "＋ 固定費を追加",
+    "manageButton": "固定費を管理",
     "edit": "編集",
     "editNamed": "「{{name}}」を編集",
     "finished": "完了した項目（{{count}}）",

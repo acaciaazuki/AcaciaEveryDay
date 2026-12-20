@@ -1236,6 +1236,7 @@
     "imported": "Fixkosten hinzugefügt: {{count}}",
     "importedLater": "Fixkosten hinzugefügt: {{count}} (davon {{later}} für spätere Zeiträume – sie erscheinen automatisch in der Liste, sobald diese beginnen)",
     "add": "+ Neue Fixkosten",
+    "manageButton": "Fixkosten verwalten",
     "edit": "Bearbeiten",
     "editNamed": "„{{name}}“ bearbeiten",
     "finished": "Erledigte Posten ({{count}})",

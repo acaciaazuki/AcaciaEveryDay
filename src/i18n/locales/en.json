@@ -1236,6 +1236,7 @@
     "imported": "Added {{count}} fixed costs",
     "importedLater": "Added {{count}} fixed costs ({{later}} belong to later periods and will appear in the expense list automatically when their period begins)",
     "add": "+ New fixed cost",
+    "manageButton": "Manage fixed costs",
     "edit": "Edit",
     "editNamed": "Edit “{{name}}”",
     "finished": "Finished items ({{count}})",

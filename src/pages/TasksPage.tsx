@@ -104,7 +104,7 @@ export function TasksPage() {
         title={t('tasks.title')}
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <StorageBadge />
+            <StorageBadge compact />
             <PageAddButton label={t('tasks.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />
           </div>
         }
