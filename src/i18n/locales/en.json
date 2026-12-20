@@ -175,6 +175,12 @@
       "down": "Move down: {{title}}",
       "reset": "Sort by time again",
       "pinned": "Pinned"
+    },
+    "holidayRun": "{{name}} break",
+    "holidayBars": {
+      "title": "Holiday break bars",
+      "help": "Shows public holiday breaks (including adjacent weekends) as one continuous bar on the calendar, such as \"Lunar New Year break\". Turn off to show one holiday label per day.",
+      "toggleLabel": "Show public holiday breaks as continuous bars"
     }
   },
   "places": {

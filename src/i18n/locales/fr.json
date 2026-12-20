@@ -175,6 +175,12 @@
       "down": "Descendre : {{title}}",
       "reset": "Retrier par heure",
       "pinned": "Épinglé"
+    },
+    "holidayRun": "Congés : {{name}}",
+    "holidayBars": {
+      "title": "Barres de congés fériés",
+      "help": "Affiche les congés fériés consécutifs (week-ends adjacents compris) sous forme d’une seule barre continue dans le calendrier, par exemple « Congés : Nouvel An lunaire ». Désactivez pour afficher une étiquette de jour férié par jour.",
+      "toggleLabel": "Afficher les congés fériés en barres continues"
     }
   },
   "places": {

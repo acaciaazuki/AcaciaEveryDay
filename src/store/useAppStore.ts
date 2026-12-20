@@ -166,6 +166,8 @@ interface Actions {
   setBudgetOnlyPaid: (onlyPaid: boolean) => void
   /** 最愛地點新增表單是否啟用線上關鍵字搜尋（false 時退回純本機網址解析與手動輸入） */
   setPlaceSearchOnline: (online: boolean) => void
+  /** 月曆的國定假日連假是否畫成連續橫條（預設開啟，關掉時才存 false） */
+  setHolidayBars: (on: boolean) => void
   /** 側邊欄某個區塊的自訂順序；傳 null 恢復預設順序 */
   setNavOrder: (section: string, keys: string[] | null) => void
   /** 歸檔記帳：'ended' 把已結束週期的記帳收進年度記帳本，'current' 立即封存本期。回傳歸檔的筆數 */
@@ -636,6 +638,13 @@ export const useAppStore = create<AppState>()(
           const { placeSearchOnline: _prev, ...base } = s.settings
           void _prev
           return { settings: online ? base : { ...base, placeSearchOnline: false }, ...touch() }
+        }),
+      setHolidayBars: (on) =>
+        setState((s) => {
+          if ((s.settings.holidayBars !== false) === on) return {}
+          const { holidayBars: _prev, ...base } = s.settings
+          void _prev
+          return { settings: on ? base : { ...base, holidayBars: false }, ...touch() }
         }),
       setRhythm: (rhythm) =>
         setState((s) => {

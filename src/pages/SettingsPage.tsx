@@ -38,6 +38,8 @@ export function SettingsPage() {
   const setFontSize = useAppStore((s) => s.setFontSize)
   const placeSearchOnline = useAppStore((s) => s.settings.placeSearchOnline !== false)
   const setPlaceSearchOnline = useAppStore((s) => s.setPlaceSearchOnline)
+  const holidayBars = useAppStore((s) => s.settings.holidayBars !== false)
+  const setHolidayBars = useAppStore((s) => s.setHolidayBars)
   const currency = useCurrency()
   const setCurrency = useAppStore((s) => s.setCurrency)
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
@@ -236,6 +238,27 @@ export function SettingsPage() {
           <h2 id="settings-features-title" className="col-span-full px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">
             {t('settings.groups.features')}
           </h2>
+          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card min-[1180px]:col-span-2">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="mb-1 flex items-center gap-1.5 font-bold">
+                  <Icon name="vacation" /> {t('calendar.holidayBars.title')}
+                </h3>
+                <p className="text-xs leading-relaxed text-muted">{t('calendar.holidayBars.help')}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={holidayBars}
+                aria-label={t('calendar.holidayBars.toggleLabel')}
+                data-testid="settings-holiday-bars"
+                onClick={() => setHolidayBars(!holidayBars)}
+                className={`tap-target relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${holidayBars ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
+              >
+                <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${holidayBars ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+          </section>
           <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card min-[1180px]:col-span-2">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

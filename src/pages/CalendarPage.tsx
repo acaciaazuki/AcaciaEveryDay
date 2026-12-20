@@ -8,6 +8,7 @@ import { Toast } from '../components/Toast'
 import { TrashDialog } from '../components/TrashDialog'
 import { spanChipClass } from '../components/spanChip'
 import { spanTimeText, type DaySpan } from '../core/span'
+import { holidayRuns } from '../core/holidayRuns'
 import { isShortOvernight, layoutWeek } from '../core/weekBars'
 import { useRangeText } from '../hooks/useRangeText'
 import { Button } from '../components/Button'
@@ -32,7 +33,7 @@ import { useNow } from '../hooks/useNow'
 import { SHOP_STYLE, useShoppingByDate, useShoppingLabel } from '../hooks/useShoppingAgenda'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useChipCapacity, visibleChips } from '../hooks/useChipCapacity'
-import { HOLIDAY_STYLE, useHolidaysByDate } from '../hooks/useHolidays'
+import { HOLIDAY_STYLE, useHolidayLabel, useHolidaysByDate } from '../hooks/useHolidays'
 import { useAppStore } from '../store/useAppStore'
 import { CalendarBatchBar } from '../components/CalendarBatchBar'
 import { TriCheckbox } from '../components/TriCheckbox'
@@ -102,6 +103,9 @@ export function CalendarPage() {
   const closeBatchToast = useCallback(() => setBatchToast(null), [])
   // 匯入的國定假日：唯讀，排在每天最前面
   const holidaysByDate = useHolidaysByDate()
+  const holidayLabel = useHolidayLabel()
+  // 國定假日的連假（含相鄰週末）畫成連續橫條；設定頁可以關掉，改回每天一個假日標籤
+  const holidayBars = useAppStore((s) => s.settings.holidayBars !== false)
   const [holidayOpen, setHolidayOpen] = useState(false)
   // 購物記帳連動進來的行程：只能看，點開是唯讀詳情
   const shopByDate = useShoppingByDate()
@@ -135,8 +139,13 @@ export function CalendarPage() {
   // 跨日行程在每一週畫成一條連續的橫條（見 core/weekBars.ts）；批次管理時維持每天一個可勾選的標籤
   // 軌道最多畫到格子列數減一，留一列給「還有 X 個」
   const weekLayouts = useMemo(
-    () => (managing ? null : Array.from({ length: weeks }, (_, w) => layoutWeek(cells.slice(w * 7, w * 7 + 7), monthAgenda, Math.max(0, maxChips - 1)))),
-    [managing, weeks, cells, monthAgenda, maxChips],
+    () => {
+      if (managing) return null
+      const days = cells.filter((c): c is string => c !== null)
+      const runs = holidayBars && days.length ? holidayRuns(holidaysByDate, days[0]!, days[days.length - 1]!) : []
+      return Array.from({ length: weeks }, (_, w) => layoutWeek(cells.slice(w * 7, w * 7 + 7), monthAgenda, Math.max(0, maxChips - 1), runs))
+    },
+    [managing, weeks, cells, monthAgenda, maxChips, holidayBars, holidaysByDate],
   )
   const dayItems = useMemo(
     () => monthAgenda.get(selected) ?? applyDayOrder(agendaOn(events, shopByDate, selected), orderByDay.get(selected)),
@@ -387,9 +396,11 @@ export function CalendarPage() {
               // 最上面幾列留給橫條，剩下的列數才給國定假日、行程與待辦
               const rows = Math.max(0, maxChips - reserved)
               const cellTasks = managing ? [] : (tasksByDate.get(iso) ?? [])
-              const hols = holidaysByDate.get(iso) ?? []
+              const allHols = holidaysByDate.get(iso) ?? []
+              // 已經畫成連假橫條的假日，格子裡不再列出
+              const hols = layout ? allHols.filter((h) => !layout.holidayIds.has(h.id)) : allHols
               // 放假日（不含補班）的日期數字用假日色
-              const isHoliday = hols.some((h) => !h.work)
+              const isHoliday = allHols.some((h) => !h.work)
               // 桌機：國定假日一律顯示，其餘行程與待辦依剩下的列數顯示，放不下才出現「還有 X 個」
               const chipRoom = Math.max(0, (hiddenBars ? Math.max(0, rows - 1) : visibleChips(hols.length + evs.length + cellTasks.length, rows)) - hols.length)
               const moreCount = evs.length + cellTasks.length - Math.min(chipRoom, evs.length + cellTasks.length) + hiddenBars
@@ -523,6 +534,34 @@ export function CalendarPage() {
             })}
             {weekLayouts?.flatMap(({ bars }, w) =>
               bars.map((b) => {
+                const barPlace = {
+                  gridColumn: `${b.c1 + 1} / ${b.c2 + 2}`,
+                  gridRow: w + 2,
+                  marginTop: `calc(var(--bar-top) + ${b.lane} * (var(--bar-h) + var(--bar-gap)))`,
+                  marginInline: 'calc(1px + var(--cell-pad))',
+                }
+                const barShape = `flex h-(--bar-h) min-w-0 items-center gap-0.5 self-start overflow-hidden px-1 text-left text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium sm:px-1.5 sm:text-[length:calc(11px*var(--fs))] sm:leading-[1.125rem] ${b.startsHere ? 'rounded-l-sm sm:rounded-l' : ''} ${b.endsHere ? 'rounded-r-sm sm:rounded-r' : ''}`
+                if (b.kind === 'holiday') {
+                  // 國定假日連假：唯讀，點下去跟點格子一樣開那一天
+                  const name = t('calendar.holidayRun', { name: holidayLabel(b.run.main) })
+                  const tag = tc.card(HOLIDAY_STYLE.tagBg, HOLIDAY_STYLE.fg)
+                  return (
+                    <span
+                      key={`hbar-${w}-${b.run.id}-${b.c1}`}
+                      data-holiday-bar={b.run.id}
+                      data-bar-start={b.startsHere}
+                      data-bar-end={b.endsHere}
+                      title={name}
+                      className={`pointer-events-none ${barShape}`}
+                      style={{ ...barPlace, background: tag.bg, color: tag.text }}
+                    >
+                      <span className="hidden sm:contents">
+                        <Icon name="vacation" className="size-[1.3em] shrink-0" />
+                      </span>
+                      <span className="min-w-0 truncate">{name}</span>
+                    </span>
+                  )
+                }
                 const e = b.event
                 const c = tc.pick(e.bgColor, e.titleColor, '#eaf6ef', '#263633')
                 // 開始時間只在真正的第一天顯示；接續的那一段只顯示標題
@@ -543,15 +582,8 @@ export function CalendarPage() {
                     }}
                     // 手機：和格子裡的精簡標籤一樣只顯示標題、不攔截點擊（點下去開那一天）；平板以上點橫條直接編輯
                     // 只有真正的起點與終點圓角，跨週接續的那一邊是平的
-                    className={`pointer-events-none flex h-(--bar-h) min-w-0 items-center gap-0.5 self-start overflow-hidden px-1 text-left text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium sm:pointer-events-auto sm:px-1.5 sm:text-[length:calc(11px*var(--fs))] sm:leading-[1.125rem] ${b.startsHere ? 'rounded-l-sm sm:rounded-l' : ''} ${b.endsHere ? 'rounded-r-sm sm:rounded-r' : ''}`}
-                    style={{
-                      gridColumn: `${b.c1 + 1} / ${b.c2 + 2}`,
-                      gridRow: w + 2,
-                      marginTop: `calc(var(--bar-top) + ${b.lane} * (var(--bar-h) + var(--bar-gap)))`,
-                      marginInline: 'calc(1px + var(--cell-pad))',
-                      background: c.bg,
-                      color: c.text,
-                    }}
+                    className={`pointer-events-none sm:pointer-events-auto ${barShape}`}
+                    style={{ ...barPlace, background: c.bg, color: c.text }}
                   >
                     {timeText && <span className="hidden shrink-0 sm:inline">{timeText}</span>}
                     <span className="hidden sm:contents">
