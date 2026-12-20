@@ -37,8 +37,9 @@ export function Toast({
           <button
             type="button"
             onClick={() => {
-              action.onClick()
+              // 先關掉這一則再執行動作：動作裡如果又跳出新提示（例如「已復原」），才不會被一起關掉
               onDone()
+              action.onClick()
             }}
             className="-mr-1.5 ml-1 rounded-full bg-sage-light px-3 py-1 text-[length:calc(12px*var(--fs))] font-bold text-sage-dark hover:bg-mint"
           >

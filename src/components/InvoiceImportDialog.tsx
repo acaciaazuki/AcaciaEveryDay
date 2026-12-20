@@ -248,9 +248,9 @@ export function InvoiceImportDialog({ open, onOpenChange }: { open: boolean; onO
                   </ul>
                 )
               ) : (
-                <ul className="grid max-h-[50vh] gap-2 overflow-y-auto pr-1" aria-label={t('invoice.listLabel')}>
+                <ul className="grid max-h-[50vh] grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto pr-1" aria-label={t('invoice.listLabel')}>
                   {visibleRows.map((r) => (
-                    <li key={r.invoiceNo} data-invoice-row={r.invoiceNo} className={`grid gap-2 rounded-xl border px-3 py-2.5 ${r.collision ? 'border-[color:var(--hc-line-d9d5ca)] bg-[color:var(--hc-bg-eef1ef)]' : 'border-line bg-paper'}`}>
+                    <li key={r.invoiceNo} data-invoice-row={r.invoiceNo} className={`grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl border px-3 py-2.5 ${r.collision ? 'border-[color:var(--hc-line-d9d5ca)] bg-[color:var(--hc-bg-eef1ef)]' : 'border-line bg-paper'}`}>
                       <div className="flex items-start gap-3">
                         {!r.collision && (
                           <input
