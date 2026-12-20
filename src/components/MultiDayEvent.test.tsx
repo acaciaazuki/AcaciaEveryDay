@@ -30,7 +30,11 @@ describe('行程表單：結束日期與跨午夜', () => {
     expect(screen.getByLabelText('結束日期')).toHaveValue('2026-12-10')
     setHour('開始', '22')
     setMinute('開始', '30')
+    // 改開始時間時維持原本 1 小時的時長，結束時間自動跟著平移到 23:30
+    expect(screen.getByLabelText('結束 小時')).toHaveValue('23')
+    expect(screen.getByLabelText('結束 分鐘')).toHaveValue('30')
     setHour('結束', '02')
+    setMinute('結束', '00')
     expect(document.querySelector('[data-overnight]')).toHaveTextContent('跨過午夜：結束在 2026-12-11')
     fireEvent.click(screen.getByRole('button', { name: '儲存' }))
     expect(onClose).toHaveBeenCalled()

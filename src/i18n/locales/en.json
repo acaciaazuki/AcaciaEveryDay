@@ -100,7 +100,8 @@
     "freeBasis": "Free time = your day {{range}} minus scheduled time",
     "freeBasisToday": "Free time left = your day {{range}} minus scheduled and elapsed time",
     "workEndNamed": "{{name}} ends",
-    "rhythmFrom": "{{range}} ({{name}})"
+    "rhythmFrom": "{{range}} ({{name}})",
+    "editTask": "Edit to-do “{{title}}”"
   },
   "calendar": {
     "title": "Calendar",
@@ -181,6 +182,11 @@
       "title": "Holiday break bars",
       "help": "Shows public holiday breaks (including adjacent weekends) as one continuous bar on the calendar, such as \"Lunar New Year break\". Turn off to show one holiday label per day.",
       "toggleLabel": "Show public holiday breaks as continuous bars"
+    },
+    "viewTimeline": "View on timeline →",
+    "drag": {
+      "moved": "Moved “{{title}}” to {{date}}",
+      "undone": "Moved back to the original date"
     }
   },
   "places": {
@@ -387,6 +393,10 @@
       "badge": "Time has passed",
       "postpone": "Push to {{time}}",
       "postponed": "Moved “{{title}}” to {{time}}"
+    },
+    "convert": {
+      "button": "Convert to event",
+      "done": "Converted “{{title}}” to an event"
     }
   },
   "shopping": {
@@ -503,11 +513,6 @@
       "multiHint": "Pick several dates and create a separate expense for each day. You can edit each one on its own later.",
       "recurringHint": "Long-term, regular payments (subscriptions, rent, installments) become a template. Saving adds this batch; later periods are one tap away in “Fixed costs”."
     },
-    "reuse": {
-      "button": "Use last “{{title}}”",
-      "applied": "Filled in the last name, category, payment method and amount. The date stays today, please check it.",
-      "appliedMulti": "Filled in the last name, category, payment method and amount. Please pick the dates again."
-    },
     "multi": {
       "name": "Expense name",
       "namePlaceholder": "e.g. Lunch, Parking",
@@ -528,7 +533,7 @@
       "copyPrev": "Same",
       "copyPrevLabel": "Copy previous amount to {{date}}",
       "pickDatesFirst": "Pick dates first, then each day’s amount appears here.",
-      "extra": "Payment method and note",
+      "extra": "Store, payment method and note",
       "summary": "Creates {{count}} · Total {{total}}",
       "summaryEmpty": "No dates selected yet",
       "preview": "Preview {{count}}",
@@ -561,6 +566,20 @@
       "title": "Upcoming scheduled expenses",
       "summary": "{{count}} items · est.",
       "hint": "Expenses dated after today (recurring costs, items added for several days) are tucked away here. Switch to “To buy” to see them all."
+    },
+    "frequent": {
+      "label": "Frequent items",
+      "chip": "Fill in frequent item “{{title}}” (logged {{count}} times)",
+      "applied": "Filled in the usual category, amount, payment method and store for “{{title}}”. The date stays today, please check it.",
+      "appliedMulti": "Filled in the usual category, amount, payment method and store for “{{title}}”. Please pick the dates again."
+    },
+    "deleted": "Deleted “{{title}}”",
+    "search": {
+      "open": "Search this period",
+      "close": "Close search",
+      "label": "Search this period",
+      "placeholder": "Item, store, note…",
+      "clear": "Clear search"
     }
   },
   "settings": {
@@ -718,6 +737,10 @@
       "inHours": "Starts in {{count}} hr",
       "message": "{{when}}: {{title}} ({{time}})",
       "notifyTitle": "Event reminder"
+    },
+    "convert": {
+      "button": "Convert to to-do",
+      "done": "Converted “{{title}}” to a to-do"
     }
   },
   "icons": {
@@ -1156,7 +1179,12 @@
       "restocked": "Added to stock: {{name}} +{{count}} {{unit}}",
       "replaced": "Replacement logged: {{name}}, countdown restarted",
       "unstocked": "Unchecked, stock reverted: {{name}} −{{count}} {{unit}}",
-      "movedToAll": "Saved “{{name}}”. It doesn’t need attention, so it’s under “All items”"
+      "movedToAll": "Saved “{{name}}”. It doesn’t need attention, so it’s under “All items”",
+      "stockUsed": "{{name}} stock −{{count}} ({{stock}} {{unit}} left)",
+      "stockAdded": "{{name}} stock +{{count}} ({{stock}} {{unit}} in total)",
+      "stockSame": "{{name}} stock stays at {{stock}} {{unit}}",
+      "replacedOpened": "Replacement logged and opened date updated: “{{name}}”",
+      "keepOpened": "Keep original opened date"
     },
     "cat": {
       "personal": "Personal care",

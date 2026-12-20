@@ -1,17 +1,17 @@
 import { useCallback, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BATCH_NOTES as ALL_BATCH_NOTES } from '../i18n/cross'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Button } from '../components/Button'
 import { Icon } from '../components/AcaciaIcons'
 import { EventChipIcon, EventIconBadge } from '../components/EventIcon'
 import { resolveEventIcon } from '../core/eventIcons'
-import { EventDialog, RhythmDialog } from '../components/LazyDialogs'
+import { EventDialog, RhythmDialog, TaskDialog } from '../components/LazyDialogs'
 import { HolidayCard } from '../components/HolidayAgenda'
 import { Toast } from '../components/Toast'
 import { TodayHero } from '../components/TodayHero'
 import { ShoppingBadge, ShoppingCard, ShoppingDetailDialog } from '../components/ShoppingAgenda'
-import { addDays, dateRange, toLocalISO } from '../core/date'
+import { addDays, dateRange, daysBetween, isValidISODate, toLocalISO } from '../core/date'
 import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
@@ -26,10 +26,12 @@ import { useHolidaysByDate } from '../hooks/useHolidays'
 import type { HolidayEntry } from '../core/holidays'
 import { useAppStore } from '../store/useAppStore'
 import { liveEvents } from '../core/trash'
-import { isPastTime, liveTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
+import { isPastTime, liveTasks, prioritizeQuickTasks, scheduledTasksOn, type ScheduledTask } from '../core/tasks'
 import { parseQuickTask } from '../core/quickParse'
 import { QuickParseHint } from '../components/QuickParseHint'
 import { useThemedColors } from '../theme/useThemedColors'
+import { isUnsetBg } from '../core/cardPalette'
+import { DEFAULT_EVENT_TEXT, DEFAULT_TEXT_COLOR } from '../core/categories'
 
 type View = 'day' | 'week' | 'two'
 /** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往緩緩） */
@@ -89,6 +91,16 @@ const TODAY_EVENT_BG = '#f1f5f1'
 const TODAY_TASK_BG = '#f6f5f0'
 const TODAY_ACCENT = '#93b8a4'
 
+/**
+ * 今天頁行程卡左側 4px 色條：卡片底色維持柔和的 TODAY_EVENT_BG，色條則用行程自己選的色票主色，一眼認得出是哪一類行程。
+ * 有選卡片底色時用該色票（深淺色模式各自對應清楚的色條）；只改了文字顏色時用文字色；都沒設定的維持原本的鼠尾草綠。
+ */
+function todayAccent(tc: ReturnType<typeof useThemedColors>, e: Pick<CalendarEvent, 'bgColor' | 'titleColor'>): string | undefined {
+  const customTitle = !!e.titleColor && e.titleColor !== DEFAULT_EVENT_TEXT && e.titleColor !== DEFAULT_TEXT_COLOR
+  if (isUnsetBg(e.bgColor) && !customTitle) return tc.fg(TODAY_ACCENT)
+  return tc.accent(e.bgColor, e.titleColor, customTitle ? e.titleColor! : TODAY_ACCENT)
+}
+
 export function TodayPage() {
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
@@ -108,8 +120,37 @@ export function TodayPage() {
     const created = toggleTask(task.id, todayISO)
     if (created) setToast(t('tasks.recurrence.created', { date: created.date }))
   }
+  // 時間軸與「順手完成」上的待辦點了直接在這一頁打開編輯，不用跳到緩緩
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [offset, setOffset] = useState(0) // 目前看的日期，相對今天的天數
   const [view, setView] = useState<View>('day')
+  // 網址帶 ?date=YYYY-MM-DD（例如從行事曆「在時間軸查看這天」過來）：切到單日檢視並對準那一天；
+  // 之後按往前／往後／回到今天時照常切換，並把網址參數清掉，不會卡在那一天
+  const [params, setParams] = useSearchParams()
+  const dateParam = params.get('date')
+  // 參數變了才套用一次（在渲染時同步，不另外觸發一輪 effect）
+  const [appliedDate, setAppliedDate] = useState<string | null>(null)
+  if (dateParam !== appliedDate) {
+    setAppliedDate(dateParam)
+    if (dateParam && isValidISODate(dateParam)) {
+      setView('day')
+      setOffset(daysBetween(toLocalISO(), dateParam))
+    }
+  }
+  const clearDateParam = () => {
+    if (!params.has('date')) return
+    setParams(
+      (p) => {
+        p.delete('date')
+        return p
+      },
+      { replace: true },
+    )
+  }
+  const goTo = (next: number) => {
+    clearDateParam()
+    setOffset(next)
+  }
   // 購物記帳連動進來的行程（唯讀）
   const shopByDate = useShoppingByDate()
   const [viewingShop, setViewingShop] = useState<ShoppingEntry | null>(null)
@@ -207,9 +248,9 @@ export function TodayPage() {
         dateLabel={dateLabel}
         greeting={title}
         night={offset === 0 && ['evening', 'night'].includes(greetingKey(now.getHours()))}
-        onPrev={() => setOffset(offset - span)}
-        onNext={() => setOffset(offset + span)}
-        onBackToToday={offset !== 0 ? () => setOffset(0) : undefined}
+        onPrev={() => goTo(offset - span)}
+        onNext={() => goTo(offset + span)}
+        onBackToToday={offset !== 0 ? () => goTo(0) : undefined}
         // 鼓勵文字依安排多寡換句：完全空白、排得很滿（平均每天空檔不到 2 小時）、一般
         mood={rangeCount === 0 && openTasks.length === 0 ? 'empty' : fullFreeMinutes < 120 * span ? 'busy' : 'normal'}
         stats={[
@@ -271,7 +312,10 @@ export function TodayPage() {
                     key={v}
                     type="button"
                     aria-pressed={view === v}
-                    onClick={() => setView(v)}
+                    onClick={() => {
+                      clearDateParam()
+                      setView(v)
+                    }}
                     className={`rounded-full px-3.5 py-1.5 font-bold whitespace-nowrap transition ${TEXT_14} ${view === v ? 'bg-sage-light text-selected shadow-soft' : 'text-muted hover:text-ink'}`}
                   >
                     {t(`today.view.${v}`)}
@@ -304,6 +348,7 @@ export function TodayPage() {
                 setEditing(e)
               }}
               onToggleTask={handleToggleTimelineTask}
+              onOpenTask={setEditingTask}
               onShop={setViewingShop}
             />
           ) : items.length === 0 ? (
@@ -401,7 +446,7 @@ export function TodayPage() {
                             <Icon name="tasks" className="size-[1.4em]" />
                           </span>
                           {line}
-                          <TimelineTaskCard entry={it.entry} onToggle={handleToggleTimelineTask} />
+                          <TimelineTaskCard entry={it.entry} onToggle={handleToggleTimelineTask} onOpen={setEditingTask} />
                         </li>
                       )
                     if (it.kind === 'shopping')
@@ -446,7 +491,8 @@ export function TodayPage() {
                           type="button"
                           onClick={open}
                           className="rounded-xl border-l-4 px-5 py-4 text-left transition hover:-translate-y-px"
-                          style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: tc.fg(TODAY_ACCENT) }}
+                          data-today-event={e.id}
+                          style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: todayAccent(tc, e) }}
                         >
                           <h3 className="text-[length:calc(15px*var(--fs))] font-bold text-ink">
                             {e.title}
@@ -478,7 +524,7 @@ export function TodayPage() {
         </section>
 
         <div className="grid content-start gap-6 min-[1001px]:grid-cols-2 min-[1001px]:items-start min-[1280px]:col-[2] min-[1280px]:row-[1] min-[1280px]:grid-cols-1 min-[1280px]:gap-7">
-          <QuickTasks />
+          <QuickTasks onOpen={setEditingTask} />
           <UpcomingSubscriptionsCard todayISO={todayISO} lng={lng} onToast={setToast} />
         </div>
 
@@ -496,6 +542,7 @@ export function TodayPage() {
           }}
         />
       )}
+      {editingTask && <TaskDialog key={editingTask.id} task={editingTask} onClose={() => setEditingTask(null)} />}
       {editingRhythm && <RhythmDialog onClose={() => setEditingRhythm(false)} />}
       {viewingShop && <ShoppingDetailDialog entry={viewingShop} onClose={() => setViewingShop(null)} />}
       {toast && <Toast message={toast} onDone={clearToast} />}
@@ -553,6 +600,7 @@ function RangeList({
   todayISO,
   onEdit,
   onToggleTask,
+  onOpenTask,
   onShop,
 }: {
   days: string[]
@@ -562,6 +610,7 @@ function RangeList({
   todayISO: string
   onEdit: (e: CalendarEvent, dayISO: string) => void
   onToggleTask: (task: Task) => void
+  onOpenTask: (task: Task) => void
   onShop: (x: ShoppingEntry) => void
 }) {
   const { t } = useTranslation()
@@ -594,7 +643,7 @@ function RangeList({
                   if (it.kind === 'task')
                     return (
                       <li key={it.id}>
-                        <TimelineTaskCard compact entry={it.entry} onToggle={onToggleTask} />
+                        <TimelineTaskCard compact entry={it.entry} onToggle={onToggleTask} onOpen={onOpenTask} />
                       </li>
                     )
                   if (it.kind === 'shopping')
@@ -610,7 +659,8 @@ function RangeList({
                       type="button"
                       onClick={() => onEdit(e, d)}
                       className="w-full rounded-xl border-l-4 px-3 py-2 text-left transition hover:-translate-y-px"
-                      style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: tc.fg(TODAY_ACCENT) }}
+                      data-today-event={e.id}
+                      style={{ background: tc.bg(TODAY_EVENT_BG), borderLeftColor: todayAccent(tc, e) }}
                     >
                       <strong className="block text-[length:calc(13px*var(--fs))] text-ink">
                         {e.title}
@@ -632,9 +682,9 @@ function RangeList({
 }
 
 /**
- * 時間軸上排了時間的待辦：標示來源「待辦」與預估時段，左側可直接一鍵打勾完成，點文字前往緩緩編輯。
+ * 時間軸上排了時間的待辦：標示來源「待辦」與預估時段，左側可直接一鍵打勾完成，點文字在這一頁原地打開編輯。
  */
-function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: ScheduledTask; compact?: boolean; onToggle: (task: Task) => void }) {
+function TimelineTaskCard({ entry, compact = false, onToggle, onOpen }: { entry: ScheduledTask; compact?: boolean; onToggle: (task: Task) => void; onOpen: (task: Task) => void }) {
   const { t } = useTranslation()
   const { task, start, end } = entry
   const tc = useThemedColors()
@@ -653,10 +703,12 @@ function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: Schedul
         onClick={() => onToggle(task)}
         className="tap-target mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/70 text-on-sage hover:border-sage"
       />
-      <Link
-        to={`/tasks?open=${encodeURIComponent(task.id)}`}
+      <button
+        type="button"
         data-timeline-task={task.id}
-        className="block min-w-0 flex-1"
+        title={t('today.editTask', { title: task.title })}
+        onClick={() => onOpen(task)}
+        className="block min-w-0 flex-1 text-left"
       >
         <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-paper/70 px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark">
           <Icon name="tasks" className="size-[1.3em]" />
@@ -675,7 +727,7 @@ function TimelineTaskCard({ entry, compact = false, onToggle }: { entry: Schedul
           {formatTime(start)}–{formatTime(end)}
           {task.loc && ` · ${task.loc}`}
         </small>
-      </Link>
+      </button>
     </div>
   )
 }
@@ -685,7 +737,7 @@ function diffMin(a: string, b: string) {
   return m(b) - m(a)
 }
 
-function QuickTasks({ className = '' }: { className?: string }) {
+function QuickTasks({ className = '', onOpen }: { className?: string; onOpen: (task: Task) => void }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
   const tasks = useAppStore((s) => liveTasks(s.tasks))
@@ -693,11 +745,12 @@ function QuickTasks({ className = '' }: { className?: string }) {
   const addTask = useAppStore((s) => s.addTask)
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
-  const top = tasks.filter((x) => !x.done).slice(0, 5)
   const inventory = useAppStore((s) => s.inventory)
   const lowCount = inventory.filter(isLow).length
   // 側邊欄「庫存與提醒」的數字還包含即將到期／該汰換的用品；這裡把差額說清楚，兩邊數字才對得起來
   const todayISO = toLocalISO(useNow())
+  // 今天到期 → 已逾期 → 有排近期日期 → 未排期，取前 5 筆
+  const top = useMemo(() => prioritizeQuickTasks(tasks, todayISO, 5), [tasks, todayISO])
   const dueCount = inventory.filter((x) => !isLow(x) && isDue(x, todayISO)).length
 
   // 沒寫日期就排今天；寫了「明天下午三點」就照寫的排
@@ -742,7 +795,15 @@ function QuickTasks({ className = '' }: { className?: string }) {
               style={{ background: tc.bg(TODAY_TASK_BG) }}
             >
               <button type="button" aria-label={t('tasks.markDone')} onClick={() => toggleTask(task.id)} className="size-4.5 shrink-0 rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/60 hover:border-sage" />
-              <span className="text-[length:calc(14px*var(--fs))] font-semibold">{task.title}</span>
+              <button
+                type="button"
+                data-quick-task={task.id}
+                aria-label={t('today.editTask', { title: task.title })}
+                onClick={() => onOpen(task)}
+                className="min-w-0 flex-1 text-left text-[length:calc(14px*var(--fs))] font-semibold hover:text-sage-dark"
+              >
+                {task.title}
+              </button>
             </li>
           ))}
         </ul>

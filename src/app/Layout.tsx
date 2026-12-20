@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { openTasks as openTaskList } from '../core/tasks'
 import { useFontScale } from '../hooks/useFontScale'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
 import { Icon } from '../components/AcaciaIcons'
 import type { IconName } from '../core/icons'
 import { BootSplash, BrandLogo } from '../components/BrandMark'
@@ -26,6 +26,8 @@ import { ResumeSyncPrompt } from '../components/ResumeSyncPrompt'
 import { useConsentStore } from '../store/useConsentStore'
 import { MobileMoreMenu } from './MobileMoreMenu'
 import { prefetchPages } from './prefetch'
+import { quickAddWhenReady, triggerQuickAdd } from './quickAdd'
+import { SearchOpenContext } from './searchContext'
 
 // 同意面板含政策全文與授權清單，只有需要詢問時才下載
 const ConsentGate = lazy(() => import('../components/ConsentGate'))
@@ -87,14 +89,33 @@ function AppShell() {
       if (target instanceof HTMLElement && (target.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.closest('[contenteditable="true"]'))) return
       if (document.querySelector('[role="dialog"]')) return
       e.preventDefault()
-      const pageAdd = document.querySelector<HTMLButtonElement>('main [data-quick-add]')
-      if (pageAdd && !pageAdd.disabled) pageAdd.click()
-      else setAdding(true)
+      triggerQuickAdd(() => setAdding(true))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   const { pathname } = useLocation()
+  const openSearch = useCallback(() => setSearchOpen(true), [])
+  // 底部導覽列長按其他分頁時：先切過去，等那一頁畫好（目前網址已是那一頁）再打開它的新增表單
+  const pathRef = useRef(pathname)
+  useEffect(() => {
+    pathRef.current = pathname
+  }, [pathname])
+  const navigate = useNavigate()
+  const cancelPending = useRef<(() => void) | null>(null)
+  useEffect(() => () => cancelPending.current?.(), [])
+  const quickAddOn = useCallback(
+    (to: string, active: boolean) => {
+      cancelPending.current?.()
+      if (active) {
+        triggerQuickAdd(() => setAdding(true))
+        return
+      }
+      navigate(to)
+      cancelPending.current = quickAddWhenReady(() => pathRef.current === to)
+    },
+    [navigate],
+  )
   // 行事曆撐滿視窗高度、最寬 2000px，月曆才放得下較多行程
   const wide = pathname.startsWith('/calendar')
   // 今天頁（儀表板）跟行事曆一樣最寬 2000px，寬螢幕不會在右邊空一大塊
@@ -187,15 +208,10 @@ function AppShell() {
       <main
         className={`mx-auto ${wide ? 'flex min-h-dvh max-w-[2000px] flex-col pb-[calc(72px+env(safe-area-inset-bottom))] min-[681px]:pb-6' : `${dashboard ? 'max-w-[2000px]' : 'max-w-[1400px]'} pb-[calc(88px+env(safe-area-inset-bottom))] min-[681px]:pb-16`} px-3.5 pt-4 min-[681px]:ml-60 min-[681px]:px-6 min-[1001px]:px-9`}
       >
-        <button
-          type="button"
-          aria-label={t('search.button')}
-          onClick={() => setSearchOpen(true)}
-          className="tap-target float-right mt-1 grid size-9 place-items-center rounded-full border border-line bg-paper text-sage shadow-soft min-[681px]:hidden"
-        >
-          <Icon name="search" className="size-[1.7em]" />
-        </button>
-        <Outlet />
+        {/* 手機版搜尋鈕排在各頁頁首（PageHead／TodayHero）的右側按鈕列裡，不再浮動在右上角 */}
+        <SearchOpenContext.Provider value={openSearch}>
+          <Outlet />
+        </SearchOpenContext.Provider>
       </main>
       <CommandPaletteHost open={searchOpen} onOpenChange={setSearchOpen} />
       {adding && <EventDialog event={null} date={todayISO} onClose={() => setAdding(false)} />}
@@ -212,19 +228,99 @@ function AppShell() {
           { to: '/tasks', ico: 'tasks' as IconName, label: t('nav.mobile.tasks') },
           { to: '/shopping', ico: 'ledger' as IconName, label: t('nav.mobile.shopping') },
         ].map((n) => (
-          <NavLink
-            key={n.to}
-            to={n.to}
-            end={n.end}
-            className={({ isActive }) => `grid justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium ${isActive ? 'text-selected' : 'text-muted'}`}
-          >
-            <Icon name={n.ico} className="size-[2.4em]" />
-            {n.label}
-          </NavLink>
+          <MobileTabLink key={n.to} to={n.to} end={n.end} ico={n.ico} label={n.label} pathname={pathname} onQuickAdd={quickAddOn} />
         ))}
         <MobileMoreMenu invAlerts={invAlerts} />
       </nav>
     </div>
+  )
+}
+
+/** 長按多久算「長按」（毫秒）、手指移動超過幾 px 就取消、雙擊的間隔上限（毫秒） */
+export const LONG_PRESS_MS = 420
+const LONG_PRESS_MOVE_PX = 10
+export const DOUBLE_TAP_MS = 320
+
+/**
+ * 手機底部導覽列的分頁連結：一般點按照常切換分頁；另外支援兩個快速新增手勢——
+ * - 已在這個分頁時，320ms 內連點兩下：打開當頁的新增表單
+ * - 長按約 420ms（手指移動超過 10px 取消）：已在這個分頁就直接打開新增表單；在其他分頁則先切過去，畫面好了再打開
+ * 長按觸發時擋掉瀏覽器的長按選單，放開後也不會再當成一般點按。
+ */
+function MobileTabLink({
+  to,
+  end,
+  ico,
+  label,
+  pathname,
+  onQuickAdd,
+}: {
+  to: string
+  end?: boolean
+  ico: IconName
+  label: string
+  pathname: string
+  onQuickAdd: (to: string, active: boolean) => void
+}) {
+  const active = end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)
+  const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null)
+  const fired = useRef(false)
+  const lastTap = useRef(0)
+  const cancel = () => {
+    if (press.current) clearTimeout(press.current.timer)
+    press.current = null
+  }
+  useEffect(() => cancel, [])
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      data-mobile-tab={to}
+      className={({ isActive }) => `grid touch-manipulation justify-items-center gap-0.5 px-1 text-[length:calc(10px*var(--fs))] font-medium select-none [-webkit-touch-callout:none] ${isActive ? 'text-selected' : 'text-muted'}`}
+      onPointerDown={(e) => {
+        fired.current = false
+        cancel()
+        press.current = {
+          x: e.clientX ?? 0,
+          y: e.clientY ?? 0,
+          timer: setTimeout(() => {
+            press.current = null
+            fired.current = true
+            lastTap.current = 0
+            onQuickAdd(to, active)
+          }, LONG_PRESS_MS),
+        }
+      }}
+      onPointerMove={(e) => {
+        const p = press.current
+        if (p && Math.hypot((e.clientX ?? 0) - p.x, (e.clientY ?? 0) - p.y) > LONG_PRESS_MOVE_PX) cancel()
+      }}
+      onPointerUp={cancel}
+      onPointerCancel={cancel}
+      onPointerLeave={cancel}
+      onContextMenu={(e) => {
+        if (fired.current || press.current) e.preventDefault()
+      }}
+      onClick={(e) => {
+        // 長按已經處理過了：放開時的這一下不再切換分頁
+        if (fired.current) {
+          e.preventDefault()
+          fired.current = false
+          return
+        }
+        const now = Date.now()
+        if (active && lastTap.current && now - lastTap.current <= DOUBLE_TAP_MS) {
+          e.preventDefault()
+          lastTap.current = 0
+          onQuickAdd(to, true)
+          return
+        }
+        lastTap.current = active ? now : 0
+      }}
+    >
+      <Icon name={ico} className="size-[2.4em]" />
+      {label}
+    </NavLink>
   )
 }
 

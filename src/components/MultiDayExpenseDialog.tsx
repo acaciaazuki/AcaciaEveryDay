@@ -9,13 +9,15 @@ import {
   copyPreviousAmount,
   datesWithSameTitle,
   expandDateRange,
-  lastExpenseInput,
+  frequentExpenseInputs,
+  frequentStores,
   MULTI_DAY_MAX,
   normalizeDates,
   parseAmount,
   planMultiDayExpenses,
   syncAmountRows,
   type AmountRow,
+  type FrequentExpenseInput,
   type MultiDayError,
 } from '../core/multiDayExpenses'
 import { newId } from '../core/schema'
@@ -38,6 +40,7 @@ export interface AddExpenseCarry {
   cat?: ExpenseCategory
   customCat?: string
   payment?: string
+  store?: string
   note?: string
 }
 
@@ -65,6 +68,61 @@ export function AddModeTabs({ value, onChange }: { value: AddExpenseMode; onChan
       </div>
       <p className="text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">{t(`shopping.addMode.${value}Hint`)}</p>
     </div>
+  )
+}
+
+/**
+ * 新增記帳最上方的「常記品項」膠囊（單筆與多日新增共用）：依歷史出現次數排序，最多 10 顆；
+ * 點一下帶入該品項最常用的分類、金額、幣別、付款方式與商店，applied 有值時在下方顯示已帶入的提示。
+ */
+export function FrequentExpenseChips({ items, onPick, applied }: { items: readonly FrequentExpenseInput[]; onPick: (item: FrequentExpenseInput) => void; applied?: string }) {
+  const { t } = useTranslation()
+  if (items.length === 0) return null
+  return (
+    <div data-frequent-expenses className="-mb-1 grid gap-1.5">
+      <p className="text-[length:calc(11px*var(--fs))] font-medium text-muted">{t('shopping.frequent.label')}</p>
+      <ul aria-label={t('shopping.frequent.label')} className="flex flex-wrap gap-1.5">
+        {items.slice(0, 10).map((x) => (
+          <li key={x.title} className="min-w-0 max-w-full">
+            <button
+              type="button"
+              data-frequent-chip={x.title}
+              aria-label={t('shopping.frequent.chip', { title: x.title, count: x.count })}
+              title={t('shopping.frequent.chip', { title: x.title, count: x.count })}
+              onClick={() => onPick(x)}
+              className="inline-flex min-h-8 max-w-full items-center gap-1 truncate rounded-full border border-line bg-oat px-3 text-xs font-bold text-sage-dark hover:border-sage"
+            >
+              <span className="truncate">{x.title}</span>
+              <small aria-hidden className="shrink-0 font-medium text-muted tabular-nums">×{x.count}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {applied && (
+        <p role="status" className="text-[length:calc(11px*var(--fs))] text-muted">
+          {applied}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** 商店欄位的下拉建議：記帳裡出現過的商店，依次數多到少最多 20 筆（單筆與多日新增共用） */
+export function StoreField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation()
+  const shopping = useAppStore((s) => s.shopping)
+  const archives = useAppStore((s) => s.archives)
+  const listId = `${useId()}-store`
+  const stores = useMemo(() => frequentStores(shopping, archives, 20), [shopping, archives])
+  return (
+    <>
+      <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} list={listId} value={value} onChange={(e) => onChange(e.target.value)} />
+      <datalist id={listId} data-store-suggestions>
+        {stores.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
+    </>
   )
 }
 
@@ -112,7 +170,7 @@ export function MultiDayExpenseDialog({
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
   const addExpenses = useAppStore((s) => s.addExpenses)
-  const last = useMemo(() => lastExpenseInput(shopping, archives), [shopping, archives])
+  const frequent = useMemo(() => frequentExpenseInputs(shopping, archives, 10), [shopping, archives])
   const options = useMemo(() => currencyOptions([...shopping, ...archives.flatMap((a) => a.expenses)].map((e) => e.currency ?? '')), [shopping, archives])
   // 每次打開視窗一個提交代號：連點或重送時 store 只會新增一次
   const [submitKey] = useState(() => newId())
@@ -123,6 +181,7 @@ export function MultiDayExpenseDialog({
   const [cat, setCat] = useState<ExpenseCategory>(carry?.cat ?? 'food')
   const [customCat, setCustomCat] = useState(carry?.customCat ?? '')
   const [payment, setPayment] = useState(carry?.payment ?? '')
+  const [store, setStore] = useState(carry?.store ?? '')
   const [note, setNote] = useState(carry?.note ?? '')
   const [curChoice, setCurChoice] = useState(defaultCurrency)
   const [customSym, setCustomSym] = useState('')
@@ -152,8 +211,8 @@ export function MultiDayExpenseDialog({
   const setRowAmount = (date: string, amount: string) => setRowsState(rows.map((r) => (r.date === date ? { ...r, amount } : r)))
   const estimated = Math.round(rows.reduce((n, r) => n + (parseAmount(r.amount) ?? 0), 0) * 100) / 100
 
-  const [extraOpen, setExtraOpen] = useState(() => !!(carry?.payment || carry?.note))
-  const [reused, setReused] = useState(false)
+  const [extraOpen, setExtraOpen] = useState(() => !!(carry?.payment || carry?.note || carry?.store))
+  const [applied, setApplied] = useState('')
   const [error, setError] = useState('')
   const [step, setStep] = useState<'form' | 'preview'>('form')
 
@@ -161,7 +220,7 @@ export function MultiDayExpenseDialog({
   const fmtDate = (iso: string) => dateFmt.format(new Date(`${iso}T00:00`))
   const money = (n: number) => formatMoney(n, lng, cur || defaultCurrency)
   const catLabel = cat === 'other' && customCat.trim() ? customCat.trim() : t(`expenseCat.${cat}`)
-  const common = { title, cat, customCat, currency: cur, payment, note }
+  const common = { title, cat, customCat, currency: cur, payment, store, note }
   const plan = planMultiDayExpenses(common, rows)
   const sameTitle = useMemo(() => (step === 'preview' ? datesWithSameTitle(shopping, archives, title, dates) : []), [step, shopping, archives, title, dates])
 
@@ -185,22 +244,20 @@ export function MultiDayExpenseDialog({
     setAmountMode(m)
   }
 
-  // 沿用上次：名稱、分類、付款方式、金額與幣別；日期不沿用，由使用者重新選
-  const reuseLast = () => {
-    if (!last) return
-    setTitle(last.title)
-    setCat(last.cat)
-    setCustomCat(last.customCat ?? '')
-    if (last.payment) {
-      setPayment(last.payment)
-      setExtraOpen(true)
+  // 常記品項：名稱、分類、每筆金額、幣別、付款方式與商店；日期不沿用，由使用者重新選
+  const pickFrequent = (x: FrequentExpenseInput) => {
+    setTitle(x.title)
+    setCat(x.cat)
+    setCustomCat(x.customCat ?? '')
+    setPayment(x.payment ?? '')
+    setStore(x.store ?? '')
+    if (x.payment || x.store) setExtraOpen(true)
+    if (x.amt > 0) {
+      setSameAmount(String(x.amt))
+      setRowsState(rows.map((r) => ({ ...r, amount: String(x.amt) })))
     }
-    if (last.amt > 0) {
-      setSameAmount(String(last.amt))
-      setRowsState(rows.map((r) => ({ ...r, amount: String(last.amt) })))
-    }
-    if (last.currency) setCurChoice(last.currency)
-    setReused(true)
+    if (x.currency) setCurChoice(x.currency)
+    setApplied(t('shopping.frequent.appliedMulti', { title: x.title }))
     setError('')
   }
 
@@ -231,26 +288,14 @@ export function MultiDayExpenseDialog({
     onClose()
   }
 
-  const carryOut = (): AddExpenseCarry => ({ title, cat, customCat, payment, note })
+  const carryOut = (): AddExpenseCarry => ({ title, cat, customCat, payment, store, note })
 
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()} title={step === 'preview' ? t('shopping.multi.previewTitle', { count: dates.length }) : t('shopping.form.newTitle')}>
       {step === 'form' ? (
         <form onSubmit={toPreview} className="grid gap-4" data-multi-day-form>
           <AddModeTabs value="multi" onChange={(m) => onSwitchMode(m, carryOut())} />
-          {last && (
-            <div className="-mb-1 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-reuse-last
-                onClick={reuseLast}
-                className="inline-flex min-h-8 max-w-full items-center gap-1 truncate rounded-full border border-line bg-oat px-3 text-xs font-bold text-sage-dark hover:border-sage"
-              >
-                {t('shopping.reuse.button', { title: last.title })}
-              </button>
-              {reused && <p role="status" className="text-[length:calc(11px*var(--fs))] text-muted">{t('shopping.reuse.appliedMulti')}</p>}
-            </div>
-          )}
+          <FrequentExpenseChips items={frequent} onPick={pickFrequent} applied={applied} />
           <Field label={t('shopping.multi.name')} placeholder={t('shopping.multi.namePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
           <IconSelect
             label={t('shopping.form.cat')}
@@ -401,9 +446,10 @@ export function MultiDayExpenseDialog({
             <summary className="cursor-pointer list-none px-4 py-2.5 text-xs font-bold text-muted select-none hover:text-sage-dark [&::-webkit-details-marker]:hidden">
               <span aria-hidden className="mr-1 inline-block transition-transform group-open:rotate-90">›</span>
               {t('shopping.multi.extra')}
-              {!extraOpen && (payment.trim() || note.trim()) && <span className="ml-1.5 font-normal">{[payment.trim(), note.trim()].filter(Boolean).join(' · ')}</span>}
+              {!extraOpen && (payment.trim() || store.trim() || note.trim()) && <span className="ml-1.5 font-normal">{[store.trim(), payment.trim(), note.trim()].filter(Boolean).join(' · ')}</span>}
             </summary>
             <div className="grid gap-4 border-t border-line px-4 pt-3 pb-4">
+              <StoreField value={store} onChange={setStore} />
               <PaymentField value={payment} onChange={setPayment} />
               <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
@@ -426,7 +472,7 @@ export function MultiDayExpenseDialog({
           <div className="grid gap-4" data-multi-preview>
             <div className="rounded-(--radius-control) border border-line bg-oat/60 px-4 py-3">
               <p className="font-bold">{title.trim()}</p>
-              <p className="mt-0.5 text-xs text-muted">{[catLabel, payment.trim(), note.trim()].filter(Boolean).join(' · ')}</p>
+              <p className="mt-0.5 text-xs text-muted">{[catLabel, store.trim(), payment.trim(), note.trim()].filter(Boolean).join(' · ')}</p>
             </div>
             <ul aria-label={t('shopping.multi.previewList')} className="grid max-h-72 divide-y divide-line overflow-y-auto rounded-(--radius-control) border border-line">
               {plan.items.map((x) => (

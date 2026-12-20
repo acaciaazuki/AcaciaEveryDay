@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useSearchOpen } from '../app/searchContext'
+import { MobileSearchButton } from './MobileSearchButton'
 
 /** 全站頁面主標題字級：18px（字體規範的頁面主標題 18–20px），跟著設定裡的字體大小縮放 */
 export const PAGE_TITLE_SIZE = 'text-[length:calc(18px*var(--fs))]'
@@ -11,7 +13,8 @@ export const PAGE_TITLE_SIZE = 'text-[length:calc(18px*var(--fs))]'
  * - actions 一律靠最右邊
  * - aside：1001px 以上排在左右操作之間、同一行垂直置中，寬度最多 360px（空間不夠時可縮到 240px）；
  *   1000px 以下移到第二行、佔滿整行
- * - 有 aside 時標頭排在手機右上角浮動搜尋鈕的下方，避免第二行被浮動鈕擠窄
+ * - 手機版的搜尋圖示鈕排在右側按鈕列的最左邊（主新增按鈕左側，681px 以上隱藏）；沒有 actions 的頁面也會在手機上靠右顯示，
+ *   桌面版只剩搜尋鈕時整列隱藏，不留空白
  * - asideFill：aside 內容較多（例如購物頁的本期記帳與預算卡）時使用。1280px 以上撐滿左右操作之間（flex-1、可縮小，
  *   不會擠壓右側按鈕）；1279px 以下移到第二行、佔滿整行
  * - 什麼都沒有（只有標題）時，只輸出隱藏的 h1，不留空白的標頭列
@@ -37,10 +40,23 @@ export function PageHead({
   eyebrowClassName?: string
 }) {
   const heading = <h1 className={`sr-only font-bold ${PAGE_TITLE_SIZE}`}>{title}</h1>
-  if (!eyebrow && !start && !aside && !actions) return heading
+  const hasSearch = useSearchOpen() !== null
+  if (!eyebrow && !start && !aside && !actions) {
+    if (!hasSearch) return heading
+    // 只有手機搜尋鈕：標題留在外面（桌面版也讀得到），整列只在手機顯示
+    return (
+      <>
+        {heading}
+        <div data-page-head className="mt-4 mb-5 flex items-center justify-end min-[681px]:hidden">
+          <div data-page-head-actions className="ml-auto flex flex-wrap items-center gap-2">
+            <MobileSearchButton />
+          </div>
+        </div>
+      </>
+    )
+  }
   return (
-    // 有 aside 時排在手機右上角浮動搜尋鈕的下方（clear-right），第二行的搜尋框才會跟下面的卡片一樣寬
-    <div data-page-head className={`mt-4 mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 ${aside ? 'clear-right' : ''}`}>
+    <div data-page-head className="mt-4 mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       {heading}
       {eyebrow && <div className={`shrink-0 tracking-wide text-muted ${eyebrowClassName}`}>{eyebrow}</div>}
       {start && (
@@ -53,8 +69,9 @@ export function PageHead({
           {aside}
         </div>
       )}
-      {actions && (
+      {(actions || hasSearch) && (
         <div data-page-head-actions className="ml-auto flex flex-wrap items-center gap-2">
+          <MobileSearchButton />
           {actions}
         </div>
       )}

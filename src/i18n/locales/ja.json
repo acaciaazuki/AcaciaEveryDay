@@ -100,7 +100,8 @@
     "freeBasis": "自由時間＝生活リズム {{range}} から予定を除いた時間",
     "freeBasisToday": "残りの自由時間＝生活リズム {{range}} から予定と過ぎた時間を除いた時間",
     "workEndNamed": "{{name}} 終了",
-    "rhythmFrom": "{{range}}（{{name}}）"
+    "rhythmFrom": "{{range}}（{{name}}）",
+    "editTask": "ToDo「{{title}}」を編集"
   },
   "calendar": {
     "title": "カレンダー",
@@ -181,6 +182,11 @@
       "title": "祝日の連休バー",
       "help": "カレンダーで祝日の連休（隣接する週末を含む）を1本の連続したバーで表示します（例：「春節の連休」）。オフにすると、1日ごとに祝日ラベルを表示します。",
       "toggleLabel": "祝日の連休を連続したバーで表示"
+    },
+    "viewTimeline": "タイムラインで見る →",
+    "drag": {
+      "moved": "「{{title}}」を {{date}} に移動しました",
+      "undone": "元の日付に戻しました"
     }
   },
   "places": {
@@ -387,6 +393,10 @@
       "badge": "指定時刻を過ぎました",
       "postpone": "{{time}} に延期",
       "postponed": "「{{title}}」を {{time}} に延期しました"
+    },
+    "convert": {
+      "button": "予定に変換",
+      "done": "「{{title}}」を予定に変換しました"
     }
   },
   "shopping": {
@@ -503,11 +513,6 @@
       "multiHint": "複数の日付を選び、日ごとに独立した支出を1件ずつ作成します。あとから個別に編集できます。",
       "recurringHint": "長期的で規則的な支払い（月額、家賃、分割）はテンプレートにします。保存時に今回分を追加し、以降は「固定費」からワンタップで取り込めます。"
     },
-    "reuse": {
-      "button": "前回の「{{title}}」を使う",
-      "applied": "前回の名前・分類・支払い方法・金額を入れました。日付は今日のままです。確認してください。",
-      "appliedMulti": "前回の名前・分類・支払い方法・金額を入れました。日付を選び直してください。"
-    },
     "multi": {
       "name": "支出名",
       "namePlaceholder": "例：ランチ、駐車料金",
@@ -528,7 +533,7 @@
       "copyPrev": "同上",
       "copyPrevLabel": "{{date}} に前の金額をコピー",
       "pickDatesFirst": "日付を選ぶと、ここに日ごとの金額が表示されます。",
-      "extra": "支払い方法とメモ",
+      "extra": "お店・支払い方法・メモ",
       "summary": "{{count}} 件作成 · 合計 {{total}}",
       "summaryEmpty": "日付が未選択です",
       "preview": "{{count}} 件をプレビュー",
@@ -561,6 +566,20 @@
       "title": "これからの予定支出",
       "summary": "{{count}} 件 · 見込み",
       "hint": "今日より後に発生する支出（固定費や複数日でまとめて登録した項目など）はここにまとめています。「未購入」に切り替えるとすべて表示されます。"
+    },
+    "frequent": {
+      "label": "よく記録する項目",
+      "chip": "よく記録する「{{title}}」を入れる（{{count}} 回記録）",
+      "applied": "「{{title}}」でよく使う分類・金額・支払い方法・お店を入れました。日付は今日のままです。確認してください。",
+      "appliedMulti": "「{{title}}」でよく使う分類・金額・支払い方法・お店を入れました。日付を選び直してください。"
+    },
+    "deleted": "「{{title}}」を削除しました",
+    "search": {
+      "open": "今期の記録を検索",
+      "close": "検索を閉じる",
+      "label": "今期の記録を検索",
+      "placeholder": "品名・お店・メモ…",
+      "clear": "検索をクリア"
     }
   },
   "settings": {
@@ -718,6 +737,10 @@
       "inHours": "{{count}} 時間後に開始",
       "message": "{{when}}：{{title}}（{{time}}）",
       "notifyTitle": "予定の通知"
+    },
+    "convert": {
+      "button": "「あとでやる」に変換",
+      "done": "「{{title}}」を「あとでやる」に変換しました"
     }
   },
   "icons": {
@@ -1156,7 +1179,12 @@
       "restocked": "在庫に追加しました：{{name}} +{{count}} {{unit}}",
       "replaced": "交換を記録しました：{{name}}、カウントをリセット",
       "unstocked": "チェックを外したため在庫を戻しました：{{name}} −{{count}} {{unit}}",
-      "movedToAll": "「{{name}}」を保存しました。いまは対応不要なので「すべての用品」にあります"
+      "movedToAll": "「{{name}}」を保存しました。いまは対応不要なので「すべての用品」にあります",
+      "stockUsed": "{{name}}の在庫 −{{count}}（残り {{stock}} {{unit}}）",
+      "stockAdded": "{{name}}の在庫 +{{count}}（合計 {{stock}} {{unit}}）",
+      "stockSame": "{{name}}の在庫は {{stock}} {{unit}} のままです",
+      "replacedOpened": "交換を記録し、開封日も更新しました：「{{name}}」",
+      "keepOpened": "元の開封日に戻す"
     },
     "cat": {
       "personal": "パーソナルケア",

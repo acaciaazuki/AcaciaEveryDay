@@ -100,7 +100,8 @@
     "freeBasis": "Freie Zeit = dein Tag {{range}} abzüglich geplanter Zeit",
     "freeBasisToday": "Verbleibende freie Zeit = dein Tag {{range}} abzüglich geplanter und vergangener Zeit",
     "workEndNamed": "Ende: {{name}}",
-    "rhythmFrom": "{{range}} ({{name}})"
+    "rhythmFrom": "{{range}} ({{name}})",
+    "editTask": "Aufgabe „{{title}}“ bearbeiten"
   },
   "calendar": {
     "title": "Kalender",
@@ -181,6 +182,11 @@
       "title": "Leisten für Feiertagsblöcke",
       "help": "Zeigt zusammenhängende Feiertage (einschließlich angrenzender Wochenenden) im Kalender als eine durchgehende Leiste an, zum Beispiel „Feiertage: Neujahr“. Ausgeschaltet erscheint pro Tag ein eigenes Feiertagsetikett.",
       "toggleLabel": "Feiertagsblöcke als durchgehende Leisten anzeigen"
+    },
+    "viewTimeline": "In der Zeitleiste ansehen →",
+    "drag": {
+      "moved": "„{{title}}“ auf {{date}} verschoben",
+      "undone": "Zurück auf das ursprüngliche Datum verschoben"
     }
   },
   "places": {
@@ -387,6 +393,10 @@
       "badge": "Uhrzeit verstrichen",
       "postpone": "Auf {{time}} verschieben",
       "postponed": "„{{title}}“ auf {{time}} verschoben"
+    },
+    "convert": {
+      "button": "In Termin umwandeln",
+      "done": "„{{title}}“ in einen Termin umgewandelt"
     }
   },
   "shopping": {
@@ -503,11 +513,6 @@
       "multiHint": "Mehrere Daten wählen und für jeden Tag eine eigene Ausgabe anlegen. Jede lässt sich später einzeln bearbeiten.",
       "recurringHint": "Langfristige, regelmäßige Zahlungen (Abos, Miete, Raten) werden zur Vorlage. Beim Speichern kommt diese Runde dazu; später übernimmst du sie mit einem Klick unter „Fixkosten“."
     },
-    "reuse": {
-      "button": "Letztes „{{title}}“ übernehmen",
-      "applied": "Name, Kategorie, Zahlungsart und Betrag vom letzten Mal übernommen. Das Datum bleibt heute, bitte prüfen.",
-      "appliedMulti": "Name, Kategorie, Zahlungsart und Betrag vom letzten Mal übernommen. Bitte die Daten neu wählen."
-    },
     "multi": {
       "name": "Name der Ausgabe",
       "namePlaceholder": "z. B. Mittagessen, Parken",
@@ -528,7 +533,7 @@
       "copyPrev": "Wie oben",
       "copyPrevLabel": "Vorherigen Betrag für {{date}} übernehmen",
       "pickDatesFirst": "Wähle zuerst Daten, dann erscheint hier der Betrag jedes Tages.",
-      "extra": "Zahlungsart und Notiz",
+      "extra": "Geschäft, Zahlungsart und Notiz",
       "summary": "{{count}} werden angelegt · Summe {{total}}",
       "summaryEmpty": "Noch keine Daten gewählt",
       "preview": "Vorschau ({{count}})",
@@ -561,6 +566,20 @@
       "title": "Anstehende geplante Ausgaben",
       "summary": "{{count}} Einträge · geschätzt",
       "hint": "Ausgaben nach dem heutigen Tag (Fixkosten, für mehrere Tage angelegte Einträge) sind hier gesammelt. Unter „Offen“ siehst du alle."
+    },
+    "frequent": {
+      "label": "Häufige Einträge",
+      "chip": "Häufigen Eintrag „{{title}}“ übernehmen ({{count}}-mal erfasst)",
+      "applied": "Übliche Kategorie, Betrag, Zahlungsart und Geschäft für „{{title}}“ übernommen. Das Datum bleibt heute, bitte prüfen.",
+      "appliedMulti": "Übliche Kategorie, Betrag, Zahlungsart und Geschäft für „{{title}}“ übernommen. Bitte die Daten neu wählen."
+    },
+    "deleted": "„{{title}}“ gelöscht",
+    "search": {
+      "open": "Diesen Zeitraum durchsuchen",
+      "close": "Suche schließen",
+      "label": "Diesen Zeitraum durchsuchen",
+      "placeholder": "Artikel, Geschäft, Notiz…",
+      "clear": "Suche löschen"
     }
   },
   "settings": {
@@ -718,6 +737,10 @@
       "inHours": "Beginnt in {{count}} Std.",
       "message": "{{when}}: {{title}} ({{time}})",
       "notifyTitle": "Terminerinnerung"
+    },
+    "convert": {
+      "button": "In Aufgabe umwandeln",
+      "done": "„{{title}}“ in eine Aufgabe umgewandelt"
     }
   },
   "icons": {
@@ -1156,7 +1179,12 @@
       "restocked": "Zum Bestand hinzugefügt: {{name}} +{{count}} {{unit}}",
       "replaced": "Wechsel erfasst: {{name}}, Countdown neu gestartet",
       "unstocked": "Haken entfernt, Bestand zurückgesetzt: {{name}} −{{count}} {{unit}}",
-      "movedToAll": "„{{name}}“ gespeichert. Gerade nichts zu tun – steht unter „Alle Artikel“"
+      "movedToAll": "„{{name}}“ gespeichert. Gerade nichts zu tun – steht unter „Alle Artikel“",
+      "stockUsed": "Bestand {{name}} −{{count}} (noch {{stock}} {{unit}})",
+      "stockAdded": "Bestand {{name}} +{{count}} (insgesamt {{stock}} {{unit}})",
+      "stockSame": "Bestand {{name}} bleibt bei {{stock}} {{unit}}",
+      "replacedOpened": "Wechsel erfasst und Öffnungsdatum aktualisiert: „{{name}}“",
+      "keepOpened": "Altes Öffnungsdatum behalten"
     },
     "cat": {
       "personal": "Körperpflege",

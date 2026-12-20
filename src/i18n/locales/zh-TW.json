@@ -100,7 +100,8 @@
     "freeBasis": "自由時間＝作息 {{range}} 扣掉已安排的時間",
     "freeBasisToday": "剩餘自由時間＝作息 {{range}} 扣掉已安排與已經過去的時間",
     "workEndNamed": "{{name}}結束",
-    "rhythmFrom": "{{range}}（{{name}}）"
+    "rhythmFrom": "{{range}}（{{name}}）",
+    "editTask": "編輯待辦「{{title}}」"
   },
   "calendar": {
     "title": "行事曆",
@@ -181,6 +182,11 @@
       "title": "國定假日連假橫條",
       "help": "月曆把國定假日的連續假期（連同相鄰的週末）畫成一條連續橫條，例如「春節連假」；關閉後改回每天各顯示一個假日標籤。",
       "toggleLabel": "把國定假日連假畫成連續橫條"
+    },
+    "viewTimeline": "在時間軸查看這天 →",
+    "drag": {
+      "moved": "已將「{{title}}」移至 {{date}}",
+      "undone": "已移回原本的日期"
     }
   },
   "places": {
@@ -387,6 +393,10 @@
       "badge": "已過指定時間",
       "postpone": "順延到 {{time}}",
       "postponed": "已把「{{title}}」順延到 {{time}}"
+    },
+    "convert": {
+      "button": "轉為正式行程",
+      "done": "已轉為正式行程「{{title}}」"
     }
   },
   "shopping": {
@@ -503,11 +513,6 @@
       "multiHint": "選好幾個日期，每一天各建立一筆獨立的支出，之後可以單獨修改。",
       "recurringHint": "長期、有規律的款項（月費、房租、分期）建立成範本，儲存時就加入這一批，之後每期在「固定支出」一鍵帶入。"
     },
-    "reuse": {
-      "button": "沿用上次「{{title}}」",
-      "applied": "已帶入上次的名稱、分類、付款方式與金額，日期維持今天，請確認。",
-      "appliedMulti": "已帶入上次的名稱、分類、付款方式與金額，請重新選擇日期。"
-    },
     "multi": {
       "name": "支出名稱",
       "namePlaceholder": "例如：午餐、停車費",
@@ -528,7 +533,7 @@
       "copyPrev": "同上",
       "copyPrevLabel": "{{date}} 沿用上一筆金額",
       "pickDatesFirst": "先選日期，這裡會列出每一天的金額。",
-      "extra": "付款方式與備註",
+      "extra": "商店、付款方式與備註",
       "summary": "將建立 {{count}} 筆 · 合計 {{total}}",
       "summaryEmpty": "還沒選日期",
       "preview": "預覽 {{count}} 筆",
@@ -561,6 +566,20 @@
       "title": "即將到來的預排支出",
       "summary": "共 {{count}} 筆 · 預估",
       "hint": "今天之後才會發生的款項（例如固定支出、多日預先排好的項目）先收在這裡；切到「待買」可以完整檢視。"
+    },
+    "frequent": {
+      "label": "常記品項",
+      "chip": "帶入常記品項「{{title}}」（記過 {{count}} 次）",
+      "applied": "已帶入「{{title}}」最常用的分類、金額、付款方式與商店，日期維持今天，請確認。",
+      "appliedMulti": "已帶入「{{title}}」最常用的分類、金額、付款方式與商店，請重新選擇日期。"
+    },
+    "deleted": "已刪除「{{title}}」",
+    "search": {
+      "open": "搜尋本期記帳",
+      "close": "收起搜尋",
+      "label": "搜尋本期記帳",
+      "placeholder": "品名、商店、備註…",
+      "clear": "清除搜尋"
     }
   },
   "settings": {
@@ -718,6 +737,10 @@
       "inHours": "{{count}} 小時後開始",
       "message": "{{when}}：{{title}}（{{time}}）",
       "notifyTitle": "行程提醒"
+    },
+    "convert": {
+      "button": "轉為緩緩待辦",
+      "done": "已轉為緩緩待辦「{{title}}」"
     }
   },
   "icons": {
@@ -1156,7 +1179,12 @@
       "restocked": "已補進庫存：{{name}} +{{count}} {{unit}}",
       "replaced": "已記錄更換：{{name}}，重新開始倒數",
       "unstocked": "已取消打勾，庫存扣回：{{name}} −{{count}} {{unit}}",
-      "movedToAll": "已儲存「{{name}}」，目前不需處理，收在「全部用品」中"
+      "movedToAll": "已儲存「{{name}}」，目前不需處理，收在「全部用品」中",
+      "stockUsed": "{{name}}庫存 −{{count}}（剩 {{stock}} {{unit}}）",
+      "stockAdded": "{{name}}庫存 +{{count}}（共 {{stock}} {{unit}}）",
+      "stockSame": "{{name}}庫存維持 {{stock}} {{unit}}",
+      "replacedOpened": "已記錄更換並同步更新開封日：「{{name}}」",
+      "keepOpened": "保留原開封日"
     },
     "cat": {
       "personal": "個人護理",

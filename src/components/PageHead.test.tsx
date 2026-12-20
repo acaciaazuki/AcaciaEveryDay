@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { SearchOpenContext } from '../app/searchContext'
+import '../i18n'
 import { PAGE_TITLE_SIZE, PageHead } from './PageHead'
 
 describe('PageHead', () => {
@@ -29,7 +31,9 @@ describe('PageHead', () => {
   it('aside 放在標題與操作按鈕之間：寬螢幕同一行、最寬 360px；窄螢幕移到第二行佔滿整行', () => {
     render(<PageHead title="最愛地點" aside={<input aria-label="搜尋" />} actions={<button type="button">＋ 新增</button>} />)
     const head = screen.getByRole('heading', { level: 1 }).closest('[data-page-head]')!
-    expect(head).toHaveClass('flex', 'flex-wrap', 'items-center', 'justify-between', 'clear-right')
+    expect(head).toHaveClass('flex', 'flex-wrap', 'items-center', 'justify-between')
+    // 手機搜尋鈕已收進右側按鈕列，不再需要排在浮動鈕下方
+    expect(head).not.toHaveClass('clear-right')
     const [title, aside, actions] = [...head.children] as HTMLElement[]
     expect(title).toBe(screen.getByRole('heading', { level: 1 }))
     expect(aside).toHaveAttribute('data-page-head-aside')
@@ -44,5 +48,41 @@ describe('PageHead', () => {
     const { container } = render(<PageHead title="標題" actions={<button type="button">按鈕</button>} />)
     expect(container.querySelector('[data-page-head-aside]')).toBeNull()
     expect(container.querySelector('[data-page-head]')).not.toHaveClass('clear-right')
+  })
+})
+
+describe('PageHead：手機搜尋鈕', () => {
+  it('有 AppShell 提供的搜尋回呼時，搜尋鈕排在右側按鈕列裡、主新增按鈕左側，只在手機顯示', () => {
+    const open = vi.fn()
+    render(
+      <SearchOpenContext.Provider value={open}>
+        <PageHead title="記帳" actions={<button type="button">＋ 新增記帳</button>} />
+      </SearchOpenContext.Provider>,
+    )
+    const actions = document.querySelector('[data-page-head-actions]')!
+    const [search, add] = [...actions.children] as HTMLElement[]
+    expect(search).toHaveAttribute('data-mobile-search')
+    expect(search).toHaveClass('min-[681px]:hidden')
+    expect(search).not.toHaveClass('float-right')
+    expect(add).toBe(screen.getByRole('button', { name: '＋ 新增記帳' }))
+    fireEvent.click(search)
+    expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it('沒有 actions 的頁面（例如設定頁）在手機上照樣靠右顯示搜尋鈕；桌面版整列隱藏、不留空白', () => {
+    render(
+      <SearchOpenContext.Provider value={() => {}}>
+        <PageHead title="設定" />
+      </SearchOpenContext.Provider>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: '設定' }).closest('[data-page-head]')).toBeNull()
+    const head = document.querySelector('[data-page-head]')!
+    expect(head).toHaveClass('min-[681px]:hidden', 'justify-end')
+    expect(head.querySelector('[data-mobile-search]')).not.toBeNull()
+  })
+
+  it('單獨渲染（沒有搜尋回呼）時不插入搜尋鈕', () => {
+    render(<PageHead title="記帳" actions={<button type="button">新增</button>} />)
+    expect(document.querySelector('[data-mobile-search]')).toBeNull()
   })
 })

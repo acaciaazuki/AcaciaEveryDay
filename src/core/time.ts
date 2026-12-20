@@ -68,3 +68,23 @@ export function formatStamp(ts: number, lng?: string): string {
   const date = new Intl.DateTimeFormat(lng, { month: 'short', day: 'numeric', weekday: 'short' }).format(d)
   return `${date} ${toHHMM(d.getHours(), d.getMinutes())}`
 }
+
+const toMinutes = (s: string) => {
+  const p = parseHHMM(s)
+  return p ? p.h * 60 + p.m : null
+}
+
+/**
+ * 改了開始時間時，維持原本的時長推算新的結束時間（例如 09:00–10:30 改成 14:00 開始 → 14:00–15:30）。
+ * 原本跨過午夜（結束時間早於開始時間）也照算時長；三個時間有任何一個格式不對，或原本時長是 0，回傳原本的結束時間。
+ */
+export function shiftEndTime(prevStart: string, nextStart: string, prevEnd: string): string {
+  const s = toMinutes(prevStart)
+  const n = toMinutes(nextStart)
+  const e = toMinutes(prevEnd)
+  if (s == null || n == null || e == null) return prevEnd
+  const duration = (((e - s) % 1440) + 1440) % 1440
+  if (duration <= 0) return prevEnd
+  const next = (n + duration) % 1440
+  return toHHMM(Math.floor(next / 60), next % 60)
+}

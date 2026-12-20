@@ -2,14 +2,14 @@ import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DEFAULT_EVENT_TEXT } from '../core/categories'
 import { toLocalISO } from '../core/date'
-import { EVENT_RECURRENCES, type CalendarEvent } from '../core/schema'
+import { EVENT_RECURRENCES, TASK_DURATION_MAX, type CalendarEvent } from '../core/schema'
 import { WEEKDAYS_MON_FRI, WEEKENDS_SAT_SUN, isMonFri, isWeekend, weekDaysToSave } from '../core/weekDays'
 import { REMIND_OPTIONS } from '../core/eventReminders'
 import { notifyState, requestNotify } from '../adapters/notify'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
 import { checkEnd, shiftEndDate } from '../core/span'
-import { defaultEventTimes, isAllDay } from '../core/time'
+import { defaultEventTimes, isAllDay, parseHHMM, shiftEndTime } from '../core/time'
 import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
 import { CardColorPicker } from './CardColorPicker'
@@ -46,6 +46,7 @@ export function EventDialog({
   const addEvent = useAppStore((s) => s.addEvent)
   const updateEvent = useAppStore((s) => s.updateEvent)
   const removeEvent = useAppStore((s) => s.removeEvent)
+  const addTask = useAppStore((s) => s.addTask)
   const skipEventOnDate = useAppStore((s) => s.skipEventOnDate)
   // 按下「複製行程」後切換為新增模式，保留目前已填的標題、時間、顏色與圖示
   const [duplicated, setDuplicated] = useState(false)
@@ -90,6 +91,47 @@ export function EventDialog({
     onClose()
   }
 
+  // 轉為緩緩待辦：用目前表單的內容（含還沒儲存的修改）建立待辦，原行程移到「最近刪除」；提示裡可以一鍵復原
+  const convertToTask = () => {
+    if (!activeEvent) return
+    const title = draft.title.trim()
+    if (!title) return setError(t('event.titleRequired'))
+    const start = allDay ? '' : times.start
+    const ps = parseHHMM(start)
+    const pe = parseHHMM(allDay ? '' : times.end)
+    const sameDay = !draft.endDateISO || draft.endDateISO === draft.dateISO
+    // 只有同一天、結束晚於開始時才換算成預估時長（分鐘）
+    const minutes = ps && pe && sameDay ? pe.h * 60 + pe.m - (ps.h * 60 + ps.m) : 0
+    const durationMinutes = minutes > 0 ? Math.min(minutes, TASK_DURATION_MAX) : undefined
+    const recurrence = draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined
+    const note = draft.note.trim()
+    const taskId = addTask({
+      title,
+      loc: '',
+      date: draft.dateISO,
+      time: start,
+      ...(durationMinutes && { durationMinutes }),
+      ...(note && { note }),
+      bgColor: draft.bgColor,
+      titleColor: draft.titleColor,
+      ...(recurrence && { recurrence, weekDays: weekDaysToSave(recurrence, draft.weekDays, draft.dateISO) }),
+    })
+    const original = activeEvent
+    removeEvent(original.id)
+    showToast({
+      message: t('event.convert.done', { title }),
+      action: {
+        label: t('trash.undo'),
+        onClick: () => {
+          const st = useAppStore.getState()
+          st.discardTask(taskId)
+          st.restoreEvents([original])
+        },
+      },
+    })
+    onClose()
+  }
+
   const isRepeating = Boolean(activeEvent?.recurrence && activeEvent.recurrence !== 'none')
   const skipTarget = occurrenceDate || date || activeEvent?.dateISO || ''
   const dialogTitle = duplicated ? t('event.duplicatedTitle') : activeEvent ? t('event.editTitle') : t('event.newTitle')
@@ -129,7 +171,8 @@ export function EventDialog({
           <AllDayToggle checked={allDay} onChange={setAllDay} />
           {!allDay && (
             <div className="grid gap-3 min-[30rem]:grid-cols-2">
-              <TimeField label={t('event.start')} value={times.start} onChange={(start) => setTimes((x) => ({ ...x, start }))} />
+              {/* 改開始時間時維持原本的時長，結束時間自動跟著平移；單獨改結束時間則建立新的時長 */}
+              <TimeField label={t('event.start')} value={times.start} onChange={(start) => setTimes((x) => ({ start, end: shiftEndTime(x.start, start, x.end) }))} />
               <TimeField label={t('event.end')} value={times.end} onChange={(end) => setTimes((x) => ({ ...x, end }))} />
             </div>
           )}
@@ -286,6 +329,9 @@ export function EventDialog({
                 }}
               >
                 {t('event.duplicate')}
+              </Button>
+              <Button variant="ghost" data-convert-to-task onClick={convertToTask}>
+                {t('event.convert.button')}
               </Button>
             </>
           )}

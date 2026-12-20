@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { useCallback, useId, useState, type FormEvent } from 'react'
+import { useCallback, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
@@ -86,9 +86,38 @@ export function InventoryPage() {
   const [openCats, setOpenCats] = useState<Record<string, boolean>>({})
   const [managing, setManaging] = useState(false)
   const cats = useInvCategories()
-  const [toast, setToast] = useState<{ message: string; action?: { label: string; onClick: () => void } } | null>(null)
-  const clearToast = useCallback(() => setToast(null), [])
-  const showToast = useCallback((message: string) => setToast({ message }), [])
+  const [toast, setToast] = useState<{ message: string; action?: ToastAction } | null>(null)
+  // 連點「使用／補充」時合併成同一則提示：記住第一次點之前的庫存與目前用品，提示消失（或換成其他提示）就重新計算
+  const stockMerge = useRef<{ id: string; base: number } | null>(null)
+  const clearToast = useCallback(() => {
+    stockMerge.current = null
+    setToast(null)
+  }, [])
+  const showToast = useCallback((message: string, action?: ToastAction) => {
+    stockMerge.current = null
+    setToast({ message, ...(action && { action }) })
+  }, [])
+  const onStock = useCallback(
+    (id: string, delta: number) => {
+      const st = useAppStore.getState()
+      const cur = st.inventory.find((x) => x.id === id)
+      if (!cur) return
+      const merge = stockMerge.current?.id === id ? stockMerge.current : { id, base: cur.stock }
+      st.adjustStock(id, delta)
+      const after = useAppStore.getState().inventory.find((x) => x.id === id)?.stock ?? cur.stock
+      const total = after - merge.base
+      const unit = cur.unit || t('inv.defaultUnit')
+      const message =
+        total < 0
+          ? t('inv.toast.stockUsed', { name: cur.name, count: -total, stock: after, unit })
+          : total > 0
+            ? t('inv.toast.stockAdded', { name: cur.name, count: total, stock: after, unit })
+            : t('inv.toast.stockSame', { name: cur.name, stock: after, unit })
+      setToast({ message, action: { label: t('trash.undo'), onClick: () => useAppStore.getState().updateInventory(id, { stock: merge.base }) } })
+      stockMerge.current = merge
+    },
+    [t],
+  )
   const uid = useId()
   useOpenFromUrl(items, setEditing)
 
@@ -274,7 +303,7 @@ export function InventoryPage() {
                   <ul id={panelId} hidden={!open} aria-label={c.label} className="grid gap-2">
                     {open &&
                       list.map((x) => (
-                        <ItemRow key={x.id} item={x} todayISO={todayISO} time={hhmm(now)} link={shoppingLink(x, shopping)} dateLabel={dateLabel} onEdit={() => setEditing(x)} onToast={showToast} />
+                        <ItemRow key={x.id} item={x} todayISO={todayISO} time={hhmm(now)} link={shoppingLink(x, shopping)} dateLabel={dateLabel} onEdit={() => setEditing(x)} onToast={showToast} onStock={onStock} />
                       ))}
                   </ul>
                 </li>
@@ -292,10 +321,12 @@ export function InventoryPage() {
 
       {editing && <ItemDialog key={editing === 'new' ? 'new' : editing.id} item={editing === 'new' ? null : editing} todayISO={todayISO} onSaved={onSaved} onClose={() => setEditing(null)} />}
       {managing && <InvCategoryDialog onClose={() => setManaging(false)} />}
-      {toast && <Toast message={toast.message} action={toast.action} onDone={clearToast} />}
+      {toast && <Toast message={toast.message} action={toast.action} duration={toast.action ? 6000 : 2600} onDone={clearToast} />}
     </>
   )
 }
+
+type ToastAction = { label: string; onClick: () => void }
 
 /** 分類標題的展開／收合箭頭（狀態另由 aria-expanded 告知螢幕閱讀器） */
 function Chevron({ open }: { open: boolean }) {
@@ -323,6 +354,7 @@ function ItemRow({
   dateLabel,
   onEdit,
   onToast,
+  onStock,
 }: {
   item: InventoryItem
   todayISO: string
@@ -330,10 +362,12 @@ function ItemRow({
   link: ReturnType<typeof shoppingLink>
   dateLabel: (iso: string) => string
   onEdit: () => void
-  onToast: (msg: string) => void
+  onToast: (msg: string, action?: ToastAction) => void
+  /** 使用（-1）／補充（+1）：由頁面合併連點的提示並提供復原 */
+  onStock: (id: string, delta: number) => void
 }) {
   const { t } = useTranslation()
-  const adjustStock = useAppStore((s) => s.adjustStock)
+  const updateInventory = useAppStore((s) => s.updateInventory)
   const markReplaced = useAppStore((s) => s.markReplaced)
   const addToShopping = useAppStore((s) => s.addInventoryToShopping)
   const restockFromShopping = useAppStore((s) => s.restockFromShopping)
@@ -398,11 +432,11 @@ function ItemRow({
 
       {/* 常用操作：使用／補充 */}
       <div className="col-span-full grid grid-cols-2 gap-2 min-[1001px]:col-span-1 min-[1001px]:col-start-5 min-[1001px]:row-start-1 min-[1001px]:flex">
-        <button type="button" aria-label={t('inv.stock.useAria', { name: x.name })} disabled={x.stock <= 0} onClick={() => adjustStock(x.id, -1)} className={actionGhost}>
+        <button type="button" aria-label={t('inv.stock.useAria', { name: x.name })} disabled={x.stock <= 0} onClick={() => onStock(x.id, -1)} className={actionGhost}>
           <Icon name="minus" className="size-[1.2em]" />
           {t('inv.stock.use')}
         </button>
-        <button type="button" aria-label={t('inv.stock.addAria', { name: x.name })} onClick={() => adjustStock(x.id, 1)} className={actionGhost}>
+        <button type="button" aria-label={t('inv.stock.addAria', { name: x.name })} onClick={() => onStock(x.id, 1)} className={actionGhost}>
           <Icon name="plus" className="size-[1.2em]" />
           {t('inv.stock.add')}
         </button>
@@ -416,8 +450,14 @@ function ItemRow({
               type="button"
               className={actionGhost}
               onClick={() => {
-                markReplaced(x.id, todayISO)
-                onToast(t('inv.toast.replaced', { name: x.name }))
+                // 有開封後保存期限的用品：換新的同時開封日也改成今天；提示裡可以改回原本的開封日
+                const r = markReplaced(x.id, todayISO)
+                if (r)
+                  onToast(t('inv.toast.replacedOpened', { name: x.name }), {
+                    label: t('inv.toast.keepOpened'),
+                    onClick: () => updateInventory(x.id, { openedDate: r.prevOpenedDate }),
+                  })
+                else onToast(t('inv.toast.replaced', { name: x.name }))
               }}
             >
               {t('inv.action.replaced')}

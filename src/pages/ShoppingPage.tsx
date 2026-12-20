@@ -12,8 +12,10 @@ import { CurrencyPicker } from '../components/CurrencyPicker'
 import { IconSelect } from '../components/IconSelect'
 import { LedgerBook } from '../components/LedgerBook'
 import { ExpenseDayCard } from '../components/ExpenseDayCard'
-import { AddModeTabs, MultiDayExpenseDialog, PaymentField, type AddExpenseCarry, type AddExpenseMode } from '../components/MultiDayExpenseDialog'
-import { lastExpenseInput } from '../core/multiDayExpenses'
+import { AddModeTabs, FrequentExpenseChips, MultiDayExpenseDialog, PaymentField, StoreField, type AddExpenseCarry, type AddExpenseMode } from '../components/MultiDayExpenseDialog'
+import { frequentExpenseInputs, type FrequentExpenseInput } from '../core/multiDayExpenses'
+import { SavedPlaceChips } from '../components/SavedPlaceChips'
+import { showToast } from '../store/useToastStore'
 import { PageHead } from '../components/PageHead'
 import { RecurringFormDialog, RecurringImportDialog, RecurringManageDialog, type RecurringCreated } from '../components/RecurringDialogs'
 import { Toast } from '../components/Toast'
@@ -107,6 +109,13 @@ export function ShoppingPage() {
   const [showUpcoming, setShowUpcoming] = useState(false)
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'done'>('all')
   const [catFilter, setCatFilter] = useState<string | null>(null)
+  // 本期清單的輕量搜尋：點放大鏡展開，比對品名、商店、備註、付款方式與分類名稱；Esc 收起並清空
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const closeSearch = () => {
+    setSearchOpen(false)
+    setQuery('')
+  }
   const hasBatch = shopping.some((e) => e.recurringId)
   const settings = useAppStore((s) => s.settings)
   const monthlyBudget = monthlyBudgetOf(settings)
@@ -122,10 +131,14 @@ export function ShoppingPage() {
   const keyLabel = (k: string) => (k.startsWith('custom:') ? k.slice(7) : t(`expenseCat.${k}`))
   // 若目前選取的分類已不在本期小計裡，自動恢復為不限分類
   const activeCatFilter = catFilter && byCategory.some(([k]) => k === catFilter) ? catFilter : null
+  const q = query.trim().toLowerCase()
+  const matchesQuery = (s: Expense) =>
+    !q || [s.title, s.store, s.note ?? '', s.payment ?? '', keyLabel(categoryKey(s))].some((v) => v.toLowerCase().includes(q))
   const filteredVisible = visible.filter(
     (s) =>
       (statusFilter === 'all' ? true : statusFilter === 'done' ? s.done : !s.done) &&
-      (activeCatFilter === null || categoryKey(s) === activeCatFilter),
+      (activeCatFilter === null || categoryKey(s) === activeCatFilter) &&
+      matchesQuery(s),
   )
   // 「全部」檢視時，今天之後才會發生的預排款項（例如固定支出、多日預先排好的午餐與計程車）收進頂部可展開的橫幅；
   // 「待買」「已購」檢視完整展開，方便一次檢視與管理
@@ -282,6 +295,43 @@ export function ShoppingPage() {
                     {t(`shopping.filter.${f}`)}
                   </button>
                 ))}
+              </div>
+            )}
+            {visible.length > 0 && (
+              <button
+                type="button"
+                data-shopping-search-toggle
+                aria-label={searchOpen ? t('shopping.search.close') : t('shopping.search.open')}
+                title={searchOpen ? t('shopping.search.close') : t('shopping.search.open')}
+                aria-expanded={searchOpen}
+                onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+                className={`grid size-7 place-items-center rounded-full transition ${searchOpen || q ? 'bg-sage-light text-sage-dark' : 'text-muted hover:bg-oat hover:text-ink'}`}
+              >
+                <Icon name="search" className="size-[1.3em]" />
+              </button>
+            )}
+            {searchOpen && (
+              <div className="flex min-h-7 items-center gap-1 rounded-full border border-line bg-field pr-1 pl-3 focus-within:border-sage">
+                <input
+                  type="search"
+                  data-shopping-search
+                  autoFocus
+                  aria-label={t('shopping.search.label')}
+                  placeholder={t('shopping.search.placeholder')}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Escape') return
+                    e.preventDefault()
+                    closeSearch()
+                  }}
+                  className="w-36 min-w-0 bg-transparent text-xs outline-none [&::-webkit-search-cancel-button]:hidden"
+                />
+                {query && (
+                  <button type="button" aria-label={t('shopping.search.clear')} onClick={() => setQuery('')} className="grid size-5 place-items-center rounded-full text-muted hover:bg-oat hover:text-ink">
+                    <Icon name="close" className="size-[1.1em]" />
+                  </button>
+                )}
               </div>
             )}
             {activeCatFilter && (
@@ -568,7 +618,7 @@ function ExpenseDialog({
       return {
         title: carry?.title ?? '',
         amt: 0,
-        store: '',
+        store: carry?.store ?? '',
         cat: carry?.cat ?? 'food',
         customCat: carry?.customCat ?? '',
         date: toLocalISO(),
@@ -601,25 +651,42 @@ function ExpenseDialog({
   const [moreOpen, setMoreOpen] = useState(
     () =>
       (!!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || !!expense.payment || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor)) ||
-      (!expense && !!(carry?.payment || carry?.note)),
+      (!expense && !!(carry?.payment || carry?.note || carry?.store)),
   )
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   // 收起時在標題旁簡短列出已填的內容，不用展開也知道有填
   const moreSummary = [draft.store.trim(), draft.payment?.trim(), draft.note?.trim()].filter(Boolean).join(' · ')
-  // 沿用上次（只有新增時）：帶入名稱、分類、付款方式與金額；日期維持今天，由使用者確認，不沿用舊日期
-  const last = useMemo(() => (expense ? null : lastExpenseInput(shopping, archives)), [expense, shopping, archives])
-  const [reused, setReused] = useState(false)
-  const reuseLast = () => {
-    if (!last) return
-    set({ title: last.title, cat: last.cat, customCat: last.customCat ?? '', payment: last.payment })
-    if (last.amt > 0) {
-      setAmt(String(last.amt))
+  // 常記品項（只有新增時）：帶入名稱、分類、金額、幣別、付款方式與商店；日期維持今天，由使用者確認，不沿用舊日期
+  const frequent = useMemo(() => (expense ? [] : frequentExpenseInputs(shopping, archives, 10)), [expense, shopping, archives])
+  const [applied, setApplied] = useState('')
+  const pickFrequent = (x: FrequentExpenseInput) => {
+    set({ title: x.title, cat: x.cat, customCat: x.customCat ?? '', payment: x.payment, store: x.store ?? '' })
+    if (x.amt > 0) {
+      setAmt(String(x.amt))
       setUnit('')
     }
-    if (last.currency) setCurChoice(last.currency)
-    if (last.payment) setMoreOpen(true)
-    setReused(true)
+    if (x.currency) setCurChoice(x.currency)
+    if (x.payment || x.store) setMoreOpen(true)
+    setApplied(t('shopping.frequent.applied', { title: x.title }))
     setError('')
+  }
+  // 刪除：不再跳確認視窗，直接刪除並在畫面下方提示「復原」（分期款退回的期數也會一起還原）
+  const deleteExpense = () => {
+    if (!expense) return
+    const st = useAppStore.getState()
+    const original =
+      (archivedPeriodStart ? st.archives.find((a) => a.start === archivedPeriodStart)?.expenses.find((x) => x.id === expense.id) : st.shopping.find((x) => x.id === expense.id)) ?? expense
+    const recurringBefore = original.recurringId ? st.recurring.find((r) => r.id === original.recurringId) : undefined
+    if (archivedPeriodStart) removeArchivedExpense(archivedPeriodStart, original.id)
+    else removeExpense(original.id)
+    showToast({
+      message: t('shopping.deleted', { title: original.title }),
+      action: {
+        label: t('trash.undo'),
+        onClick: () => useAppStore.getState().restoreExpense(original, { archivedPeriodStart, recurring: recurringBefore }),
+      },
+    })
+    onClose()
   }
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
@@ -670,22 +737,10 @@ function ExpenseDialog({
         {onSwitchMode && (
           <AddModeTabs
             value="single"
-            onChange={(m) => onSwitchMode(m, { title: draft.title, cat: draft.cat, customCat: draft.customCat, payment: draft.payment, note: draft.note })}
+            onChange={(m) => onSwitchMode(m, { title: draft.title, cat: draft.cat, customCat: draft.customCat, payment: draft.payment, store: draft.store, note: draft.note })}
           />
         )}
-        {last && (
-          <div className="-mb-1 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              data-reuse-last
-              onClick={reuseLast}
-              className="inline-flex min-h-8 max-w-full items-center gap-1 truncate rounded-full border border-line bg-oat px-3 text-xs font-bold text-sage-dark hover:border-sage"
-            >
-              {t('shopping.reuse.button', { title: last.title })}
-            </button>
-            {reused && <p role="status" className="text-[length:calc(11px*var(--fs))] text-muted">{t('shopping.reuse.applied')}</p>}
-          </div>
-        )}
+        {!expense && <FrequentExpenseChips items={frequent} onPick={pickFrequent} applied={applied} />}
         <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount} />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
@@ -761,7 +816,10 @@ function ExpenseDialog({
             <Field label={t('shopping.form.qty')} type="number" inputMode="decimal" min={0} step="any" value={qty} onChange={(e) => onQtyUnit(e.target.value, unit)} />
             <Field label={t('common.withCurrency', { label: t('shopping.form.unit'), sym })} type="number" inputMode="decimal" min={0} step="any" placeholder="0" value={unit} onChange={(e) => onQtyUnit(qty, e.target.value)} />
           </div>
-          <Field label={t('shopping.form.store')} placeholder={t('shopping.form.storePlaceholder')} value={draft.store} onChange={(e) => set({ store: e.target.value })} />
+          <div className="grid gap-2">
+            <StoreField value={draft.store} onChange={(store) => set({ store })} />
+            <SavedPlaceChips selectedName={draft.store} onPick={(store) => set({ store })} />
+          </div>
           <PaymentField value={draft.payment ?? ''} onChange={(payment) => set({ payment })} />
           <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
           <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} actual={expenseCardColors(draft)} onChange={set} />
@@ -769,14 +827,7 @@ function ExpenseDialog({
         </details>
         <div className="mt-2 flex gap-2">
           {expense && (
-            <Button
-              variant="danger"
-              onClick={() => {
-                if (archivedPeriodStart) removeArchivedExpense(archivedPeriodStart, expense.id)
-                else removeExpense(expense.id)
-                onClose()
-              }}
-            >
+            <Button variant="danger" data-expense-delete onClick={deleteExpense}>
               {t('common.delete')}
             </Button>
           )}

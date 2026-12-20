@@ -176,7 +176,8 @@ describe('今天頁：排了時間的今日待辦納入時間軸與自由時間'
     const call = document.querySelector('[data-timeline-task="call"]') as HTMLElement
     expect(within(call).getByText('待辦')).toBeInTheDocument()
     expect(within(call).getByText('打電話給牙醫')).toBeInTheDocument()
-    expect(call).toHaveAttribute('href', '/tasks?open=call')
+    // 點了在今天頁原地打開編輯，不再跳到緩緩
+    expect(call).not.toHaveAttribute('href')
     expect(document.querySelector('[data-timeline-task="read"]')).not.toBeNull()
     for (const id of ['done', 'trash', 'free']) expect(document.querySelector(`[data-timeline-task="${id}"]`)).toBeNull()
     // 預設作息 07:00–23:00 共 16 小時，扣掉 0.5 + 1.5 小時
@@ -193,5 +194,33 @@ describe('今天頁：排了時間的今日待辦納入時間軸與自由時間'
     })
     render(<MemoryRouter><TodayPage /></MemoryRouter>)
     expect(screen.getByText('已安排 1 小時')).toBeInTheDocument()
+  })
+})
+
+describe('今天頁：時間軸上的待辦原地編輯', () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-08T06:00:00'))
+    await i18n.changeLanguage('zh-TW')
+    useAppStore.setState(emptyAppData())
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('點 [data-timeline-task="call"] 在目前頁面打開待辦編輯對話框，存檔後更新待辦', async () => {
+    useAppStore.setState({ tasks: [task({ id: 'call', title: '打電話給牙醫', date: today(), time: '10:00' })] })
+    render(<MemoryRouter><TodayPage /></MemoryRouter>)
+    fireEvent.click(document.querySelector('[data-timeline-task="call"]') as HTMLElement)
+    const dialog = await screen.findByRole('dialog', { name: '編輯待辦' })
+    expect(within(dialog).getByLabelText('待辦事項')).toHaveValue('打電話給牙醫')
+    fireEvent.change(within(dialog).getByLabelText('待辦事項'), { target: { value: '打電話給牙醫（改約）' } })
+    fireEvent.click(within(dialog).getByText('儲存'))
+    expect(useAppStore.getState().tasks[0]!.title).toBe('打電話給牙醫（改約）')
+  })
+
+  it('「順手完成」的待辦文字點了也原地打開編輯', async () => {
+    useAppStore.setState({ tasks: [task({ id: 'buy', title: '買牛奶', date: '' })] })
+    render(<MemoryRouter><TodayPage /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: '編輯待辦「買牛奶」' }))
+    expect(await screen.findByRole('dialog', { name: '編輯待辦' })).toBeInTheDocument()
   })
 })
