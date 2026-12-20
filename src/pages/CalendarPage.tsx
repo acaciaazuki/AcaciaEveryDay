@@ -2,7 +2,8 @@ import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'reac
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/AcaciaIcons'
 import { BatchEventsDialog } from '../components/BatchEventsDialog'
-import { MenuButton } from '../components/MenuButton'
+import { IconButton, PageAddButton } from '../components/IconButton'
+import { BatchAddIcon, BatchManageIcon, HolidayIcon, RecycleBinIcon } from '../components/ToolbarIcons'
 import { Toast } from '../components/Toast'
 import { TrashDialog } from '../components/TrashDialog'
 import { spanChipClass } from '../components/spanChip'
@@ -297,45 +298,38 @@ export function CalendarPage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHead
         title={t('calendar.title')}
+        // 左邊：國定假日、最近刪除；右邊：批次新增、批次管理、新增行程。全部是圖示按鈕，滑過顯示說明
+        start={
+          <>
+            <IconButton label={t('holidays.open')} tipAlign="start" onClick={() => setHolidayOpen(true)}>
+              <HolidayIcon />
+            </IconButton>
+            <IconButton label={t('trash.open')} onClick={() => setTrashOpen(true)}>
+              <RecycleBinIcon />
+            </IconButton>
+          </>
+        }
         actions={
           <>
-              {/* 批次新增與批次管理合成一顆「批次」；批次管理進行中時換成「完成」 */}
-              {managing ? (
-                <Button variant="ghost" size="page" aria-pressed onClick={stopManaging} className="border-sage! bg-sage-light! text-sage-dark">
-                  {t('calendar.manage.done')}
-                </Button>
-              ) : (
-                <MenuButton
-                  caret
-                  label={t('calendar.batchMenu')}
-                  items={[
-                    { key: 'add', label: t('calendar.batch'), onSelect: () => setBatchOpen(true) },
-                    { key: 'manage', label: t('calendar.manage.start'), onSelect: () => setManaging(true) },
-                  ]}
-                />
-              )}
-              {/* 不常用的國定假日匯入與最近刪除收進「⋯ 更多」 */}
-              <MenuButton
-                label={<Icon name="more" className="size-[1.5em]" />}
-                ariaLabel={t('calendar.moreMenu')}
-                className="px-4!"
-                items={[
-                  { key: 'holidays', label: t('holidays.open'), onSelect: () => setHolidayOpen(true) },
-                  { key: 'trash', label: t('trash.open'), onSelect: () => setTrashOpen(true) },
-                ]}
-              />
-              <Button
-                size="page"
-                data-quick-add
-                aria-keyshortcuts="n"
-                title={t('common.quickAddShortcut')}
-                onClick={() => {
-                  setEditingOccurrence(undefined)
-                  setEditing('new')
-                }}
-              >
-                {t('calendar.add')}
-              </Button>
+            <IconButton label={t('calendar.batch')} onClick={() => setBatchOpen(true)} disabled={managing}>
+              <BatchAddIcon />
+            </IconButton>
+            {/* 批次管理進行中：同一顆按鈕維持按下狀態，再按一次就完成 */}
+            <IconButton
+              label={managing ? t('calendar.manage.done') : t('calendar.manage.start')}
+              aria-pressed={managing}
+              onClick={() => (managing ? stopManaging() : setManaging(true))}
+            >
+              <BatchManageIcon />
+            </IconButton>
+            <PageAddButton
+              label={t('calendar.add')}
+              hint={t('common.quickAddShortcut')}
+              onClick={() => {
+                setEditingOccurrence(undefined)
+                setEditing('new')
+              }}
+            />
           </>
         }
       />

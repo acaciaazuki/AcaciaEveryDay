@@ -21,7 +21,7 @@ describe('ShoppingPage', () => {
 
   it('新增自訂分類的記帳', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增記帳'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     fireEvent.change(screen.getByLabelText('購買項目'), { target: { value: '貓砂' } })
     fireEvent.change(screen.getByLabelText('總金額（NT$）'), { target: { value: '300' } })
     fireEvent.click(screen.getByRole('combobox', { name: '分類' }))
@@ -34,7 +34,7 @@ describe('ShoppingPage', () => {
 
   it('數量與單價自動算出總金額，改總金額時單價清空、不互相覆蓋', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增記帳'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     fireEvent.change(screen.getByLabelText('購買項目'), { target: { value: '雞蛋' } })
     const total = screen.getByLabelText('總金額（NT$）') as HTMLInputElement
     fireEvent.change(screen.getByLabelText('單價（NT$）'), { target: { value: '12.5' } })
@@ -59,7 +59,7 @@ describe('ShoppingPage', () => {
 
   it('沒填單價就維持舊格式，背景色與文字色可分開選', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增記帳'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     fireEvent.change(screen.getByLabelText('購買項目'), { target: { value: '拿鐵' } })
     fireEvent.change(screen.getByLabelText('總金額（NT$）'), { target: { value: '120' } })
     const dialog = screen.getByRole('dialog')
@@ -101,7 +101,7 @@ describe('ShoppingPage', () => {
     expect(screen.getByText('2025-12-10 – 2026-01-09')).toBeInTheDocument()
   })
 
-  it('頂部雙層：第一列標題與「固定支出」「＋ 新增記帳」，第二列本期記帳與預算進度雙卡等高並排', () => {
+  it('頂部雙層：第一列新增固定支出、管理固定支出與圓形新增按鈕（標題只給螢幕閱讀器），第二列本期記帳與預算進度雙卡等高並排', () => {
     useAppStore.setState({ shopping: [ex('午餐', toLocalISO(), 120)] })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const head = screen.getByRole('heading', { level: 1 }).closest('[data-page-head]') as HTMLElement
@@ -109,7 +109,8 @@ describe('ShoppingPage', () => {
     const [title, actions] = [...head.children] as HTMLElement[]
     expect(head.children).toHaveLength(2)
     expect(title).toHaveTextContent('購物清單')
-    expect([...actions.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['固定支出', '＋ 新增記帳'])
+    expect(title).toHaveClass('sr-only')
+    expect([...actions.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['＋ 新增固定支出', '管理固定支出', '＋ 新增記帳'])
     // 第二列：手機上下堆疊、768px 起雙欄等高
     const summary = document.querySelector('[data-shopping-summary]') as HTMLElement
     expect(summary).toHaveClass('grid', 'grid-cols-1', 'md:grid-cols-2', 'items-stretch')
@@ -156,7 +157,7 @@ describe('ShoppingPage', () => {
     it('新增時預帶設定頁的預設貨幣，並把幣別存進這一筆', () => {
       useAppStore.setState({ settings: { fontSize: 'md', currency: 'JPY' } })
       render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
-      fireEvent.click(screen.getByText('＋ 新增記帳'))
+      fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
       expect((screen.getByLabelText('幣別') as HTMLSelectElement).value).toBe('JPY')
       fireEvent.change(screen.getByLabelText('購買項目'), { target: { value: '抹茶' } })
       fireEvent.change(screen.getByLabelText('總金額（¥）'), { target: { value: '1200' } })
@@ -166,7 +167,7 @@ describe('ShoppingPage', () => {
 
     it('可以個別切換幣別，輸入框標籤跟著換符號', () => {
       render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
-      fireEvent.click(screen.getByText('＋ 新增記帳'))
+      fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
       fireEvent.change(screen.getByLabelText('購買項目'), { target: { value: '機場咖啡' } })
       fireEvent.change(screen.getByLabelText('幣別'), { target: { value: 'USD' } })
       fireEvent.change(screen.getByLabelText('總金額（US$）'), { target: { value: '4.5' } })
@@ -177,7 +178,7 @@ describe('ShoppingPage', () => {
 
     it('支援自訂幣別符號；沒填符號不能儲存', () => {
       render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
-      fireEvent.click(screen.getByText('＋ 新增記帳'))
+      fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
       fireEvent.change(screen.getByLabelText('購買項目'), { target: { value: '芒果糯米' } })
       fireEvent.change(screen.getByLabelText('幣別'), { target: { value: '__custom__' } })
       fireEvent.click(screen.getByText('儲存'))
@@ -189,7 +190,7 @@ describe('ShoppingPage', () => {
       expect(useAppStore.getState().shopping[0]).toMatchObject({ amt: 120, currency: '฿' })
       expect(screen.getAllByText('฿120').length).toBeGreaterThan(0)
       // 用過的自訂符號會出現在下一筆的選單裡
-      fireEvent.click(screen.getByText('＋ 新增記帳'))
+      fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
       expect(within(screen.getByLabelText('幣別')).getByRole('option', { name: '฿（自訂）' })).toBeInTheDocument()
     })
 

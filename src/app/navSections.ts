@@ -14,7 +14,7 @@ export interface NavItem {
  */
 export const NAV_SECTIONS = {
   collect: [
-    { key: 'shopping', to: '/shopping', ico: 'shopping' },
+    { key: 'shopping', to: '/shopping', ico: 'ledger' },
     { key: 'inventory', to: '/inventory', ico: 'inventory' },
     // 最愛地點排在庫存補給正下方、防遺漏提醒正上方；已自訂過順序的使用者也會插在庫存補給後面（見 applyOrder）
     { key: 'places', to: '/places', ico: 'pin' },

@@ -3,6 +3,7 @@ import { useCallback, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
+import { PageAddButton } from '../components/IconButton'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { IconSelect, type IconOption } from '../components/IconSelect'
@@ -138,9 +139,7 @@ export function InventoryPage() {
   }
 
   const addButton = (
-    <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>
-      {t('inv.add')}
-    </Button>
+    <PageAddButton icon="inventory" label={t('inv.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />
   )
 
   return (

@@ -17,8 +17,7 @@ describe('CalendarPage', () => {
 
   it('批次新增多天的行程', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByRole('button', { name: '批次' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: '批次新增' }))
+    fireEvent.click(screen.getByRole('button', { name: '批次新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('行程名稱'), { target: { value: '上班' } })
     const days = within(dialog).getAllByRole('button', { pressed: false })
@@ -34,8 +33,7 @@ describe('CalendarPage', () => {
 
   it('批次新增先選背景色才能選十種文字顏色，也可設整天', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByRole('button', { name: '批次' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: '批次新增' }))
+    fireEvent.click(screen.getByRole('button', { name: '批次新增' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('行程名稱'), { target: { value: '旅行' } })
     expect(within(dialog).queryByRole('radiogroup', { name: '文字顏色' })).toBeNull()
@@ -52,7 +50,7 @@ describe('CalendarPage', () => {
 
   it('新增行程可設整天，取消整天會還原時間', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增行程'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增行程' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '連假' } })
     const sw = within(dialog).getByRole('switch', { name: '整天' })
@@ -88,8 +86,7 @@ describe('CalendarPage', () => {
 
   it('沒選日期時提示', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByRole('button', { name: '批次' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: '批次新增' }))
+    fireEvent.click(screen.getByRole('button', { name: '批次新增' }))
     fireEvent.change(screen.getByLabelText('行程名稱'), { target: { value: '上班' } })
     fireEvent.click(screen.getByText('加入 0 天'))
     expect(screen.getByText('請至少選擇一天')).toBeInTheDocument()
@@ -109,7 +106,7 @@ describe('CalendarPage', () => {
 
   it('行程的背景色與文字色分開選，預覽跟著變色並存檔', () => {
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增行程'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增行程' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/要做什麼/), { target: { value: '看展' } })
     const bg = within(dialog).getByRole('radiogroup', { name: '卡片背景色' })

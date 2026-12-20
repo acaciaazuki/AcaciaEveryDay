@@ -46,7 +46,7 @@ describe('所有卡片顏色設定都只有 10 色可選', () => {
 
   it('最愛地點：存檔後卡片套用背景色與文字色（淺色模式是淺底深字）', () => {
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('地點名稱'), { target: { value: '咖啡店' } })
     pickColors(dialog)

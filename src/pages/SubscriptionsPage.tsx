@@ -2,6 +2,7 @@ import { useCallback, useId, useState, type FormEvent, type ReactNode, type Sele
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
+import { IconTip, PageAddButton } from '../components/IconButton'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { IconSelect } from '../components/IconSelect'
@@ -87,19 +88,19 @@ export function SubscriptionsPage() {
 
   return (
     <>
-      <PageHead title={t('subs.title')} actions={<Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>{t('subs.add')}</Button>} />
-
-      {/* A. 本月帳單控制台 */}
-      <section className="mb-5 rounded-(--radius-card) bg-linear-to-br from-mint to-sage-light p-6">
-        <h2 className="mb-1.5 text-lg font-extrabold">{t('subs.board.title')}</h2>
-        <p className="mb-4 text-[length:calc(13px*var(--fs))] text-[color:var(--hc-text-55645d)]">{t('subs.board.text')}</p>
-        <div className="grid grid-cols-2 gap-3 min-[1001px]:grid-cols-4">
-          <Stat icon="card" bg="#cfe4f6" label={t('subs.board.month')} value={<TotalsText totals={monthTotals(subs, todayISO, currency)} money={money} fallback={currency} />} />
-          <Stat icon="calendar" bg="#dff2e9" label={t('subs.board.year')} value={<TotalsText totals={yearlyTotals(subs, currency)} money={money} fallback={currency} />} />
-          <Stat icon="clock" bg="#fff1c1" label={t('subs.board.upcoming', { days: windowDays })} value={t('subs.board.upcomingUnit', { count: soon.length })} />
-          <Stat icon="subscription" bg="#fbe0f5" label={t('subs.board.active')} value={t('subs.board.activeUnit', { count: active.length })} />
-        </div>
-      </section>
+      {/* 頂部一列：本月帳單縮成四個小膠囊（滑過顯示完整名稱），右邊是新增按鈕 */}
+      <PageHead
+        title={t('subs.title')}
+        start={
+          <ul data-subs-board aria-label={t('subs.board.title')} className="flex flex-wrap items-center gap-2">
+            <StatChip icon="card" short={t('subs.board.short.month')} label={t('subs.board.month')} value={<TotalsText totals={monthTotals(subs, todayISO, currency)} money={money} fallback={currency} />} />
+            <StatChip icon="calendar" short={t('subs.board.short.year')} label={t('subs.board.year')} value={<TotalsText totals={yearlyTotals(subs, currency)} money={money} fallback={currency} />} />
+            <StatChip icon="clock" short={t('subs.board.short.upcoming', { days: windowDays })} label={t('subs.board.upcoming', { days: windowDays })} value={t('subs.board.upcomingUnit', { count: soon.length })} />
+            <StatChip icon="subscription" short={t('subs.board.short.active')} label={t('subs.board.active')} value={t('subs.board.activeUnit', { count: active.length })} />
+          </ul>
+        }
+        actions={<PageAddButton icon="subscription" label={t('subs.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />}
+      />
 
       <div className="grid gap-5 min-[1001px]:grid-cols-[360px_1fr]">
         <div className="grid content-start gap-5">
@@ -275,15 +276,16 @@ export function SubscriptionsPage() {
   )
 }
 
-function Stat({ icon, bg, label, value }: { icon: IconName; bg: string; label: string; value: ReactNode }) {
+/** 頂部的小膠囊：圖示＋短名稱＋數值；滑過顯示完整名稱，螢幕閱讀器念完整名稱 */
+function StatChip({ icon, short, label, value }: { icon: IconName; short: string; label: string; value: ReactNode }) {
   return (
-    <div className="grid content-start gap-2 rounded-(--radius-card) bg-paper/85 p-4 shadow-soft">
-      <span className="flex items-center gap-2 text-[length:calc(12px*var(--fs))] font-semibold text-[color:var(--hc-text-55645d)]">
-        <IconBadge name={icon} bg={bg} />
-        {label}
-      </span>
-      <span className="flex flex-wrap items-baseline gap-x-1 text-[length:calc(17px*var(--fs))] leading-tight font-extrabold tracking-tight min-[681px]:text-[length:calc(20px*var(--fs))]">{value}</span>
-    </div>
+    <li data-stat-chip={icon} className="group relative flex items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-[length:calc(12px*var(--fs))] shadow-soft">
+      <Icon name={icon} className="size-[1.4em]" />
+      <span aria-hidden="true" className="text-muted">{short}</span>
+      <span className="sr-only">{label}</span>
+      <span className="flex flex-wrap items-baseline gap-x-1 text-[length:calc(14px*var(--fs))] font-extrabold tabular-nums">{value}</span>
+      <IconTip text={label} />
+    </li>
   )
 }
 

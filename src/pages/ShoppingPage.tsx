@@ -2,6 +2,8 @@ import { Icon } from '../components/AcaciaIcons'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../components/Button'
+import { IconButton, PageAddButton } from '../components/IconButton'
+import { BatchAddIcon, BatchManageIcon } from '../components/ToolbarIcons'
 import { CardColorPicker } from '../components/CardColorPicker'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
@@ -162,16 +164,19 @@ export function ShoppingPage() {
 
   return (
     <>
-      {/* 第一列：標題 …… [固定支出] [＋ 新增記帳] */}
+      {/* 第一列：…… [新增固定支出] [管理固定支出] [＋ 新增記帳]（標題只給螢幕閱讀器） */}
       <PageHead
         title={t('shopping.title')}
         actions={
           <>
-            <Button variant="ghost" size="page" className="inline-flex items-center gap-1" onClick={() => setRecView('import')}>
-              <Icon name="recurring" className="-my-1 size-[1.5em]" />
-              {t('recurring.button')}
-            </Button>
-            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => openNew()}>{t('shopping.add')}</Button>
+            {/* 固定支出拆成兩顆圖示按鈕：新增（直接開「固定週期」新增表單）、管理（帶入本期、編輯範本） */}
+            <IconButton label={t('recurring.add')} onClick={() => openNew('recurring')}>
+              <BatchAddIcon />
+            </IconButton>
+            <IconButton label={t('recurring.manageButton')} onClick={() => setRecView('import')}>
+              <BatchManageIcon />
+            </IconButton>
+            <PageAddButton icon="ledger" label={t('shopping.add')} hint={t('common.quickAddShortcut')} onClick={() => openNew()} />
           </>
         }
       />

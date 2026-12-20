@@ -15,23 +15,50 @@ describe('行事曆頂部工具列', () => {
     useAppStore.setState(emptyAppData())
   })
 
-  it('頂部工具列：標題與其他頁 PageHead 主標題同字級，按鈕用較大的字級（跟著字體設定縮放）', () => {
+  it('頂部工具列：不顯示「行事曆」標題（只給螢幕閱讀器）；左邊是國定假日、最近刪除，右邊是批次新增、批次管理、新增行程', () => {
     renderPage()
-    expect(screen.getByRole('heading', { level: 1, name: '行事曆' })).toHaveClass('text-[length:calc(18px*var(--fs))]')
-    for (const name of ['批次', '更多操作', '＋ 新增行程']) expect(screen.getByRole('button', { name })).toHaveClass('px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whitespace-nowrap')
+    expect(screen.getByRole('heading', { level: 1, name: '行事曆' })).toHaveClass('sr-only')
+    const start = document.querySelector('[data-page-head-start]')!
+    const actions = document.querySelector('[data-page-head-actions]')!
+    expect([...start.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['國定假日', '最近刪除'])
+    expect([...actions.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['批次新增', '批次管理', '＋ 新增行程'])
+    expect(actions).toHaveClass('ml-auto')
+    // 不再有「批次」與「⋯ 更多」下拉選單
+    for (const name of ['批次', '更多操作']) expect(screen.queryByRole('button', { name })).toBeNull()
   })
 
-  it('國定假日、最近刪除收進「⋯ 更多」；批次新增與批次管理合成「批次」選單', () => {
+  it('全部是圖示按鈕：按鈕上沒有文字，滑過或鍵盤移到上面時顯示說明', () => {
     renderPage()
-    for (const name of ['國定假日', '最近刪除', '批次新增', '批次管理']) expect(screen.queryByRole('button', { name })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
-    expect(screen.getAllByRole('menuitem').map((x) => x.textContent)).toEqual(['國定假日', '最近刪除'])
-    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
-    expect(screen.queryByRole('menu')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '批次' }))
-    expect(screen.getAllByRole('menuitem').map((x) => x.textContent)).toEqual(['批次新增', '批次管理'])
-    fireEvent.click(screen.getByRole('menuitem', { name: '批次管理' }))
-    expect(screen.getByRole('button', { name: '完成', pressed: true })).toBeInTheDocument()
+    const expected: [string, string, string][] = [
+      ['國定假日', '國定假日', 'holiday'],
+      ['最近刪除', '最近刪除', 'recycle-bin'],
+      ['批次新增', '批次新增', 'batch-add'],
+      ['批次管理', '批次管理', 'batch-manage'],
+      ['＋ 新增行程', '新增行程快捷鍵：按 N 快速新增', 'plus'],
+    ]
+    for (const [name, tip, icon] of expected) {
+      const btn = screen.getByRole('button', { name })
+      expect(btn.querySelector(`[data-toolbar-icon="${icon}"]`), name).toBeTruthy()
+      const tipEl = btn.querySelector('[data-icon-tip]')!
+      expect(tipEl.textContent).toBe(tip)
+      expect(tipEl).toHaveClass('opacity-0', 'group-hover:opacity-100', 'group-focus-visible:opacity-100')
+      // 除了浮出的說明，按鈕上不顯示任何文字
+      expect(btn.textContent).toBe(tipEl.textContent)
+    }
+    expect(screen.getByRole('button', { name: '＋ 新增行程' })).toHaveClass('rounded-full')
+  })
+
+  it('國定假日、最近刪除直接打開對話框；批次管理進行中維持按下狀態，再按一次就完成', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: '國定假日' }))
+    expect(screen.getByRole('dialog', { name: '匯入國定假日' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: '批次管理' }))
+    const done = screen.getByRole('button', { name: '完成', pressed: true })
+    expect(screen.getByRole('button', { name: '批次新增' })).toBeDisabled()
+    fireEvent.click(done)
+    expect(screen.getByRole('button', { name: '批次管理', pressed: false })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '批次新增' })).toBeEnabled()
   })
 
   it('所有寬度都滿版（手機當日行程改用底部面板）：週列依當月週數平均分配高度，格子內容不撐開列高', () => {

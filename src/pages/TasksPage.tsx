@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../components/Button'
+import { PageAddButton } from '../components/IconButton'
 import { CardColorPicker } from '../components/CardColorPicker'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
@@ -103,10 +104,8 @@ export function TasksPage() {
         title={t('tasks.title')}
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <StorageBadge />
-            <Button size="page" data-quick-add aria-keyshortcuts="n" title={t('common.quickAddShortcut')} onClick={() => setEditing('new')}>
-              {t('tasks.add')}
-            </Button>
+            <StorageBadge compact />
+            <PageAddButton label={t('tasks.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />
           </div>
         }
       />

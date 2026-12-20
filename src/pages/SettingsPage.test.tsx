@@ -75,7 +75,7 @@ describe('預設貨幣', () => {
     })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     expect(screen.getAllByText('US$4.5').length).toBeGreaterThan(0)
-    fireEvent.click(screen.getByText('＋ 新增記帳'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     expect(screen.getByLabelText('總金額（US$）')).toBeInTheDocument()
     expect(screen.getByLabelText('單價（US$）')).toBeInTheDocument()
   })
@@ -87,7 +87,7 @@ describe('預設貨幣', () => {
       subscriptions: [{ id: 's1', name: 'Old', plan: '', cat: 'tools', cycle: 'monthly', amount: 100, currency: 'TWD', nextDate: '', payment: '', status: 'active', note: '' }],
     })
     render(<MemoryRouter><SubscriptionsPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增訂閱'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增訂閱' }))
     const dialog = screen.getByRole('dialog')
     expect((within(dialog).getByLabelText('幣別') as HTMLSelectElement).value).toBe('EUR')
     expect(within(dialog).getByLabelText('金額（€）')).toBeInTheDocument()

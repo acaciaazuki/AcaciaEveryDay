@@ -109,7 +109,7 @@ describe('緩緩：無壓力重排、回收桶與色彩防呆', () => {
 
   it('新增細項與重複週期；卡片顯示細項進度，完成後自動建立下一期', () => {
     renderTasks()
-    fireEvent.click(screen.getByText('＋ 新增緩緩'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增緩緩' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('待辦事項'), { target: { value: '大掃除' } })
     fireEvent.change(within(dialog).getByLabelText('日期'), { target: { value: today() } })
@@ -139,7 +139,7 @@ describe('緩緩：無壓力重排、回收桶與色彩防呆', () => {
 
   it('已移除柔和色票組與自訂選色器；只有 10 色，任何搭配都清楚易讀，不需要對比提示', () => {
     renderTasks()
-    fireEvent.click(screen.getByText('＋ 新增緩緩'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增緩緩' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).queryByRole('button', { name: '松針深綠' })).toBeNull()
     expect(within(dialog).queryByLabelText('自訂背景色')).toBeNull()

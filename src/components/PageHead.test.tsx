@@ -3,15 +3,21 @@ import { describe, expect, it } from 'vitest'
 import { PAGE_TITLE_SIZE, PageHead } from './PageHead'
 
 describe('PageHead', () => {
-  it('主標題用全站統一的 13px（跟著字體設定縮放），沒傳 eyebrow 就不輸出任何小字', () => {
+  it('頁面標題不顯示在畫面上，只留給螢幕閱讀器；只有標題時不輸出空的標頭列', () => {
     const { container } = render(<PageHead title="標題" />)
-    const h1 = screen.getByRole('heading', { level: 1 })
+    const h1 = screen.getByRole('heading', { level: 1, name: '標題' })
     expect(PAGE_TITLE_SIZE).toBe('text-[length:calc(18px*var(--fs))]')
-    expect(h1).toHaveClass(PAGE_TITLE_SIZE)
-    expect(h1).not.toHaveClass('text-2xl')
-    // 標題區塊裡只有標題本身，沒有留下空的小字列
-    expect(h1.parentElement!.children).toHaveLength(1)
+    expect(h1).toHaveClass('sr-only', PAGE_TITLE_SIZE)
+    expect(container.querySelector('[data-page-head]')).toBeNull()
     expect(container.querySelector('.text-muted')).toBeNull()
+  })
+
+  it('start 放在最左邊，actions 一律靠最右邊', () => {
+    render(<PageHead title="行事曆" start={<button type="button">假日</button>} actions={<button type="button">新增</button>} />)
+    const head = screen.getByRole('heading', { level: 1 }).closest('[data-page-head]')!
+    expect(screen.getByRole('button', { name: '假日' }).closest('[data-page-head-start]')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '新增' }).closest('[data-page-head-actions]')).toHaveClass('ml-auto')
+    expect(head.querySelector('[data-page-head-start]')!.compareDocumentPosition(head.querySelector('[data-page-head-actions]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('有功能的列（例如今天頁的日期切換）照常顯示在標題上方', () => {
@@ -25,7 +31,7 @@ describe('PageHead', () => {
     const head = screen.getByRole('heading', { level: 1 }).closest('[data-page-head]')!
     expect(head).toHaveClass('flex', 'flex-wrap', 'items-center', 'justify-between', 'clear-right')
     const [title, aside, actions] = [...head.children] as HTMLElement[]
-    expect(title).toContainElement(screen.getByRole('heading', { level: 1 }))
+    expect(title).toBe(screen.getByRole('heading', { level: 1 }))
     expect(aside).toHaveAttribute('data-page-head-aside')
     expect(aside).toContainElement(screen.getByRole('textbox', { name: '搜尋' }))
     expect(aside).toHaveClass('order-last', 'w-full', 'min-[1001px]:order-none', 'min-[1001px]:max-w-[360px]', 'min-[1001px]:flex-1')

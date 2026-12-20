@@ -226,7 +226,7 @@ describe('庫存補給頁', () => {
 
   it('新增用品', () => {
     renderPage({ fixtures: false })
-    fireEvent.click(screen.getByText('＋ 新增用品'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增用品' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('用品名稱'), { target: { value: '洗碗精' } })
     fireEvent.change(within(dialog).getByLabelText('目前庫存'), { target: { value: '0' } })
@@ -246,7 +246,7 @@ describe('庫存卡片顏色', () => {
 
   it('可以從 10 色選卡片背景色，存檔後用品卡套用', () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增用品'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增用品' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('用品名稱'), { target: { value: '洗碗精' } })
     // 只選背景色時，文字自動用同色系的淺色版

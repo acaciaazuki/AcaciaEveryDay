@@ -41,7 +41,7 @@ describe('PlacesPage', () => {
       ),
     )
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
     fireEvent.click(screen.getByText('搜尋'))
     await waitFor(() => expect(screen.getByLabelText('地點名稱')).toHaveValue('小日子手沖咖啡'))
@@ -55,7 +55,7 @@ describe('PlacesPage', () => {
     useAppStore.setState({ places: [{ id: 'old', name: '春水堂 創始店（四維店）', cat: 'restaurant', address: '台中市西區四維街30號', hours: '', note: '', url: '' }] })
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
     const addDuplicate = () => {
-      fireEvent.click(screen.getByText('＋ 新增地點'))
+      fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
       fireEvent.change(screen.getByLabelText('地點名稱'), { target: { value: '春水堂 創始店（四維店）' } })
       fireEvent.click(screen.getByText('儲存'))
     }
@@ -84,7 +84,7 @@ describe('PlacesPage', () => {
   it('新增不重複的地點：直接儲存，不跳確認視窗', () => {
     useAppStore.setState({ places: [{ id: 'old', name: '春水堂', cat: 'restaurant', address: '', hours: '', note: '', url: '' }] })
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText('地點名稱'), { target: { value: '東市羊肉' } })
     fireEvent.click(screen.getByText('儲存'))
     expect(screen.queryByRole('dialog', { name: '這個地點已經收藏過了' })).toBeNull()
@@ -94,7 +94,7 @@ describe('PlacesPage', () => {
   it('搜尋額度用完（429）：顯示明天再試或手動填寫的說明', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Quota exceeded for quota metric' }, { status: 429 })))
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
     fireEvent.click(screen.getByText('搜尋'))
     expect(await screen.findByText('今天的地點搜尋次數已經用完了，明天再試，或先手動填寫')).toBeInTheDocument()
@@ -103,7 +103,7 @@ describe('PlacesPage', () => {
   it('每分鐘次數被擋（429）：請使用者等一分鐘再試，不叫他明天再試', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'rate_limited' }, { status: 429 })))
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
     fireEvent.click(screen.getByText('搜尋'))
     expect(await screen.findByText('搜尋得有點快，等一分鐘再試，或先手動填寫')).toBeInTheDocument()
@@ -112,7 +112,7 @@ describe('PlacesPage', () => {
   it('看不出是哪種上限（429）：用不指定時間的說法', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 429 })))
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
     fireEvent.click(screen.getByText('搜尋'))
     expect(await screen.findByText('地點搜尋暫時達到使用上限，請稍後再試，或先手動填寫')).toBeInTheDocument()
@@ -121,7 +121,7 @@ describe('PlacesPage', () => {
   it('伺服器回傳的錯誤文字剛好是物件原型屬性名稱時，仍顯示通用訊息', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'constructor' }, { status: 500 })))
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
     fireEvent.click(screen.getByText('搜尋'))
     expect(await screen.findByText('搜尋服務連線失敗，可以手動填寫')).toBeInTheDocument()
@@ -130,7 +130,7 @@ describe('PlacesPage', () => {
   it('搜尋服務出錯：顯示翻譯好的通用訊息，不直接顯示伺服器回傳的英文原文', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'API key not valid' }, { status: 500 })))
     render(<MemoryRouter><PlacesPage /></MemoryRouter>)
-    fireEvent.click(screen.getByText('＋ 新增地點'))
+    fireEvent.click(screen.getByRole('button', { name: '＋ 新增地點' }))
     fireEvent.change(screen.getByLabelText(/^搜尋地點（/), { target: { value: '小日子' } })
     fireEvent.click(screen.getByText('搜尋'))
     expect(await screen.findByText('搜尋服務連線失敗，可以手動填寫')).toBeInTheDocument()

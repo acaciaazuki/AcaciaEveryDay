@@ -11,7 +11,7 @@ import { ShoppingPage } from './ShoppingPage'
 const tpl = (id: string, patch: Partial<Recurring> = {}): Recurring => ({ id, name: id, cat: 'housing', amount: 1000, currency: 'TWD', day: 15, batchMonths: 1, freq: 'monthly', note: '', done: false, ...patch })
 const page = () => render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
 const importAll = () => {
-  fireEvent.click(screen.getByRole('button', { name: '固定支出' }))
+  fireEvent.click(screen.getByRole('button', { name: '管理固定支出' }))
   fireEvent.click(within(screen.getByRole('dialog')).getByText(/^確認加入/))
 }
 const openManage = () => {

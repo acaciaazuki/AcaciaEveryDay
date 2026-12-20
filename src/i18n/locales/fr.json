@@ -856,6 +856,19 @@
       "error": "Impossible d’obtenir votre position pour le moment. Nouvelle tentative en cours",
       "enableNotify": "Activer les notifications",
       "webNote": "La version web doit garder cette page ouverte pour détecter quand vous arrivez à un lieu ou le quittez.",
+      "short": {
+        "idle": "Localisation inactive",
+        "watching": "Localisation en cours",
+        "denied": "Localisation refusée",
+        "unsupported": "Localisation indisponible",
+        "error": "Localisation momentanément indisponible"
+      },
+      "notifyShort": {
+        "granted": "Notifications activées",
+        "default": "Notifications désactivées",
+        "denied": "Notifications bloquées",
+        "unsupported": "Notifications non prises en charge"
+      },
       "notify": {
         "granted": "Les notifications système sont activées",
         "default": "Les notifications système sont désactivées : les rappels s’affichent uniquement sur la page",
@@ -944,7 +957,13 @@
       "upcoming": "À payer sous {{days}} jours",
       "upcomingUnit": "{{count}} à venir",
       "active": "Abonnements actifs",
-      "activeUnit": "{{count}} actif(s)"
+      "activeUnit": "{{count}} actif(s)",
+      "short": {
+        "month": "Ce mois-ci",
+        "year": "Par an",
+        "upcoming": "{{days}} prochains jours",
+        "active": "Abonnements"
+      }
     },
     "soon": {
       "title": "Prochains prélèvements",
@@ -1238,6 +1257,7 @@
     "imported": "{{count}} frais fixe(s) ajouté(s)",
     "importedLater": "{{count}} frais fixe(s) ajouté(s) ({{later}} pour des périodes suivantes, qui apparaîtront automatiquement dans la liste au début de celles-ci)",
     "add": "+ Nouveau frais fixe",
+    "manageButton": "Gérer les frais fixes",
     "edit": "Modifier",
     "editNamed": "Modifier « {{name}} »",
     "finished": "Éléments terminés ({{count}})",

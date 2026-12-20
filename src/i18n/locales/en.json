@@ -856,6 +856,19 @@
       "error": "Can’t get your location right now. Still trying",
       "enableNotify": "Turn on notifications",
       "webNote": "The web version needs this page to stay open to detect when you arrive at or leave a place.",
+      "short": {
+        "idle": "Not watching location",
+        "watching": "Watching location",
+        "denied": "Location denied",
+        "unsupported": "Location unavailable",
+        "error": "Can’t get location right now"
+      },
+      "notifyShort": {
+        "granted": "Notifications on",
+        "default": "Notifications off",
+        "denied": "Notifications blocked",
+        "unsupported": "Notifications unsupported"
+      },
       "notify": {
         "granted": "System notifications are on",
         "default": "System notifications are off, so reminders only show on the page",
@@ -944,7 +957,13 @@
       "upcoming": "Due in {{days}} days",
       "upcomingUnit": "{{count}} due",
       "active": "Active subscriptions",
-      "activeUnit": "{{count}} active"
+      "activeUnit": "{{count}} active",
+      "short": {
+        "month": "This month",
+        "year": "Per year",
+        "upcoming": "Next {{days}} days",
+        "active": "Subscriptions"
+      }
     },
     "soon": {
       "title": "Upcoming charges",
@@ -1238,6 +1257,7 @@
     "imported": "Added {{count}} fixed costs",
     "importedLater": "Added {{count}} fixed costs ({{later}} belong to later periods and will appear in the expense list automatically when their period begins)",
     "add": "+ New fixed cost",
+    "manageButton": "Manage fixed costs",
     "edit": "Edit",
     "editNamed": "Edit “{{name}}”",
     "finished": "Finished items ({{count}})",
