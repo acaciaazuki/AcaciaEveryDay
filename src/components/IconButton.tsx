@@ -1,4 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
+import type { IconName } from '../core/icons'
+import { Icon } from './AcaciaIcons'
 import { PlusIcon } from './ToolbarIcons'
 
 /**
@@ -6,13 +8,15 @@ import { PlusIcon } from './ToolbarIcons'
  * - label 給螢幕閱讀器當按鈕名稱；tip 是浮出說明的文字（沒傳就用 label 去掉開頭的「＋」）
  * - hint 是說明下方的小字（例如新增按鈕的快捷鍵）
  * - variant="add"：圓形主色按鈕，裡面只有「＋」（各頁的新增按鈕）
+ * - variant="iconAdd"：圓形淡綠按鈕，放該頁側邊欄的圖示＋右下角小「＋」（記帳簿、庫存補給、最愛地點的新增按鈕），稍大一點並加陰影，一看就知道可以按
  * - 尺寸跟著「設定 → 字體大小」的 --fs 縮放，最小 44px 好點按
  * - 不用原生 title，避免瀏覽器的說明框跟自訂說明重複出現
  */
-type Variant = 'ghost' | 'add'
+type Variant = 'ghost' | 'add' | 'iconAdd'
 const styles: Record<Variant, string> = {
   ghost: 'rounded-(--radius-control) border border-line bg-paper text-sage-dark hover:bg-sage-light aria-pressed:border-sage aria-pressed:bg-sage-light',
   add: 'rounded-full border border-transparent bg-sage text-on-sage shadow-[0_4px_12px_#527b6726] hover:bg-sage-dark',
+  iconAdd: 'rounded-full border-[1.5px] border-sage bg-sage-light text-sage-dark shadow-[0_3px_10px_#4774614a] hover:bg-mint hover:shadow-[0_5px_14px_#47746157]',
 }
 const TIP_ALIGN = {
   center: 'left-1/2 -translate-x-1/2',
@@ -48,7 +52,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       data-icon-button={variant}
-      className={`group relative inline-grid size-[calc(46px*var(--fs))] min-h-11 min-w-11 shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`group relative inline-grid ${variant === 'iconAdd' ? 'size-[calc(58px*var(--fs))]' : 'size-[calc(46px*var(--fs))]'} min-h-11 min-w-11 shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${className}`}
       {...props}
     >
       {children}
@@ -58,13 +62,26 @@ export function IconButton({
 }
 
 /**
- * 各頁右上角的新增按鈕：圓形主色、只有「＋」，滑過顯示「新增○○」與快捷鍵說明。
+ * 各頁右上角的新增按鈕：滑過顯示「新增○○」與快捷鍵說明。
+ * - 沒傳 icon：圓形主色、只有「＋」
+ * - 傳 icon：圓形淡綠，放該頁側邊欄的圖示＋右下角小「＋」
  * 保留 data-quick-add 與 aria-keyshortcuts="n"，鍵盤按 N 一樣會觸發。
  */
-export function PageAddButton({ label, hint, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'children'> & { label: string; hint?: string }) {
+export function PageAddButton({ label, hint, icon, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'children'> & { label: string; hint?: string; icon?: IconName }) {
   return (
-    <IconButton variant="add" label={label} hint={hint} tipAlign="end" data-quick-add aria-keyshortcuts="n" {...props}>
-      <PlusIcon />
+    <IconButton variant={icon ? 'iconAdd' : 'add'} label={label} hint={hint} tipAlign="end" data-quick-add aria-keyshortcuts="n" {...props}>
+      {icon ? (
+        <span data-add-icon={icon} className="relative inline-block size-[calc(32px*var(--fs))]">
+          <Icon name={icon} className="size-full" />
+          <span aria-hidden="true" className="absolute -right-1 -bottom-0.5 grid size-[calc(15px*var(--fs))] place-items-center rounded-full bg-sage text-on-sage ring-2 ring-sage-light">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.6} strokeLinecap="round" className="size-[70%]" focusable="false">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+        </span>
+      ) : (
+        <PlusIcon />
+      )}
     </IconButton>
   )
 }

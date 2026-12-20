@@ -158,7 +158,7 @@ export function PlacesPage() {
             </label>
           )
         }
-        actions={<PageAddButton label={t('places.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />}
+        actions={<PageAddButton icon="pin" label={t('places.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />}
       />
 
       {reordering ? (

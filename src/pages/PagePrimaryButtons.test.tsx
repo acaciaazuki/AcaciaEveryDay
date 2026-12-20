@@ -15,19 +15,21 @@ import { ShoppingPage } from './ShoppingPage'
 import { SubscriptionsPage } from './SubscriptionsPage'
 import { TasksPage } from './TasksPage'
 import { TodayPage } from './TodayPage'
+import { NAV_SECTIONS } from '../app/navSections'
 
 // 今天頁（手機）的文字按鈕尺寸與字級（字級跟著「設定 → 字體大小」縮放）
 const PAGE_ACTION = ['px-5', 'py-3', 'text-[length:calc(14px*var(--fs))]', 'whitespace-nowrap']
 
-// 各頁右上角的新增按鈕：圓形、只有「＋」，按鈕名稱（給螢幕閱讀器）沿用原本的文字
-const PAGES: [string, ComponentType, string][] = [
-  ['行事曆', CalendarPage, '＋ 新增行程'],
-  ['最愛地點', PlacesPage, '＋ 新增地點'],
-  ['緩緩', TasksPage, '＋ 新增緩緩'],
-  ['購物清單與記帳本', ShoppingPage, '＋ 新增記帳'],
-  ['防遺漏提醒', RemindersPage, '＋ 新增'],
-  ['庫存與提醒', InventoryPage, '＋ 新增用品'],
-  ['訂閱與續費', SubscriptionsPage, '＋ 新增訂閱'],
+// 各頁右上角的新增按鈕：按鈕名稱（給螢幕閱讀器）沿用原本的文字。
+// 第四欄有圖示名稱的頁面（記帳簿、庫存補給、最愛地點）用「側邊欄圖示＋小＋」的淡綠圓形按鈕，其他頁是只有「＋」的主色圓形按鈕
+const PAGES: [string, ComponentType, string, string | null][] = [
+  ['行事曆', CalendarPage, '＋ 新增行程', null],
+  ['最愛地點', PlacesPage, '＋ 新增地點', 'pin'],
+  ['緩緩', TasksPage, '＋ 新增緩緩', null],
+  ['購物清單與記帳本', ShoppingPage, '＋ 新增記帳', 'ledger'],
+  ['防遺漏提醒', RemindersPage, '＋ 新增', null],
+  ['庫存與提醒', InventoryPage, '＋ 新增用品', 'inventory'],
+  ['訂閱與續費', SubscriptionsPage, '＋ 新增訂閱', null],
 ]
 
 describe('各頁右上角主按鈕', () => {
@@ -36,14 +38,22 @@ describe('各頁右上角主按鈕', () => {
     useAppStore.setState(emptyAppData())
   })
 
-  it.each(PAGES)('%s：右上角的新增按鈕是圓形「＋」，滑過顯示「新增○○」與快捷鍵說明', (_, Page, name) => {
+  it.each(PAGES)('%s：右上角的新增按鈕是圓形圖示按鈕，滑過顯示「新增○○」與快捷鍵說明', (_, Page, name, icon) => {
     render(<MemoryRouter><Page /></MemoryRouter>)
     const head = document.querySelector('[data-page-head]')!
     const btn = within(head as HTMLElement).getByRole('button', { name })
-    expect(btn).toHaveAttribute('data-icon-button', 'add')
+    if (icon) {
+      // 側邊欄同一個圖示＋右下角小「＋」，稍大一點、淡綠底加陰影
+      expect(btn).toHaveAttribute('data-icon-button', 'iconAdd')
+      expect(btn).toHaveClass('rounded-full', 'bg-sage-light', 'size-[calc(58px*var(--fs))]')
+      expect(btn.querySelector(`[data-add-icon="${icon}"] [data-icon-name="${icon}"]`)).toBeTruthy()
+    } else {
+      expect(btn).toHaveAttribute('data-icon-button', 'add')
+      expect(btn).toHaveClass('rounded-full', 'bg-sage')
+      expect(btn.querySelector('[data-toolbar-icon="plus"]')).toBeTruthy()
+    }
     expect(btn).toHaveAttribute('data-quick-add')
     expect(btn).toHaveAttribute('aria-keyshortcuts', 'n')
-    expect(btn).toHaveClass('rounded-full', 'bg-sage')
     expect(btn).not.toHaveAttribute('title')
     // 按鈕上看不到文字，只有圖示；說明在滑過時浮出（去掉開頭的「＋」，下面加快捷鍵）
     const tip = btn.querySelector('[data-icon-tip]')!
@@ -61,7 +71,7 @@ describe('各頁右上角主按鈕', () => {
     expect(btn).toHaveClass(...PAGE_ACTION)
   })
 
-  it('記帳本：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，旁邊是圓形新增按鈕', () => {
+  it('記帳本：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，旁邊是記帳簿圖示的新增按鈕', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const actions = document.querySelector('[data-page-head-actions]')!
     const buttons = [...actions.querySelectorAll('button')]
@@ -70,7 +80,7 @@ describe('各頁右上角主按鈕', () => {
     expect(buttons[0].querySelector('[data-icon-tip]')!.textContent).toBe('新增固定支出')
     expect(buttons[1].querySelector('[data-toolbar-icon="batch-manage"]')).toBeTruthy()
     expect(buttons[1].querySelector('[data-icon-tip]')!.textContent).toBe('管理固定支出')
-    expect(buttons[2]).toHaveAttribute('data-icon-button', 'add')
+    expect(buttons[2]).toHaveAttribute('data-icon-button', 'iconAdd')
   })
 
   it('緩緩：儲存狀態改成圓形圖示，狀態文字與說明在滑過時浮出', () => {
@@ -88,6 +98,10 @@ describe('各頁右上角主按鈕', () => {
     unmount()
     render(<MemoryRouter><CalendarPage /></MemoryRouter>)
     expect(screen.getByRole('heading', { level: 1 }).className).toBe(places)
+  })
+
+  it('側邊欄的記帳簿改用記事本＋筆的圖示（購物車圖示留給記帳項目）', () => {
+    expect(NAV_SECTIONS.collect.find((n) => n.key === 'shopping')!.ico).toBe('ledger')
   })
 
   it.each([...PAGES.map(([name, Page]) => [name, Page] as const), ['今天', TodayPage] as const, ['設定', SettingsPage] as const])(

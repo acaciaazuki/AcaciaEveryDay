@@ -210,7 +210,7 @@ function AppShell() {
           { to: '/calendar', ico: 'calendar' as IconName, label: t('nav.calendar') },
           { to: '/places', ico: 'pin' as IconName, label: t('nav.mobile.places') },
           { to: '/tasks', ico: 'tasks' as IconName, label: t('nav.mobile.tasks') },
-          { to: '/shopping', ico: 'shopping' as IconName, label: t('nav.mobile.shopping') },
+          { to: '/shopping', ico: 'ledger' as IconName, label: t('nav.mobile.shopping') },
         ].map((n) => (
           <NavLink
             key={n.to}

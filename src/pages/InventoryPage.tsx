@@ -139,7 +139,7 @@ export function InventoryPage() {
   }
 
   const addButton = (
-    <PageAddButton label={t('inv.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />
+    <PageAddButton icon="inventory" label={t('inv.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />
   )
 
   return (

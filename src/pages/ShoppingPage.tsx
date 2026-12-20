@@ -176,7 +176,7 @@ export function ShoppingPage() {
             <IconButton label={t('recurring.manageButton')} onClick={() => setRecView('import')}>
               <BatchManageIcon />
             </IconButton>
-            <PageAddButton label={t('shopping.add')} hint={t('common.quickAddShortcut')} onClick={() => openNew()} />
+            <PageAddButton icon="ledger" label={t('shopping.add')} hint={t('common.quickAddShortcut')} onClick={() => openNew()} />
           </>
         }
       />
