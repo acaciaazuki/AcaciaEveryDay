@@ -98,7 +98,8 @@
     "dueStock": "{{count}} article(s) bientôt périmé(s) ou à remplacer, pensez à vérifier",
     "dueStockAlso": "Plus {{count}} bientôt périmé(s) ou à remplacer ({{total}} au total dans « Stock et réassort »)",
     "freeBasis": "Temps libre = votre journée {{range}} moins le temps planifié",
-    "freeBasisToday": "Temps libre restant = votre journée {{range}} moins le temps planifié et écoulé"
+    "freeBasisToday": "Temps libre restant = votre journée {{range}} moins le temps planifié et écoulé",
+    "workEndNamed": "Fin : {{name}}"
   },
   "calendar": {
     "title": "Calendrier",
@@ -1481,12 +1482,18 @@
     "reset": "Rétablir par défaut ({{range}})",
     "required": "Saisissez l’heure de lever et l’heure de coucher",
     "same": "Le lever et le coucher ne peuvent pas être à la même heure",
-    "workTitle": "Heures de travail en semaine",
-    "workToggle": "J’ai des heures de travail ou d’occupation fixes du lundi au vendredi",
     "workStart": "Début",
     "workEnd": "Fin",
-    "workHelp": "Activé, ce créneau n’est pas compté comme temps libre et apparaît en bande claire sur la chronologie, pas comme un moment libre.",
-    "workInvalid": "Le début des heures de travail doit précéder la fin"
+    "workHelp": "Activés, ces créneaux ne sont pas comptés comme temps libre et apparaissent en bandes claires sur la chronologie, pas comme des moments libres. Les chevauchements le même jour ne comptent qu’une fois.",
+    "periodsTitle": "Créneaux fixes personnalisés",
+    "periodsHelp": "Jusqu’à 3 créneaux. Donnez un nom à chacun (ex. Travail, Vacances d’été, Voyage à l’étranger), puis choisissez les jours du dimanche au samedi et l’horaire.",
+    "periodN": "Créneau {{n}}",
+    "periodEnable": "Activer",
+    "periodName": "Nom du créneau {{n}}",
+    "periodNamePlaceholder": "ex. Travail, Vacances d’été, Voyage à l’étranger",
+    "periodDays": "Jours de « {{name}} »",
+    "periodNoDays": "Choisissez au moins un jour pour « {{name}} »",
+    "periodInvalid": "« {{name}} » doit commencer avant de se terminer"
   },
   "errorScreen": {
     "title": "Un problème est survenu",

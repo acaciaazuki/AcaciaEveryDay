@@ -1,25 +1,32 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_SLEEP, DEFAULT_WAKE, hours, rhythmLength, rhythmTimes } from '../core/today'
+import { BUSY_PERIOD_NAME_MAX, MAX_BUSY_PERIODS, newId, type BusyPeriod } from '../core/schema'
+import { busyPeriodsOf, DEFAULT_SLEEP, DEFAULT_WAKE, hours, rhythmLength, rhythmTimes } from '../core/today'
 import { formatTime } from '../core/time'
+import { WEEK_ORDER } from '../core/weekDays'
 import { useAppStore } from '../store/useAppStore'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { weekdayLabels } from './reminderText'
 import { TimeField } from './TimeField'
 
-/** 第一次開啟上班時段時預填的時間 */
-const DEFAULT_WORK = { start: '09:00', end: '18:00' }
+/** 新的一組時段預填的時間；第 1 組預設週一到週五，其他組先不選星期 */
+const blankPeriod = (n: number): BusyPeriod => ({ id: newId(), name: '', enabled: false, days: n === 0 ? [1, 2, 3, 4, 5] : [], start: '09:00', end: '18:00' })
 
-/** 調整今天頁「節奏」的起床與就寢時間，以及平日固定上班時段（存在設定裡，跟著備份與同步） */
+/** 調整今天頁「節奏」的起床與就寢時間，以及最多 3 組自訂固定時段（存在設定裡，跟著備份與同步） */
 export function RhythmDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const settings = useAppStore((s) => s.settings)
   const setRhythm = useAppStore((s) => s.setRhythm)
-  const setWorkHours = useAppStore((s) => s.setWorkHours)
+  const setBusyPeriods = useAppStore((s) => s.setBusyPeriods)
   const [draft, setDraft] = useState(() => rhythmTimes(settings))
-  const [workOn, setWorkOn] = useState(() => !!settings.workHours)
-  const [work, setWork] = useState(() => settings.workHours ?? DEFAULT_WORK)
+  // 一律顯示 3 組，沒設定的組別用空白預設值補滿
+  const [periods, setPeriods] = useState<BusyPeriod[]>(() => {
+    const saved = busyPeriodsOf(settings)
+    return Array.from({ length: MAX_BUSY_PERIODS }, (_, n) => saved[n] ?? blankPeriod(n))
+  })
   const [error, setError] = useState('')
+  const dayNames = weekdayLabels(i18n.resolvedLanguage)
 
   const same = draft.wake === draft.sleep
   const overnight = !same && draft.sleep < draft.wake
@@ -30,19 +37,29 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
     setError('')
   }
 
-  const setWorkField = (patch: Partial<typeof work>) => {
-    setWork((w) => ({ ...w, ...patch }))
+  const setPeriod = (n: number, patch: Partial<BusyPeriod>) => {
+    setPeriods((list) => list.map((p, i) => (i === n ? { ...p, ...patch } : p)))
     setError('')
   }
+  const periodLabel = (p: BusyPeriod, n: number) => p.name.trim() || t('rhythm.periodN', { n: n + 1 })
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!draft.wake || !draft.sleep) return setError(t('rhythm.required'))
     if (same) return setError(t('rhythm.same'))
-    if (workOn && (!work.start || !work.end || work.start >= work.end)) return setError(t('rhythm.workInvalid'))
+    for (const [n, p] of periods.entries()) {
+      if (!p.enabled) continue
+      if (p.days.length === 0) return setError(t('rhythm.periodNoDays', { name: periodLabel(p, n) }))
+      if (!p.start || !p.end || p.start >= p.end) return setError(t('rhythm.periodInvalid', { name: periodLabel(p, n) }))
+    }
     // 跟預設一樣就不存，之後預設值若調整也能跟著走
     setRhythm(isDefault ? null : draft)
-    setWorkHours(workOn ? work : null)
+    // 有啟用或取過名稱的組別才保留（關閉的組別留著名稱與設定，下次可以直接打開）；完全沒動過的空白組不存
+    const keep = periods
+      .map((p) => ({ ...p, name: p.name.trim() }))
+      .filter((p) => p.enabled || p.name)
+      .map((p) => (p.start < p.end ? p : { ...p, enabled: false, start: '09:00', end: '18:00' }))
+    setBusyPeriods(keep)
     onClose()
   }
 
@@ -54,28 +71,62 @@ export function RhythmDialog({ onClose }: { onClose: () => void }) {
           <TimeField label={t('rhythm.wake')} value={draft.wake} onChange={(wake) => set({ wake })} />
           <TimeField label={t('rhythm.sleep')} value={draft.sleep} onChange={(sleep) => set({ sleep })} />
         </div>
-        <fieldset className="grid gap-3 rounded-(--radius-control) border border-line px-3.5 pt-2 pb-3.5">
-          <legend className="px-1 text-[length:calc(13px*var(--fs))] font-bold">{t('rhythm.workTitle')}</legend>
-          <label className="flex items-center gap-2 text-[length:calc(13px*var(--fs))]">
-            <input
-              type="checkbox"
-              checked={workOn}
-              onChange={(e) => {
-                setWorkOn(e.target.checked)
-                setError('')
-              }}
-              className="size-4 accent-sage"
-            />
-            {t('rhythm.workToggle')}
-          </label>
-          {workOn && (
-            <div className="grid gap-3 min-[30rem]:grid-cols-2">
-              <TimeField label={t('rhythm.workStart')} value={work.start} onChange={(start) => setWorkField({ start })} />
-              <TimeField label={t('rhythm.workEnd')} value={work.end} onChange={(end) => setWorkField({ end })} />
-            </div>
-          )}
+        <section className="grid gap-3" aria-labelledby="rhythm-periods-title">
+          <div className="grid gap-1">
+            <h3 id="rhythm-periods-title" className="text-[length:calc(13px*var(--fs))] font-bold">
+              {t('rhythm.periodsTitle')}
+            </h3>
+            <p className="text-xs leading-relaxed text-muted">{t('rhythm.periodsHelp')}</p>
+          </div>
+          {periods.map((p, n) => {
+            const label = periodLabel(p, n)
+            return (
+              <fieldset key={p.id} data-rhythm-period className="grid min-w-0 gap-3 rounded-(--radius-control) border border-line px-3.5 pt-2 pb-3.5">
+                <legend className="px-1 text-[length:calc(13px*var(--fs))] font-bold">{t('rhythm.periodN', { n: n + 1 })}</legend>
+                <div className="flex min-w-0 items-center gap-3">
+                  <label className="flex shrink-0 items-center gap-2 text-[length:calc(13px*var(--fs))]">
+                    <input type="checkbox" checked={p.enabled} onChange={(e) => setPeriod(n, { enabled: e.target.checked })} className="size-4 accent-sage" />
+                    {t('rhythm.periodEnable', { n: n + 1 })}
+                  </label>
+                  <input
+                    type="text"
+                    value={p.name}
+                    maxLength={BUSY_PERIOD_NAME_MAX}
+                    aria-label={t('rhythm.periodName', { n: n + 1 })}
+                    placeholder={t('rhythm.periodNamePlaceholder')}
+                    onChange={(e) => setPeriod(n, { name: e.target.value })}
+                    className="w-0 min-w-0 flex-1 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-[length:calc(14px*var(--fs))]"
+                  />
+                </div>
+                {p.enabled && (
+                  <>
+                    <div role="group" aria-label={t('rhythm.periodDays', { name: label })} className="flex flex-wrap gap-1.5">
+                      {WEEK_ORDER.map((d) => {
+                        const on = p.days.includes(d)
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => setPeriod(n, { days: on ? p.days.filter((x) => x !== d) : [...p.days, d].sort((a, b) => a - b) })}
+                            className={`size-9 rounded-full border text-xs font-bold ${on ? 'border-sage bg-sage text-on-sage' : 'border-line bg-oat text-muted'}`}
+                          >
+                            {dayNames[d]}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <div className="grid gap-3 min-[30rem]:grid-cols-2">
+                      <TimeField label={t('rhythm.workStart')} value={p.start} onChange={(start) => setPeriod(n, { start })} />
+                      <TimeField label={t('rhythm.workEnd')} value={p.end} onChange={(end) => setPeriod(n, { end })} />
+                    </div>
+                  </>
+                )}
+              </fieldset>
+            )
+          })}
           <p className="text-xs leading-relaxed text-muted">{t('rhythm.workHelp')}</p>
-        </fieldset>
+        </section>
         {error ? (
           <p role="alert" className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">
             {error}

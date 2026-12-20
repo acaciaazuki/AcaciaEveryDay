@@ -98,7 +98,8 @@
     "dueStock": "{{count}} items expiring soon or due for replacement — take a look",
     "dueStockAlso": "Plus {{count}} expiring or due for replacement ({{total}} in total under “Supplies & restock”)",
     "freeBasis": "Free time = your day {{range}} minus scheduled time",
-    "freeBasisToday": "Free time left = your day {{range}} minus scheduled and elapsed time"
+    "freeBasisToday": "Free time left = your day {{range}} minus scheduled and elapsed time",
+    "workEndNamed": "{{name}} ends"
   },
   "calendar": {
     "title": "Calendar",
@@ -1481,12 +1482,18 @@
     "reset": "Reset to default ({{range}})",
     "required": "Enter both wake and bedtime",
     "same": "Wake and bedtime can't be the same",
-    "workTitle": "Weekday work hours",
-    "workToggle": "I have fixed work or busy hours Monday to Friday",
     "workStart": "Start",
     "workEnd": "End",
-    "workHelp": "When on, this time isn't counted as free time and shows as a light band on the timeline, not as a gap.",
-    "workInvalid": "Work hours must start before they end"
+    "workHelp": "When on, these times aren't counted as free time and show as light bands on the timeline, not as gaps. Overlapping blocks on the same day count only once.",
+    "periodsTitle": "Custom fixed blocks",
+    "periodsHelp": "Set up to 3 blocks. Give each a name (e.g. Work, Summer break, Trip abroad), then pick which days from Sunday to Saturday and the time range.",
+    "periodN": "Block {{n}}",
+    "periodEnable": "Enable",
+    "periodName": "Block {{n}} name",
+    "periodNamePlaceholder": "e.g. Work, Summer break, Trip abroad",
+    "periodDays": "Days for “{{name}}”",
+    "periodNoDays": "Pick at least one day for “{{name}}”",
+    "periodInvalid": "“{{name}}” must start before it ends"
   },
   "errorScreen": {
     "title": "Something went wrong",

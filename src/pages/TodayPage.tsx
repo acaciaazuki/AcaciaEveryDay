@@ -16,7 +16,7 @@ import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
-import { busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, remainingFree, rhythmTimes, workHoursOn } from '../core/today'
+import { busyBlocksOn, busyTimesOnDay, dayRhythm, freeGap, greetingKey, hours, remainingFree, rhythmTimes, type BusyBlock } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
 import { isDue, isLow } from '../core/inventory'
 import { formatTime, formatTimeRange, nowHHMM as nowHHMMOf } from '../core/time'
@@ -34,8 +34,8 @@ import { useThemedColors } from '../theme/useThemedColors'
 type View = 'day' | 'week' | 'two'
 /** 時間軸的一列：行程、購物記帳，或排了時間的待辦（來源標示「待辦」，點了前往緩緩） */
 type TimelineItem = AgendaItem | { kind: 'task'; id: string; start: string; entry: ScheduledTask }
-/** 單日時間軸的一列：再加上平日固定上班時段（開始的淡色區段與下班的小節點） */
-type FlowItem = TimelineItem | { kind: 'work'; id: 'work'; start: string; end: string } | { kind: 'workEnd'; id: 'work-end'; start: string }
+/** 單日時間軸的一列：再加上自訂固定時段（開始的淡色區段與結束的小節點） */
+type FlowItem = TimelineItem | { kind: 'work'; id: string; name: string; start: string; end: string } | { kind: 'workEnd'; id: string; name: string; start: string }
 /** 整天行程（沒有時間，或跨日行程中間的日子）：不放進時間軸，改成標題下方的小膠囊 */
 const isAllDayItem = (it: TimelineItem) => it.kind === 'event' && !it.span.start && !it.span.end
 /** 15 分鐘以內（或只有開始時間）的同日行程：畫成單行的小節點，跟一般卡片區分 */
@@ -45,13 +45,17 @@ const isShortItem = (it: TimelineItem) =>
  * 把上班時段插進時間軸：開始處放淡色區段、下班時間放一個小節點，下班後的空檔才從下班節點開始標示。
  * 都排在同一時間開始的項目前面；跨日行程（排在最前面、沒有開始時間）維持在最上方
  */
-function withWorkBand(rest: FlowItem[], work: { start: string; end: string } | null): FlowItem[] {
-  if (!work) return rest
+function withWorkBand(rest: FlowItem[], blocks: readonly BusyBlock[]): FlowItem[] {
   const insert = (list: FlowItem[], item: FlowItem) => {
     const at = list.findIndex((it) => it.start && it.start >= item.start)
     return at < 0 ? [...list, item] : [...list.slice(0, at), item, ...list.slice(at)]
   }
-  return insert(insert(rest, { kind: 'work', id: 'work', start: work.start, end: work.end }), { kind: 'workEnd', id: 'work-end', start: work.end })
+  let list = rest
+  for (const b of blocks) {
+    list = insert(list, { kind: 'work', id: `work-${b.id}`, name: b.name, start: b.start, end: b.end })
+    list = insert(list, { kind: 'workEnd', id: `work-end-${b.id}`, name: b.name, start: b.end })
+  }
+  return list
 }
 /** 時間軸的垂直連接線位置（第二欄中央） */
 const LINE_X = 'left-[calc(48px*var(--fs)+0.75rem+18px*var(--fs)-1px)]'
@@ -124,7 +128,7 @@ export function TodayPage() {
   // 節奏與空檔：依當天的個人行程，加上排了時間的待辦（沒填時長算 30 分鐘）與平日固定上班時段計算
   // 自由時間＝起床到就寢 − 行程 − 上班時段；跨日（含跨午夜）的行程只算這一天那一段，
   // 行程、待辦、上班時段彼此重疊的部分只算一次（dayRhythm 會合併重疊），不會重複扣除
-  const workSetting = settings.workHours
+  const periodSetting = useMemo(() => ({ busyPeriods: settings.busyPeriods, workHours: settings.workHours }), [settings.busyPeriods, settings.workHours])
   // 今天的自由時間只算「從現在到就寢」還剩多少（已經過去的時段不算空檔）；
   // 「排得很滿」的語氣仍依整天的空檔判斷，免得晚上打開就被說成很忙
   const { timelineByDate, rangeCount, rhythm, freeMinutes, fullFreeMinutes, viewFreeMinutes } = useMemo(() => {
@@ -139,8 +143,8 @@ export function TodayPage() {
       // 「個行程」只算真正的行程；購物記帳只是順便顯示在時間軸上，不算進行程數
       for (const item of dayAgenda) if (item.kind === 'event') count++
       const dayTasks = scheduledTasksOn(tasks, d)
-      const work = workHoursOn({ workHours: workSetting }, d)
-      const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end })), ...(work ? [work] : [])]
+      const blocks = busyBlocksOn(periodSetting, d)
+      const busy = [...busyTimesOnDay(allEvents, d), ...dayTasks.map(({ start, end }) => ({ start, end })), ...blocks.map(({ start, end }) => ({ start, end }))]
       const r = dayRhythm(busy, wake, sleep)
       const dayFree = d === todayISO ? remainingFree(busy, wake, sleep, nowHHMM) : r.freeMinutes
       free += dayFree
@@ -165,13 +169,13 @@ export function TodayPage() {
       }
     }
     return { timelineByDate: tlMap, rangeCount: count, rhythm: viewRhythm, freeMinutes: free, fullFreeMinutes: fullFree, viewFreeMinutes: viewFree }
-  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO, workSetting, todayISO, nowHHMM])
+  }, [days, agendaByDate, allEvents, shopByDate, tasks, wake, sleep, viewISO, periodSetting, todayISO, nowHHMM])
   const passedMinutes = Math.max(0, rhythm.totalMinutes - rhythm.busyMinutes - viewFreeMinutes)
 
   const timeline = (d: string): TimelineItem[] => timelineByDate.get(d) ?? []
   const items = timeline(viewISO)
-  // 單日檢視：整天行程拿出來做成膠囊；其餘依時間排，平日再插入固定上班時段
-  const work = workHoursOn({ workHours: workSetting }, viewISO)
+  // 單日檢視：整天行程拿出來做成膠囊；其餘依時間排，再插入當天生效的自訂固定時段
+  const work = busyBlocksOn(periodSetting, viewISO)
   const allDayItems = items.filter(isAllDayItem)
   const flow = withWorkBand(items.filter((it) => !isAllDayItem(it)), work)
   const openTasks = useMemo(() => tasks.filter((x) => !x.done), [tasks])
@@ -353,7 +357,7 @@ export function TodayPage() {
                     }
                     if (it.kind === 'work')
                       return (
-                        <li key="work" data-today-work className={`${ROW} items-start`}>
+                        <li key={it.id} data-today-work className={`${ROW} items-start`}>
                           <TimelineTime hhmm={it.start} />
                           <span aria-hidden className="relative z-10 grid size-[calc(36px*var(--fs))] place-items-center rounded-full bg-[color:var(--hc-bg-f1efe9)] text-[color:var(--hc-text-939b96)] ring-4 ring-paper">
                             <Icon name="work" className="size-[1.3em]" />
@@ -362,21 +366,21 @@ export function TodayPage() {
                           <button
                             type="button"
                             onClick={() => setEditingRhythm(true)}
-                            title={t('rhythm.workTitle')}
+                            title={t('rhythm.periodsTitle')}
                             className="flex flex-wrap items-baseline gap-x-2 rounded-xl border border-dashed border-[color:var(--hc-line-d9d5ca)] bg-[color:var(--hc-bg-f1efe9)]/55 px-4 py-2.5 text-left text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-939b96)] hover:bg-[color:var(--hc-bg-f1efe9)]"
                           >
-                            <b className="font-semibold text-[color:var(--hc-text-66726c)]">{t('today.workBand')}</b>
+                            <b className="font-semibold text-[color:var(--hc-text-66726c)]">{it.name || t('today.workBand')}</b>
                             <span className="tabular-nums">{formatTimeRange(it.start, it.end)}</span>
                           </button>
                         </li>
                       )
                     if (it.kind === 'workEnd')
                       return (
-                        <li key="work-end" data-today-work-end className={`${ROW} items-center`}>
+                        <li key={it.id} data-today-work-end className={`${ROW} items-center`}>
                           <TimelineTime hhmm={it.start} compact />
                           <span aria-hidden className={`absolute -top-2 w-0.5 bg-[color:var(--hc-bg-e1eae5)] ${next ? '-bottom-2' : 'bottom-1/2'} ${LINE_X}`} />
                           <span aria-hidden className="relative z-10 mx-auto size-[calc(10px*var(--fs))] rounded-full border-2 border-[color:var(--hc-line-d9d5ca)] bg-paper ring-4 ring-paper" />
-                          <span className="px-2 text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-939b96)]">{t('today.workEnd')}</span>
+                          <span className="px-2 text-[length:calc(12.5px*var(--fs))] text-[color:var(--hc-text-939b96)]">{it.name ? t('today.workEndNamed', { name: it.name }) : t('today.workEnd')}</span>
                           {gapAfter(it.start)}
                         </li>
                       )

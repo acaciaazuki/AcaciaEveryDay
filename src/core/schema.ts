@@ -236,6 +236,27 @@ export const CURRENCIES = ['TWD', 'USD', 'JPY', 'EUR', 'CNY', 'HKD', 'KRW', 'GBP
 export const DEFAULT_CURRENCY = 'TWD'
 const currencyCode = z.string().regex(/^[A-Z]{3}$/)
 
+/** 自訂固定時段最多幾組 */
+export const MAX_BUSY_PERIODS = 3
+/** 自訂固定時段名稱的長度上限 */
+export const BUSY_PERIOD_NAME_MAX = 20
+const strictHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+
+/** 一組自訂固定時段：名稱可以留白（畫面上會顯示預設名稱），沒選任何星期時不會生效 */
+export const busyPeriodSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().catch('').transform((v) => v.slice(0, BUSY_PERIOD_NAME_MAX)),
+    enabled: z.boolean().catch(true),
+    days: z
+      .array(z.number().int().min(0).max(6))
+      .catch([])
+      .transform((d) => [...new Set(d)].sort((a, b) => a - b)),
+    start: strictHHMM,
+    end: strictHHMM,
+  })
+  .refine((p) => p.start < p.end)
+
 export const settingsSchema = z.object({
   fontSize: z.enum(FONT_SIZES).default('md'),
   /** 預設貨幣：記帳金額的顯示幣別，也是新增訂閱時預先帶入的幣別。不做匯率換算 */
@@ -288,7 +309,24 @@ export const settingsSchema = z.object({
     .refine((w) => w.start < w.end)
     .optional()
     .catch(undefined),
+  /**
+   * 自訂固定時段（最多 3 組，例如上班、暑假、出國旅遊）：每組有名稱、啟用開關、星期（0 是星期日、6 是星期六）與時段。
+   * 有這個欄位時取代舊的 workHours；格式不對或開始不早於結束的那一組會被略過，其他組照常保留
+   */
+  busyPeriods: z
+    .array(z.unknown())
+    .transform((list) =>
+      list
+        .map((x) => busyPeriodSchema.safeParse(x))
+        .filter((r) => r.success)
+        .map((r) => r.data!)
+        .slice(0, MAX_BUSY_PERIODS),
+    )
+    .optional()
+    .catch(undefined),
 })
+
+export type BusyPeriod = z.infer<typeof busyPeriodSchema>
 
 export const REMINDER_RADII = [100, 300, 500] as const
 export const REMINDER_DAYS = ['every', 'weekdays', 'weekends', 'custom'] as const

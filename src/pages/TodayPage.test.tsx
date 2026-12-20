@@ -357,32 +357,63 @@ describe('TodayPage', () => {
       expect(screen.getByText('午會').closest('li')).not.toHaveTextContent('留給自己的空檔')
     })
 
-    it('在作息設定開啟或關閉上班時段', async () => {
+    it('在作息設定開啟或關閉自訂固定時段，舊的上班時段會轉成第 1 組', async () => {
+      useAppStore.setState({ events: [{ id: 'x', title: '晚餐', dateISO: '2026-12-07', start: '19:00', end: '20:00', note: '' }] })
       renderPage()
       fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
       const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
-      fireEvent.click(within(dialog).getByLabelText(/週一到週五/))
-      fireEvent.change(within(dialog).getByLabelText('開始 小時'), { target: { value: '08' } })
+      const groups = within(dialog).getAllByRole('group', { name: /第 \d 組/ })
+      expect(groups).toHaveLength(3)
+      fireEvent.click(within(groups[0]).getByLabelText('啟用'))
+      fireEvent.change(within(groups[0]).getByLabelText('第 1 組名稱'), { target: { value: '上班' } })
+      fireEvent.change(within(groups[0]).getByLabelText('開始 小時'), { target: { value: '08' } })
       fireEvent.click(within(dialog).getByText('儲存'))
-      expect(useAppStore.getState().settings.workHours).toEqual({ start: '08:00', end: '18:00' })
-      expect(screen.getByText('還有 6 小時空檔')).toBeInTheDocument()
+      const saved = useAppStore.getState().settings
+      expect(saved.workHours).toBeUndefined()
+      expect(saved.busyPeriods).toEqual([expect.objectContaining({ name: '上班', enabled: true, days: [1, 2, 3, 4, 5], start: '08:00', end: '18:00' })])
+      expect(screen.getByText('還有 5 小時空檔')).toBeInTheDocument()
+      expect(document.querySelector('[data-today-work]')).toHaveTextContent('上班')
+      expect(document.querySelector('[data-today-work-end]')).toHaveTextContent('上班結束')
 
       fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
       const again = await screen.findByRole('dialog', { name: '調整今天的節奏' })
-      fireEvent.click(within(again).getByLabelText(/週一到週五/))
+      fireEvent.click(within(within(again).getAllByRole('group', { name: /第 \d 組/ })[0]).getByLabelText('啟用'))
       fireEvent.click(within(again).getByText('儲存'))
-      expect(useAppStore.getState().settings.workHours).toBeUndefined()
+      // 關閉後保留名稱與設定，下次可以直接打開；今天不再扣掉這段時間
+      expect(useAppStore.getState().settings.busyPeriods).toEqual([expect.objectContaining({ name: '上班', enabled: false })])
+      expect(document.querySelector('[data-today-work]')).toBeNull()
+    })
+
+    it('自訂名稱與星期：只在選到的星期生效', async () => {
+      useAppStore.setState({ events: [{ id: 'x', title: '晚餐', dateISO: '2026-12-07', start: '19:00', end: '20:00', note: '' }] })
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
+      const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
+      const second = within(dialog).getAllByRole('group', { name: /第 \d 組/ })[1]
+      fireEvent.click(within(second).getByLabelText('啟用'))
+      fireEvent.change(within(second).getByLabelText('第 2 組名稱'), { target: { value: '暑假' } })
+      // 第 2 組預設沒選星期，沒選就不能儲存
+      fireEvent.click(within(dialog).getByText('儲存'))
+      expect(within(dialog).getByRole('alert')).toHaveTextContent('「暑假」請至少選擇一天')
+      const days = within(second).getByRole('group', { name: '「暑假」生效的星期' })
+      fireEvent.click(within(days).getByRole('button', { name: '週一' }))
+      fireEvent.click(within(days).getByRole('button', { name: '週六' }))
+      fireEvent.click(within(dialog).getByText('儲存'))
+      expect(useAppStore.getState().settings.busyPeriods).toEqual([expect.objectContaining({ name: '暑假', days: [1, 6] })])
+      // 今天（星期一）生效
+      expect(document.querySelector('[data-today-work]')).toHaveTextContent('暑假')
     })
 
     it('開始時間不早於結束時間時不能儲存', async () => {
       renderPage()
       fireEvent.click(screen.getByRole('button', { name: '調整起床與就寢時間' }))
       const dialog = await screen.findByRole('dialog', { name: '調整今天的節奏' })
-      fireEvent.click(within(dialog).getByLabelText(/週一到週五/))
-      fireEvent.change(within(dialog).getByLabelText('開始 小時'), { target: { value: '19' } })
+      const first = within(dialog).getAllByRole('group', { name: /第 \d 組/ })[0]
+      fireEvent.click(within(first).getByLabelText('啟用'))
+      fireEvent.change(within(first).getByLabelText('開始 小時'), { target: { value: '19' } })
       fireEvent.click(within(dialog).getByText('儲存'))
-      expect(within(dialog).getByRole('alert')).toHaveTextContent('上班時段的開始時間要早於結束時間')
-      expect(useAppStore.getState().settings.workHours).toBeUndefined()
+      expect(within(dialog).getByRole('alert')).toHaveTextContent('「第 1 組」的開始時間要早於結束時間')
+      expect(useAppStore.getState().settings.busyPeriods).toBeUndefined()
     })
   })
 })

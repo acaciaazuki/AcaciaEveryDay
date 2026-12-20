@@ -98,7 +98,8 @@
     "dueStock": "{{count}} Artikel laufen bald ab oder sollten ersetzt werden – bitte prüfen",
     "dueStockAlso": "Dazu {{count}} ablaufend oder zu ersetzen (insgesamt {{total}} unter „Vorräte & Nachkauf“)",
     "freeBasis": "Freie Zeit = dein Tag {{range}} abzüglich geplanter Zeit",
-    "freeBasisToday": "Verbleibende freie Zeit = dein Tag {{range}} abzüglich geplanter und vergangener Zeit"
+    "freeBasisToday": "Verbleibende freie Zeit = dein Tag {{range}} abzüglich geplanter und vergangener Zeit",
+    "workEndNamed": "Ende: {{name}}"
   },
   "calendar": {
     "title": "Kalender",
@@ -1481,12 +1482,18 @@
     "reset": "Standard ({{range}})",
     "required": "Gib Aufsteh- und Schlafenszeit ein",
     "same": "Aufsteh- und Schlafenszeit dürfen nicht gleich sein",
-    "workTitle": "Feste Arbeitszeit an Werktagen",
-    "workToggle": "Ich habe montags bis freitags feste Arbeits- oder Pflichtzeiten",
     "workStart": "Beginn",
     "workEnd": "Ende",
-    "workHelp": "Wenn aktiviert, zählt diese Zeit nicht als freie Zeit und erscheint als heller Streifen in der Zeitleiste, nicht als Lücke.",
-    "workInvalid": "Die Arbeitszeit muss vor ihrem Ende beginnen"
+    "workHelp": "Wenn aktiviert, zählen diese Zeiten nicht als freie Zeit und erscheinen als helle Streifen in der Zeitleiste, nicht als Lücke. Überschneidungen am selben Tag zählen nur einmal.",
+    "periodsTitle": "Eigene feste Zeiten",
+    "periodsHelp": "Bis zu 3 Zeiten möglich. Gib jeder einen Namen (z. B. Arbeit, Sommerferien, Auslandsreise) und wähle die Wochentage von Sonntag bis Samstag sowie die Uhrzeit.",
+    "periodN": "Zeit {{n}}",
+    "periodEnable": "Aktivieren",
+    "periodName": "Name von Zeit {{n}}",
+    "periodNamePlaceholder": "z. B. Arbeit, Sommerferien, Auslandsreise",
+    "periodDays": "Wochentage für „{{name}}“",
+    "periodNoDays": "Wähle für „{{name}}“ mindestens einen Tag",
+    "periodInvalid": "„{{name}}“ muss vor dem Ende beginnen"
   },
   "errorScreen": {
     "title": "Etwas ist schiefgelaufen",
