@@ -9,6 +9,7 @@ import { GlobalToast } from '../components/GlobalToast'
 import { PageHead } from '../components/PageHead'
 import { TaskDialog } from '../components/TaskDialog'
 import { addDays, toLocalISO } from '../core/date'
+import { datedTasksByDate } from '../core/tasks'
 import { emptyAppData, type CalendarEvent, type Expense, type Task } from '../core/schema'
 import i18n from '../i18n'
 import { useAppStore } from '../store/useAppStore'
@@ -159,7 +160,7 @@ describe('今天頁：色條、指定日期與待辦排序', () => {
 })
 
 describe('行程 ↔ 緩緩一鍵互轉', () => {
-  it('行程轉為緩緩待辦：帶入日期、時間、時長、備註與顏色，原行程移到最近刪除；復原時移除待辦並放回行程', () => {
+  it('行程轉為緩緩待辦：變成不限期（不帶日期、時間），帶入時長、備註與顏色，原行程移到最近刪除，也不會再出現在行事曆；復原時移除待辦並放回行程', () => {
     const e = ev('dentist', { title: '看牙醫', dateISO: '2026-12-21', start: '14:00', end: '15:30', note: '帶健保卡', bgColor: '#625477', titleColor: '#fff4e8' })
     useAppStore.setState({ events: [e] })
     render(
@@ -170,9 +171,10 @@ describe('行程 ↔ 緩緩一鍵互轉', () => {
     )
     fireEvent.click(document.querySelector<HTMLButtonElement>('[data-convert-to-task]')!)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '看牙醫', date: '2026-12-21', time: '14:00', durationMinutes: 90, note: '帶健保卡', bgColor: '#625477', titleColor: '#fff4e8' })
+    expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '看牙醫', date: '', time: '', durationMinutes: 90, note: '帶健保卡', bgColor: '#625477', titleColor: '#fff4e8' })
     expect(useAppStore.getState().events[0]!.deletedAt).toBeDefined()
-    expect(screen.getByText('已轉為緩緩待辦「看牙醫」')).toBeInTheDocument()
+    expect(datedTasksByDate(useAppStore.getState().tasks).size).toBe(0)
+    expect(screen.getByText('已轉為不限期的緩緩待辦「看牙醫」')).toBeInTheDocument()
     toastUndo()
     expect(useAppStore.getState().tasks).toHaveLength(0)
     expect(useAppStore.getState().events[0]!.deletedAt).toBeUndefined()
