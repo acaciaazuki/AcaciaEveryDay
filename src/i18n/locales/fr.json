@@ -763,7 +763,7 @@
     },
     "convert": {
       "button": "Convertir en tâche",
-      "done": "« {{title}} » converti en tâche"
+      "done": "« {{title}} » converti en tâche sans date"
     }
   },
   "icons": {

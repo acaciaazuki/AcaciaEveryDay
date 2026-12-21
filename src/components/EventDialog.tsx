@@ -91,30 +91,28 @@ export function EventDialog({
     onClose()
   }
 
-  // 轉為緩緩待辦：用目前表單的內容（含還沒儲存的修改）建立待辦，原行程移到「最近刪除」；提示裡可以一鍵復原
+  // 轉為緩緩待辦：用目前表單的內容（含還沒儲存的修改）建立「不限期」的待辦（不帶日期、時間與重複規則，
+  // 才不會又出現在行事曆上，看起來像原行程沒被移走），原行程移到「最近刪除」；提示裡可以一鍵復原
   const convertToTask = () => {
     if (!activeEvent) return
     const title = draft.title.trim()
     if (!title) return setError(t('event.titleRequired'))
-    const start = allDay ? '' : times.start
-    const ps = parseHHMM(start)
+    const ps = parseHHMM(allDay ? '' : times.start)
     const pe = parseHHMM(allDay ? '' : times.end)
     const sameDay = !draft.endDateISO || draft.endDateISO === draft.dateISO
     // 只有同一天、結束晚於開始時才換算成預估時長（分鐘）
     const minutes = ps && pe && sameDay ? pe.h * 60 + pe.m - (ps.h * 60 + ps.m) : 0
     const durationMinutes = minutes > 0 ? Math.min(minutes, TASK_DURATION_MAX) : undefined
-    const recurrence = draft.recurrence && draft.recurrence !== 'none' ? draft.recurrence : undefined
     const note = draft.note.trim()
     const taskId = addTask({
       title,
       loc: '',
-      date: draft.dateISO,
-      time: start,
+      date: '',
+      time: '',
       ...(durationMinutes && { durationMinutes }),
       ...(note && { note }),
       bgColor: draft.bgColor,
       titleColor: draft.titleColor,
-      ...(recurrence && { recurrence, weekDays: weekDaysToSave(recurrence, draft.weekDays, draft.dateISO) }),
     })
     const original = activeEvent
     removeEvent(original.id)
