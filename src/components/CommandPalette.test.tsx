@@ -71,7 +71,7 @@ describe('CommandPalette', () => {
     expect(queryTitle('秋紅谷公園')).not.toBeInTheDocument()
     fireEvent.click(title('回覆設計師'))
     expect(screen.getByTestId('path')).toHaveTextContent('/tasks')
-    expect(screen.getByRole('dialog', { name: '編輯待辦' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: '編輯緩緩' })).toBeInTheDocument()
   })
 
   it('空查詢顯示提示；分頁、清除與最近搜尋可用', async () => {
@@ -143,10 +143,10 @@ describe('CommandPalette', () => {
     it('沒有結果時底部列出三個新增選項；有結果時不列', async () => {
       const input = await openPalette()
       fireEvent.change(input, { target: { value: '設計師' } })
-      expect(option('新增為緩緩待辦')).not.toBeInTheDocument()
+      expect(option('新增為緩緩')).not.toBeInTheDocument()
       fireEvent.change(input, { target: { value: '午餐 120' } })
       expect(screen.getByText('找不到相符的內容')).toBeInTheDocument()
-      expect(option('新增為緩緩待辦')).toBeInTheDocument()
+      expect(option('新增為緩緩')).toBeInTheDocument()
       expect(option('新增為今日行程')).toBeInTheDocument()
       expect(option('新增為記帳')).toHaveTextContent(/午餐 · .*120/)
     })
@@ -168,7 +168,7 @@ describe('CommandPalette', () => {
       const input = await openPalette()
       fireEvent.change(input, { target: { value: '+設計師' } })
       expect(title('回覆設計師')).toBeInTheDocument()
-      fireEvent.click(option('新增為緩緩待辦')!)
+      fireEvent.click(option('新增為緩緩')!)
       expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '設計師', date: '', time: '', done: false })
     })
 

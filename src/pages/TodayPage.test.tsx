@@ -92,9 +92,9 @@ describe('TodayPage', () => {
 
   it('快速新增待辦', () => {
     renderPage()
-    fireEvent.click(screen.getByText('＋ 新增待辦'))
-    fireEvent.change(screen.getByLabelText('輸入待辦事項按 Enter…'), { target: { value: '倒垃圾' } })
-    fireEvent.submit(screen.getByLabelText('輸入待辦事項按 Enter…'))
+    fireEvent.click(screen.getByText('＋ 新增緩緩'))
+    fireEvent.change(screen.getByLabelText('輸入緩緩事項按 Enter…'), { target: { value: '倒垃圾' } })
+    fireEvent.submit(screen.getByLabelText('輸入緩緩事項按 Enter…'))
     expect(screen.getByText('倒垃圾')).toBeInTheDocument()
   })
 
@@ -257,7 +257,7 @@ describe('TodayPage', () => {
     expect(stat.querySelector('b')).toHaveClass('text-[length:calc(20px*var(--fs))]', 'font-medium')
     for (const b of within(screen.getByRole('group', { name: '檢視範圍' })).getAllByRole('button')) expect(b).toHaveClass(t14)
     for (const name of ['查看完整日程 →', '全部 →']) expect(screen.getByRole('link', { name })).toHaveClass(t14)
-    expect(screen.getByRole('button', { name: '＋ 新增待辦' })).toHaveClass(t14)
+    expect(screen.getByRole('button', { name: '＋ 新增緩緩' })).toHaveClass(t14)
     // 時間軸底部的新增入口跟上方「＋ 新增行程」功能相同，文字也一致
     expect(screen.queryByRole('button', { name: '＋ 加一個行程' })).toBeNull()
     expect(screen.getAllByRole('button', { name: '＋ 新增行程' }).some((b) => b.classList.contains(t14))).toBe(true)

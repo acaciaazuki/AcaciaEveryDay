@@ -109,7 +109,7 @@ describe('對話框的鍵盤操作', () => {
     useAppStore.setState({ ...emptyAppData(), tasks: [task({ id: 't1', title: '回覆信件' })] })
     render(<MemoryRouter><TasksPage /></MemoryRouter>)
     const trigger = openWith('回覆信件')
-    const dialog = screen.getByRole('dialog', { name: '編輯待辦' })
+    const dialog = screen.getByRole('dialog', { name: '編輯緩緩' })
     fireEvent.keyDown(dialog, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(trigger).toHaveFocus())
@@ -148,7 +148,7 @@ describe('報讀器可讀的名稱與狀態', () => {
     expect(screen.getAllByRole('button', { name: '標記為完成' }).length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: /^寫週報/ }))
-    const dialog = screen.getByRole('dialog', { name: '編輯待辦' })
+    const dialog = screen.getByRole('dialog', { name: '編輯緩緩' })
     const check = within(dialog).getByRole('checkbox', { name: '完成細項：整理數據' })
     // 勾選框外面包了一層觸控範圍較大的 label：點 label 也能勾選
     fireEvent.click(check.closest('label')!)
