@@ -621,6 +621,16 @@
       "settled": "已結清 · {{who}}",
       "markSettled": "把 {{who}} 這筆標記為已結清",
       "markPending": "把 {{who}} 這筆改回待轉帳"
+    },
+    "copy": {
+      "button": "複製到今天",
+      "done": "已把「{{title}}」複製成今天的一筆"
+    },
+    "source": {
+      "fromRecurring": "這筆是從固定支出「{{name}}」帶入的，要改金額或扣款日請改範本，之後每一期都會跟著變。",
+      "fromSubscription": "這筆是從訂閱「{{name}}」入帳的，要改金額或扣款日請到訂閱續費修改。",
+      "editRecurring": "修改固定支出",
+      "editSubscription": "前往訂閱續費"
     }
   },
   "settings": {

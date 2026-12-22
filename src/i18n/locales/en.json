@@ -621,6 +621,16 @@
       "settled": "Settled · {{who}}",
       "markSettled": "Mark {{who}}’s item as settled",
       "markPending": "Mark {{who}}’s item as to collect"
+    },
+    "copy": {
+      "button": "Copy to today",
+      "done": "Copied “{{title}}” to today"
+    },
+    "source": {
+      "fromRecurring": "This came from the fixed expense “{{name}}”. Change the amount or charge day in the template so every later period follows.",
+      "fromSubscription": "This was logged from the subscription “{{name}}”. Change the amount or charge day in Subscriptions.",
+      "editRecurring": "Edit fixed expense",
+      "editSubscription": "Go to Subscriptions"
     }
   },
   "settings": {

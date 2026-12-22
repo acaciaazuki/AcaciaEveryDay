@@ -621,6 +621,16 @@
       "settled": "Réglé · {{who}}",
       "markSettled": "Marquer l’achat de {{who}} comme réglé",
       "markPending": "Remettre l’achat de {{who}} à récupérer"
+    },
+    "copy": {
+      "button": "Copier à aujourd’hui",
+      "done": "« {{title}} » copié à aujourd’hui"
+    },
+    "source": {
+      "fromRecurring": "Cette ligne vient de la dépense fixe « {{name}} ». Modifiez le montant ou le jour de prélèvement dans le modèle pour que les périodes suivantes suivent.",
+      "fromSubscription": "Cette ligne vient de l’abonnement « {{name}} ». Modifiez le montant ou le jour de prélèvement dans Abonnements.",
+      "editRecurring": "Modifier la dépense fixe",
+      "editSubscription": "Aller aux abonnements"
     }
   },
   "settings": {

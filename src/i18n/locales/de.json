@@ -621,6 +621,16 @@
       "settled": "Beglichen · {{who}}",
       "markSettled": "Posten von {{who}} als beglichen markieren",
       "markPending": "Posten von {{who}} wieder auf offen setzen"
+    },
+    "copy": {
+      "button": "Auf heute kopieren",
+      "done": "„{{title}}“ auf heute kopiert"
+    },
+    "source": {
+      "fromRecurring": "Dieser Posten stammt aus der Fixausgabe „{{name}}“. Betrag oder Abbuchungstag in der Vorlage ändern, dann folgen alle späteren Zeiträume.",
+      "fromSubscription": "Dieser Posten stammt aus dem Abo „{{name}}“. Betrag oder Abbuchungstag unter Abos ändern.",
+      "editRecurring": "Fixausgabe bearbeiten",
+      "editSubscription": "Zu den Abos"
     }
   },
   "settings": {

@@ -621,6 +621,16 @@
       "settled": "정산 완료 · {{who}}",
       "markSettled": "{{who}} 항목을 정산 완료로 표시",
       "markPending": "{{who}} 항목을 받을 돈으로 되돌리기"
+    },
+    "copy": {
+      "button": "오늘로 복사",
+      "done": "「{{title}}」을(를) 오늘 항목으로 복사했어요"
+    },
+    "source": {
+      "fromRecurring": "고정 지출 「{{name}}」에서 가져온 항목이에요. 금액이나 결제일은 템플릿에서 바꾸면 이후 기간에도 반영돼요.",
+      "fromSubscription": "구독 「{{name}}」에서 기록된 항목이에요. 금액이나 결제일은 구독 갱신에서 바꿔 주세요.",
+      "editRecurring": "고정 지출 수정",
+      "editSubscription": "구독 갱신으로 이동"
     }
   },
   "settings": {
