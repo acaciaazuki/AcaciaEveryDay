@@ -29,6 +29,7 @@ import { toLocalISO } from '../core/date'
 import { BudgetButton } from '../components/BudgetPicker'
 import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
+import { largeThreshold, matchesExtraFilter, NO_EXTRA_FILTER, paymentOptions, type ExtraLedgerFilter } from '../core/ledgerFilters'
 import { billingPeriod, categoryKey, currencyTotals, expenseCardColors, expenseCurrency, groupExpensesByDay, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod, type ExpenseDay } from '../core/expenses'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
@@ -41,8 +42,8 @@ import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Expense, 'id' | 'done'>
-/** 每日收據小卡的排版：一律單欄由新到舊往下排，日期、品項、金額上下對齊，查帳時不用左右跳著看；寬螢幕限制寬度，品項和金額不會隔太遠 */
-const DAY_GRID = 'grid max-w-4xl grid-cols-1 gap-3'
+/** 記帳明細表：一張白底表格由新到舊往下排，每天一段、每筆一行，日期、品項、金額上下對齊；寬螢幕限制寬度，品項和金額不會隔太遠（不能加 overflow-hidden，日期欄才能固定在上方） */
+const DAY_GRID = 'max-w-4xl rounded-2xl border border-receipt-line bg-receipt'
 /** 固定支出的彈窗：範本清單兼批次帶入、批次管理、編輯範本（存檔後回到固定支出清單） */
 type RecurringView = 'import' | 'manage' | { edit: Recurring }
 type EditingTarget =
@@ -119,6 +120,8 @@ export function ShoppingPage() {
   const [showUpcoming, setShowUpcoming] = useState(false)
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'done'>('all')
   const [catFilter, setCatFilter] = useState<string | null>(null)
+  // 付款方式、不含大額、不含固定支出：查帳時抓出這一期真正的日常花費
+  const [extra, setExtra] = useState<ExtraLedgerFilter>(NO_EXTRA_FILTER)
   // 本期清單的輕量搜尋：點放大鏡展開，比對品名、商店、備註、付款方式與分類名稱；Esc 收起並清空
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -144,12 +147,19 @@ export function ShoppingPage() {
   const q = query.trim().toLowerCase()
   const matchesQuery = (s: Expense) =>
     !q || [s.title, s.store, s.note ?? '', s.payment ?? '', keyLabel(categoryKey(s))].some((v) => v.toLowerCase().includes(q))
+  const payments = paymentOptions(visible)
+  // 選的付款方式這一期已經沒有了，就自動恢復成不限
+  const activeExtra: ExtraLedgerFilter = extra.payment !== null && !payments.includes(extra.payment) ? { ...extra, payment: null } : extra
+  const hasFixed = visible.some((e) => e.recurringId)
   const filteredVisible = visible.filter(
     (s) =>
       (statusFilter === 'all' ? true : statusFilter === 'done' ? s.done : !s.done) &&
       (activeCatFilter === null || categoryKey(s) === activeCatFilter) &&
+      matchesExtraFilter(s, activeExtra, currency) &&
       matchesQuery(s),
   )
+  const isFiltering = statusFilter !== 'all' || activeCatFilter !== null || !!q || activeExtra.payment !== null || activeExtra.noLarge || activeExtra.noFixed
+  const filteredTotals = currencyTotals(filteredVisible, currency)
   // 「全部」檢視時，今天之後才會發生的預排款項（例如固定支出、多日預先排好的午餐與計程車）收進頂部可展開的橫幅；
   // 「待買」「已購」檢視完整展開，方便一次檢視與管理
   const [showSoon, setShowSoon] = useState(false)
@@ -393,9 +403,61 @@ export function ShoppingPage() {
                 {t('recurring.manageBatch.button')}
               </Button>
             )}
-            <span className="text-xs text-muted">{t('shopping.count', { count: filteredVisible.length })}</span>
+            <span className="text-xs text-muted">
+              {t('shopping.count', { count: filteredVisible.length })}
+              {isFiltering && filteredTotals.length > 0 && (
+                <span data-filtered-total>
+                  {' · '}
+                  {t('shopping.filter.filteredTotal')}{' '}
+                  <b className="inline-flex flex-wrap gap-x-1 text-ink">
+                    <TotalsText totals={filteredTotals} money={money} fallback={currency} />
+                  </b>
+                </span>
+              )}
+            </span>
           </div>
         </div>
+        {visible.length > 0 && (
+          <div data-ledger-extra-filters className="-mt-1 mb-3 flex flex-wrap items-center gap-2">
+            {payments.length > 0 && (
+              <label className="inline-flex items-center gap-1.5 rounded-full border border-line bg-field py-0.5 pr-1 pl-3 text-xs focus-within:border-sage">
+                <span className="text-muted">{t('shopping.filter.payment')}</span>
+                <select
+                  data-payment-filter
+                  value={activeExtra.payment ?? ''}
+                  onChange={(e) => setExtra((f) => ({ ...f, payment: e.target.value || null }))}
+                  className="rounded-full bg-transparent py-0.5 font-bold text-ink outline-none"
+                >
+                  <option value="">{t('shopping.filter.paymentAll')}</option>
+                  {payments.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button
+              type="button"
+              aria-pressed={activeExtra.noLarge}
+              title={t('shopping.filter.noLargeHint', { amount: money(largeThreshold(currency), currency) })}
+              onClick={() => setExtra((f) => ({ ...f, noLarge: !f.noLarge }))}
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-bold transition ${activeExtra.noLarge ? 'border-sage bg-sage-light text-sage-dark' : 'border-line text-muted hover:text-ink'}`}
+            >
+              {t('shopping.filter.noLarge', { amount: money(largeThreshold(currency), currency) })}
+            </button>
+            {hasFixed && (
+              <button
+                type="button"
+                aria-pressed={activeExtra.noFixed}
+                onClick={() => setExtra((f) => ({ ...f, noFixed: !f.noFixed }))}
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-bold transition ${activeExtra.noFixed ? 'border-sage bg-sage-light text-sage-dark' : 'border-line text-muted hover:text-ink'}`}
+              >
+                {t('shopping.filter.noFixed')}
+              </button>
+            )}
+          </div>
+        )}
         {visible.length === 0 ? (
           <p className="font-wenkai py-4 text-center text-muted">{t('shopping.empty')}</p>
         ) : filteredVisible.length === 0 ? (
@@ -433,7 +495,7 @@ export function ShoppingPage() {
                 )}
               </div>
             )}
-            {/* 每日收據小卡：單欄時間軸，由新到舊 */}
+            {/* 記帳明細表：每筆一行，全部攤開 */}
             {listDays.length > 0 && (
               <ul className={DAY_GRID} aria-label={t('shopping.list')}>
                 {listDays.map((d) => (

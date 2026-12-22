@@ -525,7 +525,13 @@
       "pending": "미구매",
       "done": "구매 완료",
       "clearCategory": "카테고리 필터 해제",
-      "emptyFiltered": "현재 필터와 일치하는 항목이 없습니다"
+      "emptyFiltered": "현재 필터와 일치하는 항목이 없습니다",
+      "payment": "결제 수단",
+      "paymentAll": "전체",
+      "noLarge": "고액 제외 ({{amount}} 이상)",
+      "noLargeHint": "건당 {{amount}} 이상인 지출을 목록과 필터 합계에서 제외합니다",
+      "noFixed": "고정 지출 제외",
+      "filteredTotal": "필터 합계"
     },
     "addMode": {
       "label": "추가 방식",

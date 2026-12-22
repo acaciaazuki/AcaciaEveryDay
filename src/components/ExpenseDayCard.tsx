@@ -8,9 +8,9 @@ import { formatTime } from '../core/time'
 import { useThemedColors } from '../theme/useThemedColors'
 
 /**
- * 家計簿風格的「每日收據小卡」：白底、極淡暖灰細框、圓角。
- * 頂部是淡米灰的日期標題列（日期、星期、今天，右側當日小計），下面同一天的帳目用 1px 細線分隔。
- * 分類顏色只點綴在每一列左側的粉彩圖示徽章上；使用者自訂的卡片顏色也只套在徽章，整列維持白底。
+ * 記帳明細表的「一天」：像對帳單一樣全部攤開，不用點開。
+ * 桌面版左邊一欄寫日期、星期與當日小計（只寫一次），右邊每筆一行；窄螢幕改成一條細的日期列放在上面。
+ * 往下捲時日期欄固定在畫面上方，看得到現在是哪一天。分類顏色只點綴在每一列的小圖示上。
  */
 export function ExpenseDayCard({
   day,
@@ -44,20 +44,20 @@ export function ExpenseDayCard({
     <section
       data-expense-day={day.date}
       aria-label={label}
-      className="overflow-hidden rounded-2xl border border-receipt-line bg-receipt"
+      className="border-b border-receipt-line last:border-b-0 sm:grid sm:grid-cols-[8.5rem_1fr]"
     >
-      <header className="flex items-baseline justify-between gap-3 bg-receipt-head px-4 py-2">
+      <header className="sticky top-0 z-[1] flex items-baseline justify-between gap-3 border-b border-receipt-line bg-receipt-head px-3 py-1.5 sm:flex-col sm:items-start sm:justify-start sm:gap-0.5 sm:self-start sm:border-b-0 sm:bg-receipt sm:py-2">
         <h3 className="text-[length:calc(12px*var(--fs))] font-bold text-[color:var(--hc-text-55645d)]">
           {label}
           {isToday && <span className="font-semibold text-sage-dark"> · {t('nav.today')}</span>}
         </h3>
         {subtotal.length > 0 && (
-          <span data-day-subtotal className="inline-flex flex-wrap justify-end gap-x-1 text-[length:calc(11px*var(--fs))] font-medium text-muted tabular-nums">
+          <span data-day-subtotal className="inline-flex flex-wrap justify-end gap-x-1 text-[length:calc(11px*var(--fs))] font-medium text-muted tabular-nums sm:justify-start">
             {t('shopping.day.subtotal')} <TotalsText totals={subtotal} money={money} fallback={currency} />
           </span>
         )}
       </header>
-      <ul className="divide-y divide-receipt-line">
+      <ul className="divide-y divide-receipt-line sm:border-l sm:border-receipt-line">
         {day.expenses.map((s) => {
           const after = renderAfter?.(s)
           return (
@@ -108,7 +108,7 @@ function ExpenseRow({
     s.note,
   ].filter(Boolean)
   return (
-    <li data-expense-row={s.id} data-done={s.done || undefined} className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${s.done ? 'bg-receipt-head/60' : ''}`}>
+    <li data-expense-row={s.id} data-done={s.done || undefined} className={`flex items-center gap-2.5 px-3 py-1.5 transition-colors ${s.done ? 'bg-receipt-head/40' : ''}`}>
       <button
         type="button"
         aria-label={s.done ? t('shopping.markUndone') : t('shopping.markDone')}
@@ -121,19 +121,20 @@ function ExpenseRow({
         {/* 已完成／已付款的勾勾用低對比的灰色，深綠色框留給還沒處理的那幾筆，一眼就看得出哪裡漏了 */}
         {s.done && <Icon name="check" className="size-[1.3em]" />}
       </button>
-      <button type="button" className={`flex min-w-0 flex-1 items-center gap-3 text-left ${s.done ? 'opacity-65' : ''}`} onClick={() => onEdit(s)}>
+      <button type="button" className={`flex min-w-0 flex-1 items-center gap-2.5 text-left ${s.done ? 'opacity-65' : ''}`} onClick={() => onEdit(s)}>
         <span
           data-expense-badge
           {...tc.pickedAttr(s.bgColor, s.titleColor)}
-          className="grid size-[calc(36px*var(--fs))] shrink-0 place-items-center rounded-xl"
+          className="grid size-[calc(22px*var(--fs))] shrink-0 place-items-center rounded-md"
           style={{ background: badge.bg, color: badge.text }}
         >
-          <Icon name={st.icon} className="size-[62%]" />
+          <Icon name={st.icon} className="size-[70%]" />
         </span>
-        <span className="min-w-0 flex-1">
-          <strong className={`block truncate text-sm font-semibold text-ink ${crossed ? 'line-through' : ''}`}>{s.title}</strong>
+        {/* 品名和說明擠在同一行，放不下時從說明開始截斷 */}
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          <strong className={`shrink-0 truncate text-sm font-semibold text-ink max-w-[60%] ${crossed ? 'line-through' : ''}`}>{s.title}</strong>
           {meta.length > 0 && (
-            <small className="mt-0.5 block truncate text-[length:calc(11px*var(--fs))] text-muted" title={s.recurringId ? t('search.badge.recurring') : undefined}>
+            <small className="min-w-0 truncate text-[length:calc(11px*var(--fs))] text-muted" title={s.recurringId ? t('search.badge.recurring') : undefined}>
               {meta.join(' · ')}
             </small>
           )}

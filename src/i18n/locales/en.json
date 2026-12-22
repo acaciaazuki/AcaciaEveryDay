@@ -525,7 +525,13 @@
       "pending": "To buy",
       "done": "Purchased",
       "clearCategory": "Clear category filter",
-      "emptyFiltered": "No items match the current filter"
+      "emptyFiltered": "No items match the current filter",
+      "payment": "Payment",
+      "paymentAll": "All",
+      "noLarge": "Hide large ({{amount}}+)",
+      "noLargeHint": "Leave out single expenses of {{amount}} or more from the list and the filtered total",
+      "noFixed": "Hide fixed expenses",
+      "filteredTotal": "Filtered total"
     },
     "addMode": {
       "label": "How to add",

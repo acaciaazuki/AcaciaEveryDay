@@ -66,4 +66,10 @@ describe('側邊欄的「＋ 新增行程」主按鈕', () => {
     const aside = renderAt('/tasks')
     expect(within(aside).getByRole('button', { name: '＋ 新增緩緩' })).toBeInTheDocument()
   })
+
+  it('電腦版側欄不放「生活」：主導覽是今天、行事曆、緩緩，生活頁的五項直接列在「收集與整理」', () => {
+    const aside = renderAt('/tasks')
+    expect(within(aside).queryByRole('link', { name: '生活' })).not.toBeInTheDocument()
+    expect(within(aside).getByRole('link', { name: '記帳簿' })).toBeInTheDocument()
+  })
 })

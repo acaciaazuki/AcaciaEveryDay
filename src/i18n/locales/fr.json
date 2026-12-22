@@ -525,7 +525,13 @@
       "pending": "À acheter",
       "done": "Acheté",
       "clearCategory": "Effacer le filtre de catégorie",
-      "emptyFiltered": "Aucun élément ne correspond au filtre actuel"
+      "emptyFiltered": "Aucun élément ne correspond au filtre actuel",
+      "payment": "Paiement",
+      "paymentAll": "Tous",
+      "noLarge": "Sans gros montants ({{amount}} et +)",
+      "noLargeHint": "Exclut de la liste et du total filtré les dépenses de {{amount}} ou plus",
+      "noFixed": "Sans dépenses fixes",
+      "filteredTotal": "Total filtré"
     },
     "addMode": {
       "label": "Mode d’ajout",

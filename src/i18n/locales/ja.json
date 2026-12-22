@@ -525,7 +525,13 @@
       "pending": "未購入",
       "done": "購入済み",
       "clearCategory": "カテゴリ絞り込みを解除",
-      "emptyFiltered": "現在の条件に一致する項目はありません"
+      "emptyFiltered": "現在の条件に一致する項目はありません",
+      "payment": "支払方法",
+      "paymentAll": "すべて",
+      "noLarge": "高額を除く（{{amount}} 以上）",
+      "noLargeHint": "1件 {{amount}} 以上の支出をリストと絞り込み合計から除きます",
+      "noFixed": "固定費を除く",
+      "filteredTotal": "絞り込み合計"
     },
     "addMode": {
       "label": "追加方法",

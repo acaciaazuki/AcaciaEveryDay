@@ -228,13 +228,14 @@ describe('ShoppingPage', () => {
       expect(screen.getByText(fullText('共 2 期 · NT$700+€25.5'))).toBeInTheDocument()
     })
   })
-  it('記帳清單是單欄的每日收據小卡：不分螢幕寬度都單欄、寬螢幕限制寬度，打勾、編輯、刪除照常', () => {
+  it('記帳清單是明細表：每天一段、每筆一行、寬螢幕限制寬度，日期欄能固定在上方，打勾、編輯、刪除照常', () => {
     const d = toLocalISO()
     useAppStore.setState({ shopping: [ex('牛奶', d), ex('麵包', d), ex('雞蛋', d)] })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const list = screen.getByRole('list', { name: '記帳清單' })
-    expect(list).toHaveClass('grid', 'grid-cols-1', 'max-w-4xl')
-    expect(list.className).not.toMatch(/grid-cols-[23]/)
+    expect(list).toHaveClass('max-w-4xl')
+    expect(list.className).not.toMatch(/grid-cols-[23]|overflow-hidden/)
+    expect(list.querySelector('[data-expense-day] header')).toHaveClass('sticky')
     // 同一天的三筆收在同一張日卡裡
     const days = list.querySelectorAll('[data-expense-day]')
     expect(days).toHaveLength(1)
