@@ -38,6 +38,8 @@ import type { StockChange } from '../core/inventory'
 import { nowHHMM } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
+import { useNavigate } from 'react-router'
+import { copyExpenseToDate } from '../core/expenseCopy'
 import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
 import { useThemedColors } from '../theme/useThemedColors'
 
@@ -674,6 +676,10 @@ export function ShoppingPage() {
             )
           }}
           onStockChange={(c) => showMsg(stockToast(c))}
+          onOpenRecurring={(r) => {
+            setEditing(null)
+            setRecView({ edit: r })
+          }}
           onClose={() => setEditing(null)}
         />
       )}
@@ -691,6 +697,7 @@ function ExpenseDialog({
   cycleDay,
   onSavedPast,
   onStockChange,
+  onOpenRecurring,
   onClose,
 }: {
   expense: Expense | null
@@ -705,9 +712,15 @@ function ExpenseDialog({
   onSavedPast: (id: string, period: BillingPeriod) => void
   /** 存檔時切換了已付款／待買，且連動到庫存用品時，回報庫存變動讓頁面顯示提示 */
   onStockChange: (change: StockChange) => void
+  /** 這一筆是從固定支出範本帶入時，跳去修改那個範本 */
+  onOpenRecurring?: (r: Recurring) => void
   onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
+  // 這一筆連動的固定支出範本或訂閱：可以直接點回去改金額或扣款日
+  const linkedRecurring = useAppStore((s) => (expense?.recurringId ? s.recurring.find((r) => r.id === expense.recurringId) : undefined))
+  const linkedSub = useAppStore((s) => (expense?.subscriptionId ? s.subscriptions.find((x) => x.id === expense.subscriptionId) : undefined))
   const defaultCurrency = useCurrency()
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
@@ -785,6 +798,18 @@ function ExpenseDialog({
     if (x.payment || x.store) setMoreOpen(true)
     setApplied(t('shopping.frequent.applied', { title: x.title }))
     setError('')
+  }
+  // 複製到今天：每天都一樣的帳（例如通勤計程車）點開舊的那一筆按一下就好；原本已付款的，複製出來也是已付款
+  const copyToToday = () => {
+    if (!expense) return
+    const st = useAppStore.getState()
+    const id = st.addExpense(copyExpenseToDate(expense, toLocalISO()))
+    if (expense.done) st.toggleExpense(id)
+    showToast({
+      message: t('shopping.copy.done', { title: expense.title }),
+      action: { label: t('trash.undo'), onClick: () => useAppStore.getState().removeExpense(id) },
+    })
+    onClose()
   }
   // 刪除：不再跳確認視窗，直接刪除並在畫面下方提示「復原」（分期款退回的期數也會一起還原）
   const deleteExpense = () => {
@@ -956,7 +981,35 @@ function ExpenseDialog({
           <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} actual={expenseCardColors(draft)} onChange={set} />
           </div>
         </details>
-        <div className="mt-2 flex gap-2">
+        {expense && (linkedRecurring || linkedSub) && (
+          // 固定支出或訂閱帶入的帳：金額、扣款日要改的話，直接回到原本的設定改，之後每一期都會跟著變
+          <div data-expense-source className="flex flex-wrap items-center gap-2 rounded-(--radius-control) bg-sage-light/60 px-3 py-2 text-xs text-sage-dark">
+            <span className="min-w-0 flex-1">{t(linkedRecurring ? 'shopping.source.fromRecurring' : 'shopping.source.fromSubscription', { name: linkedRecurring?.name ?? linkedSub?.name ?? '' })}</span>
+            {linkedRecurring && onOpenRecurring && (
+              <Button variant="ghost" data-open-recurring onClick={() => onOpenRecurring(linkedRecurring)}>
+                {t('shopping.source.editRecurring')}
+              </Button>
+            )}
+            {linkedSub && (
+              <Button
+                variant="ghost"
+                data-open-subscription
+                onClick={() => {
+                  onClose()
+                  navigate(`/subscriptions?open=${encodeURIComponent(linkedSub.id)}`)
+                }}
+              >
+                {t('shopping.source.editSubscription')}
+              </Button>
+            )}
+          </div>
+        )}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {expense && (
+            <Button variant="ghost" data-expense-copy onClick={copyToToday}>
+              {t('shopping.copy.button')}
+            </Button>
+          )}
           {expense && (
             <Button variant="danger" data-expense-delete onClick={deleteExpense}>
               {t('common.delete')}

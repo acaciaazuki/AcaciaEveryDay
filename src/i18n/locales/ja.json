@@ -621,6 +621,16 @@
       "settled": "精算済み · {{who}}",
       "markSettled": "{{who}} の分を精算済みにする",
       "markPending": "{{who}} の分を未精算に戻す"
+    },
+    "copy": {
+      "button": "今日にコピー",
+      "done": "「{{title}}」を今日の分としてコピーしました"
+    },
+    "source": {
+      "fromRecurring": "固定費「{{name}}」から追加された記録です。金額や引き落とし日はテンプレートで変更すると、以降の期にも反映されます。",
+      "fromSubscription": "サブスク「{{name}}」から記録されたものです。金額や引き落とし日はサブスク更新で変更してください。",
+      "editRecurring": "固定費を編集",
+      "editSubscription": "サブスク更新へ"
     }
   },
   "settings": {
