@@ -47,7 +47,7 @@ describe('設定頁：自動備份與刪除資料', () => {
     // 等備份流程整個結束（按鈕解除停用）再操作還原
     await screen.findByText('已建立備份')
     const list = screen.getByRole('list', { name: '歷史備份' })
-    expect(within(list).getByText(/待辦 1/)).toBeInTheDocument()
+    expect(within(list).getByText(/緩緩 1/)).toBeInTheDocument()
     expect(screen.getByTestId('backup-last')).not.toHaveTextContent('尚未備份')
 
     // 誤刪後還原

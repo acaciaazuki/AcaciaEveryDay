@@ -74,7 +74,7 @@ describe('六大日常使用體驗升級整合驗證', () => {
     const { unmount } = render(<MemoryRouter><TasksPage /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: '＋ 新增緩緩' }))
     const dlg = screen.getByRole('dialog')
-    fireEvent.change(within(dlg).getByLabelText('待辦事項'), { target: { value: '回診拿藥' } })
+    fireEvent.change(within(dlg).getByLabelText('緩緩事項'), { target: { value: '回診拿藥' } })
     // 從最愛地點一鍵帶入地點
     fireEvent.click(within(dlg).getByRole('button', { name: '家醫科診所' }))
     expect((within(dlg).getByLabelText('地點') as HTMLInputElement).value).toBe('家醫科診所')

@@ -45,7 +45,7 @@
     "bannerTextEmpty": "今天還很空，想安排什麼就慢慢加，不安排也很好。",
     "bannerTextBusy": "今天排得滿滿的，記得在中間留一點時間喝口水、喘口氣。",
     "statEvents": "個行程",
-    "statTasks": "個待辦",
+    "statTasks": "個緩緩",
     "statFree": "自由時間",
     "timeline": "今天的時間軸",
     "fullSchedule": "查看完整日程 →",
@@ -59,10 +59,10 @@
     "midnight": "午夜・以下是明天凌晨",
     "quick": "順手完成",
     "all": "全部 →",
-    "quickEmpty": "目前沒有待辦事項",
+    "quickEmpty": "目前沒有緩緩",
     "quickInTimeline": "今天的緩緩都列在時間軸裡了",
-    "quickPlaceholder": "輸入待辦事項按 Enter…",
-    "quickAdd": "＋ 新增待辦",
+    "quickPlaceholder": "輸入緩緩事項按 Enter…",
+    "quickAdd": "＋ 新增緩緩",
     "prev": "往前",
     "next": "往後",
     "backToToday": "回到今天",
@@ -85,7 +85,7 @@
     "lowStock": "{{count}} 項用品庫存不足，記得安排採購",
     "dateNav": "切換日期",
     "summary": "今天的摘要",
-    "taskSource": "待辦",
+    "taskSource": "緩緩",
     "subsSoon": {
       "title": "近期訂閱續費提醒",
       "manage": "管理 →"
@@ -105,7 +105,7 @@
     "freeBasisToday": "剩餘自由時間＝作息 {{range}} 扣掉已安排與已經過去的時間",
     "workEndNamed": "{{name}}結束",
     "rhythmFrom": "{{range}}（{{name}}）",
-    "editTask": "編輯待辦「{{title}}」",
+    "editTask": "編輯緩緩「{{title}}」",
     "also": {
       "title": "今天也要留意",
       "tagEvent": "行程",
@@ -329,15 +329,15 @@
     "empty": "今天還很寬敞，想到什麼再隨時記下來就好。",
     "pending": "待完成",
     "form": {
-      "newTitle": "新增待辦",
-      "editTitle": "編輯待辦",
-      "title": "待辦事項",
+      "newTitle": "新增緩緩",
+      "editTitle": "編輯緩緩",
+      "title": "緩緩事項",
       "titlePlaceholder": "要做什麼呢？",
       "loc": "地點",
       "date": "日期",
       "time": "時間",
       "color": "卡片背景色",
-      "titleRequired": "請輸入待辦事項",
+      "titleRequired": "請輸入緩緩事項",
       "textColor": "文字顏色",
       "textColorHint": "先選卡片背景色，才能選文字顏色。",
       "preview": "預覽",
@@ -406,11 +406,11 @@
     },
     "trash": {
       "title": "回收桶（保留 30 天）・{{count}}",
-      "intro": "刪除的待辦會在這裡保留 30 天，之後自動永久刪除。",
+      "intro": "刪除的緩緩會在這裡保留 30 天，之後自動永久刪除。",
       "restore": "復原",
       "restored": "已復原「{{title}}」",
       "moved": "已移到回收桶，30 天內可以復原",
-      "movedMany": "已把 {{count}} 件已完成的待辦移到回收桶",
+      "movedMany": "已把 {{count}} 件已完成的緩緩移到回收桶",
       "moveTo": "移到回收桶"
     },
     "quickParsed": "會排在 {{when}}：{{title}}",
@@ -780,8 +780,8 @@
       "notifyTitle": "行程提醒"
     },
     "convert": {
-      "button": "轉為緩緩待辦",
-      "done": "已轉為不限期的緩緩待辦「{{title}}」"
+      "button": "轉為緩緩",
+      "done": "已轉為不限期的緩緩「{{title}}」"
     }
   },
   "icons": {
@@ -840,7 +840,7 @@
     },
     "badge": {
       "events": "行程",
-      "tasks": "待辦",
+      "tasks": "緩緩",
       "shopping": "記帳",
       "places": "地點",
       "subscriptions": "訂閱",
@@ -861,12 +861,12 @@
     },
     "create": {
       "heading": "快速新增",
-      "hint": "輸入「+」開頭可以直接新增待辦、行程或記帳，例如「+午餐 120」",
-      "task": "新增為緩緩待辦",
+      "hint": "輸入「+」開頭可以直接新增緩緩、行程或記帳，例如「+午餐 120」",
+      "task": "新增為緩緩",
       "event": "新增為今日行程",
       "expense": "新增為記帳",
       "expenseMeta": "{{title}} · {{amount}}",
-      "addedTask": "已新增待辦「{{title}}」",
+      "addedTask": "已新增緩緩「{{title}}」",
       "addedEvent": "已新增行程「{{title}}」",
       "addedExpense": "已新增記帳「{{title}}」"
     }
@@ -894,7 +894,7 @@
     "signOutKeep": "僅中斷雲端連結（保留這台電腦上的資料）",
     "signOutKeepHint": "適合自己的電腦：之後再登入就能繼續同步。",
     "signOutClear": "登出並清除這台電腦上的所有本機資料",
-    "signOutClearHint": "適合共用電腦：清空這台電腦上的行程、待辦、記帳、快照、偏好設定與離線快取。",
+    "signOutClearHint": "適合共用電腦：清空這台電腦上的行程、緩緩、記帳、快照、偏好設定與離線快取。",
     "signOutClearConfirm": "要登出並清除這台電腦上的所有 ACACIA 資料嗎？雲端上的資料會保留，之後在自己的裝置登入就能取回。",
     "signOutClearConfirmUnsynced": "目前還有修改沒有同步到雲端，清除後這些修改會消失。確定要登出並清除這台電腦上的所有 ACACIA 資料嗎？",
     "signOutClearing": "正在清除…",
@@ -921,7 +921,7 @@
     },
     "accountSwitch": {
       "title": "登入了不同的 Google 帳號",
-      "intro": "「{{name}}」跟這台裝置上次同步的帳號不同，而這台裝置上還有資料。為了避免把別人的行程、待辦與記帳混進這個帳號，同步先暫停，請選擇：",
+      "intro": "「{{name}}」跟這台裝置上次同步的帳號不同，而這台裝置上還有資料。為了避免把別人的行程、緩緩與記帳混進這個帳號，同步先暫停，請選擇：",
       "useCloud": "改用新帳號的雲端資料（先清除這台裝置上的舊帳號資料）",
       "useCloudHint": "適合共用電腦：清掉這台裝置上的舊資料與快照，舊帳號雲端上的資料不受影響。",
       "merge": "將這台裝置目前的資料合併進新帳號",
@@ -1505,7 +1505,7 @@
       "beforeRestore": "還原前",
       "beforeMigration": "轉換共享行程前"
     },
-    "counts": "行程 {{events}}・待辦 {{tasks}}・記帳 {{shopping}}・庫存 {{inventory}}・訂閱 {{subscriptions}}",
+    "counts": "行程 {{events}}・緩緩 {{tasks}}・記帳 {{shopping}}・庫存 {{inventory}}・訂閱 {{subscriptions}}",
     "restore": "還原",
     "restoreLabel": "還原 {{time}} 的備份",
     "restoreConfirm": "要把資料還原到 {{time}} 的備份嗎？\n目前的資料會先自動存成一份「還原前」快照，之後仍可以還原回來。",

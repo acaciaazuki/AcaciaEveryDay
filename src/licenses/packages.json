@@ -1112,16 +1112,6 @@
   "textId": "ad80b62532"
  },
  {
-  "name": "base64-js",
-  "version": "1.5.1",
-  "license": "MIT",
-  "category": "permissive",
-  "scope": "dev",
-  "copyright": "Copyright (c) 2014 Jameson Little",
-  "repository": "https://github.com/beatgammit/base64-js",
-  "textId": "4fc53fa46e"
- },
- {
   "name": "baseline-browser-mapping",
   "version": "2.11.39",
   "license": "Apache-2.0",
@@ -2280,12 +2270,12 @@
  },
  {
   "name": "plist",
-  "version": "3.1.1",
+  "version": "6.0.1",
   "license": "MIT",
   "category": "permissive",
   "scope": "dev",
   "copyright": "Copyright (c) 2010-2017 Nathan Rajlich <nathan@tootallnate.net>",
-  "repository": "https://github.com/TooTallNate/node-plist",
+  "repository": "https://github.com/TooTallNate/plist.js",
   "textId": "acbbfe5aef"
  },
  {

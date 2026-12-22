@@ -174,7 +174,7 @@ describe('行程 ↔ 緩緩一鍵互轉', () => {
     expect(useAppStore.getState().tasks[0]).toMatchObject({ title: '看牙醫', date: '', time: '', durationMinutes: 90, note: '帶健保卡', bgColor: '#625477', titleColor: '#fff4e8' })
     expect(useAppStore.getState().events[0]!.deletedAt).toBeDefined()
     expect(datedTasksByDate(useAppStore.getState().tasks).size).toBe(0)
-    expect(screen.getByText('已轉為不限期的緩緩待辦「看牙醫」')).toBeInTheDocument()
+    expect(screen.getByText('已轉為不限期的緩緩「看牙醫」')).toBeInTheDocument()
     toastUndo()
     expect(useAppStore.getState().tasks).toHaveLength(0)
     expect(useAppStore.getState().events[0]!.deletedAt).toBeUndefined()
