@@ -44,7 +44,7 @@ describe('隱私權政策', () => {
     expect(within(dialog).getByText('2026-12-20')).toBeInTheDocument()
     // App Store 隱私標示與最近刪除的保留期
     expect(within(dialog).getByText('App 隱私標示：不收集資料')).toBeInTheDocument()
-    expect(within(dialog).getByText(/最近刪除與回收桶：刪除的行程會先放在「最近刪除」、刪除的待辦會先放在「緩緩」的「回收桶」，各保留 30 天/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/最近刪除與回收桶：刪除的行程會先放在「最近刪除」、刪除的緩緩會先放在「緩緩」的「回收桶」，各保留 30 天/)).toBeInTheDocument()
     for (const h of ['2. 我們處理哪些資料', '3. 資料儲存位置與傳輸安全', '4. 第三方服務', '6. 你的權利與資料控制', '9. 聯絡我們']) {
       expect(within(dialog).getByRole('heading', { level: 3, name: h })).toBeInTheDocument()
     }
