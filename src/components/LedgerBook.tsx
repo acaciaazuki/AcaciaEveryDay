@@ -179,6 +179,7 @@ export function LedgerBook({
                                     {e.payment && ` · ${e.payment}`}
                                     {e.store && ` · ${e.store}`}
                                     {e.note && ` · ${e.note}`}
+                                    {e.owedBy?.trim() && ` · ${t(e.owedSettled ? 'shopping.owed.settled' : 'shopping.owed.pending', { who: e.owedBy.trim() })}`}
                                   </small>
                                 </span>
                                 <span className="shrink-0 font-bold">{money(e.amt, expenseCurrency(e, currency))}</span>

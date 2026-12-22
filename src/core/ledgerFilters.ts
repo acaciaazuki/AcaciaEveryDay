@@ -43,13 +43,21 @@ export interface ExtraLedgerFilter {
   noLarge: boolean
   /** 不含固定支出（從固定支出帶入的款項） */
   noFixed: boolean
+  /** 只看還沒收回的代購／代墊（待轉帳） */
+  owedOnly: boolean
 }
 
-export const NO_EXTRA_FILTER: ExtraLedgerFilter = { payment: null, noLarge: false, noFixed: false }
+export const NO_EXTRA_FILTER: ExtraLedgerFilter = { payment: null, noLarge: false, noFixed: false, owedOnly: false }
 
 export function matchesExtraFilter(e: Expense, f: ExtraLedgerFilter, fallback: string = DEFAULT_CURRENCY): boolean {
   if (f.payment !== null && (e.payment?.trim() ?? '') !== f.payment) return false
   if (f.noLarge && isLargeExpense(e, fallback)) return false
   if (f.noFixed && e.recurringId) return false
+  if (f.owedOnly && !isOwedPending(e)) return false
   return true
+}
+
+/** 這一筆是代購／代墊，而且還沒收回（待轉帳） */
+export function isOwedPending(e: Pick<Expense, 'owedBy' | 'owedSettled'>): boolean {
+  return !!e.owedBy?.trim() && !e.owedSettled
 }

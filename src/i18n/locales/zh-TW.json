@@ -531,7 +531,8 @@
       "noLarge": "不含大額（{{amount}} 以上）",
       "noLargeHint": "單筆 {{amount}} 以上的支出不列入清單與篩選後合計",
       "noFixed": "不含固定支出",
-      "filteredTotal": "篩選後合計"
+      "filteredTotal": "篩選後合計",
+      "owedOnly": "待轉帳 {{count}} 筆"
     },
     "addMode": {
       "label": "新增方式",
@@ -609,6 +610,17 @@
       "label": "搜尋本期記帳",
       "placeholder": "品名、商店、備註…",
       "clear": "清除搜尋"
+    },
+    "owed": {
+      "field": "幫誰代購／代墊",
+      "placeholder": "例如：小惠姊",
+      "hint": "填了對象，清單上會標「待轉帳」，收回錢後點一下就變成「已結清」。",
+      "settledCheckbox": "已經收回，已結清",
+      "forWhom": "代購：{{who}}",
+      "pending": "待轉帳 · {{who}}",
+      "settled": "已結清 · {{who}}",
+      "markSettled": "把 {{who}} 這筆標記為已結清",
+      "markPending": "把 {{who}} 這筆改回待轉帳"
     }
   },
   "settings": {

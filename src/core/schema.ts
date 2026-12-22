@@ -171,6 +171,13 @@ export const expenseSchema = z.object({
    * 再按一次記帳不會重複寫入；取消打勾也不會清掉，帳目金額保留在記帳簿。舊資料沒有這個欄位
    */
   loggedAt: z.number().int().nonnegative().optional().catch(undefined),
+  /**
+   * 幫誰代購／代墊（選填，自由輸入，例如「小惠姊」）。填了就代表這筆錢之後要跟對方收回，清單上顯示「待轉帳」；
+   * 舊資料沒有這個欄位。格式壞掉時當作沒有，不讓整份資料讀取失敗
+   */
+  owedBy: z.string().trim().min(1).max(40).optional().catch(undefined),
+  /** 代購／代墊的錢已經收回（已結清）。只有 owedBy 有值時才有意義；舊資料沒有這個欄位 */
+  owedSettled: z.boolean().optional().catch(undefined),
 })
 
 /**

@@ -531,7 +531,8 @@
       "noLarge": "Hide large ({{amount}}+)",
       "noLargeHint": "Leave out single expenses of {{amount}} or more from the list and the filtered total",
       "noFixed": "Hide fixed expenses",
-      "filteredTotal": "Filtered total"
+      "filteredTotal": "Filtered total",
+      "owedOnly": "To collect ({{count}})"
     },
     "addMode": {
       "label": "How to add",
@@ -609,6 +610,17 @@
       "label": "Search this period",
       "placeholder": "Item, store, note…",
       "clear": "Clear search"
+    },
+    "owed": {
+      "field": "Paid on behalf of",
+      "placeholder": "e.g. Hui",
+      "hint": "Add a name and the list shows “To collect”. Tap it once you’re paid back to mark it settled.",
+      "settledCheckbox": "Paid back (settled)",
+      "forWhom": "For: {{who}}",
+      "pending": "To collect · {{who}}",
+      "settled": "Settled · {{who}}",
+      "markSettled": "Mark {{who}}’s item as settled",
+      "markPending": "Mark {{who}}’s item as to collect"
     }
   },
   "settings": {

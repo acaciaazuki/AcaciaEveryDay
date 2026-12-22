@@ -29,7 +29,7 @@ import { toLocalISO } from '../core/date'
 import { BudgetButton } from '../components/BudgetPicker'
 import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
-import { largeThreshold, matchesExtraFilter, NO_EXTRA_FILTER, paymentOptions, type ExtraLedgerFilter } from '../core/ledgerFilters'
+import { isOwedPending, largeThreshold, matchesExtraFilter, NO_EXTRA_FILTER, paymentOptions, type ExtraLedgerFilter } from '../core/ledgerFilters'
 import { billingPeriod, categoryKey, currencyTotals, expenseCardColors, expenseCurrency, groupExpensesByDay, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod, type ExpenseDay } from '../core/expenses'
 import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
@@ -151,6 +151,9 @@ export function ShoppingPage() {
   // 選的付款方式這一期已經沒有了，就自動恢復成不限
   const activeExtra: ExtraLedgerFilter = extra.payment !== null && !payments.includes(extra.payment) ? { ...extra, payment: null } : extra
   const hasFixed = visible.some((e) => e.recurringId)
+  // 還沒收回的代購／代墊（例如幫小惠姊代買的東西），月底對帳時一眼看到要跟誰收多少
+  const owedPending = visible.filter(isOwedPending)
+  const updateExpenseInList = useAppStore((s) => s.updateExpense)
   const filteredVisible = visible.filter(
     (s) =>
       (statusFilter === 'all' ? true : statusFilter === 'done' ? s.done : !s.done) &&
@@ -158,7 +161,7 @@ export function ShoppingPage() {
       matchesExtraFilter(s, activeExtra, currency) &&
       matchesQuery(s),
   )
-  const isFiltering = statusFilter !== 'all' || activeCatFilter !== null || !!q || activeExtra.payment !== null || activeExtra.noLarge || activeExtra.noFixed
+  const isFiltering = statusFilter !== 'all' || activeCatFilter !== null || !!q || activeExtra.payment !== null || activeExtra.noLarge || activeExtra.noFixed || activeExtra.owedOnly
   const filteredTotals = currencyTotals(filteredVisible, currency)
   // 「全部」檢視時，今天之後才會發生的預排款項（例如固定支出、多日預先排好的午餐與計程車）收進頂部可展開的橫幅；
   // 「待買」「已購」檢視完整展開，方便一次檢視與管理
@@ -217,7 +220,7 @@ export function ShoppingPage() {
     )
   }
   const renderDay = (d: ExpenseDay) => (
-    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggle={handleToggle} onEdit={(e) => setEditing({ kind: 'live', expense: e })} renderAfter={renderFollowUp} />
+    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggleOwed={(e) => updateExpenseInList(e.id, { owedSettled: !e.owedSettled || undefined })} onToggle={handleToggle} onEdit={(e) => setEditing({ kind: 'live', expense: e })} renderAfter={renderFollowUp} />
   )
 
   return (
@@ -446,6 +449,20 @@ export function ShoppingPage() {
             >
               {t('shopping.filter.noLarge', { amount: money(largeThreshold(currency), currency) })}
             </button>
+            {owedPending.length > 0 && (
+              <button
+                type="button"
+                data-owed-filter
+                aria-pressed={activeExtra.owedOnly}
+                onClick={() => setExtra((f) => ({ ...f, owedOnly: !f.owedOnly }))}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold transition ${activeExtra.owedOnly ? 'border-[color:var(--hc-text-9a6a17)] bg-[color:var(--hc-bg-fff3dc)] text-[color:var(--hc-text-9a6a17)]' : 'border-line text-muted hover:text-ink'}`}
+              >
+                {t('shopping.filter.owedOnly', { count: owedPending.length })}
+                <span className="inline-flex gap-x-1 font-semibold tabular-nums">
+                  <TotalsText totals={currencyTotals(owedPending, currency)} money={money} fallback={currency} />
+                </span>
+              </button>
+            )}
             {hasFixed && (
               <button
                 type="button"
@@ -749,12 +766,12 @@ function ExpenseDialog({
   // 「更多選項」：編輯時填過數量單價、商店、備註或改過顏色就預設展開，新增時收起來
   const [moreOpen, setMoreOpen] = useState(
     () =>
-      (!!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || !!expense.payment || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor)) ||
+      (!!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || !!expense.payment || !!expense.owedBy || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor)) ||
       (!expense && !!(carry?.payment || carry?.note || carry?.store)),
   )
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   // 收起時在標題旁簡短列出已填的內容，不用展開也知道有填
-  const moreSummary = [draft.store.trim(), draft.payment?.trim(), draft.note?.trim()].filter(Boolean).join(' · ')
+  const moreSummary = [draft.store.trim(), draft.payment?.trim(), draft.note?.trim(), draft.owedBy?.trim() ? t('shopping.owed.forWhom', { who: draft.owedBy.trim() }) : ''].filter(Boolean).join(' · ')
   // 常記品項（只有新增時）：帶入名稱、分類、金額、幣別、付款方式與商店；日期維持今天，由使用者確認，不沿用舊日期
   const frequent = useMemo(() => (expense ? [] : frequentExpenseInputs(shopping, archives, 10)), [expense, shopping, archives])
   const [applied, setApplied] = useState('')
@@ -803,6 +820,9 @@ function ExpenseDialog({
       store: draft.store.trim(),
       note: draft.note?.trim() || undefined,
       payment: draft.payment?.trim() || undefined,
+      // 代購／代墊：清掉對象時，已結清的標記也一起清掉
+      owedBy: draft.owedBy?.trim() || undefined,
+      owedSettled: draft.owedBy?.trim() ? draft.owedSettled || undefined : undefined,
       amt: Number(amt) || 0,
       customCat,
       currency: cur,
@@ -921,6 +941,18 @@ function ExpenseDialog({
           </div>
           <PaymentField value={draft.payment ?? ''} onChange={(payment) => set({ payment })} />
           <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
+          {/* 幫別人代購或代墊：填了對象，清單上就會標「待轉帳」，收回錢後在清單上點一下或在這裡勾「已結清」 */}
+          <div className="grid gap-1.5" data-owed-field>
+            <Field label={t('shopping.owed.field')} placeholder={t('shopping.owed.placeholder')} maxLength={40} value={draft.owedBy ?? ''} onChange={(e) => set({ owedBy: e.target.value })} />
+            {draft.owedBy?.trim() ? (
+              <label className="flex items-center gap-2 text-xs text-ink">
+                <input type="checkbox" checked={!!draft.owedSettled} onChange={(e) => set({ owedSettled: e.target.checked })} className="size-4 accent-[color:var(--color-sage)]" />
+                {t('shopping.owed.settledCheckbox')}
+              </label>
+            ) : (
+              <p className="text-[length:calc(11px*var(--fs))] text-muted">{t('shopping.owed.hint')}</p>
+            )}
+          </div>
           <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} actual={expenseCardColors(draft)} onChange={set} />
           </div>
         </details>
