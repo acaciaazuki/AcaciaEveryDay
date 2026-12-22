@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLargeExpense, largeThreshold, matchesExtraFilter, NO_EXTRA_FILTER, paymentOptions } from './ledgerFilters'
+import { isOwedPending, isLargeExpense, largeThreshold, matchesExtraFilter, NO_EXTRA_FILTER, paymentOptions } from './ledgerFilters'
 import type { Expense } from './schema'
 
 const ex = (p: Partial<Expense>): Expense => ({ id: 'x', title: 't', amt: 100, store: '', cat: 'food', date: '2026-12-15', time: '', done: true, ...p })
@@ -26,6 +26,15 @@ describe('記帳篩選', () => {
     expect(matchesExtraFilter(loan, { ...NO_EXTRA_FILTER, payment: '現金' })).toBe(false)
     expect(matchesExtraFilter(bike, { ...NO_EXTRA_FILTER, noLarge: true }, 'TWD')).toBe(false)
     expect(matchesExtraFilter(loan, { ...NO_EXTRA_FILTER, noFixed: true })).toBe(false)
-    expect(matchesExtraFilter(cash, { payment: '現金', noLarge: true, noFixed: true }, 'TWD')).toBe(true)
+    expect(matchesExtraFilter(cash, { payment: '現金', noLarge: true, noFixed: true, owedOnly: false }, 'TWD')).toBe(true)
+  })
+
+  it('待轉帳：有填代購對象而且還沒結清；只看待轉帳時其他的都篩掉', () => {
+    expect(isOwedPending(ex({ owedBy: '小惠姊' }))).toBe(true)
+    expect(isOwedPending(ex({ owedBy: '小惠姊', owedSettled: true }))).toBe(false)
+    expect(isOwedPending(ex({ owedBy: '  ' }))).toBe(false)
+    expect(isOwedPending(ex({}))).toBe(false)
+    expect(matchesExtraFilter(ex({}), { ...NO_EXTRA_FILTER, owedOnly: true })).toBe(false)
+    expect(matchesExtraFilter(ex({ owedBy: '小惠姊' }), { ...NO_EXTRA_FILTER, owedOnly: true })).toBe(true)
   })
 })

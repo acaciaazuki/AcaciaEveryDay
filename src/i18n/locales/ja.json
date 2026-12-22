@@ -531,7 +531,8 @@
       "noLarge": "高額を除く（{{amount}} 以上）",
       "noLargeHint": "1件 {{amount}} 以上の支出をリストと絞り込み合計から除きます",
       "noFixed": "固定費を除く",
-      "filteredTotal": "絞り込み合計"
+      "filteredTotal": "絞り込み合計",
+      "owedOnly": "未精算 {{count}} 件"
     },
     "addMode": {
       "label": "追加方法",
@@ -609,6 +610,17 @@
       "label": "今期の記録を検索",
       "placeholder": "品名・お店・メモ…",
       "clear": "検索をクリア"
+    },
+    "owed": {
+      "field": "誰の立て替え・代理購入",
+      "placeholder": "例：小惠さん",
+      "hint": "相手を入力すると、リストに「未精算」と表示されます。受け取ったらタップで「精算済み」に。",
+      "settledCheckbox": "受け取り済み（精算済み）",
+      "forWhom": "立替：{{who}}",
+      "pending": "未精算 · {{who}}",
+      "settled": "精算済み · {{who}}",
+      "markSettled": "{{who}} の分を精算済みにする",
+      "markPending": "{{who}} の分を未精算に戻す"
     }
   },
   "settings": {

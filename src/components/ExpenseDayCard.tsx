@@ -20,6 +20,7 @@ export function ExpenseDayCard({
   money,
   onToggle,
   onEdit,
+  onToggleOwed,
   renderAfter,
 }: {
   day: ExpenseDay
@@ -29,6 +30,8 @@ export function ExpenseDayCard({
   money: (n: number, cur: string) => string
   onToggle: (e: Expense) => void
   onEdit: (e: Expense) => void
+  /** 代購／代墊的「待轉帳／已結清」小標籤被點時；沒給就只顯示、不能點 */
+  onToggleOwed?: (e: Expense) => void
   /** 某一筆下方要額外顯示的內容（例如打勾後的收尾小條）；沒有就不顯示 */
   renderAfter?: (e: Expense) => ReactNode
 }) {
@@ -62,7 +65,7 @@ export function ExpenseDayCard({
           const after = renderAfter?.(s)
           return (
             <Fragment key={s.id}>
-              <ExpenseRow expense={s} currency={currency} money={money} onToggle={onToggle} onEdit={onEdit} />
+              <ExpenseRow expense={s} currency={currency} money={money} onToggle={onToggle} onEdit={onEdit} onToggleOwed={onToggleOwed} />
               {after && <li data-expense-after={s.id}>{after}</li>}
             </Fragment>
           )
@@ -78,12 +81,14 @@ function ExpenseRow({
   money,
   onToggle,
   onEdit,
+  onToggleOwed,
 }: {
   expense: Expense
   currency: string
   money: (n: number, cur: string) => string
   onToggle: (e: Expense) => void
   onEdit: (e: Expense) => void
+  onToggleOwed?: (e: Expense) => void
 }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
@@ -95,6 +100,7 @@ function ExpenseRow({
   // 沒金額的打勾＝購物清單買完了，劃掉；有金額的已付款是帳目，只淡化、不劃線，免得看起來像作廢
   const crossed = s.done && s.amt === 0
   const time = displayTime(s.time)
+  const owedBy = s.owedBy?.trim()
   // 每一筆的說明固定同一個順序：分類 · 時間 · 數量 · 固定 · 付款方式 · 店家／地點 · 備註，掃過去欄位才會對齊；
   // 數量是 1 時不顯示「1 × 單價」（金額已經在右邊），數量大於 1 才拆成「數量 × 單價」
   const qty = s.quantity ?? 1
@@ -140,6 +146,24 @@ function ExpenseRow({
           )}
         </span>
       </button>
+      {owedBy && (
+        // 代購／代墊：還沒收回是暖色「待轉帳」，收回後變成低調的「已結清」；點一下切換
+        <button
+          type="button"
+          data-owed-chip={s.owedSettled ? 'settled' : 'pending'}
+          disabled={!onToggleOwed}
+          aria-label={t(s.owedSettled ? 'shopping.owed.markPending' : 'shopping.owed.markSettled', { who: owedBy })}
+          title={t(s.owedSettled ? 'shopping.owed.markPending' : 'shopping.owed.markSettled', { who: owedBy })}
+          onClick={() => onToggleOwed?.(s)}
+          className={`max-w-[9rem] shrink-0 truncate rounded-full border px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold transition ${
+            s.owedSettled
+              ? 'border-line text-muted hover:text-ink'
+              : 'border-[color:var(--hc-text-9a6a17)] bg-[color:var(--hc-bg-fff3dc)] text-[color:var(--hc-text-9a6a17)] hover:opacity-90'
+          }`}
+        >
+          {t(s.owedSettled ? 'shopping.owed.settled' : 'shopping.owed.pending', { who: owedBy })}
+        </button>
+      )}
       <span className={`shrink-0 text-right text-sm font-bold text-ink tabular-nums ${s.done ? 'opacity-65' : ''}`}>{money(s.amt, cur)}</span>
     </li>
   )

@@ -531,7 +531,8 @@
       "noLarge": "Sans gros montants ({{amount}} et +)",
       "noLargeHint": "Exclut de la liste et du total filtré les dépenses de {{amount}} ou plus",
       "noFixed": "Sans dépenses fixes",
-      "filteredTotal": "Total filtré"
+      "filteredTotal": "Total filtré",
+      "owedOnly": "À récupérer ({{count}})"
     },
     "addMode": {
       "label": "Mode d’ajout",
@@ -609,6 +610,17 @@
       "label": "Rechercher dans la période",
       "placeholder": "Article, magasin, note…",
       "clear": "Effacer la recherche"
+    },
+    "owed": {
+      "field": "Avancé pour",
+      "placeholder": "ex. : Hui",
+      "hint": "Indiquez un nom : la liste affiche « À récupérer ». Touchez-le une fois remboursé pour le marquer réglé.",
+      "settledCheckbox": "Remboursé (réglé)",
+      "forWhom": "Pour : {{who}}",
+      "pending": "À récupérer · {{who}}",
+      "settled": "Réglé · {{who}}",
+      "markSettled": "Marquer l’achat de {{who}} comme réglé",
+      "markPending": "Remettre l’achat de {{who}} à récupérer"
     }
   },
   "settings": {

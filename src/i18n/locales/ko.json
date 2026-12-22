@@ -531,7 +531,8 @@
       "noLarge": "고액 제외 ({{amount}} 이상)",
       "noLargeHint": "건당 {{amount}} 이상인 지출을 목록과 필터 합계에서 제외합니다",
       "noFixed": "고정 지출 제외",
-      "filteredTotal": "필터 합계"
+      "filteredTotal": "필터 합계",
+      "owedOnly": "받을 돈 {{count}}건"
     },
     "addMode": {
       "label": "추가 방식",
@@ -609,6 +610,17 @@
       "label": "이번 기간 기록 검색",
       "placeholder": "품명, 가게, 메모…",
       "clear": "검색 지우기"
+    },
+    "owed": {
+      "field": "누구 대신 결제/구매",
+      "placeholder": "예: 혜언니",
+      "hint": "이름을 입력하면 목록에 「받을 돈」으로 표시됩니다. 돈을 받으면 눌러서 「정산 완료」로 바꾸세요.",
+      "settledCheckbox": "받았음 (정산 완료)",
+      "forWhom": "대신 결제: {{who}}",
+      "pending": "받을 돈 · {{who}}",
+      "settled": "정산 완료 · {{who}}",
+      "markSettled": "{{who}} 항목을 정산 완료로 표시",
+      "markPending": "{{who}} 항목을 받을 돈으로 되돌리기"
     }
   },
   "settings": {

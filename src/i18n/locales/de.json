@@ -531,7 +531,8 @@
       "noLarge": "Ohne große Beträge (ab {{amount}})",
       "noLargeHint": "Einzelausgaben ab {{amount}} werden in Liste und gefilterter Summe ausgeblendet",
       "noFixed": "Ohne Fixkosten",
-      "filteredTotal": "Gefilterte Summe"
+      "filteredTotal": "Gefilterte Summe",
+      "owedOnly": "Offen ({{count}})"
     },
     "addMode": {
       "label": "Art des Hinzufügens",
@@ -609,6 +610,17 @@
       "label": "Diesen Zeitraum durchsuchen",
       "placeholder": "Artikel, Geschäft, Notiz…",
       "clear": "Suche löschen"
+    },
+    "owed": {
+      "field": "Ausgelegt für",
+      "placeholder": "z. B. Hui",
+      "hint": "Mit Namen erscheint in der Liste „Offen“. Nach der Rückzahlung antippen, dann steht dort „Beglichen“.",
+      "settledCheckbox": "Zurückbekommen (beglichen)",
+      "forWhom": "Für: {{who}}",
+      "pending": "Offen · {{who}}",
+      "settled": "Beglichen · {{who}}",
+      "markSettled": "Posten von {{who}} als beglichen markieren",
+      "markPending": "Posten von {{who}} wieder auf offen setzen"
     }
   },
   "settings": {

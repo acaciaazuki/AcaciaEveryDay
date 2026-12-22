@@ -48,4 +48,46 @@ describe('記帳清單的篩選加強', () => {
     expect(screen.getByRole('button', { name: '不含固定支出' })).toHaveAttribute('aria-pressed', 'true')
     expect(document.querySelector('[data-filtered-total]')).toHaveTextContent('篩選後合計 NT$380')
   })
+
+  it('代購待轉帳：清單上顯示「待轉帳 · 對象」，點一下變成已結清；「待轉帳 N 筆」篩選只看還沒收回的', () => {
+    useAppStore.setState({
+      shopping: [
+        ex('OK繃', { amt: 89, owedBy: '小惠姊' }),
+        ex('透氣膠帶', { amt: 129, owedBy: '小惠姊' }),
+        ex('晚餐', { amt: 250 }),
+      ],
+    })
+    render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+    const filter = screen.getByRole('button', { name: /待轉帳 2 筆/ })
+    expect(filter).toHaveTextContent('NT$218')
+    fireEvent.click(filter)
+    expect(rows().sort()).toEqual(['OK繃', '透氣膠帶'].sort())
+    fireEvent.click(filter)
+    const chips = screen.getAllByRole('button', { name: '把 小惠姊 這筆標記為已結清' })
+    expect(chips).toHaveLength(2)
+    expect(chips[0]).toHaveTextContent('待轉帳 · 小惠姊')
+    fireEvent.click(chips[0]!)
+    const settled = useAppStore.getState().shopping.filter((x) => x.owedSettled)
+    expect(settled).toHaveLength(1)
+    expect(screen.getByRole('button', { name: /待轉帳 1 筆/ })).toHaveTextContent('NT$')
+    expect(document.querySelectorAll('[data-owed-chip="settled"]')).toHaveLength(1)
+  })
+
+  it('編輯視窗可以填代購對象；清掉對象時已結清也一起清掉', async () => {
+    useAppStore.setState({ shopping: [ex('OK繃', { amt: 89 })] })
+    render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+    fireEvent.click(screen.getByText('OK繃'))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('幫誰代購／代墊'), { target: { value: ' 小惠姊 ' } })
+    fireEvent.click(within(dialog).getByLabelText('已經收回，已結清'))
+    fireEvent.click(within(dialog).getByText('儲存'))
+    expect(useAppStore.getState().shopping[0]).toMatchObject({ owedBy: '小惠姊', owedSettled: true })
+    fireEvent.click(screen.getByText('OK繃'))
+    const again = await screen.findByRole('dialog')
+    fireEvent.change(within(again).getByLabelText('幫誰代購／代墊'), { target: { value: '' } })
+    fireEvent.click(within(again).getByText('儲存'))
+    const saved = useAppStore.getState().shopping[0]!
+    expect(saved.owedBy).toBeUndefined()
+    expect(saved.owedSettled).toBeUndefined()
+  })
 })
