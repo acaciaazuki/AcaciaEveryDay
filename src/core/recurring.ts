@@ -240,3 +240,17 @@ export function rollbackInstallments(templates: Recurring[], removed: Expense[])
 
 /** 刪掉一筆帶入的分期記帳（見 rollbackInstallments） */
 export const rollbackInstallment = (templates: Recurring[], removed: Expense): Recurring[] => rollbackInstallments(templates, [removed])
+
+/**
+ * 在記帳簿改了固定支出帶入的那一筆金額時，可以一併更新的內容。
+ * - later：已經先加入、日期更晚、還沒付款，而且金額還是原本金額的各期（自己改過金額的不動）
+ * - isLatest：這一筆之後沒有已付款或已經到期的帳。更正更早的舊帳時是 false，不該預設改掉現在的金額
+ */
+export function recurringAmountSync(expense: Expense, template: Recurring, shopping: readonly Expense[], archives: readonly Archive[], todayISO: string): { later: Expense[]; isLatest: boolean } {
+  const isLater = (e: Expense) => e.id !== expense.id && e.recurringId === template.id && e.date > expense.date
+  const laterLive = shopping.filter(isLater)
+  return {
+    later: laterLive.filter((e) => !e.done && e.unitPrice == null && e.currency === template.currency && (e.amt === template.amount || e.amt === expense.amt)),
+    isLatest: !laterLive.some((e) => e.done || e.date <= todayISO) && !archives.some((a) => a.expenses.some(isLater)),
+  }
+}

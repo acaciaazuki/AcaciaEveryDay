@@ -627,7 +627,10 @@
       "done": "« {{title}} » copié à aujourd’hui"
     },
     "source": {
-      "fromRecurring": "Cette ligne vient de la dépense fixe « {{name}} ». Modifiez le montant ou le jour de prélèvement dans le modèle pour que les périodes suivantes suivent.",
+      "fromRecurring": "Cette ligne vient de la dépense fixe « {{name}} ». Modifier le montant ici peut aussi mettre à jour la dépense fixe ; le jour de prélèvement se modifie dans la dépense fixe.",
+      "syncRecurring": "Mettre aussi à jour le montant de la dépense fixe ({{from}} → {{to}})",
+      "syncRecurringLater": "Mettre aussi à jour la dépense fixe et les échéances suivantes non payées ({{n}}) : {{from}} → {{to}}",
+      "recurringSynced": "Montant de la dépense fixe « {{name}} » mis à jour : {{amount}}",
       "fromSubscription": "Cette ligne vient de l’abonnement « {{name}} ». Modifier le montant ici peut aussi mettre à jour l’abonnement ; le jour de prélèvement se modifie dans Abonnements.",
       "syncSubscription": "Mettre aussi à jour le montant de l’abonnement ({{from}} → {{to}})",
       "subscriptionSynced": "Montant de l’abonnement « {{name}} » mis à jour : {{amount}}",

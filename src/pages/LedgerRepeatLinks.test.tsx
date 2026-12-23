@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emptyAppData, recurringSchema, subscriptionSchema, type Expense } from '../core/schema'
@@ -128,5 +128,47 @@ describe('記帳：複製到今天、連回固定支出與訂閱', () => {
     expect(dialog.querySelector('[data-sync-subscription]')).toBeNull()
     fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
     expect(subAmount()).toBe(390)
+  })
+
+  describe('改固定支出帶入的金額', () => {
+    const box = (dialog: HTMLElement) => within(dialog).getByRole('checkbox', { name: /同時更新固定支出/ })
+    const save = (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    const template = () => useAppStore.getState().recurring[0].amount
+    const amounts = () => Object.fromEntries(useAppStore.getState().shopping.map((e) => [e.id, e.amt]))
+    const rent = (id: string, date: string, p: Partial<Expense> = {}) => ex(id, { amt: 500, currency: 'TWD', recurringId: 'r1', date, done: false, ...p })
+    const setup = (shopping: Expense[], amount = 500) => {
+      useAppStore.setState({ ...emptyAppData(), recurring: [recurringSchema.parse({ id: 'r1', name: '房租', amount, currency: 'TWD' })], shopping })
+      renderPage()
+    }
+
+    it('預設一併更新範本與之後未付款的各期，已付款或自己改過金額的不動，可以復原', async () => {
+      setup([rent('本期', '2026-12-03', { done: true }), rent('下期', '2027-01-03'), rent('改過', '2027-02-03', { amt: 700 }), rent('上期', '2026-11-12', { done: true })])
+      const dialog = await openAndSetAmount('本期', '600')
+      expect(box(dialog)).toBeChecked()
+      expect(within(dialog).getByText(/之後未付款 1 期/)).toBeInTheDocument()
+      save(dialog)
+      expect(template()).toBe(600)
+      expect(amounts()).toMatchObject({ 本期: 600, 下期: 600, 改過: 700 })
+      useToastStore.getState().toast!.action!.onClick()
+      expect(template()).toBe(500)
+      expect(amounts()).toMatchObject({ 本期: 600, 下期: 500, 改過: 700 })
+    })
+
+    it('取消勾選時只改這一筆', async () => {
+      setup([rent('本期', '2026-12-03'), rent('下期', '2027-01-03')])
+      const dialog = await openAndSetAmount('本期', '600')
+      fireEvent.click(box(dialog))
+      save(dialog)
+      expect(template()).toBe(500)
+      expect(amounts()).toEqual({ 本期: 600, 下期: 500 })
+    })
+
+    it('更正更早的帳、或範本沒填金額（每期不固定）時預設不勾選', async () => {
+      setup([rent('較早', '2026-12-01', { done: true }), rent('較新', '2026-12-03', { done: true })])
+      expect(box(await openAndSetAmount('較早', '450'))).not.toBeChecked()
+      cleanup()
+      setup([rent('電費', '2026-12-03', { amt: 0 })], 0)
+      expect(box(await openAndSetAmount('電費', '830'))).not.toBeChecked()
+    })
   })
 })

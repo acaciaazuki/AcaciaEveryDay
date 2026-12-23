@@ -627,7 +627,10 @@
       "done": "已把「{{title}}」複製成今天的一筆"
     },
     "source": {
-      "fromRecurring": "這筆是從固定支出「{{name}}」帶入的，要改金額或扣款日請改範本，之後每一期都會跟著變。",
+      "fromRecurring": "這筆是從固定支出「{{name}}」帶入的。在這裡改金額可以一併更新固定支出，扣款日請到固定支出修改。",
+      "syncRecurring": "同時更新固定支出的金額（{{from}} → {{to}}）",
+      "syncRecurringLater": "同時更新固定支出與之後未付款 {{n}} 期的金額（{{from}} → {{to}}）",
+      "recurringSynced": "已把固定支出「{{name}}」的金額更新為 {{amount}}",
       "fromSubscription": "這筆是從訂閱「{{name}}」入帳的。在這裡改金額可以一併更新訂閱，扣款日請到訂閱續費修改。",
       "syncSubscription": "同時更新訂閱續費的金額（{{from}} → {{to}}）",
       "subscriptionSynced": "已把訂閱「{{name}}」的金額更新為 {{amount}}",

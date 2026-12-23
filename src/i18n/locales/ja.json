@@ -627,7 +627,10 @@
       "done": "「{{title}}」を今日の分としてコピーしました"
     },
     "source": {
-      "fromRecurring": "固定費「{{name}}」から追加された記録です。金額や引き落とし日はテンプレートで変更すると、以降の期にも反映されます。",
+      "fromRecurring": "固定費「{{name}}」から追加された記録です。ここで金額を変えると固定費にも反映できます。引き落とし日は固定費で変更してください。",
+      "syncRecurring": "固定費の金額も更新する（{{from}} → {{to}}）",
+      "syncRecurringLater": "固定費と今後の未払い {{n}} 回分の金額も更新する（{{from}} → {{to}}）",
+      "recurringSynced": "固定費「{{name}}」の金額を {{amount}} に更新しました",
       "fromSubscription": "サブスク「{{name}}」から記録されたものです。ここで金額を変えるとサブスクにも反映できます。引き落とし日はサブスク更新で変更してください。",
       "syncSubscription": "サブスクの金額も更新する（{{from}} → {{to}}）",
       "subscriptionSynced": "サブスク「{{name}}」の金額を {{amount}} に更新しました",
