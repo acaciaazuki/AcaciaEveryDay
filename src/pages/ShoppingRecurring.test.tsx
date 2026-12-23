@@ -269,7 +269,7 @@ describe('ShoppingPage：週期固定支出', () => {
       expect(list.querySelectorAll('[data-expense-row]')).toHaveLength(1)
       expect(list.querySelector(`[data-expense-day^="${next.start.slice(0, 7)}"]`)).not.toBeNull()
       expect(screen.getByRole('button', { name: /之後各期已排定 1 筆/ })).toBeInTheDocument()
-      // 上一期那筆已收進年度記帳本，不在清單上
+      // 上一期那筆已收進年度記帳簿，不在清單上
       expect(useAppStore.getState().archives.flatMap((a) => a.expenses)).toHaveLength(1)
     })
   })

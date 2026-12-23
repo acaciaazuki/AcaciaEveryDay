@@ -162,10 +162,10 @@
     "shopping": {
       "tag": "購物",
       "linkedTitle": "購物記帳連動行程",
-      "readOnlyHint": "這筆行程由「購物清單＆記帳本」自動同步，在行事曆只能查看。要修改時間、金額、名稱或刪除，請到購物清單編輯，行事曆會自動跟著更新。",
-      "archivedHint": "這筆記帳已收進年度記帳本，在行事曆只能查看。需要修改時，請先在記帳本還原到記帳清單。",
-      "goEdit": "前往購物清單編輯",
-      "goView": "前往記帳本查看",
+      "readOnlyHint": "這筆行程由「記帳簿」自動同步，在行事曆只能查看。要修改時間、金額、名稱或刪除，請到記帳簿編輯，行事曆會自動跟著更新。",
+      "archivedHint": "這筆記帳已收進年度記帳簿，在行事曆只能查看。需要修改時，請先在記帳簿還原到記帳清單。",
+      "goEdit": "前往記帳簿編輯",
+      "goView": "前往記帳簿查看",
       "close": "關閉",
       "allDay": "整天",
       "done": "已買到",
@@ -425,7 +425,7 @@
     }
   },
   "shopping": {
-    "title": "購物清單 & 記帳本",
+    "title": "記帳簿",
     "list": "記帳清單",
     "count": "{{count}} 筆",
     "add": "＋ 新增記帳",
@@ -460,8 +460,8 @@
       "statusAuto": "填了金額會自動當作已付款，也可以自己切換。",
       "note": "備註",
       "notePlaceholder": "選填",
-      "pastPeriodHint": "此日期早於本期，儲存後會自動歸入下方年度記帳本的「{{start}} – {{end}}」週期，可直接點擊修改。",
-      "archivedToPastToast": "已歸入歷史帳本（{{start}} – {{end}}），已在下方為你展開",
+      "pastPeriodHint": "此日期早於本期，儲存後會自動歸入下方年度記帳簿的「{{start}} – {{end}}」週期，可直接點擊修改。",
+      "archivedToPastToast": "已歸入歷史記帳簿（{{start}} – {{end}}），已在下方為你展開",
       "more": "更多選項（數量單價、商店、付款方式、備註、顏色）",
       "payment": "付款方式",
       "paymentPlaceholder": "例如：信用卡、現金、LINE Pay"
@@ -470,19 +470,19 @@
       "button": "歸檔本期",
       "nothing": "本期還沒有記帳可以歸檔",
       "confirmTitle": "歸檔本期記帳",
-      "confirmText": "會把本期（{{start}} – {{end}}）的 {{count}} 筆記帳收進 {{year}} 年記帳本，記帳清單會重新開始。之後可以在記帳本裡還原。",
+      "confirmText": "會把本期（{{start}} – {{end}}）的 {{count}} 筆記帳收進 {{year}} 年記帳簿，記帳清單會重新開始。之後可以在記帳簿裡還原。",
       "confirm": "歸檔"
     },
     "ledger": {
-      "title": "年度記帳本",
+      "title": "年度記帳簿",
       "year": "年份",
       "empty": "還沒有歸檔的週期。每期結束（每月 10 日起）會自動收進來，也可以按「歸檔本期」手動封存。",
-      "yearBook": "{{year}} 年記帳本",
+      "yearBook": "{{year}} 年記帳簿",
       "yearSummary": "共 {{periods}} 期 ·",
       "range": "{{start}} – {{end}}",
       "restore": "還原到記帳清單",
       "searchPlaceholder": "搜尋歷史品名、商店、分類或備註…",
-      "searchEmpty": "歷史帳本中沒有符合搜尋條件的紀錄",
+      "searchEmpty": "歷史記帳簿中沒有符合搜尋條件的紀錄",
       "searchResultTitle": "歷史搜尋結果（{{count}} 筆） ·"
     },
     "qtyOnly": "數量 {{count}}",
@@ -496,7 +496,7 @@
       "preview": "這一期：{{start}} – {{end}}",
       "hint": "預設每月 10 日（到次月 9 日）。選 1 日就是自然月；選 29–31 日時，沒有那一天的月份會從月底開始，每一天都只會算在一期裡。",
       "edit": "調整每月記帳結算日",
-      "settingsHelp": "配合發薪日或信用卡結帳日，決定記帳本每一期從幾號開始。改了之後，本期統計與之後的歸檔都依新的日期計算，已歸檔的記帳不會變動。"
+      "settingsHelp": "配合發薪日或信用卡結帳日，決定記帳簿每一期從幾號開始。改了之後，本期統計與之後的歸檔都依新的日期計算，已歸檔的記帳不會變動。"
     },
     "upcoming": {
       "toggle": "之後各期已排定 {{count}} 筆",
@@ -1157,15 +1157,15 @@
     },
     "planSuggest": "Pro|Plus|學生|試用|親友分享|家庭方案",
     "paymentSuggest": "信用卡|Apple Pay|Google Pay|LINE Pay|街口支付|銀行轉帳",
-    "recordExpense": "記進帳本",
+    "recordExpense": "記進記帳簿",
     "recordedBadge": "已記帳",
-    "recordedToast": "已將「{{name}}」記進記帳本（{{date}}）",
+    "recordedToast": "已將「{{name}}」記進記帳簿（{{date}}）",
     "unrecord": "取消「{{name}}」的記帳",
     "unrecordedToast": "已取消「{{name}}」的記帳（{{date}}）",
     "missed": {
-      "title": "近期已扣款、尚未記進帳本（{{count}}）",
-      "hint": "前陣子沒開 App 時已經過了扣款日的訂閱，可一鍵補記進對應週期的帳本。",
-      "logBtn": "補記帳本"
+      "title": "近期已扣款、尚未記進記帳簿（{{count}}）",
+      "hint": "前陣子沒開 App 時已經過了扣款日的訂閱，可一鍵補記進對應週期的記帳簿。",
+      "logBtn": "補記帳"
     }
   },
   "inv": {
@@ -1801,6 +1801,6 @@
     "restockOnly": "僅補庫存",
     "skip": "略過",
     "recordedBadge": "已記帳",
-    "keptInLedgerHint": "已記帳目仍保留於家計簿"
+    "keptInLedgerHint": "已記帳目仍保留於記帳簿"
   }
 }

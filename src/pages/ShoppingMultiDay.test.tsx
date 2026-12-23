@@ -8,7 +8,7 @@ import i18n from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { ShoppingPage } from './ShoppingPage'
 
-// 用今天起的日期：都在本期或之後，不會被自動歸檔進年度記帳本
+// 用今天起的日期：都在本期或之後，不會被自動歸檔進年度記帳簿
 const today = toLocalISO()
 const d1 = today
 const d2 = addDays(today, 1)

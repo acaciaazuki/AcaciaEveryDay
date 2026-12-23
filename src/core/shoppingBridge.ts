@@ -181,7 +181,7 @@ export function restockOnly(state: BridgeState, expenseId: string): { state: Bri
 /** 動作 C：直接略過。資料不動，這一筆維持已買，只是收起收尾小條 */
 export const skipFollowUp = (state: BridgeState): BridgeState => state
 
-/** 取消打勾後要不要提示「已記帳目仍保留於家計簿」：記過帳、金額還在 */
+/** 取消打勾後要不要提示「已記帳目仍保留於記帳簿」：記過帳、金額還在 */
 export const keptInLedger = (e: Pick<Expense, 'loggedAt' | 'amt'>) => e.loggedAt != null && e.amt > 0
 
 /** 收尾小條的金額輸入：接受全形數字與千分位逗號，必須大於 0，否則回傳 null */

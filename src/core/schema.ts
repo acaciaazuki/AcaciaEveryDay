@@ -148,7 +148,7 @@ export const expenseSchema = z.object({
   recurringPeriod: isoDate.optional(),
   /** 分期款帶入時是第幾期，刪掉這一筆時用來退回範本的期數 */
   installment: z.number().int().min(1).optional(),
-  /** 從哪一個訂閱服務一鍵入帳（搭配 date 避免同一次扣款重複記進帳本） */
+  /** 從哪一個訂閱服務一鍵入帳（搭配 date 避免同一次扣款重複記進記帳簿） */
   subscriptionId: z.string().optional(),
   /**
    * 打勾（買到）時自動補進哪一個庫存用品、補了多少。用來避免重複入庫：
@@ -182,7 +182,7 @@ export const expenseSchema = z.object({
 
 /**
  * 週期固定支出範本：每期都要付的款項（手機月費、信用卡分期、貸款、管理費、保險月繳…）。
- * 範本本身不算支出，在「新增記帳」的「固定週期」分頁存檔時，或之後在記帳本的「固定支出」帶入，才會寫成記帳。
+ * 範本本身不算支出，在「新增記帳」的「固定週期」分頁存檔時，或之後在記帳簿的「固定支出」帶入，才會寫成記帳。
  */
 /** 固定支出的扣款頻率（順序就是表單選單的順序） */
 export const RECURRING_FREQS = ['weekly', 'biweekly', 'monthly', 'bimonthly', 'quarterly', 'semiannual', 'yearly'] as const
@@ -491,7 +491,7 @@ export const holidaySetSchema = z.object({
   days: z.array(holidayDaySchema),
 })
 
-/** 一個已結算的記帳週期。start 是週期開始日，同時也是這筆歸檔的識別，年度記帳本依 start 的年份歸屬 */
+/** 一個已結算的記帳週期。start 是週期開始日，同時也是這筆歸檔的識別，年度記帳簿依 start 的年份歸屬 */
 export const archiveSchema = z.object({
   start: isoDate,
   end: isoDate,

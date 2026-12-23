@@ -85,7 +85,7 @@ describe('ShoppingPage', () => {
     expect(screen.queryByText(/ × /)).not.toBeInTheDocument()
   })
 
-  it('已結束週期的記帳自動收進年度記帳本，並可切換年份查看', () => {
+  it('已結束週期的記帳自動收進年度記帳簿，並可切換年份查看', () => {
     useAppStore.setState({
       shopping: [ex('今年舊帳', '2026-08-20', 300), ex('去年帳', '2025-12-15', 500), ex('跨年帳', '2026-01-05', 200), ex('這期午餐', toLocalISO(), 80)],
     })
@@ -94,9 +94,9 @@ describe('ShoppingPage', () => {
     expect(s.shopping.map((e) => e.id)).toEqual(['這期午餐'])
     expect(s.archives.map((a) => a.start)).toEqual(['2026-08-10', '2025-12-10'])
     // 2026-01-05 屬於 2025-12-10 開始的那一期，歸 2025 年
-    expect(screen.getByText('2026 年記帳本')).toBeInTheDocument()
+    expect(screen.getByText('2026 年記帳簿')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '2025' }))
-    expect(screen.getByText('2025 年記帳本')).toBeInTheDocument()
+    expect(screen.getByText('2025 年記帳簿')).toBeInTheDocument()
     expect(screen.getByText(fullText('共 1 期 · NT$700'))).toBeInTheDocument()
     expect(screen.getByText('2025-12-10 – 2026-01-09')).toBeInTheDocument()
   })
@@ -108,7 +108,7 @@ describe('ShoppingPage', () => {
     expect(head).toHaveClass('flex', 'flex-wrap', 'items-center', 'justify-between')
     const [title, actions] = [...head.children] as HTMLElement[]
     expect(head.children).toHaveLength(2)
-    expect(title).toHaveTextContent('購物清單')
+    expect(title).toHaveTextContent(/^記帳簿$/)
     expect(title).toHaveClass('sr-only')
     expect([...actions.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['＋ 新增固定支出', '管理固定支出', '匯入電子發票', '＋ 新增記帳'])
     // 第二列：手機上下堆疊、768px 起雙欄等高
@@ -121,9 +121,9 @@ describe('ShoppingPage', () => {
     expect(cats).toHaveTextContent('食 NT$120')
     expect(cats.querySelector('[data-cat-dot]')).not.toBeNull()
     expect(within(summary).getByRole('progressbar')).toBeInTheDocument()
-    // 「歸檔本期」不放在預算旁邊（容易誤按），改到年度記帳本標題旁
+    // 「歸檔本期」不放在預算旁邊（容易誤按），改到年度記帳簿標題旁
     expect(within(summary).queryByRole('button', { name: '歸檔本期' })).toBeNull()
-    expect(within(screen.getByRole('region', { name: '年度記帳本' })).getByRole('button', { name: '歸檔本期' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: '年度記帳簿' })).getByRole('button', { name: '歸檔本期' })).toBeInTheDocument()
   })
 
   it('超出預算時進度條改用溫潤的暖赤陶色，不再是刺眼的正紅', () => {
@@ -136,7 +136,7 @@ describe('ShoppingPage', () => {
     expect(screen.getByTestId('period-total').className).toContain('--hc-text-c87a68')
   })
 
-  it('立即歸檔本期：確認後清空本期，記帳本出現新的一期，可還原', () => {
+  it('立即歸檔本期：確認後清空本期，記帳簿出現新的一期，可還原', () => {
     const today = toLocalISO()
     const p = billingPeriod()
     useAppStore.setState({ shopping: [ex('午餐', today, 120), ex('晚餐', today, 180)] })
@@ -145,7 +145,7 @@ describe('ShoppingPage', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByText('歸檔'))
     expect(useAppStore.getState().shopping).toHaveLength(0)
     expect(useAppStore.getState().archives[0]).toMatchObject({ start: p.start, end: p.end })
-    expect(screen.getByText(`${p.start.slice(0, 4)} 年記帳本`)).toBeInTheDocument()
+    expect(screen.getByText(`${p.start.slice(0, 4)} 年記帳簿`)).toBeInTheDocument()
     expect(screen.getByText('歸檔本期').closest('button')).toBeDisabled()
 
     fireEvent.click(screen.getByText('還原到記帳清單'))
@@ -216,7 +216,7 @@ describe('ShoppingPage', () => {
       expect((screen.getByLabelText('幣別') as HTMLSelectElement).value).toBe('JPY')
     })
 
-    it('年度記帳本依幣別分開加總', () => {
+    it('年度記帳簿依幣別分開加總', () => {
       useAppStore.setState({
         archives: [
           { start: '2025-11-10', end: '2025-12-09', archivedAt: 1, expenses: [ex('x', '2025-11-11', 500), ex('y', '2025-11-12', 20, 'EUR')] },

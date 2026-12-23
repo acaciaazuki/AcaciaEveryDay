@@ -18,7 +18,7 @@ describe('搜尋跳到已歸檔的記帳', () => {
     })
   })
 
-  it('不開編輯框，改在年度記帳本展開那一期並標出該筆', () => {
+  it('不開編輯框，改在年度記帳簿展開那一期並標出該筆', () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/shopping?open=s2']}>
         <ShoppingPage />

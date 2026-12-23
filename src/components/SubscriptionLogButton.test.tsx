@@ -26,21 +26,21 @@ describe('訂閱即將扣款：取消轉入記帳簿', () => {
     useAppStore.setState({ ...emptyAppData(), subscriptions: [sub] })
   })
 
-  it('記進帳本後可以取消，取消後能再記一次；取消也可以復原', () => {
+  it('記進記帳簿後可以取消，取消後能再記一次；取消也可以復原', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: '記進帳本' }))
+    fireEvent.click(screen.getByRole('button', { name: '記進記帳簿' }))
     const created = useAppStore.getState().shopping[0]
     fireEvent.click(screen.getByRole('button', { name: '取消「Netflix」的記帳' }))
     expect(useAppStore.getState().shopping).toEqual([])
-    expect(screen.getByRole('button', { name: '記進帳本' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '記進記帳簿' })).toBeInTheDocument()
     expect(undo().label).toBe('復原')
     undo().onClick()
     expect(useAppStore.getState().shopping).toEqual([created])
   })
 
-  it('剛記進帳本時，提示上也能直接取消', () => {
+  it('剛記進記帳簿時，提示上也能直接取消', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: '記進帳本' }))
+    fireEvent.click(screen.getByRole('button', { name: '記進記帳簿' }))
     expect(undo().label).toBe('取消')
     undo().onClick()
     expect(useAppStore.getState().shopping).toEqual([])

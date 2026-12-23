@@ -113,14 +113,14 @@ describe('電子發票：跨檔去重與作廢', () => {
     expect(invoices.find((x) => x.invoiceNo === 'AB12345679')!.lines).toHaveLength(1)
   })
 
-  it('單月檔開立＋雙月檔作廢：作廢勝出，帳本已有時列入待沖銷', () => {
+  it('單月檔開立＋雙月檔作廢：作廢勝出，記帳簿已有時列入待沖銷', () => {
     const plan = planInvoiceImport([parseInvoiceText(monthly, 0), parseInvoiceText(bimonthly, 1)], ctx({ shopping: [exp({ id: 'old', invoiceNo: 'AB12345678', amt: 60, date: '2026-12-05' })] }))
     expect(plan.voidedExisting).toEqual([expect.objectContaining({ invoiceNo: 'AB12345678', existingId: 'old', selected: true })])
     expect(plan.rows.map((r) => r.invoiceNo)).toEqual(['AB12345679'])
     expect(plan.rows[0].title).toBe('紅茶')
   })
 
-  it('作廢但帳本沒有：直接略過；已匯入過的有效發票：略過（重複上傳冪等）', () => {
+  it('作廢但記帳簿沒有：直接略過；已匯入過的有效發票：略過（重複上傳冪等）', () => {
     const plan = planInvoiceImport([parseInvoiceText(bimonthly)], ctx({ archives: [{ start: '2026-11-10', end: '2026-12-09', archivedAt: 0, expenses: [exp({ id: 'x', invoiceNo: 'AB12345679' })] }] }))
     expect(plan.skippedVoidCount).toBe(1)
     expect(plan.alreadyImportedCount).toBe(1)

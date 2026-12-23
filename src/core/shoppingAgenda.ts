@@ -6,14 +6,14 @@ import { dayPartRank } from './expenses'
  * 購物記帳 → 行事曆的單向唯讀連動。
  *
  * 行事曆不另存一份行程副本：每次畫面計算某天的行程時，才把記帳（含已歸檔的）
- * 依日期與時間映射進來。記帳本是唯一的資料來源，在購物清單修改或刪除後，
+ * 依日期與時間映射進來。記帳簿是唯一的資料來源，在購物清單修改或刪除後，
  * 行事曆下次算出來的清單自然就跟著變，不會有兩份資料脫鉤。
  */
 export interface ShoppingEntry {
   /** 記帳 id，跟購物清單同一個，前往編輯時用 ?open=<id> */
   id: string
   expense: Expense
-  /** 已收進年度記帳本：一樣顯示，但只能查看 */
+  /** 已收進年度記帳簿：一樣顯示，但只能查看 */
   archived: boolean
 }
 
@@ -140,5 +140,5 @@ export function indexAgendaByDays(events: readonly CalendarEvent[], byDate: Map<
   return out
 }
 
-/** 前往購物清單並開啟（或在年度記帳本裡標出）這一筆 */
+/** 前往購物清單並開啟（或在年度記帳簿裡標出）這一筆 */
 export const shoppingPath = (x: ShoppingEntry) => `/shopping?open=${encodeURIComponent(x.id)}`

@@ -64,12 +64,12 @@ describe('購物清單打勾後的行內收尾小條', () => {
     expect(inventory[0]!.shoppingId).toBe(shopping[0]!.id)
   })
 
-  it('取消打勾已記帳的那一筆：帳目保留，並提示已記帳目仍保留於家計簿', () => {
+  it('取消打勾已記帳的那一筆：帳目保留，並提示已記帳目仍保留於記帳簿', () => {
     renderPage()
     fireEvent.click(screen.getByLabelText('標記為已購'))
     fireEvent.click(within(bar()).getByRole('button', { name: '記帳並補庫存' }))
     fireEvent.click(screen.getByLabelText('標記為待購'))
     expect(useAppStore.getState().shopping[0]).toMatchObject({ amt: 135, done: false })
-    expect(screen.getByRole('status')).toHaveTextContent('已記帳目仍保留於家計簿')
+    expect(screen.getByRole('status')).toHaveTextContent('已記帳目仍保留於記帳簿')
   })
 })

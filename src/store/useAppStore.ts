@@ -97,9 +97,9 @@ interface Actions {
    */
   addExpenses: (items: Omit<Expense, 'id'>[], submitKey: string) => AddExpensesResult
   updateExpense: (id: string, patch: Partial<ExpenseInput>) => void
-  /** 直接修改已歸檔歷史帳本中的單筆記帳（若改了日期跨越週期，會自動移往對應週期或回當期清單） */
+  /** 直接修改已歸檔歷史記帳簿中的單筆記帳（若改了日期跨越週期，會自動移往對應週期或回當期清單） */
   updateArchivedExpense: (periodStart: string, expenseId: string, patch: Partial<ExpenseInput>) => void
-  /** 直接刪除已歸檔歷史帳本中的單筆記帳（若為分期款會同步退回期數） */
+  /** 直接刪除已歸檔歷史記帳簿中的單筆記帳（若為分期款會同步退回期數） */
   removeArchivedExpense: (periodStart: string, expenseId: string) => void
   /** 打勾／取消打勾；對得到庫存用品時會自動補進（或扣回）庫存，回傳庫存變動 */
   toggleExpense: (id: string) => StockChange | undefined
@@ -192,7 +192,7 @@ interface Actions {
   setHolidayBars: (on: boolean) => void
   /** 側邊欄某個區塊的自訂順序；傳 null 恢復預設順序 */
   setNavOrder: (section: string, keys: string[] | null) => void
-  /** 歸檔記帳：'ended' 把已結束週期的記帳收進年度記帳本，'current' 立即封存本期。回傳歸檔的筆數 */
+  /** 歸檔記帳：'ended' 把已結束週期的記帳收進年度記帳簿，'current' 立即封存本期。回傳歸檔的筆數 */
   archiveShopping: (mode: 'ended' | 'current', todayISO: string) => number
   /** 把某個歸檔還原回記帳清單 */
   restoreArchive: (start: string) => void
