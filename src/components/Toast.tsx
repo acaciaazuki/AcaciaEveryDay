@@ -41,7 +41,7 @@ export function Toast({
               onDone()
               action.onClick()
             }}
-            className="-mr-1.5 ml-1 rounded-full bg-sage-light px-3 py-1 text-[length:calc(12px*var(--fs))] font-bold text-sage-dark hover:bg-mint"
+            className="-mr-1.5 ml-1 shrink-0 whitespace-nowrap rounded-full bg-sage-light px-3 py-1 text-[length:calc(12px*var(--fs))] font-bold text-sage-dark hover:bg-mint"
           >
             {action.label}
           </button>

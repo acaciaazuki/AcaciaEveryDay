@@ -31,7 +31,7 @@ import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
 import { isOwedPending, largeThreshold, matchesExtraFilter, NO_EXTRA_FILTER, paymentOptions, type ExtraLedgerFilter } from '../core/ledgerFilters'
 import { billingPeriod, categoryKey, currencyTotals, expenseCardColors, expenseCurrency, groupExpensesByDay, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod, type ExpenseDay } from '../core/expenses'
-import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
+import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatCurrency, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
 import type { Expense, Recurring } from '../core/schema'
 import type { StockChange } from '../core/inventory'
@@ -40,6 +40,7 @@ import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useNavigate } from 'react-router'
 import { copyExpenseToDate } from '../core/expenseCopy'
+import { isLatestSubscriptionExpense } from '../core/subscriptions'
 import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
 import { useThemedColors } from '../theme/useThemedColors'
 
@@ -739,6 +740,7 @@ function ExpenseDialog({
   const updateExpense = useAppStore((s) => s.updateExpense)
   const removeExpense = useAppStore((s) => s.removeExpense)
   const updateArchivedExpense = useAppStore((s) => s.updateArchivedExpense)
+  const updateSubscription = useAppStore((s) => s.updateSubscription)
   const removeArchivedExpense = useAppStore((s) => s.removeArchivedExpense)
   const toggleExpense = useAppStore((s) => s.toggleExpense)
   const [draft, setDraft] = useState<Draft>(() => {
@@ -829,6 +831,13 @@ function ExpenseDialog({
     })
     onClose()
   }
+  // 訂閱入帳的這一筆金額跟訂閱不同時，可以一併更新訂閱的金額；幣別不同（例如外幣換算後的實際扣款）或沒填金額時不提供
+  const newAmt = Number(amt) || 0
+  const canSyncSub = !!expense && !!linkedSub && newAmt > 0 && newAmt !== linkedSub.amount && cur === linkedSub.currency
+  // 還沒手動勾選過時：這次改了金額、而且是最近一期才預設勾選，更正舊帳不會把訂閱改回舊價格
+  const [syncSubChoice, setSyncSubChoice] = useState<boolean | null>(null)
+  const latestSubExpense = useMemo(() => !!expense && isLatestSubscriptionExpense(expense, shopping, archives), [expense, shopping, archives])
+  const syncSub = canSyncSub && (syncSubChoice ?? (latestSubExpense && newAmt !== expense.amt))
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
   const submit = (e: FormEvent) => {
@@ -871,6 +880,14 @@ function ExpenseDialog({
       const createdId = addExpense(data)
       syncPaid(createdId, false)
       if (data.date && data.date < currentPeriod.start) onSavedPast(createdId, periodOf(data.date, cycleDay))
+    }
+    if (syncSub && linkedSub) {
+      const { id: subId, name, amount: before } = linkedSub
+      updateSubscription(subId, { amount: newAmt })
+      showToast({
+        message: t('shopping.source.subscriptionSynced', { name, amount: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW') }),
+        action: { label: t('trash.undo'), onClick: () => useAppStore.getState().updateSubscription(subId, { amount: before }) },
+      })
     }
     onClose()
   }
@@ -1001,6 +1018,15 @@ function ExpenseDialog({
               >
                 {t('shopping.source.editSubscription')}
               </Button>
+            )}
+            {canSyncSub && linkedSub && (
+              <label data-sync-subscription className="flex w-full items-center gap-2 text-ink">
+                <input type="checkbox" checked={syncSub} onChange={(e) => setSyncSubChoice(e.target.checked)} className="size-4 accent-[color:var(--color-sage)]" />
+                {t('shopping.source.syncSubscription', {
+                  from: formatCurrency(linkedSub.amount, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                  to: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                })}
+              </label>
             )}
           </div>
         )}

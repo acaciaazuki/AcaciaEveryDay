@@ -628,7 +628,9 @@
     },
     "source": {
       "fromRecurring": "고정 지출 「{{name}}」에서 가져온 항목이에요. 금액이나 결제일은 템플릿에서 바꾸면 이후 기간에도 반영돼요.",
-      "fromSubscription": "구독 「{{name}}」에서 기록된 항목이에요. 금액이나 결제일은 구독 갱신에서 바꿔 주세요.",
+      "fromSubscription": "구독 「{{name}}」에서 기록된 항목이에요. 여기서 금액을 바꾸면 구독에도 함께 반영할 수 있어요. 결제일은 구독 갱신에서 바꿔 주세요.",
+      "syncSubscription": "구독 금액도 함께 변경 ({{from}} → {{to}})",
+      "subscriptionSynced": "구독 「{{name}}」의 금액을 {{amount}}(으)로 변경했어요",
       "editRecurring": "고정 지출 수정",
       "editSubscription": "구독 갱신으로 이동"
     }
@@ -1158,6 +1160,8 @@
     "recordExpense": "가계부에 기록",
     "recordedBadge": "기록됨",
     "recordedToast": "\"{{name}}\" 항목을 가계부에 기록했습니다 ({{date}})",
+    "unrecord": "「{{name}}」 가계부 기록 취소",
+    "unrecordedToast": "「{{name}}」 가계부 기록을 취소했어요 ({{date}})",
     "missed": {
       "title": "최근 결제됨 · 미기록 ({{count}})",
       "hint": "앱을 열지 않은 동안 결제일이 지난 구독 내역을 한 번에 해당 기간 가계부에 기록할 수 있어요.",

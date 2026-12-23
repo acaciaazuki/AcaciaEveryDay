@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useId, useState, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, IconBadge } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
@@ -9,7 +9,8 @@ import { IconSelect } from '../components/IconSelect'
 import { CardColorPicker } from '../components/CardColorPicker'
 import { PageHead } from '../components/PageHead'
 import { subtle, useCardStyle } from '../hooks/useCardStyle'
-import { Toast } from '../components/Toast'
+import { SubscriptionLogButton } from '../components/SubscriptionLogButton'
+import { useSubscriptionLog } from '../hooks/useSubscriptionLog'
 import { TotalsText } from '../components/TotalsText'
 import { toLocalISO } from '../core/date'
 import { currencySymbol, formatCurrency } from '../core/format'
@@ -53,18 +54,12 @@ export function SubscriptionsPage() {
   const updateSubscription = useAppStore((s) => s.updateSubscription)
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
-  const recordSubscriptionExpense = useAppStore((s) => s.recordSubscriptionExpense)
+  const { record: logSubExpense } = useSubscriptionLog()
   const [editing, setEditing] = useState<Subscription | 'new' | null>(null)
   const [windowDays, setWindowDays] = useState<UpcomingWindow>(30)
   const [filter, setFilter] = useState<Filter>('all')
-  const [toast, setToast] = useState<string | null>(null)
-  const clearToast = useCallback(() => setToast(null), [])
   const currency = useCurrency()
 
-  const logSubExpense = (sub: Subscription, chargeDate: string) => {
-    const created = recordSubscriptionExpense(sub.id, chargeDate)
-    if (created) setToast(t('subs.recordedToast', { name: sub.name, date: chargeDate }))
-  }
   useOpenFromUrl(subs, setEditing)
 
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
@@ -144,22 +139,7 @@ export function SubscriptionsPage() {
                       <b className="text-sm">{money(sub.amount, sub.currency)}</b>
                       <span className="flex items-center gap-1">
                         <span className={`rounded-full px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold ${urgent ? 'bg-paper text-[color:var(--hc-text-b4532a)]' : 'bg-sage-light text-selected'}`}>{dueLabel(daysLeft)}</span>
-                        {sub.amount > 0 && (
-                          logged ? (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-sage-light px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark">
-                              <Icon name="check" className="size-[1.1em]" />
-                              {t('subs.recordedBadge')}
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => logSubExpense(sub, date)}
-                              className="rounded-full border border-sage/40 bg-paper px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark transition hover:border-sage hover:bg-sage-light"
-                            >
-                              {t('subs.recordExpense')}
-                            </button>
-                          )
-                        )}
+                        {sub.amount > 0 && <SubscriptionLogButton sub={sub} date={date} logged={logged} />}
                       </span>
                     </span>
                   </li>
@@ -271,7 +251,6 @@ export function SubscriptionsPage() {
       {editing && (
         <SubscriptionDialog key={editing === 'new' ? 'new' : editing.id} sub={editing === 'new' ? null : editing} todayISO={todayISO} onClose={() => setEditing(null)} />
       )}
-      {toast && <Toast message={toast} onDone={clearToast} />}
     </>
   )
 }

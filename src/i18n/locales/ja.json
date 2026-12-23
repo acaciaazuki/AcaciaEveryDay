@@ -628,7 +628,9 @@
     },
     "source": {
       "fromRecurring": "固定費「{{name}}」から追加された記録です。金額や引き落とし日はテンプレートで変更すると、以降の期にも反映されます。",
-      "fromSubscription": "サブスク「{{name}}」から記録されたものです。金額や引き落とし日はサブスク更新で変更してください。",
+      "fromSubscription": "サブスク「{{name}}」から記録されたものです。ここで金額を変えるとサブスクにも反映できます。引き落とし日はサブスク更新で変更してください。",
+      "syncSubscription": "サブスクの金額も更新する（{{from}} → {{to}}）",
+      "subscriptionSynced": "サブスク「{{name}}」の金額を {{amount}} に更新しました",
       "editRecurring": "固定費を編集",
       "editSubscription": "サブスク更新へ"
     }
@@ -1158,6 +1160,8 @@
     "recordExpense": "家計簿に記録",
     "recordedBadge": "記録済み",
     "recordedToast": "「{{name}}」を家計簿に記録しました（{{date}}）",
+    "unrecord": "「{{name}}」の記録を取り消す",
+    "unrecordedToast": "「{{name}}」の記録を取り消しました（{{date}}）",
     "missed": {
       "title": "最近の引き落とし・未記録（{{count}}）",
       "hint": "アプリを開いていなかった期間に引き落とし日を過ぎたサブスクを、ワンタップで該当期間の家計簿に記録できます。",
