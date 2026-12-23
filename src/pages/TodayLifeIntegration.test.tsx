@@ -76,7 +76,7 @@ describe('todayAlso：時間軸最上方「今天也要留意」的資料', () =
     expect(r.moreTasks).toBe(2)
   })
 
-  it('訂閱：這天扣款的使用中訂閱，已記進帳本的標示已記帳；暫停的不列', () => {
+  it('訂閱：這天扣款的使用中訂閱，已記進記帳簿的標示已記帳；暫停的不列', () => {
     const d = today()
     const shopping: Expense[] = [{ id: 'e1', title: 'Spotify', amt: 149, store: '', cat: 'other', currency: 'TWD', date: d, time: '', done: true, subscriptionId: 'spotify' }]
     const r = todayAlso({ ...empty, shopping, subscriptions: [sub({ id: 'spotify' }), sub({ id: 'netflix' }), sub({ id: '暫停', status: 'paused' }), sub({ id: '下週', nextDate: addDays(d, 7) })] }, d, d)

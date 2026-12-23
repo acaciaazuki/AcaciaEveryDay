@@ -53,7 +53,7 @@ describe('購物記帳單向同步到行事曆', () => {
     expect(within(dialog).queryByText('刪除')).not.toBeInTheDocument()
     expect(within(dialog).queryByText('儲存')).not.toBeInTheDocument()
     expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument()
-    fireEvent.click(within(dialog).getByText('前往購物清單編輯'))
+    fireEvent.click(within(dialog).getByText('前往記帳簿編輯'))
     expect(screen.getByTestId('where')).toHaveTextContent('/shopping?open=s1')
   })
 
@@ -81,7 +81,7 @@ describe('購物記帳單向同步到行事曆', () => {
     expect(within(cell).getByText('還有 2 個')).toBeInTheDocument()
   })
 
-  it('每筆用自己的幣別，歸檔的記帳也顯示但改成前往記帳本查看', () => {
+  it('每筆用自己的幣別，歸檔的記帳也顯示但改成前往記帳簿查看', () => {
     useAppStore.setState({
       shopping: [item({ currency: 'JPY', amt: 500, title: '飯糰' })],
       archives: [{ start: today, end: today, archivedAt: 0, expenses: [item({ id: 'old', title: '舊帳', time: '' })] }],
@@ -92,7 +92,7 @@ describe('購物記帳單向同步到行事曆', () => {
     const card = within(screen.getByRole('dialog')).getByText(/舊帳/).closest('button')!
     expect(card).toHaveTextContent('整天')
     fireEvent.click(card)
-    fireEvent.click(within(screen.getByRole('dialog')).getByText('前往記帳本查看'))
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('前往記帳簿查看'))
     expect(screen.getByTestId('where')).toHaveTextContent('/shopping?open=old')
   })
 

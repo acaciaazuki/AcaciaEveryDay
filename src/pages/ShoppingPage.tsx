@@ -99,7 +99,7 @@ export function ShoppingPage() {
   const recurring = useAppStore((s) => s.recurring)
   const openRecurring = useCallback((r: Recurring) => setRecView({ edit: r }), [])
   useOpenFromUrl(recurring, openRecurring, 'recurring')
-  // 搜尋結果若是已歸檔的記帳，不開編輯框，改成在年度記帳本裡展開並標出那一筆
+  // 搜尋結果若是已歸檔的記帳，不開編輯框，改成在年度記帳簿裡展開並標出那一筆
   const archived = useMemo(() => archives.flatMap((a) => a.expenses), [archives])
   useOpenFromUrl(archived, (e) => setFocusId(e.id))
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
@@ -112,7 +112,7 @@ export function ShoppingPage() {
   const cycleDay = useCycleStartDay()
   const period = billingPeriod(now, cycleDay)
   const todayISO = toLocalISO(now)
-  // 週期結束後，上一期的記帳自動收進年度記帳本（沒有要歸檔的就什麼都不做）
+  // 週期結束後，上一期的記帳自動收進年度記帳簿（沒有要歸檔的就什麼都不做）
   useEffect(() => {
     archiveShopping('ended', todayISO)
   }, [shopping, todayISO, archiveShopping])
@@ -306,7 +306,7 @@ export function ShoppingPage() {
             </ul>
           )}
         </section>
-        {/* 預算進度：百分比、進度條（使用者隱藏預算進度條時，只留設定預算的按鈕）；「歸檔本期」在年度記帳本標題旁，避免誤按 */}
+        {/* 預算進度：百分比、進度條（使用者隱藏預算進度條時，只留設定預算的按鈕）；「歸檔本期」在年度記帳簿標題旁，避免誤按 */}
         <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-3 shadow-soft">
           {showBudget ? (
             <div className="min-w-0 flex-1">

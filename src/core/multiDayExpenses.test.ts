@@ -159,7 +159,7 @@ describe('沿用上次與重複提醒', () => {
     expect(lastExpenseInput([], [])).toBeNull()
   })
 
-  it('找出已經有同名記帳的日期（含歷史帳本）', () => {
+  it('找出已經有同名記帳的日期（含歷史記帳簿）', () => {
     const shopping: Expense[] = [{ ...base, id: 'a', title: '午餐', amt: 90, date: '2026-12-02' }]
     const archives = [{ start: '2026-11-10', end: '2026-12-09', archivedAt: 0, expenses: [{ ...base, id: 'b', title: '午餐', amt: 90, date: '2026-12-01' }] }]
     expect(datesWithSameTitle(shopping, archives, ' 午餐 ', ['2026-12-01', '2026-12-02', '2026-12-03'])).toEqual(['2026-12-01', '2026-12-02'])

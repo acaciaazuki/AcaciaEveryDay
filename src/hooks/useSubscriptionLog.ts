@@ -4,7 +4,7 @@ import type { Subscription } from '../core/schema'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
 
-/** 訂閱扣款記進帳本／取消記帳：兩個動作都有提示，按錯可以馬上反悔 */
+/** 訂閱扣款記進記帳簿／取消記帳：兩個動作都有提示，按錯可以馬上反悔 */
 export function useSubscriptionLog() {
   const { t } = useTranslation()
 

@@ -3,7 +3,7 @@ import type { Subscription } from '../core/schema'
 import { useSubscriptionLog } from '../hooks/useSubscriptionLog'
 import { Icon } from './AcaciaIcons'
 
-/** 即將扣款提醒上的按鈕：還沒記帳時是「記進帳本」，記過之後變成「已記帳 · 取消」 */
+/** 即將扣款提醒上的按鈕：還沒記帳時是「記進記帳簿」，記過之後變成「已記帳 · 取消」 */
 export function SubscriptionLogButton({ sub, date, logged }: { sub: Subscription; date: string; logged: boolean }) {
   const { t } = useTranslation()
   const { record, cancel } = useSubscriptionLog()

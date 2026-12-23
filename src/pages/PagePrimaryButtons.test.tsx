@@ -26,7 +26,7 @@ const PAGES: [string, ComponentType, string, string | null][] = [
   ['行事曆', CalendarPage, '＋ 新增行程', 'calendar'],
   ['最愛地點', PlacesPage, '＋ 新增地點', 'pin'],
   ['緩緩', TasksPage, '＋ 新增緩緩', 'tasks'],
-  ['購物清單與記帳本', ShoppingPage, '＋ 新增記帳', 'ledger'],
+  ['記帳簿', ShoppingPage, '＋ 新增記帳', 'ledger'],
   ['防遺漏提醒', RemindersPage, '＋ 新增', 'reminders'],
   ['庫存與提醒', InventoryPage, '＋ 新增用品', 'inventory'],
   ['訂閱與續費', SubscriptionsPage, '＋ 新增訂閱', 'subscription'],
@@ -71,7 +71,7 @@ describe('各頁右上角主按鈕', () => {
     expect(btn).toHaveClass(...PAGE_ACTION)
   })
 
-  it('記帳本：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，接著是「匯入電子發票」與記帳簿圖示的新增按鈕', () => {
+  it('記帳簿：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，接著是「匯入電子發票」與記帳簿圖示的新增按鈕', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const actions = document.querySelector('[data-page-head-actions]')!
     const buttons = [...actions.querySelectorAll('button')]

@@ -18,7 +18,7 @@ export function toTotals(map: Map<string, number>, first: string): Totals {
     .sort(([a], [b]) => rank(a, first) - rank(b, first) || a.localeCompare(b))
 }
 
-/** 合併多組小計（例如年度記帳本把每一期加起來） */
+/** 合併多組小計（例如年度記帳簿把每一期加起來） */
 export function mergeTotals(list: Totals[], first: string): Totals {
   const map = new Map<string, number>()
   for (const totals of list) for (const [c, n] of totals) addTo(map, c, n)

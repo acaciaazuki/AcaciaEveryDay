@@ -162,9 +162,9 @@
     "shopping": {
       "tag": "Einkauf",
       "linkedTitle": "Verknüpfter Einkaufseintrag",
-      "readOnlyHint": "Dieser Eintrag wird aus „Einkäufe & Haushaltsbuch“ synchronisiert und ist im Kalender nur lesbar. Ändere Zeit, Betrag oder Namen oder lösche ihn in der Einkaufsliste – der Kalender wird automatisch aktualisiert.",
+      "readOnlyHint": "Dieser Eintrag wird aus dem Haushaltsbuch synchronisiert und ist im Kalender nur lesbar. Ändere Zeit, Betrag oder Namen oder lösche ihn im Haushaltsbuch – der Kalender wird automatisch aktualisiert.",
       "archivedHint": "Dieser Eintrag liegt im Jahreshaushaltsbuch und ist im Kalender nur lesbar. Um ihn zu ändern, stelle ihn zuerst aus dem Haushaltsbuch in die Liste wieder her.",
-      "goEdit": "In Einkaufsliste bearbeiten",
+      "goEdit": "Im Haushaltsbuch bearbeiten",
       "goView": "Im Haushaltsbuch ansehen",
       "close": "Schließen",
       "allDay": "Ganztägig",
@@ -425,7 +425,7 @@
     }
   },
   "shopping": {
-    "title": "Einkäufe & Budget",
+    "title": "Haushaltsbuch",
     "list": "Einträge",
     "count": "Einträge: {{count}}",
     "add": "+ Neuer Eintrag",

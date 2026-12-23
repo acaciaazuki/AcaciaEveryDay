@@ -11,7 +11,7 @@ import { Button } from './Button'
 import { useThemedColors } from '../theme/useThemedColors'
 import { scrollBehavior } from '../core/motion'
 
-/** 年度記帳本：依年份切換、支援關鍵字跨期搜尋，底下列出每個已結算週期的總額、分類與可點擊修改的明細 */
+/** 年度記帳簿：依年份切換、支援關鍵字跨期搜尋，底下列出每個已結算週期的總額、分類與可點擊修改的明細 */
 export function LedgerBook({
   archives,
   lng,
@@ -29,7 +29,7 @@ export function LedgerBook({
   onRestore: (start: string) => void
   onEditExpense?: (periodStart: string, expense: Expense) => void
   focusId?: string | null
-  /** 標題旁的按鈕（購物頁放「歸檔本期」：放在年度記帳本這裡，不會跟預算設定擠在一起誤按） */
+  /** 標題旁的按鈕（購物頁放「歸檔本期」：放在年度記帳簿這裡，不會跟預算設定擠在一起誤按） */
   action?: ReactNode
 }) {
   const { t } = useTranslation()

@@ -981,7 +981,7 @@ function QuickTasks({
   )
 }
 
-/** 3 天內（含今天、明天、後天）即將扣款的訂閱提醒，只在有到期項目時顯示，並可一鍵記進帳本 */
+/** 3 天內（含今天、明天、後天）即將扣款的訂閱提醒，只在有到期項目時顯示，並可一鍵記進記帳簿 */
 function UpcomingSubscriptionsCard({ todayISO, lng }: { todayISO: string; lng: string | undefined }) {
   const { t } = useTranslation()
   const subs = useAppStore((s) => s.subscriptions)

@@ -14,7 +14,7 @@ import { ShoppingPage } from './ShoppingPage'
 const ex = (id: string, patch: Partial<Expense> = {}): Expense => ({ id, title: id, amt: 100, store: '', cat: 'food', date: '2026-12-17', time: '', done: false, ...patch })
 const page = () => render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
 
-describe('家計簿：依日期分組與日內順序', () => {
+describe('記帳簿：依日期分組與日內順序', () => {
   it('日期新到舊、沒有日期的放最後；同一天依時間，再依上班 → 一般 → 下班', () => {
     // 清單資料是新記的在前：下班那筆先被記進來也一樣排在上班後面
     const days = groupExpensesByDay([
@@ -46,7 +46,7 @@ describe('家計簿：依日期分組與日內順序', () => {
   })
 })
 
-describe('家計簿：每日收據小卡與預排橫幅', () => {
+describe('記帳簿：每日收據小卡與預排橫幅', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('zh-TW')
     useAppStore.setState(emptyAppData())

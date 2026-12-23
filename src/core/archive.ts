@@ -42,7 +42,7 @@ function archiveBy(shopping: Expense[], archives: Archive[], pick: (e: Expense) 
   return { shopping: keep, archives: sorted, count }
 }
 
-/** 自動歸檔：週期已結束（日期早於本期開始日）的記帳，依各自的週期收進年度記帳本 */
+/** 自動歸檔：週期已結束（日期早於本期開始日）的記帳，依各自的週期收進年度記帳簿 */
 export function archiveEnded(shopping: Expense[], archives: Archive[], todayISO: string, now: number, cycleStartDay: number = DEFAULT_CYCLE_START_DAY): Result {
   const current = periodOf(todayISO, cycleStartDay)
   return archiveBy(shopping, archives, (e) => (e.date && e.date < current.start ? periodOf(e.date, cycleStartDay) : null), now)
@@ -89,7 +89,7 @@ export function splitUpcoming(shopping: Expense[], current: BillingPeriod): { vi
   return { visible, upcoming }
 }
 
-/** 年度記帳本：依週期開始日的年份分組，年份新到舊，每年內的週期也由新到舊 */
+/** 年度記帳簿：依週期開始日的年份分組，年份新到舊，每年內的週期也由新到舊 */
 export function ledgerYears(archives: Archive[]): { year: string; periods: Archive[] }[] {
   const byYear = new Map<string, Archive[]>()
   for (const a of archives) {

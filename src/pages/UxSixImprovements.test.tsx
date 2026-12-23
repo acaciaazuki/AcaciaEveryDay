@@ -141,7 +141,7 @@ describe('六大日常使用體驗升級整合驗證', () => {
     expect(useAppStore.getState().events[1]?.note).toBe('市立圖書館')
   })
 
-  it('5. 3 天內即將扣款的訂閱在今天頁溫柔提醒，並可一鍵記進帳本且不重複入帳', () => {
+  it('5. 3 天內即將扣款的訂閱在今天頁溫柔提醒，並可一鍵記進記帳簿且不重複入帳', () => {
     const tomorrow = addDays(toLocalISO(), 1)
     useAppStore.setState({
       subscriptionsSeeded: true,
@@ -155,7 +155,7 @@ describe('六大日常使用體驗升級整合驗證', () => {
     expect(within(card).getByText('Netflix')).toBeInTheDocument()
     expect(within(card).getByText(/明天扣款/)).toBeInTheDocument()
 
-    fireEvent.click(within(card).getByRole('button', { name: '記進帳本' }))
+    fireEvent.click(within(card).getByRole('button', { name: '記進記帳簿' }))
     expect(useAppStore.getState().shopping).toHaveLength(1)
     expect(useAppStore.getState().shopping[0]).toMatchObject({
       title: 'Netflix（高級方案）',

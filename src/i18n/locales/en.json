@@ -162,9 +162,9 @@
     "shopping": {
       "tag": "Shopping",
       "linkedTitle": "Linked shopping entry",
-      "readOnlyHint": "This entry is synced from Shopping & Ledger and is view-only in the calendar. Change its time, amount or name, or delete it, in the shopping list and the calendar updates automatically.",
+      "readOnlyHint": "This entry is synced from your Ledger and is view-only in the calendar. Change its time, amount or name, or delete it, in the ledger and the calendar updates automatically.",
       "archivedHint": "This entry is in the yearly ledger and is view-only in the calendar. To change it, restore it to the list from the ledger first.",
-      "goEdit": "Edit in shopping list",
+      "goEdit": "Edit in ledger",
       "goView": "View in ledger",
       "close": "Close",
       "allDay": "All day",
@@ -425,7 +425,7 @@
     }
   },
   "shopping": {
-    "title": "Shopping & budget",
+    "title": "Ledger",
     "list": "Entries",
     "count": "{{count}} entries",
     "add": "+ New entry",

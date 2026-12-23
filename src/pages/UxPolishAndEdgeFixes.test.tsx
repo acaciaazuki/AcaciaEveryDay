@@ -126,7 +126,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
     expect(useAppStore.getState().inventory[0]).toMatchObject({ stock: 3 })
   })
 
-  it('歷史歸檔帳本：支援跨期搜尋、單筆點擊回頭修改，以及補記上期舊帳即時提示與自動展開', () => {
+  it('歷史歸檔記帳簿：支援跨期搜尋、單筆點擊回頭修改，以及補記上期舊帳即時提示與自動展開', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 11, 4, 10, 0)) // 本期為 2026-11-10 ~ 2026-12-09
     useAppStore.setState({
@@ -150,7 +150,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
       </MemoryRouter>,
     )
 
-    // 1. 歷史帳本搜尋：輸入「高鐵」只顯示符合的一筆並自動展開
+    // 1. 歷史記帳簿搜尋：輸入「高鐵」只顯示符合的一筆並自動展開
     const searchInput = screen.getByTestId('ledger-search')
     fireEvent.change(searchInput, { target: { value: '高鐵' } })
     expect(screen.getByText('高鐵車票')).toBeInTheDocument()
@@ -164,7 +164,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
     expect(useAppStore.getState().archives[0]?.expenses.find((e) => e.id === 'old1')?.amt).toBe(790)
     fireEvent.change(searchInput, { target: { value: '' } })
 
-    // 3. 補記一筆上個月（2026-11-05）忘記記的帳：表單顯示歸屬週期提示，儲存後自動收進該期歷史帳本
+    // 3. 補記一筆上個月（2026-11-05）忘記記的帳：表單顯示歸屬週期提示，儲存後自動收進該期歷史記帳簿
     fireEvent.click(screen.getByRole('button', { name: '＋ 新增記帳' }))
     const addDialog = screen.getByRole('dialog', { name: '新增購物記帳' })
     fireEvent.change(within(addDialog).getByLabelText('購買項目'), { target: { value: '補記十月電費' } })
@@ -176,7 +176,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
     expect(useAppStore.getState().archives[0]?.expenses.some((e) => e.title === '補記十月電費' && e.amt === 1200)).toBe(true)
   })
 
-  it('跨月未開 App 的訂閱漏記偵測：顯示已過期未入帳扣款並可一鍵補記進帳本', () => {
+  it('跨月未開 App 的訂閱漏記偵測：顯示已過期未入帳扣款並可一鍵補記進記帳簿', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 11, 4, 10, 0))
     useAppStore.setState({
@@ -198,7 +198,7 @@ describe('四大順手體驗細節與底層時區／跨月邊界修復', () => {
     )
     const section = document.querySelector('[data-missed-subs]') as HTMLElement
     expect(section).not.toBeNull()
-    fireEvent.click(within(section).getAllByRole('button', { name: '補記帳本' })[0]!)
+    fireEvent.click(within(section).getAllByRole('button', { name: '補記帳' })[0]!)
     expect(useAppStore.getState().shopping[0]).toMatchObject({ subscriptionId: 'sub1', date: '2026-11-30', amt: 390 })
   })
 

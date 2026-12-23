@@ -162,10 +162,10 @@
     "shopping": {
       "tag": "Achats",
       "linkedTitle": "Dépense liée",
-      "readOnlyHint": "Cette dépense est synchronisée depuis Achats et budget et n’est consultable que dans le calendrier. Modifiez son heure, son montant ou son nom, ou supprimez-la, depuis la liste d’achats : le calendrier se met à jour automatiquement.",
-      "archivedHint": "Cette dépense se trouve dans le registre annuel et n’est consultable que dans le calendrier. Pour la modifier, restaurez-la d’abord dans la liste depuis le registre.",
-      "goEdit": "Modifier dans la liste d’achats",
-      "goView": "Voir dans le registre",
+      "readOnlyHint": "Cette dépense est synchronisée depuis votre carnet de comptes et n’est consultable que dans le calendrier. Modifiez son heure, son montant ou son nom, ou supprimez-la, depuis le carnet de comptes : le calendrier se met à jour automatiquement.",
+      "archivedHint": "Cette dépense se trouve dans le carnet de comptes annuel et n’est consultable que dans le calendrier. Pour la modifier, restaurez-la d’abord dans la liste depuis le carnet de comptes.",
+      "goEdit": "Modifier dans le carnet de comptes",
+      "goView": "Voir dans le carnet de comptes",
       "close": "Fermer",
       "allDay": "Toute la journée",
       "done": "Acheté",
@@ -425,7 +425,7 @@
     }
   },
   "shopping": {
-    "title": "Achats et budget",
+    "title": "Carnet de comptes",
     "list": "Dépenses",
     "count": "{{count}} dépense(s)",
     "add": "+ Nouvelle dépense",
@@ -460,7 +460,7 @@
       "statusAuto": "Saisir un montant le marque automatiquement comme payé ; vous pouvez changer vous-même.",
       "note": "Note",
       "notePlaceholder": "Facultatif",
-      "pastPeriodHint": "Cette date précède la période actuelle : elle sera classée automatiquement dans « {{start}} – {{end}} » du livre annuel ci-dessous, où vous pourrez la modifier en un clic.",
+      "pastPeriodHint": "Cette date précède la période actuelle : elle sera classée automatiquement dans « {{start}} – {{end}} » du carnet de comptes annuel ci-dessous, où vous pourrez la modifier en un clic.",
       "archivedToPastToast": "Classé dans l’archive ({{start}} – {{end}}) et déplié ci-dessous",
       "more": "Plus d’options (quantité et prix unitaire, magasin, paiement, note, couleur)",
       "payment": "Moyen de paiement",
@@ -470,14 +470,14 @@
       "button": "Archiver cette période",
       "nothing": "Rien à archiver pour cette période",
       "confirmTitle": "Archiver cette période",
-      "confirmText": "{{count}} dépense(s) de cette période ({{start}} – {{end}}) seront déplacées dans le registre {{year}} et la liste repartira de zéro. Vous pourrez les restaurer depuis le registre plus tard.",
+      "confirmText": "{{count}} dépense(s) de cette période ({{start}} – {{end}}) seront déplacées dans le carnet de comptes {{year}} et la liste repartira de zéro. Vous pourrez les restaurer depuis le carnet de comptes plus tard.",
       "confirm": "Archiver"
     },
     "ledger": {
-      "title": "Registre annuel",
+      "title": "Carnet de comptes annuel",
       "year": "Année",
       "empty": "Aucune période archivée pour l’instant. Chaque période est archivée automatiquement une fois terminée (à partir du 10 de chaque mois), ou touchez « Archiver cette période » pour le faire maintenant.",
-      "yearBook": "Registre {{year}}",
+      "yearBook": "Carnet de comptes {{year}}",
       "yearSummary": "{{periods}} période(s) ·",
       "range": "{{start}} – {{end}}",
       "restore": "Restaurer dans la liste",
@@ -496,7 +496,7 @@
       "preview": "Cette période : {{start}} – {{end}}",
       "hint": "Par défaut le 10 (jusqu’au 9 du mois suivant). Choisissez le 1 pour des mois civils. Du 29 au 31, les mois qui n’ont pas ce jour commencent leur dernier jour : chaque jour appartient à une seule période.",
       "edit": "Modifier le jour de clôture mensuel",
-      "settingsHelp": "Alignez-vous sur votre jour de paie ou la clôture de votre carte pour choisir le jour où commence chaque période du registre. Après un changement, les totaux de la période et les futurs archivages utilisent la nouvelle date ; les entrées déjà archivées ne changent pas."
+      "settingsHelp": "Alignez-vous sur votre jour de paie ou la clôture de votre carte pour choisir le jour où commence chaque période du carnet de comptes. Après un changement, les totaux de la période et les futurs archivages utilisent la nouvelle date ; les entrées déjà archivées ne changent pas."
     },
     "upcoming": {
       "toggle": "Prévu pour les périodes suivantes : {{count}}",
@@ -1159,12 +1159,12 @@
     "paymentSuggest": "Carte bancaire|Apple Pay|Google Pay|PayPal|Virement bancaire",
     "recordExpense": "Noter la dépense",
     "recordedBadge": "Enregistré",
-    "recordedToast": "« {{name}} » ajouté au livre de comptes ({{date}})",
-    "unrecord": "Retirer « {{name}} » du livre de comptes",
-    "unrecordedToast": "« {{name}} » retiré du livre de comptes ({{date}})",
+    "recordedToast": "« {{name}} » ajouté au carnet de comptes ({{date}})",
+    "unrecord": "Retirer « {{name}} » du carnet de comptes",
+    "unrecordedToast": "« {{name}} » retiré du carnet de comptes ({{date}})",
     "missed": {
       "title": "Échéances récentes non notées ({{count}})",
-      "hint": "Abonnements débités récemment pendant votre absence — ajoutez-les en un clic au livre de comptes correspondant.",
+      "hint": "Abonnements débités récemment pendant votre absence — ajoutez-les en un clic au carnet de comptes correspondant.",
       "logBtn": "Rattraper"
     }
   },
@@ -1801,6 +1801,6 @@
     "restockOnly": "Stocker seul",
     "skip": "Passer",
     "recordedBadge": "Noté",
-    "keptInLedgerHint": "La dépense notée reste dans le budget"
+    "keptInLedgerHint": "La dépense notée reste dans le carnet de comptes"
   }
 }
