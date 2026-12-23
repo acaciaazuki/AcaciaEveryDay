@@ -628,7 +628,9 @@
     },
     "source": {
       "fromRecurring": "This came from the fixed expense “{{name}}”. Change the amount or charge day in the template so every later period follows.",
-      "fromSubscription": "This was logged from the subscription “{{name}}”. Change the amount or charge day in Subscriptions.",
+      "fromSubscription": "This was logged from the subscription “{{name}}”. Changing the amount here can update the subscription too; change the charge day in Subscriptions.",
+      "syncSubscription": "Also update the subscription amount ({{from}} → {{to}})",
+      "subscriptionSynced": "Updated the subscription “{{name}}” to {{amount}}",
       "editRecurring": "Edit fixed expense",
       "editSubscription": "Go to Subscriptions"
     }
@@ -1158,6 +1160,8 @@
     "recordExpense": "Log expense",
     "recordedBadge": "Logged",
     "recordedToast": "Logged \"{{name}}\" to ledger ({{date}})",
+    "unrecord": "Remove “{{name}}” from the ledger",
+    "unrecordedToast": "Removed “{{name}}” from the ledger ({{date}})",
     "missed": {
       "title": "Recent past charges not yet logged ({{count}})",
       "hint": "Subscriptions whose billing date passed while you were away — log them to the matching billing period in one tap.",

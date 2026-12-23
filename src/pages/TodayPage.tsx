@@ -15,6 +15,7 @@ import { addDays, dateRange, daysBetween, isValidISODate, toLocalISO } from '../
 import { formatCurrency } from '../core/format'
 import type { CalendarEvent, Task } from '../core/schema'
 import { agendaOn, indexAgendaByDays, type AgendaItem, type ShoppingEntry } from '../core/shoppingAgenda'
+import { SubscriptionLogButton } from '../components/SubscriptionLogButton'
 import { isSubscriptionLogged, SUB_STYLE, upcoming as upcomingSubscriptions } from '../core/subscriptions'
 import { busyBlocksOn, busyBlocksWithin, busyCarryOn, dayTime, freeGap, greetingKey, hours, isOvernightBlock, logicalToday, rhythmOn, type BusyBlock } from '../core/today'
 import { useRangeText } from '../hooks/useRangeText'
@@ -626,7 +627,7 @@ export function TodayPage() {
             // 看今天的單日時間軸時，今天和之前日期的緩緩已經列在時間軸裡，這裡不重複
             inTimeline={offset === 0 && view === 'day' ? alsoTaskIds : undefined}
           />
-          <UpcomingSubscriptionsCard todayISO={todayISO} lng={lng} onToast={setToast} />
+          <UpcomingSubscriptionsCard todayISO={todayISO} lng={lng} />
         </div>
 
       </div>
@@ -981,12 +982,11 @@ function QuickTasks({
 }
 
 /** 3 天內（含今天、明天、後天）即將扣款的訂閱提醒，只在有到期項目時顯示，並可一鍵記進帳本 */
-function UpcomingSubscriptionsCard({ todayISO, lng, onToast }: { todayISO: string; lng: string | undefined; onToast: (msg: string) => void }) {
+function UpcomingSubscriptionsCard({ todayISO, lng }: { todayISO: string; lng: string | undefined }) {
   const { t } = useTranslation()
   const subs = useAppStore((s) => s.subscriptions)
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
-  const recordSubscriptionExpense = useAppStore((s) => s.recordSubscriptionExpense)
   const dueSoon = useMemo(() => upcomingSubscriptions(subs, todayISO, 3), [subs, todayISO])
   if (dueSoon.length === 0) return null
 
@@ -1020,25 +1020,7 @@ function UpcomingSubscriptionsCard({ todayISO, lng, onToast }: { todayISO: strin
                   </small>
                 </div>
               </div>
-              {sub.amount > 0 && (
-                logged ? (
-                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-sage-light px-2.5 py-1 text-[length:calc(10.5px*var(--fs))] font-bold text-sage-dark">
-                    <Icon name="check" className="size-[1.1em]" />
-                    {t('subs.recordedBadge')}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const created = recordSubscriptionExpense(sub.id, date)
-                      if (created) onToast(t('subs.recordedToast', { name: sub.name, date }))
-                    }}
-                    className="shrink-0 rounded-full border border-sage/40 bg-paper px-2.5 py-1 text-[length:calc(11px*var(--fs))] font-bold text-sage-dark transition hover:border-sage hover:bg-sage-light"
-                  >
-                    {t('subs.recordExpense')}
-                  </button>
-                )
-              )}
+              {sub.amount > 0 && <SubscriptionLogButton sub={sub} date={date} logged={logged} />}
             </li>
           )
         })}

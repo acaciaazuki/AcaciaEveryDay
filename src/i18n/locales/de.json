@@ -628,7 +628,9 @@
     },
     "source": {
       "fromRecurring": "Dieser Posten stammt aus der Fixausgabe „{{name}}“. Betrag oder Abbuchungstag in der Vorlage ändern, dann folgen alle späteren Zeiträume.",
-      "fromSubscription": "Dieser Posten stammt aus dem Abo „{{name}}“. Betrag oder Abbuchungstag unter Abos ändern.",
+      "fromSubscription": "Dieser Posten stammt aus dem Abo „{{name}}“. Wird der Betrag hier geändert, kann das Abo mit aktualisiert werden; den Abbuchungstag unter Abos ändern.",
+      "syncSubscription": "Auch den Abo-Betrag aktualisieren ({{from}} → {{to}})",
+      "subscriptionSynced": "Betrag des Abos „{{name}}“ auf {{amount}} aktualisiert",
       "editRecurring": "Fixausgabe bearbeiten",
       "editSubscription": "Zu den Abos"
     }
@@ -1158,6 +1160,8 @@
     "recordExpense": "Ins Haushaltsbuch",
     "recordedBadge": "Gebucht",
     "recordedToast": "„{{name}}“ ins Haushaltsbuch eingetragen ({{date}})",
+    "unrecord": "„{{name}}“ aus dem Haushaltsbuch entfernen",
+    "unrecordedToast": "„{{name}}“ aus dem Haushaltsbuch entfernt ({{date}})",
     "missed": {
       "title": "Kürzlich abgebucht · noch nicht gebucht ({{count}})",
       "hint": "Abos, deren Zahlungstag in der Zwischenzeit verstrichen ist – mit einem Klick im passenden Zeitraum nachtragen.",

@@ -70,4 +70,63 @@ describe('記帳：複製到今天、連回固定支出與訂閱', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '前往訂閱續費' }))
     expect(await screen.findByTestId('subs-page')).toBeInTheDocument()
   })
+
+  const openAndSetAmount = async (title: string, amt: string) => {
+    fireEvent.click(screen.getByText(title))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(/^總金額/), { target: { value: amt } })
+    return dialog
+  }
+  const setupSub = (shopping: Expense[]) => {
+    const sub = subscriptionSchema.parse({ id: 's1', name: 'Netflix', amount: 390, currency: 'TWD' })
+    useAppStore.setState({ ...emptyAppData(), subscriptions: [sub], shopping })
+    renderPage()
+  }
+  const subAmount = () => useAppStore.getState().subscriptions[0].amount
+
+  it('改最近一期訂閱入帳的金額：訂閱續費的金額預設跟著改，可以復原', async () => {
+    setupSub([ex('Netflix', { amt: 390, currency: 'TWD', subscriptionId: 's1' })])
+    const dialog = await openAndSetAmount('Netflix', '450')
+    expect(within(dialog).getByRole('checkbox', { name: /同時更新訂閱續費的金額/ })).toBeChecked()
+    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(useAppStore.getState().shopping[0].amt).toBe(450)
+    expect(subAmount()).toBe(450)
+    useToastStore.getState().toast!.action!.onClick()
+    expect(subAmount()).toBe(390)
+  })
+
+  it('取消勾選時只改這一筆，不動訂閱', async () => {
+    setupSub([ex('Netflix', { amt: 390, currency: 'TWD', subscriptionId: 's1' })])
+    const dialog = await openAndSetAmount('Netflix', '450')
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /同時更新訂閱續費的金額/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(useAppStore.getState().shopping[0].amt).toBe(450)
+    expect(subAmount()).toBe(390)
+  })
+
+  it('更正較早一期的帳預設不勾選；之前已改過金額的帳，重新打開可以補勾更新訂閱', async () => {
+    setupSub([
+      ex('舊的一期', { amt: 390, currency: 'TWD', subscriptionId: 's1', date: '2026-12-01' }),
+      ex('新的一期', { amt: 450, currency: 'TWD', subscriptionId: 's1', date: '2026-12-03' }),
+    ])
+    let dialog = await openAndSetAmount('舊的一期', '330')
+    expect(within(dialog).getByRole('checkbox', { name: /同時更新訂閱續費的金額/ })).not.toBeChecked()
+    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(subAmount()).toBe(390)
+    fireEvent.click(screen.getByText('新的一期'))
+    dialog = await screen.findByRole('dialog')
+    const box = within(dialog).getByRole('checkbox', { name: /同時更新訂閱續費的金額/ })
+    expect(box).not.toBeChecked()
+    fireEvent.click(box)
+    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(subAmount()).toBe(450)
+  })
+
+  it('幣別跟訂閱不同（外幣換算後的實際扣款）時不提供更新', async () => {
+    setupSub([ex('Netflix', { amt: 390, currency: 'USD', subscriptionId: 's1' })])
+    const dialog = await openAndSetAmount('Netflix', '450')
+    expect(dialog.querySelector('[data-sync-subscription]')).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: '儲存' }))
+    expect(subAmount()).toBe(390)
+  })
 })

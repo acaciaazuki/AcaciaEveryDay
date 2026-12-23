@@ -163,9 +163,34 @@ export function isSubscriptionLogged(
   shopping: readonly Expense[],
   archives: readonly Archive[],
 ): boolean {
-  if (!subId || !chargeDate) return false
-  if (shopping.some((e) => e.subscriptionId === subId && e.date === chargeDate)) return true
-  return archives.some((a) => a.expenses.some((e) => e.subscriptionId === subId && e.date === chargeDate))
+  return !!loggedSubscriptionExpense(subId, chargeDate, shopping, archives)
+}
+
+/** 找出某筆訂閱在指定扣款日的入帳；在歷史歸檔裡時一併回傳那一期的開始日 */
+export function loggedSubscriptionExpense(
+  subId: string,
+  chargeDate: string,
+  shopping: readonly Expense[],
+  archives: readonly Archive[],
+): { expense: Expense; archivedPeriodStart?: string } | null {
+  if (!subId || !chargeDate) return null
+  const match = (e: Expense) => e.subscriptionId === subId && e.date === chargeDate
+  const live = shopping.find(match)
+  if (live) return { expense: live }
+  for (const a of archives) {
+    const expense = a.expenses.find(match)
+    if (expense) return { expense, archivedPeriodStart: a.start }
+  }
+  return null
+}
+
+/**
+ * 這一筆是不是該訂閱目前最近一期的入帳（沒有其他日期更晚的入帳，含歷史歸檔）。
+ * 改最近一期的金額通常代表漲價或降價；改更早的帳多半只是更正舊紀錄，不該動到訂閱現在的金額。
+ */
+export function isLatestSubscriptionExpense(expense: Expense, shopping: readonly Expense[], archives: readonly Archive[]): boolean {
+  const later = (e: Expense) => e.id !== expense.id && e.subscriptionId === expense.subscriptionId && e.date > expense.date
+  return !!expense.subscriptionId && !shopping.some(later) && !archives.some((a) => a.expenses.some(later))
 }
 
 /** 將一筆訂閱轉換成已結清（done: true）的記帳項目 */
