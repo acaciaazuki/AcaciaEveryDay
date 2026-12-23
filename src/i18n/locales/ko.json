@@ -627,7 +627,10 @@
       "done": "「{{title}}」을(를) 오늘 항목으로 복사했어요"
     },
     "source": {
-      "fromRecurring": "고정 지출 「{{name}}」에서 가져온 항목이에요. 금액이나 결제일은 템플릿에서 바꾸면 이후 기간에도 반영돼요.",
+      "fromRecurring": "고정 지출 「{{name}}」에서 가져온 항목이에요. 여기서 금액을 바꾸면 고정 지출에도 함께 반영할 수 있어요. 결제일은 고정 지출에서 바꿔 주세요.",
+      "syncRecurring": "고정 지출 금액도 함께 변경 ({{from}} → {{to}})",
+      "syncRecurringLater": "고정 지출과 이후 미결제 {{n}}건의 금액도 함께 변경 ({{from}} → {{to}})",
+      "recurringSynced": "고정 지출 「{{name}}」의 금액을 {{amount}}(으)로 변경했어요",
       "fromSubscription": "구독 「{{name}}」에서 기록된 항목이에요. 여기서 금액을 바꾸면 구독에도 함께 반영할 수 있어요. 결제일은 구독 갱신에서 바꿔 주세요.",
       "syncSubscription": "구독 금액도 함께 변경 ({{from}} → {{to}})",
       "subscriptionSynced": "구독 「{{name}}」의 금액을 {{amount}}(으)로 변경했어요",

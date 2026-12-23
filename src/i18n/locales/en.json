@@ -627,7 +627,10 @@
       "done": "Copied “{{title}}” to today"
     },
     "source": {
-      "fromRecurring": "This came from the fixed expense “{{name}}”. Change the amount or charge day in the template so every later period follows.",
+      "fromRecurring": "This came from the fixed expense “{{name}}”. Changing the amount here can update the fixed expense too; change the charge day in the fixed expense.",
+      "syncRecurring": "Also update the fixed expense amount ({{from}} → {{to}})",
+      "syncRecurringLater": "Also update the fixed expense and later unpaid entries ({{n}}): {{from}} → {{to}}",
+      "recurringSynced": "Updated the fixed expense “{{name}}” to {{amount}}",
       "fromSubscription": "This was logged from the subscription “{{name}}”. Changing the amount here can update the subscription too; change the charge day in Subscriptions.",
       "syncSubscription": "Also update the subscription amount ({{from}} → {{to}})",
       "subscriptionSynced": "Updated the subscription “{{name}}” to {{amount}}",

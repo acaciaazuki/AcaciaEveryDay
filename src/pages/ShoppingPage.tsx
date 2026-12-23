@@ -40,6 +40,7 @@ import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useNavigate } from 'react-router'
 import { copyExpenseToDate } from '../core/expenseCopy'
+import { recurringAmountSync } from '../core/recurring'
 import { isLatestSubscriptionExpense } from '../core/subscriptions'
 import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
 import { useThemedColors } from '../theme/useThemedColors'
@@ -741,6 +742,8 @@ function ExpenseDialog({
   const removeExpense = useAppStore((s) => s.removeExpense)
   const updateArchivedExpense = useAppStore((s) => s.updateArchivedExpense)
   const updateSubscription = useAppStore((s) => s.updateSubscription)
+  const updateRecurring = useAppStore((s) => s.updateRecurring)
+  const updateExpenses = useAppStore((s) => s.updateExpenses)
   const removeArchivedExpense = useAppStore((s) => s.removeArchivedExpense)
   const toggleExpense = useAppStore((s) => s.toggleExpense)
   const [draft, setDraft] = useState<Draft>(() => {
@@ -838,6 +841,17 @@ function ExpenseDialog({
   const [syncSubChoice, setSyncSubChoice] = useState<boolean | null>(null)
   const latestSubExpense = useMemo(() => !!expense && isLatestSubscriptionExpense(expense, shopping, archives), [expense, shopping, archives])
   const syncSub = canSyncSub && (syncSubChoice ?? (latestSubExpense && newAmt !== expense.amt))
+  // 固定支出帶入的這一筆也一樣，連同已經先加入、還沒付款的之後各期一起更新；範本金額是 0（每期金額不固定）時不預設勾選
+  const recurringSync = useMemo(
+    () => (expense && linkedRecurring ? recurringAmountSync(expense, linkedRecurring, shopping, archives, toLocalISO()) : null),
+    [expense, linkedRecurring, shopping, archives],
+  )
+  const laterCount = recurringSync?.later.length ?? 0
+  const canSyncRecurring =
+    !!linkedRecurring && newAmt > 0 && newAmt !== linkedRecurring.amount && cur === linkedRecurring.currency && (!linkedRecurring.done || laterCount > 0)
+  const [syncRecurringChoice, setSyncRecurringChoice] = useState<boolean | null>(null)
+  const syncRecurring =
+    canSyncRecurring && (syncRecurringChoice ?? (!!recurringSync?.isLatest && linkedRecurring.amount > 0 && newAmt !== expense?.amt))
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
   const submit = (e: FormEvent) => {
@@ -880,6 +894,23 @@ function ExpenseDialog({
       const createdId = addExpense(data)
       syncPaid(createdId, false)
       if (data.date && data.date < currentPeriod.start) onSavedPast(createdId, periodOf(data.date, cycleDay))
+    }
+    if (syncRecurring && linkedRecurring && recurringSync) {
+      const { id: recurringId, name, amount: before } = linkedRecurring
+      const { later } = recurringSync
+      updateRecurring(recurringId, { amount: newAmt })
+      if (later.length > 0) updateExpenses(later.map((x) => x.id), { amt: newAmt })
+      showToast({
+        message: t('shopping.source.recurringSynced', { name, amount: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW') }),
+        action: {
+          label: t('trash.undo'),
+          onClick: () => {
+            const st = useAppStore.getState()
+            st.updateRecurring(recurringId, { amount: before })
+            for (const x of later) st.updateExpenses([x.id], { amt: x.amt })
+          },
+        },
+      })
     }
     if (syncSub && linkedSub) {
       const { id: subId, name, amount: before } = linkedSub
@@ -1018,6 +1049,16 @@ function ExpenseDialog({
               >
                 {t('shopping.source.editSubscription')}
               </Button>
+            )}
+            {canSyncRecurring && linkedRecurring && (
+              <label data-sync-recurring className="flex w-full items-center gap-2 text-ink">
+                <input type="checkbox" checked={syncRecurring} onChange={(e) => setSyncRecurringChoice(e.target.checked)} className="size-4 shrink-0 accent-[color:var(--color-sage)]" />
+                {t(laterCount > 0 ? 'shopping.source.syncRecurringLater' : 'shopping.source.syncRecurring', {
+                  n: laterCount,
+                  from: formatCurrency(linkedRecurring.amount, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                  to: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                })}
+              </label>
             )}
             {canSyncSub && linkedSub && (
               <label data-sync-subscription className="flex w-full items-center gap-2 text-ink">
