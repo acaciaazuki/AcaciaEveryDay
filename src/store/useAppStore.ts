@@ -5,16 +5,18 @@ import { bindMemory, mergingStorage } from './crossWindow'
 import { archiveCurrent, archiveEnded, periodOf, restoreArchive as restoreArchiveData } from '../core/archive'
 import { clearCountry, importSets, type HolidayFile, type ImportResult } from '../core/holidays'
 import { addCustomCat, removeCustomCat } from '../core/invCategories'
-import { toggleShoppingStock, type StockChange } from '../core/inventory'
+import { restocked, toggleShoppingStock, type StockChange } from '../core/inventory'
 import { addInventoryToShopping as addToShoppingList, completeShoppingItem as completeShopping, recordExpenseAndRestock as recordAndRestock, restockOnly as restockOnlyCore, type FollowUp } from '../core/shoppingBridge'
 import { migrate } from '../core/migrate'
-import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions, sanitizeArchives } from '../core/sanitize'
+import { sanitizeEvents, sanitizeInventory, sanitizePlaces, sanitizeDayOrders, sanitizeDiary, sanitizeReminders, sanitizeSettings, sanitizeShopping, sanitizeTasks, sanitizeSubscriptions, sanitizeArchives } from '../core/sanitize'
 import { isDangerousKey } from '../core/importGuard'
 import { DEFAULT_BUDGET, DEFAULT_CYCLE_START_DAY, normalizeCycleDay, normalizeMonthlyBudget } from '../core/expenses'
 import { isSubscriptionLogged, subscriptionToExpense } from '../core/subscriptions'
 import { validateExpenseBatch } from '../core/multiDayExpenses'
 import { applyInvoiceImport, revertInvoiceImport, type InvoiceImportPayload, type InvoiceImportSummary } from '../core/einvoiceApply'
 import { purgeExpiredEvents } from '../core/trash'
+import { editSeries as editSeriesCore, endSeriesBefore, type SeriesScope } from '../core/series'
+import { writeDiary } from '../core/dayExtras'
 import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTaskList, softDeleteTasks, stampSubtasks, toggleTaskDone, unscheduleOverdue } from '../core/tasks'
 import { toLocalISO } from '../core/date'
 import type { PlaceSort } from '../core/placeSort'
@@ -38,6 +40,13 @@ interface Actions {
   /** 一次新增多筆（批次建立）；回傳新行程的 id，給「復原」使用 */
   addEvents: (inputs: EventInput[]) => string[]
   updateEvent: (id: string, patch: Partial<EventInput>) => void
+  /**
+   * 修改重複行程的某一期（見 core/series.ts）：只改這次、這次和之後、整個系列。occurrenceISO 是那一期原本的開始日。
+   * 回傳復原函式：把原本的系列放回去，並移除這次另外建立的行程
+   */
+  editSeries: (id: string, occurrenceISO: string, draft: EventInput, scope: SeriesScope) => () => void
+  /** 從這一期起不再重複，之前的紀錄都留著；回傳復原函式 */
+  endSeries: (id: string, occurrenceISO: string) => () => void
   /** 批次修改多筆行程的圖示（傳 undefined 恢復依關鍵字自動匹配，傳 'none' 設為無圖示） */
   updateEventsIcon: (ids: readonly string[], icon: string | undefined) => void
   /** 週期重複行程單次請假／略過指定日期（YYYY-MM-DD），不刪除整個系列 */
@@ -126,9 +135,10 @@ interface Actions {
   /**
    * 今天更換了：上次更換日改成今天，重新開始倒數。
    * 設有開封後保存期限（paoMonths > 0）時，開封日也一起改成今天，回傳更換前的開封日（給「保留原開封日」復原）；
-   * 沒有同步開封日時回傳 undefined
+   * 沒有同步開封日時 prevOpenedDate 是 undefined。換上的那一個從庫存扣掉（used；庫存是 0 時不扣）。
+   * prev 是更換前的欄位，復原時整組放回去
    */
-  markReplaced: (id: string, todayISO: string) => { prevOpenedDate: string } | undefined
+  markReplaced: (id: string, todayISO: string) => { prevOpenedDate?: string; used: number; prev: Pick<InventoryItem, 'lastReplaced' | 'openedDate' | 'stock'> } | undefined
   /**
    * 把待補貨的用品寫進購物清單（記帳清單的一筆：品名＋建議數量，金額先記 0），
    * 並記下連結。已經在清單中（還沒買）就不重複加入。回傳加入的數量，沒加入回傳 0
@@ -138,11 +148,11 @@ interface Actions {
    * 購物清單打勾買到（不自動補庫存），回傳收尾小條要用的資訊；已經打勾或找不到時回傳 undefined。
    * 補庫存與記帳交給 recordExpenseAndRestock／restockOnly（見 core/shoppingBridge.ts）
    */
-  completeShoppingItem: (id: string) => FollowUp | undefined
+  completeShoppingItem: (id: string, todayISO?: string) => FollowUp | undefined
   /** 收尾小條「記帳」：把金額寫回這一筆（已記過帳不重複），restock 為 true 時同步補回連動用品。回傳是否有記帳與補進的數量 */
-  recordExpenseAndRestock: (id: string, amount: number, restock: boolean, todayISO: string, time?: string) => { recorded: boolean; restocked: number }
+  recordExpenseAndRestock: (id: string, amount: number, restock: boolean, todayISO: string, time?: string, expiry?: string) => { recorded: boolean; restocked: number }
   /** 收尾小條「僅補庫存」：不記帳，只把買到的數量補進連動用品，回傳補進的數量 */
-  restockOnly: (id: string) => number
+  restockOnly: (id: string, expiry?: string) => number
   /** 購物清單那一筆已打勾：把買到的數量補進庫存，並解除連結。回傳補進的數量 */
   restockFromShopping: (id: string) => number
   /** 新增自訂庫存分類（名稱請先用 validateCatName 驗證），回傳新分類 id */
@@ -170,6 +180,8 @@ interface Actions {
   setHolidayCountry: (country: string) => void
   /** 記錄行事曆某一天的手動排序（傳入當天全部項目的順序） */
   setDayOrder: (date: string, ids: string[]) => void
+  /** 寫某一天的日記；清空就移除那一天 */
+  setDiary: (date: string, text: string) => void
   /** 清除某一天的手動排序，恢復依時間排序 */
   clearDayOrder: (date: string) => void
   setFontSize: (size: FontSize) => void
@@ -269,6 +281,24 @@ export const useAppStore = create<AppState>()(
           }),
           ...touch(),
         })),
+      editSeries: (id, occurrenceISO, draft, scope) => {
+        const before = getState().events
+        const original = before.find((e) => e.id === id)
+        if (!original) return () => undefined
+        const had = new Set(before.map((e) => e.id))
+        const after = editSeriesCore(before, id, occurrenceISO, draft, scope, newId)
+        const created = new Set(after.filter((e) => !had.has(e.id)).map((e) => e.id))
+        setState({ events: after, ...touch() })
+        return () => setState((s) => ({ events: s.events.filter((e) => !created.has(e.id)).map((e) => (e.id === id ? original : e)), ...touch() }))
+      },
+      endSeries: (id, occurrenceISO) => {
+        const original = getState().events.find((e) => e.id === id)
+        const ended = original && endSeriesBefore(original, occurrenceISO)
+        if (!original || !ended) return () => undefined
+        const put = (next: CalendarEvent) => setState((s) => ({ events: s.events.map((e) => (e.id === id ? next : e)), ...touch() }))
+        put(ended)
+        return () => put(original)
+      },
       skipEventOnDate: (id, dateISO) => {
         if (!dateISO) return
         setState((s) => ({
@@ -586,16 +616,18 @@ export const useAppStore = create<AppState>()(
         setState((s) => ({ inventory: s.inventory.map((x) => (x.id === id ? { ...x, ...patch } : x)), ...touch() })),
       removeInventory: (id) => setState((s) => ({ inventory: s.inventory.filter((x) => x.id !== id), ...touch() })),
       adjustStock: (id, delta) =>
-        setState((s) => ({ inventory: s.inventory.map((x) => (x.id === id ? { ...x, stock: Math.max(0, x.stock + delta) } : x)), ...touch() })),
+        setState((s) => ({ inventory: s.inventory.map((x) => (x.id !== id ? x : delta > 0 ? restocked(x, delta) : { ...x, stock: Math.max(0, x.stock + delta) })), ...touch() })),
       markReplaced: (id, todayISO) => {
         const item = getState().inventory.find((x) => x.id === id)
         if (!item) return undefined
         const syncOpened = item.paoMonths > 0
+        const used = Math.min(1, item.stock)
         setState((s) => ({
-          inventory: s.inventory.map((x) => (x.id === id ? { ...x, lastReplaced: todayISO, ...(syncOpened && { openedDate: todayISO }) } : x)),
+          inventory: s.inventory.map((x) => (x.id === id ? { ...x, lastReplaced: todayISO, stock: x.stock - used, ...(syncOpened && { openedDate: todayISO }) } : x)),
           ...touch(),
         }))
-        return syncOpened ? { prevOpenedDate: item.openedDate } : undefined
+        const prev = { lastReplaced: item.lastReplaced, openedDate: item.openedDate, stock: item.stock }
+        return { used, prev, ...(syncOpened && { prevOpenedDate: item.openedDate }) }
       },
       addInventoryToShopping: (id, todayISO, time) => {
         const { inventory, shopping, settings } = getState()
@@ -604,22 +636,22 @@ export const useAppStore = create<AppState>()(
         setState({ shopping: r.state.shopping, inventory: r.state.inventory, ...touch() })
         return r.expense.quantity ?? 1
       },
-      completeShoppingItem: (id) => {
+      completeShoppingItem: (id, todayISO) => {
         const { inventory, shopping } = getState()
-        const r = completeShopping({ shopping, inventory }, id)
+        const r = completeShopping({ shopping, inventory }, id, todayISO)
         if (!r.followUp) return undefined
         setState({ shopping: r.state.shopping, ...touch() })
         return r.followUp
       },
-      recordExpenseAndRestock: (id, amount, restock, todayISO, time) => {
+      recordExpenseAndRestock: (id, amount, restock, todayISO, time, expiry) => {
         const { inventory, shopping } = getState()
-        const r = recordAndRestock({ shopping, inventory }, id, { amount, restock, todayISO, time })
+        const r = recordAndRestock({ shopping, inventory }, id, { amount, restock, todayISO, time, expiry })
         if (r.recorded) setState({ shopping: r.state.shopping, inventory: r.state.inventory, ...touch() })
         return { recorded: r.recorded, restocked: r.restocked }
       },
-      restockOnly: (id) => {
+      restockOnly: (id, expiry) => {
         const { inventory, shopping } = getState()
-        const r = restockOnlyCore({ shopping, inventory }, id)
+        const r = restockOnlyCore({ shopping, inventory }, id, expiry)
         if (r.restocked > 0) setState({ shopping: r.state.shopping, inventory: r.state.inventory, ...touch() })
         return r.restocked
       },
@@ -632,7 +664,7 @@ export const useAppStore = create<AppState>()(
         // 舊資料（自動入庫之前就打勾的）才會走到這裡；記下入庫記號，之後取消打勾才扣得回來、也不會再入庫一次
         if (linked.stockedItemId) return 0
         setState((s) => ({
-          inventory: s.inventory.map((x) => (x.id === id ? { ...x, stock: x.stock + qty, shoppingId: undefined } : x)),
+          inventory: s.inventory.map((x) => (x.id === id ? { ...restocked(x, qty), shoppingId: undefined } : x)),
           shopping: s.shopping.map((e) => (e.id === linked.id ? { ...e, stockedItemId: id, stockedQty: qty } : e)),
           ...touch(),
         }))
@@ -662,6 +694,11 @@ export const useAppStore = create<AppState>()(
         setState((s) => ({ dayOrders: [...s.dayOrders.filter((o) => o.date !== date), { date, ids: [...ids] }], ...touch() })),
       clearDayOrder: (date) =>
         setState((s) => (s.dayOrders.some((o) => o.date === date) ? { dayOrders: s.dayOrders.filter((o) => o.date !== date), ...touch() } : s)),
+      setDiary: (date, text) => {
+        const before = getState().diary
+        const diary = writeDiary(before, date, text)
+        if (diary !== before) setState({ diary: [...diary], ...touch() })
+      },
       setHolidayCountry: (holidayCountry) => setState((s) => ({ settings: { ...s.settings, holidayCountry }, ...touch() })),
 
       setFontSize: (fontSize) => setState((s) => ({ settings: { ...s.settings, fontSize }, ...touch() })),
@@ -757,8 +794,8 @@ export const useAppStore = create<AppState>()(
 
       importData: (raw) => setState(migrate(raw)),
       exportData: () => {
-        const { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, updatedAt, syncMeta } = getState()
-        return { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, updatedAt, ...(syncMeta && { syncMeta }) }
+        const { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, diary, updatedAt, syncMeta } = getState()
+        return { schemaVersion, settings, events, tasks, shopping, places, favorites, reminders, archives, subscriptions, subscriptionsSeeded, inventory, inventorySeeded, invCats, recurring, holidays, dayOrders, diary, updatedAt, ...(syncMeta && { syncMeta }) }
       },
     }
     },
@@ -785,6 +822,7 @@ export const useAppStore = create<AppState>()(
           ...(p.places && { places: sanitizePlaces(p.places) }),
           ...(p.reminders && { reminders: sanitizeReminders(p.reminders) }),
           ...(p.dayOrders && { dayOrders: sanitizeDayOrders(p.dayOrders) }),
+          ...(p.diary && { diary: sanitizeDiary(p.diary) }),
           settings: sanitizeSettings({ ...current.settings, ...p.settings }),
         }
       },

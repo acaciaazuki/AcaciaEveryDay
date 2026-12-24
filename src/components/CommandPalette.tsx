@@ -83,7 +83,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const { events: allPersonalEvents, tasks, shopping, archives, places, subscriptions, inventory, invCats, recurring } = useAppStore()
+  const { events: allPersonalEvents, tasks, shopping, archives, places, subscriptions, inventory, invCats, recurring, diary } = useAppStore()
   // 「最近刪除」裡的行程搜尋不到
   const events = liveEvents(allPersonalEvents)
   const [query, setQuery] = useState('')
@@ -111,8 +111,8 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
     [invCats, lng, currency, t],
   )
   const data = useMemo(
-    () => ({ events, tasks, shopping, archives, places, subscriptions, inventory, recurring }),
-    [events, tasks, shopping, archives, places, subscriptions, inventory, recurring],
+    () => ({ events, tasks, shopping, archives, places, subscriptions, inventory, recurring, diary }),
+    [events, tasks, shopping, archives, places, subscriptions, inventory, recurring, diary],
   )
   const hits = useMemo(() => searchAll(data, searchQuery, scope, fmt), [data, searchQuery, scope, fmt])
 
@@ -127,6 +127,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
       subscriptions: 0,
       inventory: 0,
       recurring: 0,
+      diary: 0,
     }
     for (const h of all) c[h.kind]++
     return c
@@ -256,6 +257,7 @@ function PaletteBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
               <span className={`${badge} inline-flex items-center gap-1`}>
                 {h.kind === 'subscriptions' && <Icon name="subscription" className="size-[1.7em]" />}
                 {h.kind === 'inventory' && <Icon name="inventory" className="size-[1.7em]" />}
+                {h.kind === 'diary' && <Icon name="pencil" className="size-[1.7em]" />}
                 {h.kind === 'recurring' && <Icon name="recurring" className="size-[1.7em]" />}
                 {h.kind === 'places' && <Icon name={PLACE_CATEGORIES[(places.find((p) => p.id === h.id)?.cat ?? 'other') as PlaceCategory]?.icon ?? 'pin'} className="size-[1.7em]" />}
                 {badgeLabel(h.kind)}

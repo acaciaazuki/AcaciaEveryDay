@@ -1,4 +1,5 @@
 import { billingPeriod, DEFAULT_CYCLE_START_DAY, type BillingPeriod } from './expenses'
+import { isOwedPending } from './ledgerFilters'
 import type { Archive, Expense } from './schema'
 
 interface Result {
@@ -42,10 +43,18 @@ function archiveBy(shopping: Expense[], archives: Archive[], pick: (e: Expense) 
   return { shopping: keep, archives: sorted, count }
 }
 
-/** 自動歸檔：週期已結束（日期早於本期開始日）的記帳，依各自的週期收進年度記帳簿 */
+/**
+ * 週期結束後還不能收起來的記帳：
+ * - 待買：沒打勾，而且不是固定支出帶入的（固定支出到期就會扣款，照常歸檔）
+ * - 代購／代墊的錢還沒收回
+ * 買到、刪掉或結清之後，才會收進它自己那一期的年度記帳簿。
+ */
+export const isCarriedOver = (e: Expense): boolean => (!e.done && !e.recurringId) || isOwedPending(e)
+
+/** 自動歸檔：週期已結束（日期早於本期開始日）的記帳，依各自的週期收進年度記帳簿；還沒處理完的留在清單 */
 export function archiveEnded(shopping: Expense[], archives: Archive[], todayISO: string, now: number, cycleStartDay: number = DEFAULT_CYCLE_START_DAY): Result {
   const current = periodOf(todayISO, cycleStartDay)
-  return archiveBy(shopping, archives, (e) => (e.date && e.date < current.start ? periodOf(e.date, cycleStartDay) : null), now)
+  return archiveBy(shopping, archives, (e) => (e.date && e.date < current.start && !isCarriedOver(e) ? periodOf(e.date, cycleStartDay) : null), now)
 }
 
 /** 立即歸檔本期：把日期落在本期內的記帳封存 */

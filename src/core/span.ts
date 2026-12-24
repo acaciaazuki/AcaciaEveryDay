@@ -35,6 +35,8 @@ export interface Spanning {
   /** 每週重複時在哪幾天（見 core/weekDays.ts） */
   weekDays?: readonly number[]
   excludedDates?: readonly string[]
+  /** 重複行程的結束日：最後一期最晚在這一天開始 */
+  untilISO?: string
 }
 
 /** 最後一天：結束日比開始日晚才算跨日 */
@@ -77,7 +79,7 @@ type Window = { startISO: string; endISO: string }
  * all 為 false 時找到第一期就停；重複的跨日行程（例如每天 22:00 → 隔天 06:00）同一天可能同時有
  * 「前一期延續過來」與「這一期開始」兩期，all 為 true 時都會列出。略過日期的規則跟原本一樣。
  */
-function windowsOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string, all: boolean): Window[] {
+function windowsOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates' | 'untilISO'>, iso: string, all: boolean): Window[] {
   if (!x.dateISO || iso < x.dateISO) return []
   const excluded = x.excludedDates?.length ? new Set(x.excludedDates) : null
   const last = lastDayOf(x)
@@ -90,6 +92,8 @@ function windowsOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | '
   for (let offset = 0; offset <= durationDays; offset++) {
     const candidate = offset === 0 ? iso : addDays(iso, -offset)
     if (candidate < x.dateISO) break
+    // 系列已經結束：之後不再有新的一期（結束日早於開始日的壞資料當作沒設定）
+    if (x.untilISO && x.untilISO >= x.dateISO && candidate > x.untilISO) continue
     if (matchesEventRecurrence(x.dateISO, candidate, x.recurrence, x.weekDays)) {
       if (excluded && (excluded.has(candidate) || excluded.has(iso))) continue
       out.push({ startISO: candidate, endISO: durationDays === 0 ? candidate : addDays(candidate, durationDays) })
@@ -100,17 +104,20 @@ function windowsOn(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | '
 }
 
 /** 找出涵蓋 iso 那一天的那一期行程區間 [startISO, endISO]；沒有涵蓋（或該期已請假略過）時回傳 null */
-const activeWindowOn = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string): Window | null =>
+const activeWindowOn = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates' | 'untilISO'>, iso: string): Window | null =>
   windowsOn(x, iso, false)[0] ?? null
 
+/** 涵蓋 iso 那一天的那一期是從哪天開始的；沒有涵蓋時回傳 null */
+export const occurrenceStartOn = (x: Parameters<typeof activeWindowOn>[0], iso: string): string | null => activeWindowOn(x, iso)?.startISO ?? null
+
 /** 這個行程有沒有涵蓋某一天（支援單次、跨日、重複週期與單次略過日期） */
-export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string) => activeWindowOn(x, iso) !== null
+export const coversDay = (x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates' | 'untilISO'>, iso: string) => activeWindowOn(x, iso) !== null
 
 /**
  * 跨日行程在某一天是「第幾天／共幾天」（今天頁的跨日橫條用）。同一天的行程或那天沒有涵蓋時回傳 null。
  * 重複的跨日行程以涵蓋這一天的那一期計算。
  */
-export function spanDayIndex(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates'>, iso: string): { day: number; total: number } | null {
+export function spanDayIndex(x: Pick<Spanning, 'dateISO' | 'endDateISO' | 'recurrence' | 'weekDays' | 'excludedDates' | 'untilISO'>, iso: string): { day: number; total: number } | null {
   const win = activeWindowOn(x, iso)
   if (!win || win.endISO === win.startISO) return null
   return { day: utcDayNumber(iso) - utcDayNumber(win.startISO) + 1, total: utcDayNumber(win.endISO) - utcDayNumber(win.startISO) + 1 }

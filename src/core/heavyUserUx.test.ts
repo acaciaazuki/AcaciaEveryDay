@@ -182,10 +182,11 @@ describe('store：復原刪除的記帳、更換同步開封日、新增回傳 i
   it('有開封後保存期限的用品按「今天已更換」：開封日也改成今天，回傳原本的開封日；沒有時不動開封日', () => {
     const base: InventoryItem = { id: 'brush', name: '牙刷', cat: 'home', unit: '支', stock: 2, minStock: 1, lastReplaced: '2026-09-01', cycleDays: 90, expiry: '', openedDate: '2026-09-01', paoMonths: 6, note: '' }
     useAppStore.setState({ inventory: [base, { ...base, id: 'sponge', paoMonths: 0 }] })
-    expect(useAppStore.getState().markReplaced('brush', '2026-12-20')).toEqual({ prevOpenedDate: '2026-09-01' })
-    expect(useAppStore.getState().markReplaced('sponge', '2026-12-20')).toBeUndefined()
+    expect(useAppStore.getState().markReplaced('brush', '2026-12-20')).toEqual({ prevOpenedDate: '2026-09-01', used: 1, prev: { lastReplaced: '2026-09-01', openedDate: '2026-09-01', stock: 2 } })
+    expect(useAppStore.getState().markReplaced('sponge', '2026-12-20')?.prevOpenedDate).toBeUndefined()
     const [brush, sponge] = useAppStore.getState().inventory
-    expect(brush).toMatchObject({ lastReplaced: '2026-12-20', openedDate: '2026-12-20' })
+    // 換上的那一個從庫存扣掉
+    expect(brush).toMatchObject({ lastReplaced: '2026-12-20', openedDate: '2026-12-20', stock: 1 })
     expect(sponge).toMatchObject({ lastReplaced: '2026-12-20', openedDate: '2026-09-01' })
   })
 

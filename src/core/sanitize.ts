@@ -32,7 +32,8 @@ export function sanitizeEvents<T>(events: T): T {
     const badEx =
       rawEx !== undefined &&
       (!Array.isArray(rawEx) || rawEx.length === 0 || rawEx.some((d) => typeof d !== 'string' || !ISO_DATE.test(d)))
-    if (!badDeleted && !badEnd && !badRec && !badIcon && !badEx && !badWeek && !badRemind) return e
+    const badUntil = 'untilISO' in e && e.untilISO !== undefined && !(typeof e.untilISO === 'string' && ISO_DATE.test(e.untilISO))
+    if (!badDeleted && !badEnd && !badRec && !badIcon && !badEx && !badWeek && !badRemind && !badUntil) return e
     changed = true
     const copy = { ...e }
     if (badDeleted) delete copy.deletedAt
@@ -41,6 +42,7 @@ export function sanitizeEvents<T>(events: T): T {
     if (badIcon) delete copy.icon
     if (badWeek) delete copy.weekDays
     if (badRemind) delete copy.remindMinutes
+    if (badUntil) delete copy.untilISO
     if (badEx) {
       if (Array.isArray(rawEx)) {
         const valid = rawEx.filter((d): d is string => typeof d === 'string' && ISO_DATE.test(d))
@@ -55,7 +57,7 @@ export function sanitizeEvents<T>(events: T): T {
   return (changed ? out : events) as T
 }
 
-const TASK_RECURRENCE_SET: ReadonlySet<unknown> = new Set(['none', 'daily', 'weekly', 'monthly'])
+const TASK_RECURRENCE_SET: ReadonlySet<unknown> = new Set(['none', 'daily', 'weekly', 'monthly', 'yearly'])
 const validDuration = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 24 * 60
 const validSubtask = (v: unknown) => isObj(v) && typeof v.id === 'string' && v.id !== '' && typeof v.title === 'string'
 
@@ -83,6 +85,7 @@ export function sanitizeTasks<T>(tasks: T): T {
     if (copy.note !== undefined && (typeof copy.note !== 'string' || copy.note === '')) drop('note')
     if (copy.durationMinutes !== undefined && !validDuration(copy.durationMinutes)) drop('durationMinutes')
     if (copy.recurrence !== undefined && !TASK_RECURRENCE_SET.has(copy.recurrence)) drop('recurrence')
+    if (copy.doneAt !== undefined && !validDeletedAt(copy.doneAt)) drop('doneAt')
     if (copy.nextId !== undefined && typeof copy.nextId !== 'string') drop('nextId')
     if (copy.weekDays !== undefined && !validWeekDays(copy.weekDays)) drop('weekDays')
     if (copy.removedSubtasks !== undefined && !(Array.isArray(copy.removedSubtasks) && copy.removedSubtasks.every((x) => typeof x === 'string'))) drop('removedSubtasks')
@@ -265,4 +268,13 @@ export function sanitizeDayOrders<T>(orders: T): T {
   const last = new Map(valid.map((o) => [o.date, o]))
   const out = [...last.values()]
   return (out.length === orders.length ? orders : out) as unknown as T
+}
+
+/** 每天的日記：只留日期格式正確、內容是文字的紀錄，同一天重複時保留最後一篇 */
+export function sanitizeDiary<T>(diary: T): T {
+  if (!Array.isArray(diary)) return [] as unknown as T
+  const valid = diary.filter((d: unknown) => isObj(d) && typeof d.date === 'string' && ISO_DATE.test(d.date) && typeof d.text === 'string') as { date: string }[]
+  const last = new Map(valid.map((d) => [d.date, d]))
+  const out = [...last.values()]
+  return (out.length === diary.length ? diary : out) as unknown as T
 }

@@ -24,7 +24,7 @@ import { RecurringFormDialog, RecurringImportDialog, RecurringManageDialog, type
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { EXPENSE_CATEGORIES } from '../core/categories'
-import { periodOf, splitUpcoming } from '../core/archive'
+import { periodOf, splitUpcoming, isCarriedOver } from '../core/archive'
 import { toLocalISO } from '../core/date'
 import { BudgetButton } from '../components/BudgetPicker'
 import { CycleDayButton } from '../components/CycleDayPicker'
@@ -39,6 +39,7 @@ import { nowHHMM } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useNavigate } from 'react-router'
+import { tracksExpiry } from '../core/inventory'
 import { copyExpenseToDate } from '../core/expenseCopy'
 import { recurringAmountSync } from '../core/recurring'
 import { isLatestSubscriptionExpense } from '../core/subscriptions'
@@ -177,7 +178,12 @@ export function ShoppingPage() {
   const soonDays = groupExpensesByDay(soonList).reverse()
   const soonCount = soonList.length
   const soonTotals = currencyTotals(soonList, currency)
-  const listDays = groupExpensesByDay(filteredVisible.filter((e) => !isSoon(e)))
+  // 之前週期還沒買到、或代墊還沒收回的：單獨一區放在最上面，不會跟本期的帳混在一起
+  const isCarried = (e: Expense) => Boolean(e.date) && e.date < period.start && isCarriedOver(e)
+  const carriedList = filteredVisible.filter(isCarried)
+  const carriedDays = groupExpensesByDay(carriedList)
+  const [showCarried, setShowCarried] = useState(true)
+  const listDays = groupExpensesByDay(filteredVisible.filter((e) => !isSoon(e) && !isCarried(e)))
   const stockToast = (c: StockChange) => {
     const unit = c.item.unit || t('inv.defaultUnit')
     return c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit })
@@ -186,9 +192,16 @@ export function ShoppingPage() {
     if (!s.done) {
       // 打勾買到：不跳出視窗，在這一筆下方展開收尾小條（順便記一筆、補庫存、略過）；
       // 庫存改由收尾小條補進，略過時用品維持連結，庫存頁仍可一鍵補進
-      const f = completeShoppingItem(s.id)
+      const f = completeShoppingItem(s.id, todayISO)
       const needsBar = !!f && (!!f.inventoryId || (s.amt === 0 && !s.recurringId && s.loggedAt == null))
       setFollowUp(needsBar ? f : null)
+      // 買到的那天才是消費日：改成今天，並提供改回原本日期的按鈕
+      const from = f?.movedFrom
+      if (from)
+        showMsg(t('bridge.movedToday', { title: s.title }), {
+          label: t('bridge.keepDate', { date: from.slice(5).replace('-', '/') }),
+          onClick: () => updateExpenseInList(s.id, { date: from }),
+        })
       return
     }
     if (followUp?.expenseId === s.id) setFollowUp(null)
@@ -212,12 +225,13 @@ export function ShoppingPage() {
         suggestedAmount={followUp.suggestedAmount}
         canRestock={canRestock}
         logged={s.loggedAt != null}
-        onRecord={(amount, restock) => {
-          const r = recordExpenseAndRestock(s.id, amount, restock, todayISO, nowHHMM())
+        askExpiry={!!item && tracksExpiry(item)}
+        onRecord={(amount, restock, expiry) => {
+          const r = recordExpenseAndRestock(s.id, amount, restock, todayISO, nowHHMM(), expiry)
           if (r.restocked > 0) showMsg(restockMsg(r.restocked))
         }}
-        onRestockOnly={() => {
-          const n = restockOnly(s.id)
+        onRestockOnly={(expiry) => {
+          const n = restockOnly(s.id, expiry)
           if (n > 0) showMsg(restockMsg(n))
         }}
         onSkip={() => undefined}
@@ -492,6 +506,32 @@ export function ShoppingPage() {
           <p className="py-4 text-center text-muted">{t('shopping.filter.emptyFiltered')}</p>
         ) : (
           <>
+            {carriedDays.length > 0 && (
+              <div data-carried className="mb-4 rounded-2xl border border-[color:var(--hc-line-e8dfcc)] bg-[color:var(--hc-bg-f7f2e8)]">
+                <button
+                  type="button"
+                  aria-expanded={showCarried}
+                  aria-controls="shopping-carried"
+                  onClick={() => setShowCarried((v) => !v)}
+                  className="flex min-h-11 w-full flex-wrap items-center gap-x-2 gap-y-0.5 px-4 py-2.5 text-left text-[length:calc(12.5px*var(--fs))] font-bold text-[color:var(--hc-text-7d7462)]"
+                >
+                  <span>{t('shopping.carried.title', { count: carriedList.length })}</span>
+                  <span aria-hidden className={`ml-auto inline-block text-base leading-none transition-transform ${showCarried ? '-rotate-90' : 'rotate-90'}`}>
+                    ›
+                  </span>
+                </button>
+                {showCarried && (
+                  <div id="shopping-carried" className="px-3 pb-3">
+                    <p className="mb-3 px-1 text-[length:calc(12px*var(--fs))] leading-relaxed text-muted">{t('shopping.carried.hint')}</p>
+                    <ul className={DAY_GRID} aria-label={t('shopping.carried.title', { count: carriedList.length })}>
+                      {carriedDays.map((d) => (
+                        <li key={d.date}>{renderDay(d)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
             {/* 「全部」檢視：今天之後才會發生的預排款項先收合，避免一打開就被幾十筆未發生的重複項目洗版 */}
             {soonDays.length > 0 && (
               <div data-soon className="mb-4 rounded-2xl border border-[color:var(--hc-line-d9d5ca)] bg-[color:var(--hc-bg-eef1ef)]">

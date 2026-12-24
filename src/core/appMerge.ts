@@ -28,6 +28,7 @@ const COLLECTIONS = {
   recurring: (x: { id: string }) => x.id,
   holidays: (x: { country: string; year: number }) => `${x.country}-${x.year}`,
   dayOrders: (x: { date: string }) => x.date,
+  diary: (x: { date: string }) => x.date,
 } as const
 type CollectionName = keyof typeof COLLECTIONS
 const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[]

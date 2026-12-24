@@ -214,6 +214,21 @@
     "drag": {
       "moved": "Moved “{{title}}” to {{date}}",
       "undone": "Moved back to the original date"
+    },
+    "taskDone": "Done",
+    "dayTotal": "Expenses this day",
+    "extra": {
+      "charge": "Charge {{amount}}",
+      "chargeOnly": "Charge day",
+      "expiry": "Expires",
+      "pao": "Expires after opening",
+      "replace": "Time to replace"
+    },
+    "diary": {
+      "title": "Day note",
+      "placeholder": "What happened this day?",
+      "hint": "Saved automatically when you stop typing",
+      "has": "Has a note"
     }
   },
   "places": {
@@ -645,6 +660,10 @@
       "subscriptionSynced": "Updated the subscription “{{name}}” to {{amount}}",
       "editRecurring": "Edit fixed expense",
       "editSubscription": "Go to Subscriptions"
+    },
+    "carried": {
+      "title": "Still open from before ({{count}})",
+      "hint": "Not bought yet, or money you advanced has not come back. Tick, settle or delete an item to clear it. These do not count toward this period’s budget."
     }
   },
   "settings": {
@@ -806,6 +825,24 @@
     "convert": {
       "button": "Convert to to-do",
       "done": "Converted “{{title}}” to an undated to-do"
+    },
+    "series": {
+      "until": "Repeat until (optional)",
+      "ask": "This event repeats. What should change?",
+      "keepPast": "Choose “Only” or “This and later” to keep earlier records as they are.",
+      "scope": {
+        "one": "Only {{date}}",
+        "following": "This and later",
+        "all": "Whole series, including past"
+      },
+      "back": "Back to editing",
+      "done": {
+        "one": "Changed only this “{{title}}”",
+        "following": "Changed this and later “{{title}}”. Earlier records are kept",
+        "all": "Changed the whole “{{title}}” series"
+      },
+      "end": "Stop repeating from here",
+      "ended": "“{{title}}” stops repeating from here. Earlier records are kept"
     }
   },
   "icons": {
@@ -860,7 +897,8 @@
       "places": "Places",
       "subscriptions": "Subscriptions",
       "inventory": "Supplies",
-      "recurring": "Fixed costs"
+      "recurring": "Fixed costs",
+      "diary": "Day notes"
     },
     "badge": {
       "events": "Event",
@@ -869,7 +907,8 @@
       "places": "Place",
       "subscriptions": "Subscription",
       "inventory": "Supply",
-      "recurring": "Fixed cost"
+      "recurring": "Fixed cost",
+      "diary": "Day note"
     },
     "field": {
       "title": "Name",
@@ -881,7 +920,8 @@
       "plan": "Plan",
       "payment": "Payment",
       "detail": "Details",
-      "invoice": "Invoice no."
+      "invoice": "Invoice no.",
+      "diary": "Text"
     },
     "create": {
       "heading": "Quick add",
@@ -1261,7 +1301,8 @@
       "stockAdded": "{{name}} stock +{{count}} ({{stock}} {{unit}} in total)",
       "stockSame": "{{name}} stock stays at {{stock}} {{unit}}",
       "replacedOpened": "Replacement logged and opened date updated: “{{name}}”",
-      "keepOpened": "Keep original opened date"
+      "keepOpened": "Keep original opened date",
+      "usedOne": "stock −1 ({{stock}} {{unit}} left)"
     },
     "cat": {
       "personal": "Personal care",
@@ -1326,6 +1367,12 @@
     "navBadgeDetail": "{{count}} items need attention: {{low}} running low, {{due}} expiring or due for replacement",
     "row": {
       "low": "Below safety stock · Restock {{count}} {{unit}}"
+    },
+    "newExpiry": {
+      "label": "New expiry date",
+      "hint": "If you still have older ones, enter whichever date comes first.",
+      "save": "Save date",
+      "skip": "Skip"
     }
   },
   "licenses": {
@@ -1818,6 +1865,8 @@
     "restockOnly": "Restock only",
     "skip": "Skip",
     "recordedBadge": "Logged",
-    "keptInLedgerHint": "Logged entry remains in your ledger"
+    "keptInLedgerHint": "Logged entry remains in your ledger",
+    "movedToday": "“{{title}}” is now dated today",
+    "keepDate": "Use {{date}}"
   }
 }

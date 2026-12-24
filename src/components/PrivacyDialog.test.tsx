@@ -41,7 +41,7 @@ describe('隱私權政策', () => {
     const dialog = await screen.findByRole('dialog', { name: '隱私權政策' })
     // 生效日期與最後更新日期
     expect(within(dialog).getByText('2026-11-22')).toBeInTheDocument()
-    expect(within(dialog).getByText('2026-12-20')).toBeInTheDocument()
+    expect(within(dialog).getByText('2026-12-24')).toBeInTheDocument()
     // App Store 隱私標示與最近刪除的保留期
     expect(within(dialog).getByText('App 隱私標示：不收集資料')).toBeInTheDocument()
     expect(within(dialog).getByText(/最近刪除與回收桶：刪除的行程會先放在「最近刪除」、刪除的緩緩會先放在「緩緩」的「回收桶」，各保留 30 天/)).toBeInTheDocument()

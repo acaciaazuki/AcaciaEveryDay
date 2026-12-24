@@ -8,7 +8,9 @@ import { REMIND_OPTIONS } from '../core/eventReminders'
 import { notifyState, requestNotify } from '../adapters/notify'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
-import { checkEnd, shiftEndDate } from '../core/span'
+import { editSeriesLabel } from './seriesText'
+import { isSeries, seriesScopes, upcomingOccurrence, type SeriesScope } from '../core/series'
+import { checkEnd, occurrenceStartOn, shiftEndDate } from '../core/span'
 import { defaultEventTimes, isAllDay, parseHHMM, shiftEndTime } from '../core/time'
 import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
@@ -48,6 +50,14 @@ export function EventDialog({
   const removeEvent = useAppStore((s) => s.removeEvent)
   const addTask = useAppStore((s) => s.addTask)
   const skipEventOnDate = useAppStore((s) => s.skipEventOnDate)
+  const editSeries = useAppStore((s) => s.editSeries)
+  const endSeries = useAppStore((s) => s.endSeries)
+  // 重複行程：正在看的是從哪一天開始的那一期。表單顯示這一期的日期，不是系列第一天
+  const [occurrence] = useState(() =>
+    event && isSeries(event) ? (occurrenceDate ? (occurrenceStartOn(event, occurrenceDate) ?? occurrenceDate) : upcomingOccurrence(event, toLocalISO())) : '',
+  )
+  // 按下儲存後，選要改哪些（只改這次、這次和之後、整個系列）
+  const [choosing, setChoosing] = useState<{ data: Draft; scopes: SeriesScope[] } | null>(null)
   // 按下「複製行程」後切換為新增模式，保留目前已填的標題、時間、顏色與圖示
   const [duplicated, setDuplicated] = useState(false)
   const activeEvent = duplicated ? null : event
@@ -58,7 +68,7 @@ export function EventDialog({
     if (!event) return { title: '', dateISO: date ?? toLocalISO(), ...newTimes, note: '', titleColor: DEFAULT_EVENT_TEXT, bgColor: '#eaf6ef', ...initialDraft }
     const { id: _id, ...rest } = event
     void _id
-    return rest
+    return occurrence ? { ...rest, dateISO: occurrence, endDateISO: shiftEndDate(event.dateISO, occurrence, event.endDateISO ?? '') } : rest
   })
   // 整天：不存時間；切回來時還原原本填的時間
   const initialTimes = event
@@ -71,6 +81,13 @@ export function EventDialog({
   // 同一天、結束時間早於開始時間：提示會跨過午夜，結束在隔天（儲存時自動處理，不擋下）
   const endCheck = checkEnd({ dateISO: draft.dateISO, endDateISO: draft.endDateISO ?? '', start: allDay ? '' : times.start, end: allDay ? '' : times.end })
   const overnight = endCheck.ok && endCheck.overnight ? endCheck.endDateISO : ''
+
+  const saveSeries = (data: Draft, scope: SeriesScope) => {
+    if (!activeEvent) return
+    const undo = editSeries(activeEvent.id, occurrence, data, scope)
+    showToast({ message: t(`event.series.done.${scope}`, { title: data.title }), action: { label: t('trash.undo'), onClick: undo } })
+    onClose()
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -85,7 +102,14 @@ export function EventDialog({
     const weekDays = weekDaysToSave(recurrence, draft.weekDays, draft.dateISO)
     // 整天行程沒有開始時間，不存提醒
     const remindMinutes = start ? draft.remindMinutes : undefined
-    const data = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, weekDays, remindMinutes, icon, note: draft.note.trim() }
+    const untilISO = recurrence && draft.untilISO && draft.untilISO >= draft.dateISO ? draft.untilISO : undefined
+    const data: Draft = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, weekDays, remindMinutes, icon, untilISO, note: draft.note.trim() }
+    if (activeEvent && occurrence) {
+      // 重複行程：先問要改哪些，過去的紀錄才不會跟著變；只有一種可能時直接套用
+      const scopes = seriesScopes(activeEvent, data, occurrence)
+      if (scopes.length > 1) return setChoosing({ data, scopes })
+      return saveSeries(data, scopes[0]!)
+    }
     if (activeEvent) updateEvent(activeEvent.id, data)
     else addEvent(data)
     onClose()
@@ -115,7 +139,9 @@ export function EventDialog({
       titleColor: draft.titleColor,
     })
     const original = activeEvent
-    removeEvent(original.id)
+    // 重複行程只轉走這一次，其他日子照舊
+    if (occurrence) skipEventOnDate(original.id, occurrence)
+    else removeEvent(original.id)
     showToast({
       message: t('event.convert.done', { title }),
       action: {
@@ -123,7 +149,8 @@ export function EventDialog({
         onClick: () => {
           const st = useAppStore.getState()
           st.discardTask(taskId)
-          st.restoreEvents([original])
+          if (occurrence) st.unskipEventOnDate(original.id, occurrence)
+          else st.restoreEvents([original])
         },
       },
     })
@@ -131,7 +158,7 @@ export function EventDialog({
   }
 
   const isRepeating = Boolean(activeEvent?.recurrence && activeEvent.recurrence !== 'none')
-  const skipTarget = occurrenceDate || date || activeEvent?.dateISO || ''
+  const skipTarget = occurrence || occurrenceDate || date || activeEvent?.dateISO || ''
   const dialogTitle = duplicated ? t('event.duplicatedTitle') : activeEvent ? t('event.editTitle') : t('event.newTitle')
 
   return (
@@ -249,6 +276,9 @@ export function EventDialog({
             })}
           </div>
           {draft.recurrence === 'weekly' && <WeekDayPicker baseISO={draft.dateISO} value={draft.weekDays} onChange={(weekDays) => set({ weekDays })} />}
+          {draft.recurrence && draft.recurrence !== 'none' && (
+            <Field label={t('event.series.until')} type="date" min={draft.dateISO} value={draft.untilISO ?? ''} onChange={(e) => set({ untilISO: e.target.value || undefined })} />
+          )}
         </div>
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title} showPreview={false} onChange={set} />
@@ -267,6 +297,23 @@ export function EventDialog({
         {/* 按鈕列固定在視窗底部：表單很長時照樣看得到「儲存」 */}
         {/* 視窗有 pb-6 下內距，黏在 -bottom-6 才會貼齊視窗底邊，下方不露出表單內容 */}
         <div data-dialog-actions className="sticky -bottom-6 z-10 -mx-6 -mb-6 mt-2 flex flex-wrap items-center gap-2 border-t border-line bg-elevated px-6 py-3">
+          {choosing ? (
+            <div data-series-scope role="group" aria-label={t('event.series.ask')} className="grid w-full gap-2">
+              <p className="text-[length:calc(13px*var(--fs))] font-bold text-ink">{t('event.series.ask')}</p>
+              <p className="text-[length:calc(12px*var(--fs))] text-muted">{t('event.series.keepPast')}</p>
+              <div className="flex flex-wrap gap-2">
+                {choosing.scopes.map((s, i) => (
+                  <Button key={s} variant={i === 0 ? 'primary' : 'ghost'} className="min-h-11" onClick={() => saveSeries(choosing.data, s)}>
+                    {editSeriesLabel(t, s, occurrence)}
+                  </Button>
+                ))}
+                <Button variant="ghost" className="ml-auto min-h-11" onClick={() => setChoosing(null)}>
+                  {t('event.series.back')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+          <>
           {editing && (
             <>
               <Button
@@ -314,6 +361,19 @@ export function EventDialog({
                   {t('event.skipDate', { date: skipTarget.slice(5).replace('-', '/') })}
                 </Button>
               )}
+              {isRepeating && activeEvent && occurrence > activeEvent.dateISO && (
+                <Button
+                  variant="ghost"
+                  data-end-series
+                  onClick={() => {
+                    const undo = endSeries(activeEvent.id, occurrence)
+                    showToast({ message: t('event.series.ended', { title: activeEvent.title }), action: { label: t('trash.undo'), onClick: undo } })
+                    onClose()
+                  }}
+                >
+                  {t('event.series.end')}
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 onClick={() => {
@@ -337,6 +397,8 @@ export function EventDialog({
             {t('common.cancel')}
           </Button>
           <Button type="submit">{t('common.save')}</Button>
+          </>
+          )}
         </div>
       </form>
     </Dialog>

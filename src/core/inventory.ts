@@ -82,7 +82,8 @@ export const paoDate = (x: Pick<InventoryItem, 'openedDate' | 'paoMonths'>): str
 export function dueDates(x: InventoryItem, todayISO: string): DueInfo[] {
   const list: [DueKind, string][] = [
     ['replace', nextReplace(x)],
-    ['expiry', x.expiry],
+    // 未開封的都用完了，期限就沒有意義；補貨時會再問新的期限
+    ['expiry', x.stock > 0 ? x.expiry : ''],
     ['pao', paoDate(x)],
   ]
   return list
@@ -150,6 +151,18 @@ export function inventoryFor(e: Expense, inventory: InventoryItem[]): InventoryI
   return name ? inventory.find((x) => normName(x.name) === name) : undefined
 }
 
+/** 補貨時要不要問有效期限：原本就有填期限的，或通常有期限的分類（食材、醫療、保養） */
+export const tracksExpiry = (x: Pick<InventoryItem, 'expiry' | 'cat'>) => !!x.expiry || ['chilled', 'pantry', 'health', 'skincare'].includes(x.cat)
+
+/**
+ * 補進庫存後的用品：
+ * - 有填新的有效期限就用新的
+ * - 沒填：原本已經用完的，舊期限屬於用完的那一批，清掉；還有剩的維持原本的期限
+ */
+export function restocked<T extends Pick<InventoryItem, 'stock' | 'expiry'>>(x: T, qty: number, expiry = ''): T {
+  return { ...x, stock: x.stock + qty, expiry: expiry || (x.stock > 0 ? x.expiry : '') }
+}
+
 export interface StockChange {
   item: InventoryItem
   /** 正數是補進庫存，負數是取消打勾扣回 */
@@ -176,7 +189,7 @@ export function toggleShoppingStock(
     const item = inventoryFor(e, inventory)
     if (!item) return { shopping: setExpense({ done }), inventory }
     const qty = expenseQty(e)
-    const next = { ...item, stock: item.stock + qty, shoppingId: item.shoppingId === id ? undefined : item.shoppingId }
+    const next = { ...restocked(item, qty), shoppingId: item.shoppingId === id ? undefined : item.shoppingId }
     return {
       shopping: setExpense({ done, stockedItemId: item.id, stockedQty: qty }),
       inventory: inventory.map((x) => (x.id === item.id ? next : x)),

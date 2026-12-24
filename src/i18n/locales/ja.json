@@ -214,6 +214,21 @@
     "drag": {
       "moved": "「{{title}}」を {{date}} に移動しました",
       "undone": "元の日付に戻しました"
+    },
+    "taskDone": "完了",
+    "dayTotal": "この日の支出合計",
+    "extra": {
+      "charge": "引き落とし {{amount}}",
+      "chargeOnly": "引き落とし日",
+      "expiry": "期限日",
+      "pao": "開封後の期限",
+      "replace": "交換日"
+    },
+    "diary": {
+      "title": "ひとこと日記",
+      "placeholder": "この日はどんな日でしたか？",
+      "hint": "入力をやめると自動で保存されます",
+      "has": "日記あり"
     }
   },
   "places": {
@@ -645,6 +660,10 @@
       "subscriptionSynced": "サブスク「{{name}}」の金額を {{amount}} に更新しました",
       "editRecurring": "固定費を編集",
       "editSubscription": "サブスク更新へ"
+    },
+    "carried": {
+      "title": "前の期間から未処理（{{count}}件）",
+      "hint": "まだ買っていないもの、または立て替えがまだ戻っていないものです。チェック・精算・削除するとここから消えます。今期の予算には含まれません。"
     }
   },
   "settings": {
@@ -806,6 +825,24 @@
     "convert": {
       "button": "「あとでやる」に変換",
       "done": "「{{title}}」を期限なしの「あとでやる」に変換しました"
+    },
+    "series": {
+      "until": "繰り返しの終了日（任意）",
+      "ask": "繰り返しの予定です。どこまで変更しますか？",
+      "keepPast": "「この回だけ」か「この回以降」なら、過去の記録はそのまま残ります。",
+      "scope": {
+        "one": "{{date}} の回だけ",
+        "following": "この回以降",
+        "all": "すべて（過去も含む）"
+      },
+      "back": "編集に戻る",
+      "done": {
+        "one": "「{{title}}」のこの回だけを変更しました",
+        "following": "「{{title}}」のこの回以降を変更しました。過去の記録は残っています",
+        "all": "「{{title}}」のすべての回を変更しました"
+      },
+      "end": "この回から繰り返さない",
+      "ended": "「{{title}}」はこの回から繰り返しません。過去の記録は残っています"
     }
   },
   "icons": {
@@ -860,7 +897,8 @@
       "places": "お気に入りの場所",
       "subscriptions": "サブスク",
       "inventory": "ストック",
-      "recurring": "固定費"
+      "recurring": "固定費",
+      "diary": "日記"
     },
     "badge": {
       "events": "予定",
@@ -869,7 +907,8 @@
       "places": "場所",
       "subscriptions": "サブスク",
       "inventory": "ストック",
-      "recurring": "固定費"
+      "recurring": "固定費",
+      "diary": "日記"
     },
     "field": {
       "title": "名前",
@@ -881,7 +920,8 @@
       "plan": "プラン",
       "payment": "支払い方法",
       "detail": "詳細",
-      "invoice": "インボイス番号"
+      "invoice": "インボイス番号",
+      "diary": "内容"
     },
     "create": {
       "heading": "クイック追加",
@@ -1261,7 +1301,8 @@
       "stockAdded": "{{name}}の在庫 +{{count}}（合計 {{stock}} {{unit}}）",
       "stockSame": "{{name}}の在庫は {{stock}} {{unit}} のままです",
       "replacedOpened": "交換を記録し、開封日も更新しました：「{{name}}」",
-      "keepOpened": "元の開封日に戻す"
+      "keepOpened": "元の開封日に戻す",
+      "usedOne": "在庫 −1（残り {{stock}} {{unit}}）"
     },
     "cat": {
       "personal": "パーソナルケア",
@@ -1326,6 +1367,12 @@
     "navBadgeDetail": "確認が必要な用品 {{count}} 件：在庫不足 {{low}} 件、期限間近・交換時期 {{due}} 件",
     "row": {
       "low": "安全在庫を下回っています · {{count}} {{unit}} の補充がおすすめ"
+    },
+    "newExpiry": {
+      "label": "新しい期限",
+      "hint": "古いものが残っている場合は、早いほうの期限を入力してください。",
+      "save": "期限を保存",
+      "skip": "入力しない"
     }
   },
   "licenses": {
@@ -1818,6 +1865,8 @@
     "restockOnly": "在庫のみ補充",
     "skip": "スキップ",
     "recordedBadge": "記録済み",
-    "keptInLedgerHint": "記録済みの支出は家計簿に残ります"
+    "keptInLedgerHint": "記録済みの支出は家計簿に残ります",
+    "movedToday": "「{{title}}」の日付を今日に変更しました",
+    "keepDate": "{{date}} に戻す"
   }
 }

@@ -78,7 +78,7 @@ export function SubscriptionsPage() {
   const shown = filter === 'all' ? sorted : sorted.filter((s) => s.status === filter)
   const countOf = (f: Filter) => (f === 'all' ? subs.length : subs.filter((s) => s.status === f).length)
   const dueLabel = (days: number) => (days === 0 ? t('subs.soon.today') : days === 1 ? t('subs.soon.tomorrow') : t('subs.soon.inDays', { count: days }))
-  const dateLabel = (iso: string) => new Intl.DateTimeFormat(lng, { month: 'short', day: 'numeric', weekday: 'short' }).format(new Date(`${iso}T00:00`))
+  const dateLabel = (iso: string) => new Intl.DateTimeFormat(lng, { ...(iso.slice(0, 4) !== todayISO.slice(0, 4) && { year: 'numeric' }), month: 'short', day: 'numeric', weekday: 'short' }).format(new Date(`${iso}T00:00`))
 
 
   return (

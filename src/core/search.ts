@@ -1,11 +1,12 @@
-import type { Archive, CalendarEvent, Expense, InventoryItem, Place, Recurring, Subscription, Task } from './schema'
+import { paymentOf } from './ledgerFilters'
+import type { Archive, CalendarEvent, DiaryEntry, Expense, InventoryItem, Place, Recurring, Subscription, Task } from './schema'
 
-export const SEARCH_SCOPES = ['all', 'events', 'tasks', 'shopping', 'places', 'subscriptions', 'inventory', 'recurring'] as const
+export const SEARCH_SCOPES = ['all', 'events', 'tasks', 'shopping', 'places', 'subscriptions', 'inventory', 'recurring', 'diary'] as const
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 export type SearchKind = Exclude<SearchScope, 'all'>
 
 /** 比對的欄位。title 以外命中時，結果會多顯示一行摘錄 */
-export type SearchField = 'title' | 'note' | 'loc' | 'store' | 'cat' | 'address' | 'plan' | 'payment' | 'detail' | 'invoice'
+export type SearchField = 'title' | 'note' | 'loc' | 'store' | 'cat' | 'address' | 'plan' | 'payment' | 'detail' | 'invoice' | 'diary'
 
 export interface SearchHit {
   key: string
@@ -32,6 +33,8 @@ export interface SearchData {
   inventory?: InventoryItem[]
   /** 週期固定支出範本 */
   recurring?: Recurring[]
+  /** 每天的日記 */
+  diary?: DiaryEntry[]
 }
 
 export interface SearchFormat {
@@ -136,7 +139,7 @@ export function searchAll(data: SearchData, query: string, scope: SearchScope, f
             ['title', s.title],
             ['store', s.store],
             ['note', s.note ?? ''],
-            ['payment', s.payment ?? ''],
+            ['payment', paymentOf(s)],
             ['cat', fmt.expenseCat(s)],
             ['invoice', s.invoiceNo ?? ''],
           ],
@@ -262,8 +265,24 @@ export function searchAll(data: SearchData, query: string, scope: SearchScope, f
       })
     }
 
+  if (want('diary'))
+    for (const d of data.diary ?? []) {
+      // 日期也當作標題比對，輸入「2026-12」可以找到那個月的日記
+      const m = matches(
+        {
+          fields: [
+            ['title', d.date],
+            ['diary', d.text],
+          ],
+        },
+        tokens,
+      )
+      if (!m) continue
+      out.push({ key: `diary-${d.date}`, kind: 'diary', id: d.date, title: d.date, meta: d.date, snippet: m === 'title' ? undefined : m, path: `/calendar?day=${d.date}` })
+    }
+
   // 各類內依日期新到舊（沒有日期的排在後面）；類別順序維持 行程、待辦、記帳、地點、訂閱、庫存、固定支出
-  const order: SearchKind[] = ['events', 'tasks', 'shopping', 'places', 'subscriptions', 'inventory', 'recurring']
+  const order: SearchKind[] = ['events', 'tasks', 'shopping', 'places', 'subscriptions', 'inventory', 'recurring', 'diary']
   return out.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || byDateDesc(a, b))
 }
 

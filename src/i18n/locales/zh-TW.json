@@ -214,6 +214,21 @@
     "drag": {
       "moved": "已將「{{title}}」移至 {{date}}",
       "undone": "已移回原本的日期"
+    },
+    "taskDone": "已完成",
+    "dayTotal": "當天記帳合計",
+    "extra": {
+      "charge": "扣款 {{amount}}",
+      "chargeOnly": "扣款日",
+      "expiry": "到期",
+      "pao": "開封後到期",
+      "replace": "該更換"
+    },
+    "diary": {
+      "title": "日記",
+      "placeholder": "這天發生了什麼？",
+      "hint": "停止輸入後會自動儲存",
+      "has": "這天有日記"
     }
   },
   "places": {
@@ -645,6 +660,10 @@
       "subscriptionSynced": "已把訂閱「{{name}}」的金額更新為 {{amount}}",
       "editRecurring": "修改固定支出",
       "editSubscription": "前往訂閱續費"
+    },
+    "carried": {
+      "title": "之前還沒處理完的（{{count}} 筆）",
+      "hint": "還沒買到，或代墊的錢還沒收回。打勾、結清或刪除後就會從這裡消失，不計入本期預算。"
     }
   },
   "settings": {
@@ -806,6 +825,24 @@
     "convert": {
       "button": "轉為緩緩",
       "done": "已轉為不限期的緩緩「{{title}}」"
+    },
+    "series": {
+      "until": "重複到哪一天（選填）",
+      "ask": "這是重複行程，要改哪些？",
+      "keepPast": "選「只改」或「這次和之後」，之前的紀錄都會留著。",
+      "scope": {
+        "one": "只改 {{date}} 這次",
+        "following": "這次和之後都改",
+        "all": "整個系列（含過去）"
+      },
+      "back": "返回修改",
+      "done": {
+        "one": "只改了這一次的「{{title}}」",
+        "following": "已更改這次和之後的「{{title}}」，之前的紀錄都留著",
+        "all": "已更改整個系列的「{{title}}」"
+      },
+      "end": "這次起不再重複",
+      "ended": "「{{title}}」這次起不再重複，之前的紀錄都留著"
     }
   },
   "icons": {
@@ -860,7 +897,8 @@
       "places": "最愛地點",
       "subscriptions": "訂閱",
       "inventory": "庫存",
-      "recurring": "固定支出"
+      "recurring": "固定支出",
+      "diary": "日記"
     },
     "badge": {
       "events": "行程",
@@ -869,7 +907,8 @@
       "places": "地點",
       "subscriptions": "訂閱",
       "inventory": "庫存",
-      "recurring": "固定支出"
+      "recurring": "固定支出",
+      "diary": "日記"
     },
     "field": {
       "title": "名稱",
@@ -881,7 +920,8 @@
       "plan": "方案",
       "payment": "付款方式",
       "detail": "細節",
-      "invoice": "發票號碼"
+      "invoice": "發票號碼",
+      "diary": "內容"
     },
     "create": {
       "heading": "快速新增",
@@ -1261,7 +1301,8 @@
       "stockAdded": "{{name}}庫存 +{{count}}（共 {{stock}} {{unit}}）",
       "stockSame": "{{name}}庫存維持 {{stock}} {{unit}}",
       "replacedOpened": "已記錄更換並同步更新開封日：「{{name}}」",
-      "keepOpened": "保留原開封日"
+      "keepOpened": "保留原開封日",
+      "usedOne": "庫存 −1（剩 {{stock}} {{unit}}）"
     },
     "cat": {
       "personal": "個人護理",
@@ -1326,6 +1367,12 @@
     "navBadgeDetail": "{{count}} 項用品需要注意：庫存不足 {{low}} 項、即將到期或該汰換 {{due}} 項",
     "row": {
       "low": "低於安全庫存 · 建議補 {{count}} {{unit}}"
+    },
+    "newExpiry": {
+      "label": "新的有效期限",
+      "hint": "家裡還有舊的沒用完時，填比較早到期的那個。",
+      "save": "存下期限",
+      "skip": "不用填"
     }
   },
   "licenses": {
@@ -1818,6 +1865,8 @@
     "restockOnly": "僅補庫存",
     "skip": "略過",
     "recordedBadge": "已記帳",
-    "keptInLedgerHint": "已記帳目仍保留於記帳簿"
+    "keptInLedgerHint": "已記帳目仍保留於記帳簿",
+    "movedToday": "「{{title}}」的日期已改成今天",
+    "keepDate": "改回 {{date}}"
   }
 }

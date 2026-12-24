@@ -26,11 +26,14 @@ export function isLargeExpense(e: Pick<Expense, 'amt' | 'currency'>, fallback: s
   return e.amt >= largeThreshold(expenseCurrency(e, fallback))
 }
 
+/** 這一筆的付款方式。以前從訂閱記的帳把付款方式存在備註，這裡一起認得 */
+export const paymentOf = (e: Pick<Expense, 'payment' | 'note' | 'subscriptionId'>): string => e.payment?.trim() || (e.subscriptionId ? (e.note?.trim() ?? '') : '')
+
 /** 本期出現過的付款方式，用得多的排前面（一樣多時照字排）；沒填付款方式的不列 */
-export function paymentOptions(list: Pick<Expense, 'payment'>[]): string[] {
+export function paymentOptions(list: Pick<Expense, 'payment' | 'note' | 'subscriptionId'>[]): string[] {
   const count = new Map<string, number>()
   for (const e of list) {
-    const p = e.payment?.trim()
+    const p = paymentOf(e)
     if (p) count.set(p, (count.get(p) ?? 0) + 1)
   }
   return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([p]) => p)
@@ -50,7 +53,7 @@ export interface ExtraLedgerFilter {
 export const NO_EXTRA_FILTER: ExtraLedgerFilter = { payment: null, noLarge: false, noFixed: false, owedOnly: false }
 
 export function matchesExtraFilter(e: Expense, f: ExtraLedgerFilter, fallback: string = DEFAULT_CURRENCY): boolean {
-  if (f.payment !== null && (e.payment?.trim() ?? '') !== f.payment) return false
+  if (f.payment !== null && paymentOf(e) !== f.payment) return false
   if (f.noLarge && isLargeExpense(e, fallback)) return false
   if (f.noFixed && e.recurringId) return false
   if (f.owedOnly && !isOwedPending(e)) return false

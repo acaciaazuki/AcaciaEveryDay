@@ -214,6 +214,21 @@
     "drag": {
       "moved": "“{{title}}”을(를) {{date}}(으)로 옮겼어요",
       "undone": "원래 날짜로 되돌렸어요"
+    },
+    "taskDone": "완료",
+    "dayTotal": "이날 지출 합계",
+    "extra": {
+      "charge": "결제 {{amount}}",
+      "chargeOnly": "결제일",
+      "expiry": "유통기한",
+      "pao": "개봉 후 기한",
+      "replace": "교체일"
+    },
+    "diary": {
+      "title": "하루 메모",
+      "placeholder": "이날 무슨 일이 있었나요?",
+      "hint": "입력을 멈추면 자동으로 저장됩니다",
+      "has": "메모 있음"
     }
   },
   "places": {
@@ -645,6 +660,10 @@
       "subscriptionSynced": "구독 「{{name}}」의 금액을 {{amount}}(으)로 변경했어요",
       "editRecurring": "고정 지출 수정",
       "editSubscription": "구독 갱신으로 이동"
+    },
+    "carried": {
+      "title": "이전 기간 미처리({{count}}건)",
+      "hint": "아직 사지 않았거나 대신 낸 돈을 받지 못한 항목입니다. 체크, 정산 또는 삭제하면 사라지며 이번 기간 예산에는 포함되지 않습니다."
     }
   },
   "settings": {
@@ -806,6 +825,24 @@
     "convert": {
       "button": "할 일로 바꾸기",
       "done": "“{{title}}”을(를) 기한 없는 할 일로 바꿨어요"
+    },
+    "series": {
+      "until": "반복 종료일(선택)",
+      "ask": "반복 일정입니다. 어디까지 변경할까요?",
+      "keepPast": "‘이번만’ 또는 ‘이번 및 이후’를 선택하면 이전 기록은 그대로 남습니다.",
+      "scope": {
+        "one": "{{date}} 이번만",
+        "following": "이번 및 이후",
+        "all": "전체(과거 포함)"
+      },
+      "back": "편집으로 돌아가기",
+      "done": {
+        "one": "‘{{title}}’ 이번 일정만 변경했습니다",
+        "following": "‘{{title}}’ 이번 및 이후 일정을 변경했습니다. 이전 기록은 남아 있습니다",
+        "all": "‘{{title}}’ 전체 일정을 변경했습니다"
+      },
+      "end": "이번부터 반복 안 함",
+      "ended": "‘{{title}}’ 일정은 이번부터 반복되지 않습니다. 이전 기록은 남아 있습니다"
     }
   },
   "icons": {
@@ -860,7 +897,8 @@
       "places": "즐겨찾는 장소",
       "subscriptions": "구독",
       "inventory": "재고",
-      "recurring": "고정 지출"
+      "recurring": "고정 지출",
+      "diary": "메모"
     },
     "badge": {
       "events": "일정",
@@ -869,7 +907,8 @@
       "places": "장소",
       "subscriptions": "구독",
       "inventory": "재고",
-      "recurring": "고정 지출"
+      "recurring": "고정 지출",
+      "diary": "메모"
     },
     "field": {
       "title": "이름",
@@ -881,7 +920,8 @@
       "plan": "요금제",
       "payment": "결제 수단",
       "detail": "세부 정보",
-      "invoice": "영수증 번호"
+      "invoice": "영수증 번호",
+      "diary": "내용"
     },
     "create": {
       "heading": "빠른 추가",
@@ -1261,7 +1301,8 @@
       "stockAdded": "{{name}} 재고 +{{count}} (총 {{stock}} {{unit}})",
       "stockSame": "{{name}} 재고는 {{stock}} {{unit}} 그대로예요",
       "replacedOpened": "교체를 기록하고 개봉일도 갱신했어요: “{{name}}”",
-      "keepOpened": "원래 개봉일 유지"
+      "keepOpened": "원래 개봉일 유지",
+      "usedOne": "재고 −1({{stock}} {{unit}} 남음)"
     },
     "cat": {
       "personal": "개인 위생",
@@ -1326,6 +1367,12 @@
     "navBadgeDetail": "확인이 필요한 용품 {{count}}개: 재고 부족 {{low}}개, 기한 임박·교체 {{due}}개",
     "row": {
       "low": "안전 재고 미만 · {{count}} {{unit}} 보충 권장"
+    },
+    "newExpiry": {
+      "label": "새 유통기한",
+      "hint": "이전 제품이 남아 있다면 더 빠른 날짜를 입력하세요.",
+      "save": "기한 저장",
+      "skip": "입력 안 함"
     }
   },
   "licenses": {
@@ -1818,6 +1865,8 @@
     "restockOnly": "재고만 보충",
     "skip": "건너뛰기",
     "recordedBadge": "기록됨",
-    "keptInLedgerHint": "기록된 내역은 가계부에 유지됩니다"
+    "keptInLedgerHint": "기록된 내역은 가계부에 유지됩니다",
+    "movedToday": "‘{{title}}’ 날짜를 오늘로 변경했습니다",
+    "keepDate": "{{date}}로 되돌리기"
   }
 }

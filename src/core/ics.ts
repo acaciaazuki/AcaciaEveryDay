@@ -35,6 +35,8 @@ export interface IcsEvent {
   weekDays?: readonly number[]
   /** 單次略過的日期（輸出為標準 EXDATE） */
   excludedDates?: readonly string[]
+  /** 重複的結束日（輸出為 RRULE 的 UNTIL） */
+  untilISO?: string
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -102,7 +104,9 @@ function eventLines(e: IcsEvent, stamp: string): string[] {
   }
   if (e.recurrence && e.recurrence !== 'none') {
     const byDay = e.recurrence === 'weekly' && e.weekDays?.length ? `;BYDAY=${e.weekDays.map((d) => ICS_DAYS[d]).join(',')}` : ''
-    lines.push(`RRULE:FREQ=${RRULE_FREQ[e.recurrence]}${byDay}`)
+    // UNTIL 的格式要跟 DTSTART 一樣：整天是日期，有時間的是當地時間（到那天的最後一秒）
+    const until = e.untilISO && e.untilISO >= e.dateISO ? `;UNTIL=${ymd(e.untilISO)}${e.start ? 'T235959' : ''}` : ''
+    lines.push(`RRULE:FREQ=${RRULE_FREQ[e.recurrence]}${byDay}${until}`)
   }
   if (e.excludedDates?.length) lines.push(`EXDATE;VALUE=DATE:${e.excludedDates.map(ymd).join(',')}`)
   lines.push(`SUMMARY:${escapeText(e.title)}`)
@@ -147,6 +151,7 @@ export const personalIcsEvents = (events: readonly CalendarEvent[]): IcsEvent[] 
       recurrence: e.recurrence,
       ...(e.recurrence === 'weekly' && e.weekDays?.length ? { weekDays: e.weekDays } : {}),
       ...(e.excludedDates?.length ? { excludedDates: e.excludedDates } : {}),
+      ...(e.untilISO ? { untilISO: e.untilISO } : {}),
     }))
     .sort((a, b) => (a.dateISO + a.start).localeCompare(b.dateISO + b.start))
 
@@ -190,6 +195,12 @@ function parseByDay(rrule: string): number[] | undefined {
     out.push(i)
   }
   return normalizeWeekDays(out)
+}
+
+/** 重複的結束日（UNTIL）；沒有或看不懂時回傳 undefined */
+function parseUntil(rrule: string): string | undefined {
+  const m = /(?:^|;)UNTIL=([^;]+)/i.exec(rrule)
+  return m ? parseIcsDateTime(m[1], '')?.dateISO : undefined
 }
 
 function parseRrule(rrule: string): EventRecurrence | undefined {
@@ -254,6 +265,7 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
             const recurrence = rrule ? parseRrule(rrule) : undefined
             const weekDays = rrule && recurrence === 'weekly' ? weekDaysToSave('weekly', parseByDay(rrule), startParsed.dateISO) : undefined
             const excludedDates = [...new Set(exdates)].sort()
+            const until = rrule && recurrence ? parseUntil(rrule) : undefined
             if (out.length >= MAX_LIST_ITEMS) throw new ImportGuardError('tooManyItems', String(out.length + 1))
             out.push({
               title: summary.slice(0, 200),
@@ -267,6 +279,7 @@ export function parseIcs(text: string): Omit<CalendarEvent, 'id'>[] {
               ...(recurrence && { recurrence }),
               ...(weekDays && { weekDays }),
               ...(excludedDates.length > 0 && { excludedDates }),
+              ...(until && until >= startParsed.dateISO && { untilISO: until }),
             })
           }
         }
