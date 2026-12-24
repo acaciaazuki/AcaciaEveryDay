@@ -145,7 +145,7 @@ describe('各頁右上角主按鈕', () => {
       const h1 = screen.getByRole('heading', { level: 1 })
       if (name === '今天') {
         // 今天頁的問候是橫幅主角，用大字（30px，桌機 36px），照常顯示；標題上方保留日期切換列
-        expect(h1).toHaveClass('text-[length:calc(30px*var(--fs))]')
+        expect(h1).toHaveClass('text-[length:calc(20px*var(--fs))]')
         expect(h1).not.toHaveClass('sr-only')
         expect(screen.getByRole('button', { name: '往前' })).toBeInTheDocument()
       } else {

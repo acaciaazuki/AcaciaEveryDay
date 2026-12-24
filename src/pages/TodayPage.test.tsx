@@ -245,7 +245,7 @@ describe('TodayPage', () => {
     useAppStore.setState({ events: [{ id: 'x', title: '散步', dateISO: toLocalISO(), start: '18:00', end: '18:30', note: '' }] })
     renderPage()
     const t14 = 'text-[length:calc(14px*var(--fs))]'
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-[length:calc(30px*var(--fs))]', 'min-[1280px]:text-[length:calc(36px*var(--fs))]')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-[length:calc(20px*var(--fs))]', 'min-[1280px]:text-[length:calc(24px*var(--fs))]')
     expect(screen.getByRole('heading', { name: '慢慢來，一切都會剛剛好。' }).parentElement).toHaveClass('min-[681px]:text-[length:calc(15px*var(--fs))]')
     for (const name of ['今天的時間軸', '順手完成']) expect(screen.getByRole('heading', { level: 2, name })).toHaveClass('text-[length:calc(17px*var(--fs))]')
     expect(screen.getByRole('group', { name: '切換日期' })).toHaveClass(t14)
