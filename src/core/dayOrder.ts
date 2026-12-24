@@ -6,10 +6,18 @@ export type OrderableItem = { id: string; kind: string; event?: { pinned?: boole
 export const isPinned = (item: OrderableItem) => item.kind === 'event' && item.event?.pinned === true
 
 /**
+ * 行事曆的預設順序：行程在前、購物記帳在後，各自維持原本的時間順序。
+ * 月曆格子只放得下幾筆，記帳排前面會把當天行程擠進「還有 X 個」。
+ */
+export function eventsFirst<T extends OrderableItem>(items: readonly T[]): T[] {
+  return [...items.filter((x) => x.kind === 'event'), ...items.filter((x) => x.kind !== 'event')]
+}
+
+/**
  * 依使用者設定排列某一天的清單（只用在行事曆，「今天」頁仍依時間）：
  * 1. 置頂的行程排最前面
  * 2. 同一組（置頂／未置頂）裡依當天記錄的順序 ids
- * 3. 不在 ids 裡的項目（例如之後新增的行程）依原本的時間順序排在該組後面
+ * 3. 不在 ids 裡的項目（例如之後新增的行程）依傳入的順序排在該組後面
  * 不修改傳入的陣列；沒有置頂也沒有記錄時直接回傳原陣列。
  */
 export function applyDayOrder<T extends OrderableItem>(items: T[], ids?: readonly string[]): T[] {

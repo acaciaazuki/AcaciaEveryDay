@@ -133,6 +133,7 @@
   "calendar": {
     "title": "行事曆",
     "batch": "批次新增",
+    "batchShort": "批次新增",
     "add": "＋ 新增行程",
     "prev": "上個月",
     "next": "下個月",
@@ -176,6 +177,7 @@
     "openDay": "{{date}}，查看這天的行程",
     "manage": {
       "start": "批次管理",
+      "startShort": "批次管理",
       "done": "完成",
       "hint": "點行程或日期旁的勾選框來選取。購物連動與國定假日不能選取。",
       "bar": "批次操作",
@@ -328,6 +330,12 @@
     "add": "＋ 新增緩緩",
     "empty": "今天還很寬敞，想到什麼再隨時記下來就好。",
     "pending": "待完成",
+    "group": {
+      "earlier": "前幾天",
+      "today": "今天",
+      "later": "之後",
+      "anytime": "不限期"
+    },
     "form": {
       "newTitle": "新增緩緩",
       "editTitle": "編輯緩緩",
@@ -432,6 +440,7 @@
     "empty": "尚無記帳紀錄",
     "period": "本期記帳（{{start}} – {{end}}）",
     "budget": "預算進度 {{percent}}%",
+    "budgetOver": "超出 {{amount}}",
     "budgetDefaultHint": "目前以預設預算 {{amount}} 計算，點旁邊的圖示可以改成你的預算。",
     "byCategory": "分類小計",
     "noStore": "未指定商店",
@@ -1394,7 +1403,9 @@
     "imported": "已加入 {{count}} 筆固定支出",
     "importedLater": "已加入 {{count}} 筆固定支出（其中 {{later}} 筆屬於之後各期，到期時會自動出現在記帳清單）",
     "add": "＋ 新增固定支出",
+    "addShort": "新增固定",
     "manageButton": "管理固定支出",
+    "manageShort": "管理固定",
     "edit": "編輯",
     "editNamed": "編輯「{{name}}」",
     "finished": "已完成的項目（{{count}}）",
@@ -1581,6 +1592,7 @@
   },
   "holidays": {
     "open": "國定假日",
+    "openShort": "國定假日",
     "title": "匯入國定假日",
     "intro": "選擇國家與年份，把國定假日放進行事曆。假日資料已內建在 App 中，匯入時不會連線到其他服務，也不會使用你的位置；預設國家只依瀏覽器的時區與語言推測。",
     "country": "國家／地區",
@@ -1675,6 +1687,7 @@
   },
   "trash": {
     "open": "最近刪除",
+    "openShort": "最近刪除",
     "title": "最近刪除",
     "intro": "刪除的行程會在這裡保留 30 天，之後自動永久刪除。還原後會回到行事曆。",
     "empty": "沒有最近刪除的行程",
@@ -1705,6 +1718,7 @@
   "invoice": {
     "title": "匯入電子發票",
     "open": "匯入電子發票",
+    "openShort": "電子發票",
     "settingsButton": "匯入財政部電子發票 CSV",
     "privacy": "電子發票 CSV 只在這台裝置上解析，不會連網上傳；也不會儲存載具條碼與商店統編。",
     "pick": "選擇 CSV 檔案（可多選）",

@@ -38,6 +38,24 @@ export const openTasks = (tasks: readonly Task[]) => liveTasks(tasks).filter((t)
 /** 逾期：有日期、日期早於今天、還沒完成、沒有刪除 */
 export const isOverdue = (t: Task, todayISO: string) => isLiveTask(t) && !t.done && !!t.date && t.date < todayISO
 
+/** 緩緩頁的日期分組（也是顯示順序）：前幾天 → 今天 → 之後 → 不限期 */
+export const TASK_DUE_GROUPS = ['earlier', 'today', 'later', 'anytime'] as const
+export type TaskDueGroup = (typeof TASK_DUE_GROUPS)[number]
+
+/**
+ * 把待完成的緩緩依日期分組，沒有項目的組不回傳。
+ * 有日期的組依日期、時間由早到晚（同一天沒填時間的排後面），不限期的維持加入的順序。
+ */
+export function groupTasksByDue(tasks: readonly Task[], todayISO: string): { group: TaskDueGroup; tasks: Task[] }[] {
+  const groupOf = (t: Task): TaskDueGroup => (!t.date ? 'anytime' : t.date < todayISO ? 'earlier' : t.date === todayISO ? 'today' : 'later')
+  const key = (t: Task) => `${t.date} ${t.time || '99:99'}`
+  return TASK_DUE_GROUPS.map((group) => {
+    const list = tasks.filter((t) => groupOf(t) === group)
+    if (group !== 'anytime') list.sort((a, b) => key(a).localeCompare(key(b)))
+    return { group, tasks: list }
+  }).filter((g) => g.tasks.length > 0)
+}
+
 export const overdueTasks = (tasks: readonly Task[], todayISO: string) => tasks.filter((t) => isOverdue(t, todayISO))
 
 /** 把指定的逾期待辦改到今天（保留原本的時間）；不是逾期的略過。沒有變動時回傳原本的陣列 */

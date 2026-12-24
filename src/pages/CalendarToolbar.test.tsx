@@ -27,7 +27,7 @@ describe('行事曆頂部工具列', () => {
     for (const name of ['批次', '更多操作']) expect(screen.queryByRole('button', { name })).toBeNull()
   })
 
-  it('全部是圖示按鈕：按鈕上沒有文字，滑過或鍵盤移到上面時顯示說明', () => {
+  it('圖示按鈕下方有短文字（手機沒有滑過說明也看得懂），滑過或鍵盤移到上面時顯示完整說明；新增行程維持只有圖示', () => {
     renderPage()
     const expected: [string, string, string][] = [
       ['國定假日', '國定假日', 'holiday'],
@@ -44,8 +44,9 @@ describe('行事曆頂部工具列', () => {
       const tipEl = btn.querySelector('[data-icon-tip]')!
       expect(tipEl.textContent).toBe(tip)
       expect(tipEl).toHaveClass('opacity-0', 'group-hover:opacity-100', 'group-focus-visible:opacity-100')
-      // 除了浮出的說明，按鈕上不顯示任何文字
-      expect(btn.textContent).toBe(tipEl.textContent)
+      const caption = btn.querySelector('[data-icon-caption]')
+      if (icon === 'calendar') expect(caption).toBeNull()
+      else expect(caption, name).toHaveTextContent(name)
     }
     expect(screen.getByRole('button', { name: '＋ 新增行程' })).toHaveClass('rounded-full')
   })

@@ -75,10 +75,27 @@ describe('購物記帳單向同步到行事曆', () => {
     })
     renderAt(<CalendarPage />, '/calendar')
     const cell = screen.getAllByRole('gridcell').find((c) => c.getAttribute('aria-selected') === 'true')!
-    // 購物在 08:00 排第一，第 6、7 個行程被折起來
-    expect(within(cell).getByRole('button', { name: /鳳梨/ })).toBeInTheDocument()
-    expect(within(cell).queryByRole('button', { name: /事項6/ })).not.toBeInTheDocument()
+    // 行程優先：購物雖然在 08:00，仍排在行程後面，先被折起來
+    expect(within(cell).getByRole('button', { name: /事項6/ })).toBeInTheDocument()
+    expect(within(cell).queryByRole('button', { name: /事項7/ })).not.toBeInTheDocument()
+    expect(within(cell).queryByRole('button', { name: /鳳梨/ })).not.toBeInTheDocument()
     expect(within(cell).getByText('還有 2 個')).toBeInTheDocument()
+  })
+
+  it('格子裡依行程、緩緩、購物記帳的順序排；「這一天」也是行程在前', () => {
+    useAppStore.setState({
+      shopping: [item({ time: '' })],
+      events: [{ id: 'e1', title: '開會', dateISO: today, start: '10:00', end: '11:00', note: '' }],
+      tasks: [{ id: 't1', title: '繳電費', loc: '', date: today, time: '', done: false }],
+    })
+    renderAt(<CalendarPage />, '/calendar')
+    const cell = screen.getAllByRole('gridcell').find((c) => c.getAttribute('aria-selected') === 'true')!
+    const text = cell.textContent ?? ''
+    expect(text.indexOf('開會')).toBeLessThan(text.indexOf('繳電費'))
+    expect(text.indexOf('繳電費')).toBeLessThan(text.indexOf('鳳梨'))
+    fireEvent.click(cell)
+    const ids = [...screen.getByRole('dialog').querySelectorAll('[data-day-item]')].map((li) => li.getAttribute('data-day-item'))
+    expect(ids).toEqual(['e1', 'shop-s1'])
   })
 
   it('每筆用自己的幣別，歸檔的記帳也顯示但改成前往記帳簿查看', () => {

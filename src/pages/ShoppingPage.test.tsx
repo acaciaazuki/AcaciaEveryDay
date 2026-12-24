@@ -131,6 +131,11 @@ describe('ShoppingPage', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const bar = screen.getByRole('progressbar').firstElementChild as HTMLElement
     expect(bar).toHaveAttribute('data-over')
+    // 百分比照實顯示並寫出超出多少；進度條長度最多填滿
+    expect(screen.getByText('預算進度 500.0%')).toBeInTheDocument()
+    expect(screen.getByText('超出 NT$400')).toBeInTheDocument()
+    expect(bar).toHaveStyle({ width: '100%' })
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
     expect(bar.className).toContain('--hc-bg-c87a68')
     expect(bar.className).not.toContain('ef4444')
     expect(screen.getByTestId('period-total').className).toContain('--hc-text-c87a68')
