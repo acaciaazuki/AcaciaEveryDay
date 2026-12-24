@@ -26,6 +26,7 @@ import {
   shoppingLink,
   sortInventory,
   sortInventoryByName,
+  tracksExpiry,
   type DueInfo,
   type DueTone,
   UNIT_MAX,
@@ -89,7 +90,9 @@ export function InventoryPage() {
   const cats = useInvCategories()
   const [toast, setToast] = useState<{ message: string; action?: ToastAction } | null>(null)
   // 連點「使用／補充」時合併成同一則提示：記住第一次點之前的庫存與目前用品，提示消失（或換成其他提示）就重新計算
-  const stockMerge = useRef<{ id: string; base: number } | null>(null)
+  const stockMerge = useRef<{ id: string; base: number; expiry: string } | null>(null)
+  // 剛補貨、正在問新的有效期限的用品；問完之前即使不需要處理也留在清單上
+  const [askExpiry, setAskExpiry] = useState<string | null>(null)
   const clearToast = useCallback(() => {
     stockMerge.current = null
     setToast(null)
@@ -103,8 +106,9 @@ export function InventoryPage() {
       const st = useAppStore.getState()
       const cur = st.inventory.find((x) => x.id === id)
       if (!cur) return
-      const merge = stockMerge.current?.id === id ? stockMerge.current : { id, base: cur.stock }
+      const merge = stockMerge.current?.id === id ? stockMerge.current : { id, base: cur.stock, expiry: cur.expiry }
       st.adjustStock(id, delta)
+      if (delta > 0 && tracksExpiry(cur)) setAskExpiry(id)
       const after = useAppStore.getState().inventory.find((x) => x.id === id)?.stock ?? cur.stock
       const total = after - merge.base
       const unit = cur.unit || t('inv.defaultUnit')
@@ -114,7 +118,10 @@ export function InventoryPage() {
           : total > 0
             ? t('inv.toast.stockAdded', { name: cur.name, count: total, stock: after, unit })
             : t('inv.toast.stockSame', { name: cur.name, stock: after, unit })
-      setToast({ message, action: { label: t('trash.undo'), onClick: () => useAppStore.getState().updateInventory(id, { stock: merge.base }) } })
+      setToast({ message, action: { label: t('trash.undo'), onClick: () => {
+        useAppStore.getState().updateInventory(id, { stock: merge.base, expiry: merge.expiry })
+        setAskExpiry(null)
+      } } })
       stockMerge.current = merge
     },
     [t],
@@ -128,7 +135,7 @@ export function InventoryPage() {
 
   const catLabel = (x: InventoryItem) => cats.labelOf(x.cat)
   const pending = items.filter((x) => needsAttention(x, todayISO))
-  const inView = view === 'pending' ? pending : items
+  const inView = view === 'pending' ? items.filter((x) => needsAttention(x, todayISO) || x.id === askExpiry) : items
   // 分類篩選：下拉選單列出所有分類（含自訂、依使用者排序）與目前檢視中各分類的用品數；選的分類被刪掉時回到全部
   const catCounts = new Map<string, number>()
   for (const x of inView) {
@@ -159,7 +166,9 @@ export function InventoryPage() {
     .sort((a, b) => (sort === 'urgency' ? 0 : catOrder.indexOf(a.key) - catOrder.indexOf(b.key)))
   const isOpen = (key: string) => openCats[key] ?? true
   const toggleCat = (key: string, open: boolean) => setOpenCats((cur) => ({ ...cur, [key]: !open }))
-  const dateLabel = (iso: string) => new Intl.DateTimeFormat(lng, { month: 'short', day: 'numeric' }).format(new Date(`${iso}T00:00`))
+  // 不是今年的日期寫出年份，免得把後年到期看成今年
+  const dateLabel = (iso: string) =>
+    new Intl.DateTimeFormat(lng, { ...(iso.slice(0, 4) !== todayISO.slice(0, 4) && { year: 'numeric' }), month: 'short', day: 'numeric' }).format(new Date(`${iso}T00:00`))
   const listTitle = view === 'pending' ? t('inv.list.pendingTitle') : t('inv.view.all')
 
   // 新增或編輯後，用品若不需要處理，在「待處理」檢視中會看不到：提示收進了「全部用品」，並可一鍵切換
@@ -304,7 +313,7 @@ export function InventoryPage() {
                   <ul id={panelId} hidden={!open} aria-label={c.label} className="grid gap-2">
                     {open &&
                       list.map((x) => (
-                        <ItemRow key={x.id} item={x} todayISO={todayISO} time={hhmm(now)} link={shoppingLink(x, shopping)} dateLabel={dateLabel} onEdit={() => setEditing(x)} onToast={showToast} onStock={onStock} />
+                        <ItemRow key={x.id} item={x} todayISO={todayISO} time={hhmm(now)} link={shoppingLink(x, shopping)} dateLabel={dateLabel} onEdit={() => setEditing(x)} onToast={showToast} onStock={onStock} asking={askExpiry === x.id} onAsk={setAskExpiry} />
                       ))}
                   </ul>
                 </li>
@@ -356,6 +365,8 @@ function ItemRow({
   onEdit,
   onToast,
   onStock,
+  asking,
+  onAsk,
 }: {
   item: InventoryItem
   todayISO: string
@@ -366,6 +377,9 @@ function ItemRow({
   onToast: (msg: string, action?: ToastAction) => void
   /** 使用（-1）／補充（+1）：由頁面合併連點的提示並提供復原 */
   onStock: (id: string, delta: number) => void
+  /** 正在問這個用品新的有效期限 */
+  asking: boolean
+  onAsk: (id: string | null) => void
 }) {
   const { t } = useTranslation()
   const updateInventory = useAppStore((s) => s.updateInventory)
@@ -443,6 +457,8 @@ function ItemRow({
         </button>
       </div>
 
+      {asking && <NewExpiry item={x} onDone={() => onAsk(null)} />}
+
       {/* 其他操作：只在適用的用品上出現，位置固定在名稱下方（窄畫面在最後一行） */}
       {extra && (
         <div className="col-span-full flex flex-wrap gap-2 min-[1001px]:col-span-4 min-[1001px]:col-start-2 min-[1001px]:-mt-1 min-[1001px]:[&>*]:min-h-9">
@@ -453,12 +469,18 @@ function ItemRow({
               onClick={() => {
                 // 有開封後保存期限的用品：換新的同時開封日也改成今天；提示裡可以改回原本的開封日
                 const r = markReplaced(x.id, todayISO)
-                if (r)
-                  onToast(t('inv.toast.replacedOpened', { name: x.name }), {
+                const usedText = r?.used ? t('inv.toast.usedOne', { stock: x.stock - r.used, unit }) : ''
+                const opened = r?.prevOpenedDate
+                if (opened !== undefined)
+                  onToast([t('inv.toast.replacedOpened', { name: x.name }), usedText].filter(Boolean).join(' · '), {
                     label: t('inv.toast.keepOpened'),
-                    onClick: () => updateInventory(x.id, { openedDate: r.prevOpenedDate }),
+                    onClick: () => updateInventory(x.id, { openedDate: opened }),
                   })
-                else onToast(t('inv.toast.replaced', { name: x.name }))
+                else if (r)
+                  onToast([t('inv.toast.replaced', { name: x.name }), usedText].filter(Boolean).join(' · '), {
+                    label: t('trash.undo'),
+                    onClick: () => updateInventory(x.id, r.prev),
+                  })
               }}
             >
               {t('inv.action.replaced')}
@@ -470,6 +492,7 @@ function ItemRow({
               className={actionPrimary}
               onClick={() => {
                 const n = restockFromShopping(x.id)
+                if (n > 0 && tracksExpiry(x)) onAsk(x.id)
                 onToast(t('inv.toast.restocked', { name: x.name, count: n, unit }))
               }}
             >
@@ -503,6 +526,38 @@ function ItemRow({
         </div>
       )}
     </li>
+  )
+}
+
+/** 補貨後在那一列下方問新的有效期限：不填就維持目前的 */
+function NewExpiry({ item, onDone }: { item: InventoryItem; onDone: () => void }) {
+  const { t } = useTranslation()
+  const updateInventory = useAppStore((s) => s.updateInventory)
+  const [date, setDate] = useState('')
+  return (
+    <div data-ask-expiry role="group" aria-label={t('inv.newExpiry.label')} className="col-span-full grid gap-2 rounded-xl border border-line bg-sage-light/45 p-3 text-ink">
+      <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:calc(13px*var(--fs))] font-semibold">
+        {t('inv.newExpiry.label')}
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="min-h-11 rounded-(--radius-control) border border-line bg-field px-2 text-[length:calc(14px*var(--fs))] font-normal text-ink outline-none focus:border-sage" />
+      </label>
+      <p className="text-[length:calc(12px*var(--fs))] text-muted">{t('inv.newExpiry.hint')}</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={!date}
+          className={actionPrimary}
+          onClick={() => {
+            updateInventory(item.id, { expiry: date })
+            onDone()
+          }}
+        >
+          {t('inv.newExpiry.save')}
+        </button>
+        <button type="button" className={actionGhost} onClick={onDone}>
+          {t('inv.newExpiry.skip')}
+        </button>
+      </div>
+    </div>
   )
 }
 

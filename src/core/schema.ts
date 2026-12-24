@@ -49,6 +49,11 @@ export const eventSchema = z.object({
   remindMinutes: z.number().int().min(0).max(1440).optional().catch(undefined),
   /** 週期重複行程單次請假／略過的日期（YYYY-MM-DD）；舊資料沒有時視為無略過日期 */
   excludedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().catch(undefined),
+  /**
+   * 重複行程的結束日（最後一期最晚在這一天開始）；沒有表示一直重複。早於 dateISO 時忽略（見 core/span.ts）。
+   * 「這次和之後都改」會讓原本的系列停在前一天，過去的紀錄才不會跟著變
+   */
+  untilISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
   /** 在行事曆當天清單置頂（重複行程每天都置頂）；舊資料沒有時視為未置頂 */
   pinned: z.boolean().optional().catch(undefined),
   /**
@@ -106,6 +111,8 @@ export const taskSchema = z.object({
   removedSubtasks: z.array(z.string()).optional().catch(undefined),
   /** 完成後自動建立的下一期待辦 id：取消再勾選時不會重複建立 */
   nextId: z.string().optional().catch(undefined),
+  /** 勾選完成的時間（毫秒）；取消勾選時清掉。沒有日期的緩緩靠它知道是哪一天完成的（行事曆回顧用），舊資料沒有這個欄位 */
+  doneAt: z.number().int().nonnegative().optional().catch(undefined),
   /**
    * 移到回收桶的時間（毫秒，跟行程的 deletedAt 相同格式）；沒有表示正常的待辦。
    * 30 天後自動永久刪除（見 core/tasks.ts 的 purgeExpiredDeletedTasks）
@@ -521,6 +528,15 @@ export const dayOrderSchema = z.object({
   ids: z.array(z.string()),
 })
 
+/** 日記一篇最多幾個字 */
+export const DIARY_MAX = 5000
+
+/** 行事曆「這一天」的日記：一天一篇，清空就刪掉那一天的紀錄 */
+export const diarySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  text: z.string().max(DIARY_MAX),
+})
+
 export const appDataSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   /** 使用者設定（字體大小…），舊資料沒有時補預設值 */
@@ -549,6 +565,8 @@ export const appDataSchema = z.object({
   holidays: z.array(holidaySetSchema).default([]),
   /** 行事曆每天的手動排序；舊資料沒有這個欄位，讀進來時補空陣列 */
   dayOrders: z.array(dayOrderSchema).default([]),
+  /** 每天的日記；舊資料沒有這個欄位，讀進來時補空陣列 */
+  diary: z.array(diarySchema).default([]),
   updatedAt: z.number(),
   /** 逐筆同步的修改紀錄；舊資料沒有 */
   syncMeta: syncMetaSchema.optional(),
@@ -574,6 +592,7 @@ export type HolidaySet = z.infer<typeof holidaySetSchema>
 export type Archive = z.infer<typeof archiveSchema>
 export type Place = z.infer<typeof placeSchema>
 export type DayOrder = z.infer<typeof dayOrderSchema>
+export type DiaryEntry = z.infer<typeof diarySchema>
 export type AppData = z.infer<typeof appDataSchema>
 export type SyncMeta = z.infer<typeof syncMetaSchema>
 
@@ -595,6 +614,7 @@ export const emptyAppData = (): AppData => ({
   recurring: [],
   holidays: [],
   dayOrders: [],
+  diary: [],
   updatedAt: 0,
 })
 

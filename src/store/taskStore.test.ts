@@ -65,7 +65,7 @@ describe('待辦的 store 動作', () => {
   it('本機資料讀回時（hydration）修正壞掉的新欄位，舊格式的待辦原樣保留', () => {
     const merge = useAppStore.persist.getOptions().merge!
     const old = { id: 'old', title: '舊', loc: '', date: '', time: '', done: false }
-    const out = merge({ tasks: [old, { ...old, id: 'bad', deletedAt: 'x', subtasks: 5, recurrence: 'yearly' }] }, st()) as AppState
+    const out = merge({ tasks: [old, { ...old, id: 'bad', deletedAt: 'x', subtasks: 5, recurrence: 'fortnightly' }] }, st()) as AppState
     expect(out.tasks[0]).toBe(old)
     expect(out.tasks[1]).toEqual({ ...old, id: 'bad' })
   })

@@ -163,7 +163,7 @@ describe('庫存 → 待買 → 記帳簿：單向輕連動', () => {
 
   it('8. 六種語言都有全部的 bridge.* 文案，而且沒有空字串', () => {
     const keys = Object.keys(zhTW.bridge).sort()
-    expect(keys).toEqual(['addToShopping', 'alsoRestock', 'amountPlaceholder', 'inShoppingList', 'keptInLedgerHint', 'promptLedger', 'recordedBadge', 'restockOnly', 'saveAndRestock', 'saveExpense', 'skip'])
+    expect(keys).toEqual(['addToShopping', 'alsoRestock', 'amountPlaceholder', 'inShoppingList', 'keepDate', 'keptInLedgerHint', 'movedToday', 'promptLedger', 'recordedBadge', 'restockOnly', 'saveAndRestock', 'saveExpense', 'skip'])
     for (const [code, doc] of Object.entries({ 'zh-TW': zhTW, ja, en, ko, fr, de })) {
       const bridge = (doc as { bridge?: Record<string, string> }).bridge
       expect(bridge, code).toBeDefined()

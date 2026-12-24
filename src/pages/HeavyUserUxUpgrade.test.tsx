@@ -280,7 +280,7 @@ describe('庫存：合併提示與開封日同步', () => {
     render(<MemoryRouter><InventoryPage /></MemoryRouter>)
     fireEvent.click(within(cardOf('沐浴乳')).getByRole('button', { name: '今天已更換' }))
     expect(useAppStore.getState().inventory.find((x) => x.id === 'inv-bodywash')).toMatchObject({ lastReplaced: today(), openedDate: today() })
-    expect(screen.getByText('已記錄更換並同步更新開封日：「沐浴乳」')).toBeInTheDocument()
+    expect(screen.getByText(/^已記錄更換並同步更新開封日：「沐浴乳」/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '保留原開封日' }))
     expect(useAppStore.getState().inventory.find((x) => x.id === 'inv-bodywash')).toMatchObject({ lastReplaced: today(), openedDate: before })
   })

@@ -8,7 +8,7 @@ import { BatchAddIcon, BatchManageIcon, HolidayIcon, RecycleBinIcon } from '../c
 import { Toast } from '../components/Toast'
 import { TrashDialog } from '../components/TrashDialog'
 import { spanChipClass } from '../components/spanChip'
-import { shiftEndDate, spanTimeText, type DaySpan } from '../core/span'
+import { occurrenceStartOn, shiftEndDate, spanTimeText, type DaySpan } from '../core/span'
 import { holidayRuns } from '../core/holidayRuns'
 import { isShortOvernight, layoutWeek } from '../core/weekBars'
 import { useRangeText } from '../hooks/useRangeText'
@@ -21,7 +21,15 @@ import { MonthNav } from '../components/MonthNav'
 import { PageHead } from '../components/PageHead'
 import { ShoppingCard, ShoppingChip, ShoppingDetailDialog } from '../components/ShoppingAgenda'
 import { PhoneTaskChip, TaskChip, TaskDayCard } from '../components/TaskAgenda'
-import { datedTasksByDate } from '../core/tasks'
+import { datedTasksByDate, doneTasksByDate } from '../core/tasks'
+import { dayExtras } from '../core/dayExtras'
+import { isSeries, type SeriesScope } from '../core/series'
+import { currencyTotals } from '../core/expenses'
+import { formatMoney } from '../core/format'
+import { DiaryBox, ExtraChip, ExtraDayCard, PhoneExtraChip } from '../components/DayExtras'
+import { editSeriesLabel } from '../components/seriesText'
+import { TotalsText } from '../components/TotalsText'
+import { useCurrency } from '../hooks/useCurrency'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { monthCells, shiftMonth, weekdayNames } from '../core/calendar'
 import { addDays, toLocalISO } from '../core/date'
@@ -68,6 +76,8 @@ export function CalendarPage() {
   const isPhone = useMediaQuery('(max-width: 639px)')
   const tasks = useAppStore((s) => s.tasks)
   const tasksByDate = useMemo(() => datedTasksByDate(tasks), [tasks])
+  // 已完成的緩緩也留在月曆上，之後才回顧得到
+  const doneByDate = useMemo(() => doneTasksByDate(tasks), [tasks])
   const toggleTask = useAppStore((s) => s.toggleTask)
   const swipeRef = useRef<{ x: number; y: number } | null>(null)
   const openDay = (iso: string) => {
@@ -104,17 +114,21 @@ export function CalendarPage() {
   const closeBatchToast = useCallback(() => setBatchToast(null), [])
   const navigate = useNavigate()
   // 桌面版拖曳改期：拖著行程標籤或跨日橫條放到其他日期格，開始日（與跨日的結束日）一起平移
-  const dragRef = useRef<string | null>(null)
+  const editSeries = useAppStore((s) => s.editSeries)
+  // 重複行程拖到別天：先問要改哪些，過去的紀錄才不會跟著搬走
+  const [moving, setMoving] = useState<{ event: CalendarEvent; from: string; to: string } | null>(null)
+  /** 拖著的行程，以及從哪一天的標籤開始拖（重複行程要知道是哪一期） */
+  const dragRef = useRef<{ id: string; iso: string } | null>(null)
   const [dragging, setDragging] = useState(false)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
-  const dragProps = (id: string) =>
+  const dragProps = (id: string, iso: string) =>
     managing
       ? {}
       : {
           draggable: true,
           'data-draggable': '',
           onDragStart: (ev: DragEvent) => {
-            dragRef.current = id
+            dragRef.current = { id, iso }
             ev.dataTransfer?.setData('text/plain', id)
             if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move'
             // 拖曳開始後下一輪才讓橫條不攔截滑鼠，放開時才落在日期格上（同一輪改動被拖的元素會中斷拖曳）
@@ -127,12 +141,19 @@ export function CalendarPage() {
           },
         }
   const dropOn = (targetISO: string) => {
-    const id = dragRef.current
+    const drag = dragRef.current
+    const id = drag?.id
     dragRef.current = null
     setDragging(false)
     setDropTarget(null)
     const ev = id ? useAppStore.getState().events.find((x) => x.id === id) : undefined
-    if (!ev || ev.dateISO === targetISO) return
+    if (!ev || !drag) return
+    if (isSeries(ev)) {
+      const from = occurrenceStartOn(ev, drag.iso) ?? drag.iso
+      if (from !== targetISO) setMoving({ event: ev, from, to: targetISO })
+      return
+    }
+    if (ev.dateISO === targetISO) return
     const before = { dateISO: ev.dateISO, endDateISO: ev.endDateISO ?? '' }
     updateEvent(ev.id, { dateISO: targetISO, endDateISO: shiftEndDate(ev.dateISO, targetISO, ev.endDateISO ?? '') })
     setBatchToast({
@@ -140,6 +161,14 @@ export function CalendarPage() {
       undo: () => updateEvent(ev.id, before),
       undone: t('calendar.drag.undone'),
     })
+  }
+  const moveSeries = (scope: SeriesScope) => {
+    if (!moving) return
+    const { event: ev, from, to } = moving
+    const { id, ...rest } = ev
+    const undo = editSeries(id, from, { ...rest, dateISO: to, endDateISO: shiftEndDate(ev.dateISO, to, ev.endDateISO ?? '') }, scope)
+    setMoving(null)
+    setBatchToast({ message: t('calendar.drag.moved', { date: to.slice(5).replace('-', '/'), title: ev.title }), undo, undone: t('calendar.drag.undone') })
   }
   // 匯入的國定假日：唯讀，排在每天最前面
   const holidaysByDate = useHolidaysByDate()
@@ -161,6 +190,27 @@ export function CalendarPage() {
   })
 
   const cells = useMemo(() => monthCells(ym.year, ym.month), [ym.year, ym.month])
+  // 訂閱扣款日、用品到期與該更換的日子：即時算出來，不另外存
+  const subscriptions = useAppStore((s) => s.subscriptions)
+  const inventory = useAppStore((s) => s.inventory)
+  const shoppingList = useAppStore((s) => s.shopping)
+  const archives = useAppStore((s) => s.archives)
+  const extrasByDate = useMemo(() => {
+    const days = cells.filter((c): c is string => c !== null)
+    return dayExtras({ subscriptions, inventory, shopping: shoppingList, archives }, days[0]!, days[days.length - 1]!)
+  }, [cells, subscriptions, inventory, shoppingList, archives])
+  const diary = useAppStore((s) => s.diary)
+  const diaryDays = useMemo(() => new Set(diary.map((d) => d.date)), [diary])
+  // 搜尋到日記時打開那一天
+  const diaryItems = useMemo(() => diary.map((d) => ({ id: d.date })), [diary])
+  const openDiary = useCallback(({ id }: { id: string }) => {
+    const [y, m] = id.split('-').map(Number)
+    if (y && m) setYm({ year: y, month: m - 1 })
+    setSelected(id)
+    setDayOpen(true)
+  }, [])
+  useOpenFromUrl(diaryItems, openDiary, 'day')
+  const currency = useCurrency()
   // 當月有幾週（4–6），桌面滿版時每週平均分配高度
   const weeks = Math.ceil(cells.length / 7)
   const gridRef = useRef<HTMLDivElement>(null)
@@ -239,6 +289,12 @@ export function CalendarPage() {
   }
   const dayHolidays = holidaysByDate.get(selected) ?? []
   const dayTasks = tasksByDate.get(selected) ?? []
+  const dayDone = doneByDate.get(selected) ?? []
+  const dayDues = extrasByDate.get(selected) ?? []
+  const dayTotals = currencyTotals(
+    (shopByDate.get(selected) ?? []).map((x) => x.expense),
+    currency,
+  )
   const selectedLabel = useMemo(
     () => new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'full' }).format(new Date(`${selected}T00:00`)),
     [i18n.resolvedLanguage, selected],
@@ -256,7 +312,7 @@ export function CalendarPage() {
           ))}
         </ul>
       )}
-      {dayItems.length === 0 && dayTasks.length === 0 ? (
+      {dayItems.length + dayTasks.length + dayDone.length + dayDues.length === 0 ? (
         <p className="font-wenkai py-2 text-[length:calc(13px*var(--fs))] text-muted">{t('calendar.dayEmpty')}</p>
       ) : managing ? (
         <ManageDayList
@@ -337,6 +393,33 @@ export function CalendarPage() {
           ))}
         </ul>
       )}
+      {!managing && dayDues.length > 0 && (
+        <ul data-day-extras className="mt-2 grid gap-2">
+          {dayDues.map((x) => (
+            <li key={x.id}>
+              <ExtraDayCard extra={x} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {!managing && dayDone.length > 0 && (
+        <ul data-day-done className="mt-2 grid gap-2">
+          {dayDone.map((task) => (
+            <li key={task.id}>
+              <TaskDayCard task={task} onToggle={(x) => toggleTask(x.id, todayISO)} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {!managing && dayTotals.length > 0 && (
+        <p data-day-total className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-line pt-3 text-[length:calc(13px*var(--fs))] text-muted">
+          {t('calendar.dayTotal')}
+          <b className="text-ink tabular-nums">
+            <TotalsText totals={dayTotals} money={(n, cur) => formatMoney(n, i18n.resolvedLanguage ?? 'zh-TW', cur)} fallback={currency} />
+          </b>
+        </p>
+      )}
+      {!managing && <DiaryBox key={selected} date={selected} />}
       {!managing && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <button type="button" onClick={() => fromDay(setEditing)('new')} className="text-xs font-semibold text-sage hover:text-sage-dark">
@@ -439,9 +522,12 @@ export function CalendarPage() {
               const cellTasks = managing ? [] : (tasksByDate.get(iso) ?? [])
               // 格子裡依「行程 → 緩緩 → 購物記帳」排，放不下時先收起記帳；使用者自己排過順序的日子照他的順序，緩緩接在最後
               const cellTaskItems = cellTasks.map((task) => ({ kind: 'task' as const, id: `task-${task.id}`, task }))
+              // 扣款與到期日、已完成的緩緩排最後，放不下時最先收起
+              const cellDues = managing ? [] : (extrasByDate.get(iso) ?? []).map((extra) => ({ kind: 'extra' as const, id: extra.id, extra }))
+              const cellDone = managing ? [] : (doneByDate.get(iso) ?? []).map((task) => ({ kind: 'task' as const, id: `task-${task.id}`, task }))
               const cellItems = orderByDay.has(iso)
-                ? [...evs, ...cellTaskItems]
-                : [...evs.filter((it) => it.kind === 'event'), ...cellTaskItems, ...evs.filter((it) => it.kind === 'shopping')]
+                ? [...evs, ...cellTaskItems, ...cellDues, ...cellDone]
+                : [...evs.filter((it) => it.kind === 'event'), ...cellTaskItems, ...evs.filter((it) => it.kind === 'shopping'), ...cellDues, ...cellDone]
               const allHols = holidaysByDate.get(iso) ?? []
               // 已經畫成連假橫條的假日，格子裡不再列出
               const hols = layout ? allHols.filter((h) => !layout.holidayIds.has(h.id)) : allHols
@@ -496,6 +582,11 @@ export function CalendarPage() {
                     >
                       {Number(iso.slice(8))}
                     </div>
+                    {diaryDays.has(iso) && (
+                      <span data-diary-mark title={t('calendar.diary.has')} className="text-sage">
+                        <Icon name="pencil" className="size-3.5" />
+                      </span>
+                    )}
                     {/* 批次管理：全選當天（三態）；當天沒有可以操作的行程時不顯示 */}
                     {pickable.length > 0 && <TriCheckbox state={dayState(pickable)} label={t('calendar.manage.selectDay', { date: iso })} onChange={(on) => pickDay(pickable, on)} />}
                   </div>
@@ -507,6 +598,8 @@ export function CalendarPage() {
                       ...cellItems.map((it) =>
                         it.kind === 'task' ? (
                           <PhoneTaskChip key={it.id} task={it.task} />
+                        ) : it.kind === 'extra' ? (
+                          <PhoneExtraChip key={it.id} extra={it.extra} />
                         ) : it.kind === 'shopping' ? (
                           <PhoneChip key={it.id} label={shopLabel(it.entry)} colors={shopChip} dashed />
                         ) : (
@@ -538,6 +631,7 @@ export function CalendarPage() {
                     ))}
                     {cellItems.slice(0, chipRoom).map((it) => {
                       if (it.kind === 'task') return <TaskChip key={it.id} task={it.task} />
+                      if (it.kind === 'extra') return <ExtraChip key={it.id} extra={it.extra} />
                       if (managing) {
                         const x = it.kind === 'event' ? pickable.find((p) => p.key === personalKey(it.event.id)) : undefined
                         if (x) return <PickChip key={it.id} item={x} picked={picked.has(x.key)} onToggle={() => togglePick(x)} />
@@ -563,7 +657,7 @@ export function CalendarPage() {
                           setEditing(e)
                         }}
                         data-span={it.span.pos}
-                        {...dragProps(e.id)}
+                        {...dragProps(e.id, iso)}
                         className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden ${spanChipClass(it.span)} px-1.5 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium`}
                         style={(({ bg, text }) => ({ background: bg, color: text }))(tc.pick(e.bgColor, e.titleColor, '#eaf6ef', '#263633'))}
                       >
@@ -644,7 +738,7 @@ export function CalendarPage() {
                     }}
                     // 手機：和格子裡的精簡標籤一樣只顯示標題、不攔截點擊（點下去開那一天）；平板以上點橫條直接編輯
                     // 只有真正的起點與終點圓角，跨週接續的那一邊是平的
-                    {...dragProps(e.id)}
+                    {...dragProps(e.id, b.firstISO)}
                     className={`pointer-events-none ${dragging ? '' : 'sm:pointer-events-auto'} ${barShape}`}
                     style={{ ...barPlace, background: c.bg, color: c.text }}
                   >
@@ -775,6 +869,22 @@ export function CalendarPage() {
                 {t('common.cancel')}
               </Button>
               <Button onClick={runBatchIcon}>{t('calendar.manage.applyIcon')}</Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+      {moving && (
+        <Dialog open onOpenChange={(o) => !o && setMoving(null)} title={t('event.series.ask')}>
+          <div data-series-move className="grid gap-4">
+            <p className="text-[length:calc(13px*var(--fs))] text-muted">{t('event.series.keepPast')}</p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="ghost" onClick={() => setMoving(null)}>
+                {t('common.cancel')}
+              </Button>
+              <Button variant="ghost" onClick={() => moveSeries('following')}>
+                {editSeriesLabel(t, 'following', moving.from)}
+              </Button>
+              <Button onClick={() => moveSeries('one')}>{editSeriesLabel(t, 'one', moving.from)}</Button>
             </div>
           </div>
         </Dialog>

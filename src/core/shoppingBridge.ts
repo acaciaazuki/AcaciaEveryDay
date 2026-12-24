@@ -1,4 +1,4 @@
-import { inventoryFor, invToExpense } from './inventory'
+import { inventoryFor, invToExpense, restocked } from './inventory'
 import type { Expense, InventoryItem } from './schema'
 
 /**
@@ -94,20 +94,29 @@ export interface FollowUp {
   inventoryId?: string
   /** 預先帶入的金額：已經填過的金額，或用品上次記下的單價 × 數量 */
   suggestedAmount?: number
+  /** 打勾時把日期改成今天的話，這裡是原本排的日期（提示裡可以改回去） */
+  movedFrom?: string
 }
+
+/**
+ * 打勾時日期要不要改成今天：沒打勾的是待買，買到的那天才是消費日（新增時有金額的記帳本來就會打勾，不會走到這裡）。
+ * 固定支出與訂閱有自己的扣款日、已經用收尾小條記過帳的有自己的日期，都不動。
+ */
+export const boughtToday = (e: Expense, todayISO: string) => !!e.date && e.date !== todayISO && !e.recurringId && !e.subscriptionId && e.loggedAt == null
 
 /**
  * 打勾買到（不自動補庫存）：只把這一筆改成已買，回傳收尾小條需要的資訊。
  * 補庫存交給收尾小條的「記帳並補庫存」或「僅補庫存」；略過時用品維持連結，庫存頁仍可一鍵補進
  */
-export function completeShoppingItem(state: BridgeState, expenseId: string): { state: BridgeState; followUp?: FollowUp } {
+export function completeShoppingItem(state: BridgeState, expenseId: string, todayISO = ''): { state: BridgeState; followUp?: FollowUp } {
   const e = state.shopping.find((x) => x.id === expenseId)
   if (!e || e.done) return { state }
   const item = linkedInventory(e, state.inventory)
   const suggestedAmount = e.amt > 0 ? e.amt : item?.lastUnitPrice != null && item.lastUnitPrice > 0 ? round2(item.lastUnitPrice * qtyOf(e)) : undefined
+  const moved = !!todayISO && boughtToday(e, todayISO)
   return {
-    state: { ...state, shopping: state.shopping.map((x) => (x.id === expenseId ? { ...x, done: true } : x)) },
-    followUp: { expenseId, ...(item && { inventoryId: item.id }), ...(suggestedAmount != null && { suggestedAmount }) },
+    state: { ...state, shopping: state.shopping.map((x) => (x.id === expenseId ? { ...x, done: true, ...(moved && { date: todayISO }) } : x)) },
+    followUp: { expenseId, ...(moved && { movedFrom: e.date }), ...(item && { inventoryId: item.id }), ...(suggestedAmount != null && { suggestedAmount }) },
   }
 }
 
@@ -115,7 +124,7 @@ export function completeShoppingItem(state: BridgeState, expenseId: string): { s
  * 把這一筆買到的數量補進對應用品，並記下 stockedItemId／stockedQty（之後取消打勾才扣得回來）。
  * 已經補過、用品不在了，都不動；不會把已刪除的用品加回來
  */
-function restock(state: BridgeState, e: Expense, item: InventoryItem | undefined, unitPrice?: number): { state: BridgeState; qty: number } {
+function restock(state: BridgeState, e: Expense, item: InventoryItem | undefined, unitPrice?: number, expiry?: string): { state: BridgeState; qty: number } {
   if (!item || e.stockedItemId) return { state, qty: 0 }
   const qty = qtyOf(e)
   return {
@@ -123,7 +132,7 @@ function restock(state: BridgeState, e: Expense, item: InventoryItem | undefined
       shopping: state.shopping.map((x) => (x.id === e.id ? { ...x, stockedItemId: item.id, stockedQty: qty } : x)),
       inventory: state.inventory.map((x) =>
         x.id === item.id
-          ? { ...x, stock: x.stock + qty, shoppingId: x.shoppingId === e.id ? undefined : x.shoppingId, ...(unitPrice != null && { lastUnitPrice: unitPrice }) }
+          ? { ...restocked(x, qty, expiry), shoppingId: x.shoppingId === e.id ? undefined : x.shoppingId, ...(unitPrice != null && { lastUnitPrice: unitPrice }) }
           : x,
       ),
     },
@@ -135,6 +144,8 @@ export interface RecordOptions {
   amount: number
   /** 是否同步補回庫存（只對有連動用品的那一筆有效） */
   restock: boolean
+  /** 新買的這一批的有效期限（選填） */
+  expiry?: string
   todayISO: string
   time?: string
   now?: number
@@ -166,15 +177,15 @@ export function recordExpenseAndRestock(state: BridgeState, expenseId: string, o
   }
   const next: BridgeState = { ...state, shopping: state.shopping.map((x) => (x.id === expenseId ? logged : x)) }
   if (!opts.restock) return { state: next, recorded: true, restocked: 0 }
-  const r = restock(next, logged, item, unitPrice)
+  const r = restock(next, logged, item, unitPrice, opts.expiry)
   return { state: r.state, recorded: true, restocked: r.qty }
 }
 
 /** 動作 B：僅補回庫存，不記帳。沒有連動用品或已經補過時不動 */
-export function restockOnly(state: BridgeState, expenseId: string): { state: BridgeState; restocked: number } {
+export function restockOnly(state: BridgeState, expenseId: string, expiry?: string): { state: BridgeState; restocked: number } {
   const e = state.shopping.find((x) => x.id === expenseId)
   if (!e) return { state, restocked: 0 }
-  const r = restock(state, e, linkedInventory(e, state.inventory))
+  const r = restock(state, e, linkedInventory(e, state.inventory), undefined, expiry)
   return { state: r.state, restocked: r.qty }
 }
 

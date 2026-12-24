@@ -25,7 +25,8 @@ function useTaskTime() {
 /** 月曆格子裡的待辦小標籤（虛線框、前面有待辦圖示），點了前往緩緩編輯 */
 export function TaskChip({ task }: { task: Task }) {
   const c = useTaskColors(task)
-  const label = `${task.time ? `${task.time} ` : ''}${task.title}`
+  const { t } = useTranslation()
+  const label = `${task.time ? `${task.time} ` : ''}${task.title}${task.done ? `（${t('calendar.taskDone')}）` : ''}`
   return (
     <Link
       to={taskHref(task)}
@@ -33,12 +34,13 @@ export function TaskChip({ task }: { task: Task }) {
       title={label}
       aria-label={label}
       onClick={(e) => e.stopPropagation()}
-      className="flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded border border-dashed border-[color:var(--hc-line-cfdcd4)] px-1 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium"
+      data-done={task.done || undefined}
+      className={`flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded border border-dashed border-[color:var(--hc-line-cfdcd4)] px-1 py-px text-left text-[length:calc(11px*var(--fs))] leading-[1.125rem] font-medium ${task.done ? 'opacity-60' : ''}`}
       style={{ background: c.bg, color: c.text }}
     >
       {task.time && <span className="shrink-0">{task.time}</span>}
-      <Icon name="tasks" className="size-[1.3em] shrink-0" />
-      <span className="min-w-0 truncate">{task.title}</span>
+      <Icon name={task.done ? 'check' : 'tasks'} className="size-[1.3em] shrink-0" />
+      <span className={`min-w-0 truncate ${task.done ? 'line-through' : ''}`}>{task.title}</span>
     </Link>
   )
 }
@@ -49,7 +51,7 @@ export function PhoneTaskChip({ task }: { task: Task }) {
   return (
     <span
       data-phone-task={task.id}
-      className="block truncate rounded-sm border border-dashed border-[color:var(--hc-line-cfdcd4)] px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium"
+      className={`block truncate rounded-sm border border-dashed border-[color:var(--hc-line-cfdcd4)] px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium ${task.done ? 'line-through opacity-60' : ''}`}
       style={{ background: c.bg, color: c.text }}
     >
       {task.title}
@@ -67,18 +69,21 @@ export function TaskDayCard({ task, onToggle }: { task: Task; onToggle: (task: T
     <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-[color:var(--hc-line-cfdcd4)] px-3 py-2.5" {...tc.pickedAttr(task.bgColor, task.titleColor)} style={{ background: c.bg, color: c.text }}>
       <button
         type="button"
-        aria-label={`${t('tasks.markDone')}：${task.title}`}
-        title={t('tasks.markDone')}
+        aria-label={`${t(task.done ? 'tasks.markUndone' : 'tasks.markDone')}：${task.title}`}
+        aria-pressed={task.done}
+        title={t(task.done ? 'tasks.markUndone' : 'tasks.markDone')}
         onClick={() => onToggle(task)}
-        className="tap-target mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 border-[color:var(--hc-line-cfd8d3)] bg-paper/70 hover:border-sage"
-      />
+        className={`tap-target mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 hover:border-sage ${task.done ? 'border-sage bg-sage text-on-sage' : 'border-[color:var(--hc-line-cfd8d3)] bg-paper/70'}`}
+      >
+        {task.done && <Icon name="check" className="size-full" />}
+      </button>
       <Link to={taskHref(task)} data-day-task={task.id} className="block min-w-0 flex-1">
         <strong className="flex items-center gap-1.5 text-[length:calc(13px*var(--fs))]" style={{ color: c.text || 'var(--color-ink)' }}>
           <Icon name="tasks" className="size-[1.3em] shrink-0" />
-          <span className="min-w-0 truncate">{task.title}</span>
+          <span className={`min-w-0 truncate ${task.done ? 'line-through opacity-70' : ''}`}>{task.title}</span>
         </strong>
         <small className="text-[length:calc(11px*var(--fs))] text-muted tabular-nums">
-          {t('today.taskSource')} · {timeText(task)}
+          {t('today.taskSource')} · {task.done ? t('calendar.taskDone') : timeText(task)}
           {task.loc && ` · ${task.loc}`}
         </small>
       </Link>

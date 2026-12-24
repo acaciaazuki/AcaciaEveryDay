@@ -21,6 +21,7 @@ export function ShoppingFollowUpBar({
   suggestedAmount,
   canRestock,
   logged,
+  askExpiry = false,
   onRecord,
   onRestockOnly,
   onSkip,
@@ -34,8 +35,10 @@ export function ShoppingFollowUpBar({
   canRestock: boolean
   /** 這一筆已經記過帳 */
   logged: boolean
-  onRecord: (amount: number, restock: boolean) => void
-  onRestockOnly: () => void
+  /** 補庫存時順便問新買這一批的有效期限 */
+  askExpiry?: boolean
+  onRecord: (amount: number, restock: boolean, expiry: string) => void
+  onRestockOnly: (expiry: string) => void
   onSkip: () => void
   /** 收合動畫結束，可以從畫面移除 */
   onDone: () => void
@@ -45,6 +48,7 @@ export function ShoppingFollowUpBar({
   const [open, setOpen] = useState(false)
   const [amount, setAmount] = useState(suggestedAmount != null ? String(suggestedAmount) : '')
   const [restock, setRestock] = useState(true)
+  const [expiry, setExpiry] = useState('')
   const closing = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -70,7 +74,7 @@ export function ShoppingFollowUpBar({
   const withRestock = canRestock && restock
   const submit = () => {
     if (logged || value == null) return
-    finish(() => onRecord(value, withRestock))
+    finish(() => onRecord(value, withRestock, withRestock ? expiry : ''))
   }
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
@@ -134,6 +138,12 @@ export function ShoppingFollowUpBar({
               {t('bridge.alsoRestock')}
             </label>
           )}
+          {canRestock && askExpiry && (restock || logged) && (
+            <label className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[length:calc(13px*var(--fs))] text-ink">
+              {t('inv.newExpiry.label')}
+              <input type="date" data-new-expiry value={expiry} onChange={(e) => setExpiry(e.target.value)} className="min-h-11 rounded-(--radius-control) border border-line bg-field px-2 text-[length:calc(14px*var(--fs))] text-ink outline-none focus:border-sage" />
+            </label>
+          )}
           <div className="flex flex-wrap gap-2">
             {!logged && (
               <button type="button" data-follow-up-save disabled={value == null} onClick={submit} className={`${btn} flex-1 bg-sage text-on-sage hover:bg-sage-dark`}>
@@ -141,7 +151,7 @@ export function ShoppingFollowUpBar({
               </button>
             )}
             {canRestock && (
-              <button type="button" data-follow-up-restock onClick={() => finish(onRestockOnly)} className={`${btn} border border-line bg-paper text-ink hover:bg-sage-light`}>
+              <button type="button" data-follow-up-restock onClick={() => finish(() => onRestockOnly(expiry))} className={`${btn} border border-line bg-paper text-ink hover:bg-sage-light`}>
                 {t('bridge.restockOnly')}
               </button>
             )}

@@ -214,6 +214,21 @@
     "drag": {
       "moved": "« {{title}} » déplacé au {{date}}",
       "undone": "Remis à la date d’origine"
+    },
+    "taskDone": "Terminé",
+    "dayTotal": "Dépenses du jour",
+    "extra": {
+      "charge": "Prélèvement {{amount}}",
+      "chargeOnly": "Jour de prélèvement",
+      "expiry": "Expire",
+      "pao": "Expire après ouverture",
+      "replace": "À remplacer"
+    },
+    "diary": {
+      "title": "Note du jour",
+      "placeholder": "Que s’est-il passé ce jour-là ?",
+      "hint": "Enregistré automatiquement dès que vous arrêtez d’écrire",
+      "has": "Contient une note"
     }
   },
   "places": {
@@ -645,6 +660,10 @@
       "subscriptionSynced": "Montant de l’abonnement « {{name}} » mis à jour : {{amount}}",
       "editRecurring": "Modifier la dépense fixe",
       "editSubscription": "Aller aux abonnements"
+    },
+    "carried": {
+      "title": "En attente des périodes précédentes ({{count}})",
+      "hint": "Pas encore acheté, ou avance non remboursée. Cochez, soldez ou supprimez pour le retirer d’ici. Non compté dans le budget de la période."
     }
   },
   "settings": {
@@ -806,6 +825,24 @@
     "convert": {
       "button": "Convertir en tâche",
       "done": "« {{title}} » converti en tâche sans date"
+    },
+    "series": {
+      "until": "Répéter jusqu’au (facultatif)",
+      "ask": "Cet événement se répète. Que modifier ?",
+      "keepPast": "Avec « Seulement » ou « Celui-ci et les suivants », l’historique reste inchangé.",
+      "scope": {
+        "one": "Seulement le {{date}}",
+        "following": "Celui-ci et les suivants",
+        "all": "Toute la série, passé compris"
+      },
+      "back": "Revenir à la modification",
+      "done": {
+        "one": "Seul cet événement « {{title}} » a été modifié",
+        "following": "« {{title}} » modifié à partir de cette date. L’historique est conservé",
+        "all": "Toute la série « {{title}} » a été modifiée"
+      },
+      "end": "Ne plus répéter à partir d’ici",
+      "ended": "« {{title}} » ne se répète plus à partir d’ici. L’historique est conservé"
     }
   },
   "icons": {
@@ -860,7 +897,8 @@
       "places": "Lieux",
       "subscriptions": "Abonnements",
       "inventory": "Fournitures",
-      "recurring": "Frais fixes"
+      "recurring": "Frais fixes",
+      "diary": "Notes"
     },
     "badge": {
       "events": "Événement",
@@ -869,7 +907,8 @@
       "places": "Lieu",
       "subscriptions": "Abonnement",
       "inventory": "Fourniture",
-      "recurring": "Frais fixe"
+      "recurring": "Frais fixe",
+      "diary": "Note"
     },
     "field": {
       "title": "Nom",
@@ -881,7 +920,8 @@
       "plan": "Formule",
       "payment": "Paiement",
       "detail": "Détails",
-      "invoice": "N° de facture"
+      "invoice": "N° de facture",
+      "diary": "Texte"
     },
     "create": {
       "heading": "Ajout rapide",
@@ -1261,7 +1301,8 @@
       "stockAdded": "Stock de {{name}} +{{count}} ({{stock}} {{unit}} au total)",
       "stockSame": "Stock de {{name}} inchangé : {{stock}} {{unit}}",
       "replacedOpened": "Remplacement noté et date d’ouverture mise à jour : « {{name}} »",
-      "keepOpened": "Garder la date d’ouverture"
+      "keepOpened": "Garder la date d’ouverture",
+      "usedOne": "stock −1 (reste {{stock}} {{unit}})"
     },
     "cat": {
       "personal": "Hygiène personnelle",
@@ -1326,6 +1367,12 @@
     "navBadgeDetail": "{{count}} articles à surveiller : {{low}} bientôt épuisé(s), {{due}} bientôt périmé(s) ou à remplacer",
     "row": {
       "low": "Sous le stock de sécurité · Racheter {{count}} {{unit}}"
+    },
+    "newExpiry": {
+      "label": "Nouvelle date de péremption",
+      "hint": "S’il en reste d’anciens, indiquez la date la plus proche.",
+      "save": "Enregistrer la date",
+      "skip": "Ignorer"
     }
   },
   "licenses": {
@@ -1818,6 +1865,8 @@
     "restockOnly": "Stocker seul",
     "skip": "Passer",
     "recordedBadge": "Noté",
-    "keptInLedgerHint": "La dépense notée reste dans le carnet de comptes"
+    "keptInLedgerHint": "La dépense notée reste dans le carnet de comptes",
+    "movedToday": "« {{title}} » est maintenant daté d’aujourd’hui",
+    "keepDate": "Remettre au {{date}}"
   }
 }

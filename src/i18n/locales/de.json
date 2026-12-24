@@ -214,6 +214,21 @@
     "drag": {
       "moved": "„{{title}}“ auf {{date}} verschoben",
       "undone": "Zurück auf das ursprüngliche Datum verschoben"
+    },
+    "taskDone": "Erledigt",
+    "dayTotal": "Ausgaben an diesem Tag",
+    "extra": {
+      "charge": "Abbuchung {{amount}}",
+      "chargeOnly": "Abbuchungstag",
+      "expiry": "Läuft ab",
+      "pao": "Nach Öffnung fällig",
+      "replace": "Austauschen"
+    },
+    "diary": {
+      "title": "Tagesnotiz",
+      "placeholder": "Was ist an diesem Tag passiert?",
+      "hint": "Wird automatisch gespeichert, sobald du aufhörst zu tippen",
+      "has": "Hat eine Notiz"
     }
   },
   "places": {
@@ -645,6 +660,10 @@
       "subscriptionSynced": "Betrag des Abos „{{name}}“ auf {{amount}} aktualisiert",
       "editRecurring": "Fixausgabe bearbeiten",
       "editSubscription": "Zu den Abos"
+    },
+    "carried": {
+      "title": "Noch offen von früher ({{count}})",
+      "hint": "Noch nicht gekauft oder ausgelegtes Geld noch nicht zurück. Abhaken, begleichen oder löschen entfernt den Eintrag. Zählt nicht zum Budget dieses Zeitraums."
     }
   },
   "settings": {
@@ -806,6 +825,24 @@
     "convert": {
       "button": "In Aufgabe umwandeln",
       "done": "„{{title}}“ in eine Aufgabe ohne Datum umgewandelt"
+    },
+    "series": {
+      "until": "Wiederholen bis (optional)",
+      "ask": "Dieser Termin wiederholt sich. Was soll geändert werden?",
+      "keepPast": "Bei „Nur“ oder „Ab diesem Termin“ bleiben frühere Einträge erhalten.",
+      "scope": {
+        "one": "Nur {{date}}",
+        "following": "Ab diesem Termin",
+        "all": "Ganze Serie, auch frühere"
+      },
+      "back": "Zurück zum Bearbeiten",
+      "done": {
+        "one": "Nur dieser Termin „{{title}}“ wurde geändert",
+        "following": "„{{title}}“ ab diesem Termin geändert. Frühere Einträge bleiben erhalten",
+        "all": "Die ganze Serie „{{title}}“ wurde geändert"
+      },
+      "end": "Ab hier nicht mehr wiederholen",
+      "ended": "„{{title}}“ wiederholt sich ab hier nicht mehr. Frühere Einträge bleiben erhalten"
     }
   },
   "icons": {
@@ -860,7 +897,8 @@
       "places": "Orte",
       "subscriptions": "Abos",
       "inventory": "Vorräte",
-      "recurring": "Fixkosten"
+      "recurring": "Fixkosten",
+      "diary": "Notizen"
     },
     "badge": {
       "events": "Termin",
@@ -869,7 +907,8 @@
       "places": "Ort",
       "subscriptions": "Abo",
       "inventory": "Vorrat",
-      "recurring": "Fixkosten"
+      "recurring": "Fixkosten",
+      "diary": "Notiz"
     },
     "field": {
       "title": "Name",
@@ -881,7 +920,8 @@
       "plan": "Tarif",
       "payment": "Zahlung",
       "detail": "Details",
-      "invoice": "Rechnungsnr."
+      "invoice": "Rechnungsnr.",
+      "diary": "Text"
     },
     "create": {
       "heading": "Schnell hinzufügen",
@@ -1261,7 +1301,8 @@
       "stockAdded": "Bestand {{name}} +{{count}} (insgesamt {{stock}} {{unit}})",
       "stockSame": "Bestand {{name}} bleibt bei {{stock}} {{unit}}",
       "replacedOpened": "Wechsel erfasst und Öffnungsdatum aktualisiert: „{{name}}“",
-      "keepOpened": "Altes Öffnungsdatum behalten"
+      "keepOpened": "Altes Öffnungsdatum behalten",
+      "usedOne": "Vorrat −1 (noch {{stock}} {{unit}})"
     },
     "cat": {
       "personal": "Körperpflege",
@@ -1326,6 +1367,12 @@
     "navBadgeDetail": "{{count}} Artikel zu beachten: {{low}} mit geringem Bestand, {{due}} ablaufend oder zu ersetzen",
     "row": {
       "low": "Unter Mindestbestand · {{count}} {{unit}} nachkaufen"
+    },
+    "newExpiry": {
+      "label": "Neues Ablaufdatum",
+      "hint": "Falls noch ältere da sind, gib das frühere Datum ein.",
+      "save": "Datum speichern",
+      "skip": "Überspringen"
     }
   },
   "licenses": {
@@ -1818,6 +1865,8 @@
     "restockOnly": "Nur auffüllen",
     "skip": "Überspringen",
     "recordedBadge": "Eingetragen",
-    "keptInLedgerHint": "Der Eintrag bleibt im Haushaltsbuch erhalten"
+    "keptInLedgerHint": "Der Eintrag bleibt im Haushaltsbuch erhalten",
+    "movedToday": "„{{title}}“ hat jetzt das heutige Datum",
+    "keepDate": "Zurück auf {{date}}"
   }
 }

@@ -3,7 +3,7 @@ import { archiveCurrent, archiveEnded, ledgerYears, periodOf, restoreArchive, sp
 import { migrate } from './migrate'
 import { emptyAppData, type Expense } from './schema'
 
-const ex = (id: string, date: string, amt = 100): Expense => ({ id, title: id, amt, store: '', cat: 'food', date, time: '12:00', done: false })
+const ex = (id: string, date: string, amt = 100): Expense => ({ id, title: id, amt, store: '', cat: 'food', date, time: '12:00', done: true })
 
 describe('periodOf', () => {
   it('每月 10 日到次月 9 日，跨年週期以開始日為準', () => {

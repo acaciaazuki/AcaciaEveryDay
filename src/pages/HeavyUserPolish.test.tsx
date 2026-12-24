@@ -55,7 +55,8 @@ describe('深度使用者回饋', () => {
     const chip = document.querySelector('[data-calendar-task="a"]')
     expect(chip).toHaveAttribute('href', '/tasks?open=a')
     expect(document.querySelector('[data-calendar-task="b"]')).toBeNull()
-    expect(document.querySelector('[data-calendar-task="c"]')).toBeNull()
+    // 完成的也留在月曆上（標成已完成），之後才回顧得到
+    expect(document.querySelector('[data-calendar-task="c"]')).toHaveAttribute('data-done')
     fireEvent.click(screen.getByRole('gridcell', { name: `${today()}，查看這天的行程` }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText('寄包裹')).toBeInTheDocument()

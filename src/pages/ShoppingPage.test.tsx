@@ -78,7 +78,7 @@ describe('ShoppingPage', () => {
 
   it('舊記帳（沒有數量單價）照常顯示，且保留分類文字色', () => {
     useAppStore.setState({
-      shopping: [{ id: 'o', title: '舊午餐', amt: 80, store: '', cat: 'food', date: '2026-11-10', time: '12:00', done: false, titleColor: '#263633', bgColor: '#ffffff' }],
+      shopping: [{ id: 'o', title: '舊午餐', amt: 80, store: '', cat: 'food', date: '2026-11-10', time: '12:00', done: true, titleColor: '#263633', bgColor: '#ffffff' }],
     })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     expect(screen.getByText('舊午餐').closest('li')).toHaveStyle({ color: '#c62828' })
@@ -87,18 +87,31 @@ describe('ShoppingPage', () => {
 
   it('已結束週期的記帳自動收進年度記帳簿，並可切換年份查看', () => {
     useAppStore.setState({
-      shopping: [ex('今年舊帳', '2026-08-20', 300), ex('去年帳', '2025-12-15', 500), ex('跨年帳', '2026-01-05', 200), ex('這期午餐', toLocalISO(), 80)],
+      shopping: [ex('今年舊帳', '2026-08-20', 300), ex('去年帳', '2025-12-15', 500), ex('跨年帳', '2026-01-05', 200), ex('這期午餐', toLocalISO(), 80)].map((e) => ({ ...e, done: true })),
     })
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const s = useAppStore.getState()
     expect(s.shopping.map((e) => e.id)).toEqual(['這期午餐'])
     expect(s.archives.map((a) => a.start)).toEqual(['2026-08-10', '2025-12-10'])
+    expect(document.querySelector('[data-carried]')).toBeNull()
     // 2026-01-05 屬於 2025-12-10 開始的那一期，歸 2025 年
     expect(screen.getByText('2026 年記帳簿')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '2025' }))
     expect(screen.getByText('2025 年記帳簿')).toBeInTheDocument()
     expect(screen.getByText(fullText('共 1 期 · NT$700'))).toBeInTheDocument()
     expect(screen.getByText('2025-12-10 – 2026-01-09')).toBeInTheDocument()
+  })
+
+  it('之前週期還沒買到的留在清單最上面，打勾後日期改成今天，可以改回去', () => {
+    useAppStore.setState({ shopping: [ex('牙膏', '2026-08-20', 0)] })
+    render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
+    const box = document.querySelector('[data-carried]') as HTMLElement
+    expect(within(box).getByText('之前還沒處理完的（1 筆）')).toBeInTheDocument()
+    fireEvent.click(within(box).getByRole('button', { name: /標記為已購/ }))
+    expect(useAppStore.getState().shopping[0]).toMatchObject({ done: true, date: toLocalISO() })
+    fireEvent.click(screen.getByRole('button', { name: '改回 08/20' }))
+    // 改回原本的日期後，屬於那一期，收進年度記帳簿
+    expect(useAppStore.getState().archives[0]!.expenses[0]).toMatchObject({ id: '牙膏', date: '2026-08-20' })
   })
 
   it('頂部雙層：第一列新增固定支出、管理固定支出與圓形新增按鈕（標題只給螢幕閱讀器），第二列本期記帳與預算進度雙卡等高並排', () => {

@@ -204,7 +204,7 @@ export function subscriptionToExpense(sub: Subscription, chargeDate: string): Om
     date: chargeDate,
     time: '',
     done: true,
-    ...(sub.payment ? { note: sub.payment } : {}),
+    ...(sub.payment ? { payment: sub.payment } : {}),
     subscriptionId: sub.id,
   }
 }
