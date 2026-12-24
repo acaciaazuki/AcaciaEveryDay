@@ -150,7 +150,7 @@ export function ShoppingPage() {
     }
     setEditing(null)
   }
-  useOpenFromUrl(shopping, (e) => openLive(e))
+  useOpenFromUrl(shopping, openLive)
   // 搜尋結果是固定支出範本時，直接打開那個範本的編輯框
   const recurring = useAppStore((s) => s.recurring)
   const openRecurring = useCallback((r: Recurring) => setRecView({ edit: r }), [])
