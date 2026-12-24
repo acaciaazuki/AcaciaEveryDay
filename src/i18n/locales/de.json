@@ -133,6 +133,7 @@
   "calendar": {
     "title": "Kalender",
     "batch": "Mehrere hinzufügen",
+    "batchShort": "Mehrere",
     "add": "+ Neuer Termin",
     "prev": "Vorheriger Monat",
     "next": "Nächster Monat",
@@ -176,6 +177,7 @@
     "openDay": "{{date}}: diesen Tag ansehen",
     "manage": {
       "start": "Verwalten",
+      "startShort": "Verwalten",
       "done": "Fertig",
       "hint": "Wähle über die Kästchen neben Terminen oder Tagen aus. Einkaufseinträge und Feiertage können nicht ausgewählt werden.",
       "bar": "Sammelaktionen",
@@ -328,6 +330,12 @@
     "add": "+ Neue Aufgabe",
     "empty": "Heute ist noch viel Luft. Schreib einfach auf, was dir in den Sinn kommt.",
     "pending": "Offen",
+    "group": {
+      "earlier": "Frühere Tage",
+      "today": "Heute",
+      "later": "Später",
+      "anytime": "Ohne Datum"
+    },
     "form": {
       "newTitle": "Neue Aufgabe",
       "editTitle": "Aufgabe bearbeiten",
@@ -432,6 +440,7 @@
     "empty": "Noch keine Einträge",
     "period": "Dieser Zeitraum ({{start}} – {{end}})",
     "budget": "{{percent}} % des Budgets",
+    "budgetOver": "{{amount}} über dem Budget",
     "budgetDefaultHint": "Berechnet mit dem Standardbudget von {{amount}}. Tippe auf das Symbol daneben, um dein eigenes festzulegen.",
     "byCategory": "Nach Kategorie",
     "noStore": "Kein Geschäft",
@@ -1394,7 +1403,9 @@
     "imported": "Fixkosten hinzugefügt: {{count}}",
     "importedLater": "Fixkosten hinzugefügt: {{count}} (davon {{later}} für spätere Zeiträume – sie erscheinen automatisch in der Liste, sobald diese beginnen)",
     "add": "+ Neue Fixkosten",
+    "addShort": "Neue Kosten",
     "manageButton": "Fixkosten verwalten",
+    "manageShort": "Verwalten",
     "edit": "Bearbeiten",
     "editNamed": "„{{name}}“ bearbeiten",
     "finished": "Erledigte Posten ({{count}})",
@@ -1581,6 +1592,7 @@
   },
   "holidays": {
     "open": "Feiertage",
+    "openShort": "Feiertage",
     "title": "Feiertage importieren",
     "intro": "Wähle Land und Jahre, um die Feiertage in deinen Kalender zu übernehmen. Die Feiertagsdaten sind in die App integriert, daher wird beim Import weder ein anderer Dienst kontaktiert noch dein Standort genutzt. Das voreingestellte Land wird nur aus Zeitzone und Sprache deines Browsers geschätzt.",
     "country": "Land / Region",
@@ -1675,6 +1687,7 @@
   },
   "trash": {
     "open": "Zuletzt gelöscht",
+    "openShort": "Gelöscht",
     "title": "Zuletzt gelöscht",
     "intro": "Gelöschte Termine bleiben hier 30 Tage und werden danach automatisch endgültig gelöscht. Beim Wiederherstellen kehrt der Termin in deinen Kalender zurück.",
     "empty": "Keine zuletzt gelöschten Termine",
@@ -1705,6 +1718,7 @@
   "invoice": {
     "title": "E-Rechnungen importieren",
     "open": "E-Rechnungen importieren",
+    "openShort": "E-Rechnungen",
     "settingsButton": "Taiwanische E-Rechnungs-CSV importieren",
     "privacy": "E-Rechnungs-CSV-Dateien werden nur auf diesem Gerät gelesen und nicht hochgeladen. Träger-Barcodes und Steuernummern der Verkäufer werden nicht gespeichert.",
     "pick": "CSV-Dateien auswählen (mehrere möglich)",

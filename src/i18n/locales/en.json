@@ -133,6 +133,7 @@
   "calendar": {
     "title": "Calendar",
     "batch": "Add in bulk",
+    "batchShort": "Add in bulk",
     "add": "+ New event",
     "prev": "Previous month",
     "next": "Next month",
@@ -176,6 +177,7 @@
     "openDay": "{{date}}: see this day",
     "manage": {
       "start": "Manage",
+      "startShort": "Manage",
       "done": "Done",
       "hint": "Use the checkboxes next to events or dates to select. Shopping entries and holidays can’t be selected.",
       "bar": "Bulk actions",
@@ -328,6 +330,12 @@
     "add": "+ New task",
     "empty": "Today still feels roomy. Jot things down whenever they come to mind.",
     "pending": "To do",
+    "group": {
+      "earlier": "Earlier",
+      "today": "Today",
+      "later": "Later",
+      "anytime": "Anytime"
+    },
     "form": {
       "newTitle": "New task",
       "editTitle": "Edit task",
@@ -432,6 +440,7 @@
     "empty": "No entries yet",
     "period": "This period ({{start}} – {{end}})",
     "budget": "{{percent}}% of budget",
+    "budgetOver": "{{amount}} over budget",
     "budgetDefaultHint": "Using the default budget of {{amount}}. Tap the icon next to it to set your own.",
     "byCategory": "By category",
     "noStore": "No store",
@@ -1394,7 +1403,9 @@
     "imported": "Added {{count}} fixed costs",
     "importedLater": "Added {{count}} fixed costs ({{later}} belong to later periods and will appear in the expense list automatically when their period begins)",
     "add": "+ New fixed cost",
+    "addShort": "New fixed",
     "manageButton": "Manage fixed costs",
+    "manageShort": "Manage fixed",
     "edit": "Edit",
     "editNamed": "Edit “{{name}}”",
     "finished": "Finished items ({{count}})",
@@ -1581,6 +1592,7 @@
   },
   "holidays": {
     "open": "Public holidays",
+    "openShort": "Holidays",
     "title": "Import public holidays",
     "intro": "Pick a country and years to add its public holidays to your calendar. Holiday data is built into the app, so importing never connects to another service or uses your location. The default country is only guessed from your browser's time zone and language.",
     "country": "Country / region",
@@ -1675,6 +1687,7 @@
   },
   "trash": {
     "open": "Recently deleted",
+    "openShort": "Deleted",
     "title": "Recently deleted",
     "intro": "Deleted events stay here for 30 days, then are permanently deleted automatically. Restoring puts an event back in your calendar.",
     "empty": "No recently deleted events",
@@ -1705,6 +1718,7 @@
   "invoice": {
     "title": "Import e-invoices",
     "open": "Import e-invoices",
+    "openShort": "E-invoices",
     "settingsButton": "Import Taiwan e-invoice CSV",
     "privacy": "E-invoice CSV files are read only on this device and never uploaded. Carrier barcodes and seller tax IDs are not stored.",
     "pick": "Choose CSV files (multiple allowed)",

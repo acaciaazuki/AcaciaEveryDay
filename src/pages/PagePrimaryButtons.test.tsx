@@ -82,6 +82,8 @@ describe('各頁右上角主按鈕', () => {
     expect(buttons[1].querySelector('[data-icon-tip]')!.textContent).toBe('管理固定支出')
     expect(buttons[2].querySelector('[data-icon-tip]')!.textContent).toBe('匯入電子發票')
     expect(buttons[3]).toHaveAttribute('data-icon-button', 'iconAdd')
+    // 圖示下方的短文字：手機沒有滑過說明，也看得出用途
+    expect(buttons.map((b) => b.querySelector('[data-icon-caption]')?.textContent)).toEqual(['新增固定', '管理固定', '電子發票', undefined])
   })
 
   it('緩緩：儲存狀態改成圓形圖示，狀態文字與說明在滑過時浮出', () => {

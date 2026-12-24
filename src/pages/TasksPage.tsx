@@ -15,7 +15,7 @@ import { useInvCategories } from '../hooks/useInvCategories'
 import { toLocalISO } from '../core/date'
 import { useNow } from '../hooks/useNow'
 import type { Task } from '../core/schema'
-import { isOverdue, isPastTime, liveTasks, nextHalfHour, overdueTasks, subtaskProgress, trashedTasks } from '../core/tasks'
+import { groupTasksByDue, isOverdue, isPastTime, liveTasks, nextHalfHour, overdueTasks, subtaskProgress, trashedTasks } from '../core/tasks'
 import { trashDaysLeft } from '../core/trash'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { formatTime, nowHHMM as toHHMMNow } from '../core/time'
@@ -140,20 +140,29 @@ export function TasksPage() {
               <h2 className="mb-3 text-sm font-bold text-muted">
                 {t('tasks.pending')} · {pending.length}
               </h2>
-              <TaskList
-                list={pending}
-                todayISO={todayISO}
-                onToggle={toggle}
-                onEdit={setEditing}
-                onMoveToday={(task) => {
-                  if (rescheduleOverdue('today', todayISO, [task.id]) > 0) setToast(t('tasks.overdue.movedToday', { count: 1 }))
-                }}
-                nowHHMM={toHHMMNow(now)}
-                onPostpone={(task, time) => {
-                  updateTask(task.id, { time })
-                  setToast(t('tasks.pastTime.postponed', { title: task.title, time }))
-                }}
-              />
+              <div className="grid gap-5">
+                {groupTasksByDue(pending, todayISO).map(({ group, tasks: list }) => (
+                  <div key={group} role="group" aria-labelledby={`tasks-group-${group}`} data-task-group={group}>
+                    <h3 id={`tasks-group-${group}`} className="mb-2 text-[length:calc(13px*var(--fs))] font-bold text-ink">
+                      {t(`tasks.group.${group}`)} <span className="font-medium text-muted">{list.length}</span>
+                    </h3>
+                    <TaskList
+                      list={list}
+                      todayISO={todayISO}
+                      onToggle={toggle}
+                      onEdit={setEditing}
+                      onMoveToday={(task) => {
+                        if (rescheduleOverdue('today', todayISO, [task.id]) > 0) setToast(t('tasks.overdue.movedToday', { count: 1 }))
+                      }}
+                      nowHHMM={toHHMMNow(now)}
+                      onPostpone={(task, time) => {
+                        updateTask(task.id, { time })
+                        setToast(t('tasks.pastTime.postponed', { title: task.title, time }))
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
             </section>
           )}
 

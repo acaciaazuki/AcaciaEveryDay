@@ -142,7 +142,9 @@ export function ShoppingPage() {
   const { total, paidTotal, totals, paidTotals, pendingTotals, byCategory } = summarize(shopping, period, currency)
   const budgetUsed = onlyPaid ? paidTotal : total
   const hasForeign = totals.some(([c]) => c !== currency)
-  const percent = showBudget ? Math.min((budgetUsed / monthlyBudget) * 100, 100) : 0
+  // 文字照實顯示（超支時會超過 100%），進度條長度最多填滿
+  const percent = showBudget ? (budgetUsed / monthlyBudget) * 100 : 0
+  const barPercent = Math.min(percent, 100)
   const over = showBudget && budgetUsed > monthlyBudget
   const hasSplit = paidTotals.length > 0 && pendingTotals.length > 0
   const keyLabel = (k: string) => (k.startsWith('custom:') ? k.slice(7) : t(`expenseCat.${k}`))
@@ -234,15 +236,15 @@ export function ShoppingPage() {
         title={t('shopping.title')}
         actions={
           <>
-            {/* 固定支出拆成兩顆圖示按鈕：新增（直接開「固定週期」新增表單）、管理（帶入本期、編輯範本） */}
-            <IconButton label={t('recurring.add')} onClick={() => openNew('recurring')}>
+            {/* 固定支出拆成兩顆圖示加短文字的按鈕：新增（直接開「固定週期」新增表單）、管理（帶入本期、編輯範本） */}
+            <IconButton label={t('recurring.add')} caption={t('recurring.addShort')} onClick={() => openNew('recurring')}>
               <BatchAddIcon />
             </IconButton>
-            <IconButton label={t('recurring.manageButton')} onClick={() => setRecView('import')}>
+            <IconButton label={t('recurring.manageButton')} caption={t('recurring.manageShort')} onClick={() => setRecView('import')}>
               <BatchManageIcon />
             </IconButton>
             {/* 匯入電子發票 CSV（財政部格式或一般 CSV） */}
-            <IconButton label={t('invoice.open')} onClick={() => setInvoiceOpen(true)} data-invoice-import>
+            <IconButton label={t('invoice.open')} caption={t('invoice.openShort')} onClick={() => setInvoiceOpen(true)} data-invoice-import>
               <Icon name="receipt" className="size-[calc(24px*var(--fs))]" />
             </IconButton>
             <PageAddButton icon="ledger" label={t('shopping.add')} hint={t('common.quickAddShortcut')} onClick={() => openNew()} />
@@ -315,9 +317,14 @@ export function ShoppingPage() {
                 <p className="text-[length:calc(11px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-7d8882)]">{t('shopping.budget', { percent: percent.toFixed(1) })}</p>
                 <BudgetButton />
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
-                <div data-over={over || undefined} className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-c87a68)]' : 'bg-sage'}`} style={{ width: `${percent}%` }} />
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(barPercent)} aria-valuemin={0} aria-valuemax={100}>
+                <div data-over={over || undefined} className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-c87a68)]' : 'bg-sage'}`} style={{ width: `${barPercent}%` }} />
               </div>
+              {over && (
+                <p data-budget-over className="mt-1.5 text-[length:calc(12px*var(--fs))] leading-snug font-bold text-[color:var(--hc-text-c87a68)] tabular-nums">
+                  {t('shopping.budgetOver', { amount: money(budgetUsed - monthlyBudget, currency) })}
+                </p>
+              )}
               {/* 還沒自己設定過預算時，說清楚百分比是跟預設值比，免得不知道 0.6% 從哪來 */}
               {settings.monthlyBudget === undefined && (
                 <p data-budget-default-hint className="mt-1.5 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">

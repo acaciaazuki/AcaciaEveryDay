@@ -9,6 +9,7 @@ import { PlusIcon } from './ToolbarIcons'
  * - hint 是說明下方的小字（例如新增按鈕的快捷鍵）
  * - variant="add"：圓形主色按鈕，裡面只有「＋」（各頁的新增按鈕）
  * - variant="iconAdd"：圓形淡綠按鈕，放該頁側邊欄的圖示＋右下角小「＋」（各頁的新增按鈕：行事曆、緩緩、記帳簿、庫存補給、最愛地點、防遺漏提醒、訂閱續費），稍大一點並加陰影，一看就知道可以按
+ * - caption 是圖示下方一直看得到的短文字（例如「批次新增」）：手機沒有滑過說明，只看圖示猜不出用途時使用
  * - 尺寸跟著「設定 → 字體大小」的 --fs 縮放，最小 44px 好點按
  * - 不用原生 title，避免瀏覽器的說明框跟自訂說明重複出現
  */
@@ -33,6 +34,7 @@ export function IconButton({
   label,
   tip,
   hint,
+  caption,
   variant = 'ghost',
   tipAlign = 'center',
   tipWide = false,
@@ -44,6 +46,8 @@ export function IconButton({
   label: string
   tip?: string
   hint?: string | string[]
+  /** 圖示下方的短文字；完整名稱仍由 label 提供 */
+  caption?: string
   /** 說明較長時允許換行 */
   tipWide?: boolean
   /** 小一號的圓形按鈕（放在提示列裡，例如開啟通知） */
@@ -58,10 +62,15 @@ export function IconButton({
       type="button"
       aria-label={label}
       data-icon-button={variant}
-      className={`group relative inline-grid ${variant === 'iconAdd' ? 'size-[calc(58px*var(--fs))] min-h-11 min-w-11' : small ? 'size-[calc(36px*var(--fs))] min-h-9 min-w-9' : 'size-[calc(46px*var(--fs))] min-h-11 min-w-11'} shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${small ? 'rounded-full!' : ''} ${className}`}
+      className={`group relative inline-grid ${variant === 'iconAdd' ? 'size-[calc(58px*var(--fs))] min-h-11 min-w-11' : small ? 'size-[calc(36px*var(--fs))] min-h-9 min-w-9' : caption ? 'min-h-[calc(56px*var(--fs))] min-w-[calc(56px*var(--fs))] content-center gap-0.5 px-1' : 'size-[calc(46px*var(--fs))] min-h-11 min-w-11'} shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${small ? 'rounded-full!' : ''} ${className}`}
       {...props}
     >
       {children}
+      {caption && (
+        <span aria-hidden="true" data-icon-caption className="text-[length:calc(12px*var(--fs))] leading-tight font-semibold whitespace-nowrap">
+          {caption}
+        </span>
+      )}
       <IconTip text={tip ?? stripPlus(label)} hint={hint} align={tipAlign} wide={tipWide} />
     </button>
   )

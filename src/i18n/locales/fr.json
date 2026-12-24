@@ -133,6 +133,7 @@
   "calendar": {
     "title": "Calendrier",
     "batch": "Ajout groupé",
+    "batchShort": "Ajout groupé",
     "add": "+ Nouvel événement",
     "prev": "Mois précédent",
     "next": "Mois suivant",
@@ -176,6 +177,7 @@
     "openDay": "{{date}} : voir ce jour",
     "manage": {
       "start": "Gérer",
+      "startShort": "Gérer",
       "done": "Terminé",
       "hint": "Utilisez les cases à côté des événements ou des dates pour sélectionner. Les achats liés et les jours fériés ne peuvent pas être sélectionnés.",
       "bar": "Actions groupées",
@@ -328,6 +330,12 @@
     "add": "+ Nouvelle tâche",
     "empty": "La journée est encore bien dégagée. Notez les choses dès qu’elles vous viennent.",
     "pending": "À faire",
+    "group": {
+      "earlier": "Jours précédents",
+      "today": "Aujourd’hui",
+      "later": "Plus tard",
+      "anytime": "Sans date"
+    },
     "form": {
       "newTitle": "Nouvelle tâche",
       "editTitle": "Modifier la tâche",
@@ -432,6 +440,7 @@
     "empty": "Aucune dépense pour l’instant",
     "period": "Période en cours ({{start}} – {{end}})",
     "budget": "{{percent}} % du budget",
+    "budgetOver": "Dépassement de {{amount}}",
     "budgetDefaultHint": "Calculé avec le budget par défaut de {{amount}}. Touchez l’icône à côté pour définir le vôtre.",
     "byCategory": "Par catégorie",
     "noStore": "Aucun magasin",
@@ -1394,7 +1403,9 @@
     "imported": "{{count}} frais fixe(s) ajouté(s)",
     "importedLater": "{{count}} frais fixe(s) ajouté(s) ({{later}} pour des périodes suivantes, qui apparaîtront automatiquement dans la liste au début de celles-ci)",
     "add": "+ Nouveau frais fixe",
+    "addShort": "Frais fixe",
     "manageButton": "Gérer les frais fixes",
+    "manageShort": "Gérer",
     "edit": "Modifier",
     "editNamed": "Modifier « {{name}} »",
     "finished": "Éléments terminés ({{count}})",
@@ -1581,6 +1592,7 @@
   },
   "holidays": {
     "open": "Jours fériés",
+    "openShort": "Fériés",
     "title": "Importer les jours fériés",
     "intro": "Choisissez un pays et des années pour ajouter ses jours fériés à votre calendrier. Les données sont intégrées à l’application : l’importation ne se connecte à aucun autre service et n’utilise pas votre position. Le pays par défaut est seulement déduit du fuseau horaire et de la langue de votre navigateur.",
     "country": "Pays / région",
@@ -1675,6 +1687,7 @@
   },
   "trash": {
     "open": "Supprimés récemment",
+    "openShort": "Supprimés",
     "title": "Supprimés récemment",
     "intro": "Les événements supprimés restent ici pendant 30 jours, puis sont supprimés définitivement. Les restaurer les remet dans votre calendrier.",
     "empty": "Aucun événement supprimé récemment",
@@ -1705,6 +1718,7 @@
   "invoice": {
     "title": "Importer des e-factures",
     "open": "Importer des e-factures",
+    "openShort": "E-factures",
     "settingsButton": "Importer un CSV d'e-factures taïwanaises",
     "privacy": "Les CSV d'e-factures sont lus uniquement sur cet appareil, sans envoi. Les codes de support et numéros fiscaux des vendeurs ne sont pas enregistrés.",
     "pick": "Choisir des fichiers CSV (plusieurs possibles)",

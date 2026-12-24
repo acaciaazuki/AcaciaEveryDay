@@ -29,7 +29,7 @@ import { resolveEventIcon } from '../core/eventIcons'
 import type { CalendarEvent } from '../core/schema'
 import { formatTime, formatTimeRange } from '../core/time'
 import { agendaOn, indexAgendaByDays, type ShoppingEntry } from '../core/shoppingAgenda'
-import { applyDayOrder, dayOrderMap, isPinned, moveInDay } from '../core/dayOrder'
+import { applyDayOrder, dayOrderMap, eventsFirst, isPinned, moveInDay } from '../core/dayOrder'
 import { useNow } from '../hooks/useNow'
 import { SHOP_STYLE, useShoppingByDate, useShoppingLabel } from '../hooks/useShoppingAgenda'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
@@ -166,14 +166,14 @@ export function CalendarPage() {
   const gridRef = useRef<HTMLDivElement>(null)
   const maxChips = useChipCapacity(gridRef, MAX_CHIPS, weeks)
   // 一次建好整個月 35–42 格的日程索引：點選日期、開關對話框或批次勾選時都不必重掃全部行程
-  // 置頂的行程排最前面，其餘依使用者在當天排好的順序（見 core/dayOrder.ts；「今天」頁仍依時間）
+  // 行程排在購物記帳前面；置頂的行程排最前面，其餘依使用者在當天排好的順序（見 core/dayOrder.ts；「今天」頁仍依時間）
   const dayOrders = useAppStore((s) => s.dayOrders)
   const setDayOrder = useAppStore((s) => s.setDayOrder)
   const clearDayOrder = useAppStore((s) => s.clearDayOrder)
   const orderByDay = useMemo(() => dayOrderMap(dayOrders), [dayOrders])
   const monthAgenda = useMemo(() => {
     const raw = indexAgendaByDays(events, shopByDate, cells.filter((c): c is string => c !== null))
-    for (const [iso, items] of raw) raw.set(iso, applyDayOrder(items, orderByDay.get(iso)))
+    for (const [iso, items] of raw) raw.set(iso, applyDayOrder(eventsFirst(items), orderByDay.get(iso)))
     return raw
   }, [events, shopByDate, cells, orderByDay])
   // 跨日行程在每一週畫成一條連續的橫條（見 core/weekBars.ts）；批次管理時維持每天一個可勾選的標籤
@@ -188,7 +188,7 @@ export function CalendarPage() {
     [managing, weeks, cells, monthAgenda, maxChips, holidayBars, holidaysByDate],
   )
   const dayItems = useMemo(
-    () => monthAgenda.get(selected) ?? applyDayOrder(agendaOn(events, shopByDate, selected), orderByDay.get(selected)),
+    () => monthAgenda.get(selected) ?? applyDayOrder(eventsFirst(agendaOn(events, shopByDate, selected)), orderByDay.get(selected)),
     [monthAgenda, events, shopByDate, selected, orderByDay],
   )
   const moveItem = (id: string, dir: -1 | 1) => {
@@ -356,25 +356,26 @@ export function CalendarPage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHead
         title={t('calendar.title')}
-        // 左邊：國定假日、最近刪除；右邊：批次新增、批次管理、新增行程。全部是圖示按鈕，滑過顯示說明
+        // 左邊：國定假日、最近刪除；右邊：批次新增、批次管理、新增行程。圖示下方有短文字，滑過顯示完整說明
         start={
           <>
-            <IconButton label={t('holidays.open')} tipAlign="start" onClick={() => setHolidayOpen(true)}>
+            <IconButton label={t('holidays.open')} caption={t('holidays.openShort')} tipAlign="start" onClick={() => setHolidayOpen(true)}>
               <HolidayIcon />
             </IconButton>
-            <IconButton label={t('trash.open')} onClick={() => setTrashOpen(true)}>
+            <IconButton label={t('trash.open')} caption={t('trash.openShort')} onClick={() => setTrashOpen(true)}>
               <RecycleBinIcon />
             </IconButton>
           </>
         }
         actions={
           <>
-            <IconButton label={t('calendar.batch')} onClick={() => setBatchOpen(true)} disabled={managing}>
+            <IconButton label={t('calendar.batch')} caption={t('calendar.batchShort')} onClick={() => setBatchOpen(true)} disabled={managing}>
               <BatchAddIcon />
             </IconButton>
             {/* 批次管理進行中：同一顆按鈕維持按下狀態，再按一次就完成 */}
             <IconButton
               label={managing ? t('calendar.manage.done') : t('calendar.manage.start')}
+              caption={managing ? t('calendar.manage.done') : t('calendar.manage.startShort')}
               aria-pressed={managing}
               onClick={() => (managing ? stopManaging() : setManaging(true))}
             >
@@ -436,14 +437,19 @@ export function CalendarPage() {
               // 最上面幾列留給橫條，剩下的列數才給國定假日、行程與待辦
               const rows = Math.max(0, maxChips - reserved)
               const cellTasks = managing ? [] : (tasksByDate.get(iso) ?? [])
+              // 格子裡依「行程 → 緩緩 → 購物記帳」排，放不下時先收起記帳；使用者自己排過順序的日子照他的順序，緩緩接在最後
+              const cellTaskItems = cellTasks.map((task) => ({ kind: 'task' as const, id: `task-${task.id}`, task }))
+              const cellItems = orderByDay.has(iso)
+                ? [...evs, ...cellTaskItems]
+                : [...evs.filter((it) => it.kind === 'event'), ...cellTaskItems, ...evs.filter((it) => it.kind === 'shopping')]
               const allHols = holidaysByDate.get(iso) ?? []
               // 已經畫成連假橫條的假日，格子裡不再列出
               const hols = layout ? allHols.filter((h) => !layout.holidayIds.has(h.id)) : allHols
               // 放假日（不含補班）的日期數字用假日色
               const isHoliday = allHols.some((h) => !h.work)
               // 桌機：國定假日一律顯示，其餘行程與待辦依剩下的列數顯示，放不下才出現「還有 X 個」
-              const chipRoom = Math.max(0, (hiddenBars ? Math.max(0, rows - 1) : visibleChips(hols.length + evs.length + cellTasks.length, rows)) - hols.length)
-              const moreCount = evs.length + cellTasks.length - Math.min(chipRoom, evs.length + cellTasks.length) + hiddenBars
+              const chipRoom = Math.max(0, (hiddenBars ? Math.max(0, rows - 1) : visibleChips(hols.length + cellItems.length, rows)) - hols.length)
+              const moreCount = cellItems.length - Math.min(chipRoom, cellItems.length) + hiddenBars
               const isSel = iso === selected
               const isToday = iso === todayISO
               const pickable = managing ? selectablesOn(iso) : []
@@ -498,8 +504,10 @@ export function CalendarPage() {
                     {spacers}
                     {[
                       ...hols.map((h) => <PhoneHolidayChip key={h.id} holiday={h} />),
-                      ...evs.map((it) =>
-                        it.kind === 'shopping' ? (
+                      ...cellItems.map((it) =>
+                        it.kind === 'task' ? (
+                          <PhoneTaskChip key={it.id} task={it.task} />
+                        ) : it.kind === 'shopping' ? (
                           <PhoneChip key={it.id} label={shopLabel(it.entry)} colors={shopChip} dashed />
                         ) : (
                           <PhoneChip
@@ -510,7 +518,6 @@ export function CalendarPage() {
                           />
                         ),
                       ),
-                      ...cellTasks.map((task) => <PhoneTaskChip key={task.id} task={task} />),
                     ].flatMap((chip, n, all) => {
                       const shown = hiddenBars ? Math.min(all.length, Math.max(0, rows - 1)) : visibleChips(all.length, rows, 1)
                       const more = all.length - shown + hiddenBars
@@ -520,7 +527,7 @@ export function CalendarPage() {
                       return n === shown && more > 0 ? [moreChip] : []
                     })}
                     {/* 格子裡沒有其他標籤、只有被隱藏的橫條時，「+N」放在這裡 */}
-                    {hiddenBars > 0 && hols.length + evs.length + cellTasks.length === 0 && (
+                    {hiddenBars > 0 && hols.length + cellItems.length === 0 && (
                       <span data-phone-more className="px-0.5 text-[length:calc(9px*var(--fs))] leading-[0.875rem] font-medium text-muted">{t('calendar.moreShort', { count: hiddenBars })}</span>
                     )}
                   </div>
@@ -529,7 +536,8 @@ export function CalendarPage() {
                     {hols.map((h) => (
                       <HolidayChip key={h.id} holiday={h} />
                     ))}
-                    {evs.slice(0, chipRoom).map((it) => {
+                    {cellItems.slice(0, chipRoom).map((it) => {
+                      if (it.kind === 'task') return <TaskChip key={it.id} task={it.task} />
                       if (managing) {
                         const x = it.kind === 'event' ? pickable.find((p) => p.key === personalKey(it.event.id)) : undefined
                         if (x) return <PickChip key={it.id} item={x} picked={picked.has(x.key)} onToggle={() => togglePick(x)} />
@@ -570,9 +578,6 @@ export function CalendarPage() {
                       </button>
                       )
                     })}
-                    {cellTasks.slice(0, Math.max(0, chipRoom - evs.length)).map((task) => (
-                      <TaskChip key={task.id} task={task} />
-                    ))}
                     {moreCount > 0 && (
                       <button
                         type="button"
