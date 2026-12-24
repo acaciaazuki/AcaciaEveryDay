@@ -56,7 +56,7 @@ export function PageHead({
     )
   }
   return (
-    <div data-page-head className="mt-4 mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <div data-page-head className="mt-4 mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-3 min-[681px]:gap-x-6">
       {heading}
       {eyebrow && <div className={`shrink-0 tracking-wide text-muted ${eyebrowClassName}`}>{eyebrow}</div>}
       {start && (
