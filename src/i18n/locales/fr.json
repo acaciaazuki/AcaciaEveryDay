@@ -664,6 +664,15 @@
     "carried": {
       "title": "En attente des périodes précédentes ({{count}})",
       "hint": "Pas encore acheté, ou avance non remboursée. Cochez, soldez ou supprimez pour le retirer d’ici. Non compté dans le budget de la période."
+    },
+    "seen": {
+      "here": "Vous étiez ici",
+      "at": "Vu : n° {{n}}",
+      "position": "{{n}} sur {{total}}",
+      "prev": "Précédent",
+      "next": "Suivant",
+      "savePrev": "Enregistrer et revenir",
+      "saveNext": "Enregistrer et continuer"
     }
   },
   "settings": {

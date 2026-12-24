@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './AcaciaIcons'
+import { LastViewedChip } from './LastViewedChip'
 import { TotalsText } from './TotalsText'
 import { currencyTotals, displayTime, EXPENSE_STYLE, expenseCurrency, formatQty, type ExpenseDay } from '../core/expenses'
 import type { Expense } from '../core/schema'
@@ -22,6 +23,8 @@ export function ExpenseDayCard({
   onEdit,
   onToggleOwed,
   renderAfter,
+  numbers,
+  lastId,
 }: {
   day: ExpenseDay
   todayISO: string
@@ -34,6 +37,10 @@ export function ExpenseDayCard({
   onToggleOwed?: (e: Expense) => void
   /** 某一筆下方要額外顯示的內容（例如打勾後的收尾小條）；沒有就不顯示 */
   renderAfter?: (e: Expense) => ReactNode
+  /** 每一筆在這份清單裡的編號（跨日連續）；沒給就不顯示 */
+  numbers?: ReadonlyMap<string, number>
+  /** 剛剛點開看的那一筆 */
+  lastId?: string
 }) {
   const { t } = useTranslation()
   const subtotal = currencyTotals(day.expenses, currency)
@@ -65,7 +72,7 @@ export function ExpenseDayCard({
           const after = renderAfter?.(s)
           return (
             <Fragment key={s.id}>
-              <ExpenseRow expense={s} currency={currency} money={money} onToggle={onToggle} onEdit={onEdit} onToggleOwed={onToggleOwed} />
+              <ExpenseRow expense={s} currency={currency} money={money} onToggle={onToggle} onEdit={onEdit} onToggleOwed={onToggleOwed} no={numbers?.get(s.id)} last={s.id === lastId} />
               {after && <li data-expense-after={s.id}>{after}</li>}
             </Fragment>
           )
@@ -82,6 +89,8 @@ function ExpenseRow({
   onToggle,
   onEdit,
   onToggleOwed,
+  no,
+  last = false,
 }: {
   expense: Expense
   currency: string
@@ -89,6 +98,8 @@ function ExpenseRow({
   onToggle: (e: Expense) => void
   onEdit: (e: Expense) => void
   onToggleOwed?: (e: Expense) => void
+  no?: number
+  last?: boolean
 }) {
   const { t } = useTranslation()
   const tc = useThemedColors()
@@ -114,7 +125,12 @@ function ExpenseRow({
     s.note,
   ].filter(Boolean)
   return (
-    <li data-expense-row={s.id} data-done={s.done || undefined} className={`flex items-center gap-2.5 px-3 py-1.5 transition-colors ${s.done ? 'bg-receipt-head/40' : ''}`}>
+    <li data-expense-row={s.id} data-done={s.done || undefined} className={`flex items-center gap-2.5 px-3 py-1.5 transition-colors ${s.done ? 'bg-receipt-head/40' : ''} ${last ? 'flex-wrap rounded-lg ring-2 ring-sage ring-inset sm:flex-nowrap' : ''}`}>
+      {no != null && (
+        <span aria-hidden data-row-no className={`min-w-[1.5em] shrink-0 text-right text-[length:calc(11px*var(--fs))] tabular-nums ${last ? 'font-bold text-sage-dark' : 'text-muted'}`}>
+          {no}
+        </span>
+      )}
       <button
         type="button"
         aria-label={s.done ? t('shopping.markUndone') : t('shopping.markDone')}
@@ -127,7 +143,7 @@ function ExpenseRow({
         {/* 已完成／已付款的勾勾用低對比的灰色，深綠色框留給還沒處理的那幾筆，一眼就看得出哪裡漏了 */}
         {s.done && <Icon name="check" className="size-[1.3em]" />}
       </button>
-      <button type="button" className={`flex min-w-0 flex-1 items-center gap-2.5 text-left ${s.done ? 'opacity-65' : ''}`} onClick={() => onEdit(s)}>
+      <button type="button" data-open-expense className={`flex min-w-0 flex-1 items-center gap-2.5 text-left ${s.done ? 'opacity-65' : ''}`} onClick={() => onEdit(s)}>
         <span
           data-expense-badge
           {...tc.pickedAttr(s.bgColor, s.titleColor)}
@@ -146,6 +162,12 @@ function ExpenseRow({
           )}
         </span>
       </button>
+      {/* 手機一行放不下時，標籤換到下一行 */}
+      {last && (
+        <span className="order-last basis-full pl-[2em] sm:order-none sm:basis-auto sm:pl-0">
+          <LastViewedChip>{t('shopping.seen.here')}</LastViewedChip>
+        </span>
+      )}
       {owedBy && (
         // 代購／代墊：還沒收回是暖色「待轉帳」，收回後變成低調的「已結清」；點一下切換
         <button

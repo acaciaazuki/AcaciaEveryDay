@@ -664,6 +664,15 @@
     "carried": {
       "title": "Still open from before ({{count}})",
       "hint": "Not bought yet, or money you advanced has not come back. Tick, settle or delete an item to clear it. These do not count toward this period’s budget."
+    },
+    "seen": {
+      "here": "You were here",
+      "at": "Viewed no. {{n}}",
+      "position": "{{n}} of {{total}}",
+      "prev": "Previous",
+      "next": "Next",
+      "savePrev": "Save and go back",
+      "saveNext": "Save and go next"
     }
   },
   "settings": {

@@ -11,6 +11,7 @@ import { TimeField } from '../components/TimeField'
 import { CurrencyPicker } from '../components/CurrencyPicker'
 import { IconSelect } from '../components/IconSelect'
 import { LedgerBook } from '../components/LedgerBook'
+import { LastViewedChip } from '../components/LastViewedChip'
 import { ExpenseDayCard } from '../components/ExpenseDayCard'
 import { ShoppingFollowUpBar } from '../components/ShoppingFollowUpBar'
 import { keptInLedger, type FollowUp } from '../core/shoppingBridge'
@@ -18,6 +19,7 @@ import { AddModeTabs, FrequentExpenseChips, MultiDayExpenseDialog, PaymentField,
 import { frequentExpenseInputs, type FrequentExpenseInput } from '../core/multiDayExpenses'
 import { SavedPlaceChips } from '../components/SavedPlaceChips'
 import { showToast } from '../store/useToastStore'
+import { CURRENT_LEDGER, useLastViewed } from '../store/useLastViewed'
 import { PageHead } from '../components/PageHead'
 import { InvoiceImportDialog } from '../components/LazyDialogs'
 import { RecurringFormDialog, RecurringImportDialog, RecurringManageDialog, type RecurringCreated } from '../components/RecurringDialogs'
@@ -53,8 +55,27 @@ const DAY_GRID = 'max-w-4xl rounded-2xl border border-receipt-line bg-receipt'
 type RecurringView = 'import' | 'manage' | { edit: Recurring }
 type EditingTarget =
   | 'new'
-  | { kind: 'live'; expense: Expense; focusAmount?: boolean }
-  | { kind: 'archived'; periodStart: string; expense: Expense }
+  | ({ kind: 'live'; expense: Expense; focusAmount?: boolean } & StepInfo)
+  | ({ kind: 'archived'; periodStart: string; expense: Expense } & StepInfo)
+
+/** 從清單點開時才有：那份清單的順序，以及是不是按「上一筆／下一筆」換過來的 */
+interface StepInfo {
+  ids?: string[]
+  stepped?: StepDir
+}
+type StepDir = 'prev' | 'next'
+
+/** 依 id 找出記帳現在在哪裡（本期清單或某一期歸檔）；已刪除就是 null */
+function locateExpense(id: string): EditingTarget | null {
+  const { shopping, archives } = useAppStore.getState()
+  const live = shopping.find((e) => e.id === id)
+  if (live) return { kind: 'live', expense: live }
+  for (const a of archives) {
+    const expense = a.expenses.find((e) => e.id === id)
+    if (expense) return { kind: 'archived', periodStart: a.start, expense }
+  }
+  return null
+}
 
 export function ShoppingPage() {
   const { t, i18n } = useTranslation()
@@ -95,8 +116,41 @@ export function ShoppingPage() {
   const importedMessage = (count: number, completed: string[], later: number) =>
     [later > 0 ? t('recurring.importedLater', { count, later }) : t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' ')
   const recurringCreatedMessage = (c: RecurringCreated) => (c.count > 0 ? importedMessage(c.count, c.completed, c.later) : t('recurring.saved', { name: c.name }))
-  const openLive = useCallback((expense: Expense) => setEditing({ kind: 'live', expense }), [])
-  useOpenFromUrl(shopping, openLive)
+  const markEntry = useLastViewed((s) => s.markEntry)
+  const lastLive = useLastViewed((s) => s.entries[CURRENT_LEDGER])
+  // 打開既有的一筆：同時記住「剛剛看到這裡」，關掉後在清單上標出來
+  const openExisting = useCallback(
+    (target: Exclude<EditingTarget, 'new'>) => {
+      markEntry(target.kind === 'archived' ? target.periodStart : CURRENT_LEDGER, target.expense.id)
+      setEditing(target)
+    },
+    [markEntry],
+  )
+  const openLive = useCallback((expense: Expense, ids?: string[]) => openExisting({ kind: 'live', expense, ids }), [openExisting])
+  // 上一筆／下一筆：重新從資料裡找（剛存過的內容才會是新的），中途被刪掉的就跳過
+  const stepEditing = (dir: StepDir) => {
+    if (!editing || editing === 'new' || !editing.ids) return
+    const { ids } = editing
+    const d = dir === 'next' ? 1 : -1
+    for (let i = ids.indexOf(editing.expense.id) + d; i >= 0 && i < ids.length; i += d) {
+      const target = locateExpense(ids[i])
+      if (target && target !== 'new') return openExisting({ ...target, ids, stepped: dir })
+    }
+    setEditing(null)
+  }
+  const closeEditing = () => {
+    // 換過幾筆之後關掉：捲到最後看的那一筆，焦點也放在那裡
+    if (editing && editing !== 'new' && editing.stepped) {
+      const id = CSS.escape(editing.expense.id)
+      setTimeout(() => {
+        const row = document.querySelector<HTMLElement>(`[data-expense="${id}"], [data-expense-row="${id}"], [data-upcoming-row="${id}"]`)
+        row?.scrollIntoView?.({ block: 'center' })
+        row?.querySelector<HTMLElement>('[data-open-expense]')?.focus({ preventScroll: true })
+      }, 30)
+    }
+    setEditing(null)
+  }
+  useOpenFromUrl(shopping, (e) => openLive(e))
   // 搜尋結果是固定支出範本時，直接打開那個範本的編輯框
   const recurring = useAppStore((s) => s.recurring)
   const openRecurring = useCallback((r: Recurring) => setRecView({ edit: r }), [])
@@ -184,6 +238,8 @@ export function ShoppingPage() {
   const carriedDays = groupExpensesByDay(carriedList)
   const [showCarried, setShowCarried] = useState(true)
   const listDays = groupExpensesByDay(filteredVisible.filter((e) => !isSoon(e) && !isCarried(e)))
+  // 編號跟畫面由上到下的順序一致，三個區塊各自從 1 開始
+  const [carriedOrder, soonOrder, listOrder] = [carriedDays, soonDays, listDays].map(orderOf)
   const stockToast = (c: StockChange) => {
     const unit = c.item.unit || t('inv.defaultUnit')
     return c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit })
@@ -239,8 +295,8 @@ export function ShoppingPage() {
       />
     )
   }
-  const renderDay = (d: ExpenseDay) => (
-    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggleOwed={(e) => updateExpenseInList(e.id, { owedSettled: !e.owedSettled || undefined })} onToggle={handleToggle} onEdit={(e) => setEditing({ kind: 'live', expense: e })} renderAfter={renderFollowUp} />
+  const renderDay = (d: ExpenseDay, order: ListOrder) => (
+    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggleOwed={(e) => updateExpenseInList(e.id, { owedSettled: !e.owedSettled || undefined })} onToggle={handleToggle} onEdit={(e) => openLive(e, order.ids)} renderAfter={renderFollowUp} numbers={order.numbers} lastId={lastLive} />
   )
 
   return (
@@ -525,7 +581,7 @@ export function ShoppingPage() {
                     <p className="mb-3 px-1 text-[length:calc(12px*var(--fs))] leading-relaxed text-muted">{t('shopping.carried.hint')}</p>
                     <ul className={DAY_GRID} aria-label={t('shopping.carried.title', { count: carriedList.length })}>
                       {carriedDays.map((d) => (
-                        <li key={d.date}>{renderDay(d)}</li>
+                        <li key={d.date}>{renderDay(d, carriedOrder)}</li>
                       ))}
                     </ul>
                   </div>
@@ -556,7 +612,7 @@ export function ShoppingPage() {
                     <p className="mb-3 px-1 text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">{t('shopping.soon.hint')}</p>
                     <ul className={DAY_GRID} aria-label={t('shopping.soon.title')}>
                       {soonDays.map((d) => (
-                        <li key={d.date}>{renderDay(d)}</li>
+                        <li key={d.date}>{renderDay(d, soonOrder)}</li>
                       ))}
                     </ul>
                   </div>
@@ -567,7 +623,7 @@ export function ShoppingPage() {
             {listDays.length > 0 && (
               <ul className={DAY_GRID} aria-label={t('shopping.list')}>
                 {listDays.map((d) => (
-                  <li key={d.date || 'none'}>{renderDay(d)}</li>
+                  <li key={d.date || 'none'}>{renderDay(d, listOrder)}</li>
                 ))}
               </ul>
             )}
@@ -605,13 +661,17 @@ export function ShoppingPage() {
                           </span>
                         </div>
                         <ul className="mt-1 grid">
-                          {g.expenses.map((e) => (
-                            <li key={e.id}>
-                              <button type="button" onClick={() => setEditing({ kind: 'live', expense: e })} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-1 text-left text-sm hover:bg-paper">
-                                <span className="min-w-0 truncate">
+                          {g.expenses.map((e, i) => (
+                            <li key={e.id} data-upcoming-row={e.id} className={e.id === lastLive ? 'rounded-md ring-2 ring-sage' : undefined}>
+                              <button type="button" data-open-expense onClick={() => openLive(e, g.expenses.map((x) => x.id))} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-1 text-left text-sm hover:bg-paper">
+                                <span aria-hidden data-row-no className="min-w-[1.5em] shrink-0 text-right text-[length:calc(11px*var(--fs))] text-muted tabular-nums">
+                                  {i + 1}
+                                </span>
+                                <span className="min-w-0 flex-1 truncate">
                                   {e.title}
                                   <small className="ml-2 text-[length:calc(11px*var(--fs))] text-muted tabular-nums">{e.date.slice(5).replace('-', '/')}</small>
                                 </span>
+                                {e.id === lastLive && <LastViewedChip>{t('shopping.seen.here')}</LastViewedChip>}
                                 <span className="shrink-0 font-semibold tabular-nums">{money(e.amt, expenseCurrency(e, currency))}</span>
                               </button>
                             </li>
@@ -633,7 +693,7 @@ export function ShoppingPage() {
         currency={currency}
         currentStart={period.start}
         onRestore={restoreArchive}
-        onEditExpense={(periodStart, expense) => setEditing({ kind: 'archived', periodStart, expense })}
+        onEditExpense={(periodStart, expense, ids) => openExisting({ kind: 'archived', periodStart, expense, ids })}
         focusId={focusId}
         action={
           <Button variant="ghost" className="shrink-0 px-3! py-1! text-xs whitespace-nowrap" disabled={inPeriod === 0} title={inPeriod === 0 ? t('shopping.archive.nothing') : undefined} onClick={() => setConfirmArchive(true)}>
@@ -729,11 +789,23 @@ export function ShoppingPage() {
             setEditing(null)
             setRecView({ edit: r })
           }}
-          onClose={() => setEditing(null)}
+          stepIds={editing === 'new' ? undefined : editing.ids}
+          stepped={editing === 'new' ? undefined : editing.stepped}
+          onStep={stepEditing}
+          onClose={closeEditing}
         />
       )}
     </>
   )
+}
+
+interface ListOrder {
+  ids: string[]
+  numbers: Map<string, number>
+}
+function orderOf(days: ExpenseDay[]): ListOrder {
+  const ids = days.flatMap((d) => d.expenses.map((e) => e.id))
+  return { ids, numbers: new Map(ids.map((id, i) => [id, i + 1])) }
 }
 
 function ExpenseDialog({
@@ -747,6 +819,9 @@ function ExpenseDialog({
   onSavedPast,
   onStockChange,
   onOpenRecurring,
+  stepIds,
+  stepped,
+  onStep,
   onClose,
 }: {
   expense: Expense | null
@@ -763,6 +838,10 @@ function ExpenseDialog({
   onStockChange: (change: StockChange) => void
   /** 這一筆是從固定支出範本帶入時，跳去修改那個範本 */
   onOpenRecurring?: (r: Recurring) => void
+  /** 從清單點開時，那份清單的順序；有兩筆以上才顯示「上一筆／下一筆」 */
+  stepIds?: string[]
+  stepped?: StepDir
+  onStep: (dir: StepDir) => void
   onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -901,11 +980,23 @@ function ExpenseDialog({
     canSyncRecurring && (syncRecurringChoice ?? (!!recurringSync?.isLatest && linkedRecurring.amount > 0 && newAmt !== expense?.amt))
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
+  // 有沒有改過：換到別筆之前要先存，按鈕文字也跟著說清楚
+  const snapshot = JSON.stringify([draft, qty, unit, amt, curChoice, customSym, paid, syncSubChoice, syncRecurringChoice])
+  const [initial] = useState(snapshot)
+  const dirty = snapshot !== initial
+  const pos = expense && stepIds ? stepIds.indexOf(expense.id) : -1
+
+  /** 存檔；欄位不合格時顯示原因並回傳 false */
+  const save = (): boolean => {
     const title = draft.title.trim()
-    if (!title) return setError(t('shopping.form.titleRequired'))
-    if (!cur) return setError(t('currency.customRequired'))
+    if (!title) {
+      setError(t('shopping.form.titleRequired'))
+      return false
+    }
+    if (!cur) {
+      setError(t('currency.customRequired'))
+      return false
+    }
     const customCat = draft.cat === 'other' ? draft.customCat?.trim() || undefined : undefined
     const quantity = Number(qty)
     const unitPrice = unit.trim() === '' ? undefined : Number(unit)
@@ -967,12 +1058,35 @@ function ExpenseDialog({
         action: { label: t('trash.undo'), onClick: () => useAppStore.getState().updateSubscription(subId, { amount: before }) },
       })
     }
-    onClose()
+    return true
   }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (save()) onClose()
+  }
+  const step = (dir: StepDir) => {
+    if (!dirty || save()) onStep(dir)
+  }
+  const canStep = { prev: pos > 0, next: pos >= 0 && !!stepIds && pos < stepIds.length - 1 }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={expense ? t('shopping.form.editTitle') : t('shopping.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
+        {pos >= 0 && stepIds && stepIds.length > 1 && (
+          <div data-expense-steps className="flex flex-wrap items-center justify-between gap-2">
+            <Button variant="ghost" className="min-h-11 px-3!" disabled={!canStep.prev} autoFocus={stepped === 'prev' && canStep.prev} onClick={() => step('prev')}>
+              <span aria-hidden>‹ </span>
+              {t(dirty ? 'shopping.seen.savePrev' : 'shopping.seen.prev')}
+            </Button>
+            <span role="status" className="text-xs font-semibold text-muted tabular-nums">
+              {t('shopping.seen.position', { n: pos + 1, total: stepIds.length })}
+            </span>
+            <Button variant="ghost" className="min-h-11 px-3!" disabled={!canStep.next} autoFocus={stepped === 'next' && canStep.next} onClick={() => step('next')}>
+              {t(dirty ? 'shopping.seen.saveNext' : 'shopping.seen.next')}
+              <span aria-hidden> ›</span>
+            </Button>
+          </div>
+        )}
         {onSwitchMode && (
           <AddModeTabs
             value="single"
@@ -980,7 +1094,7 @@ function ExpenseDialog({
           />
         )}
         {!expense && <FrequentExpenseChips items={frequent} onPick={pickFrequent} applied={applied} />}
-        <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount} />
+        <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount && !stepped} />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
           <Field
