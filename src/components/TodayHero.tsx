@@ -114,9 +114,9 @@ export function TodayHero({
         </div>
         <WeatherArt
           variant={night ? 'night' : 'day'}
-          className={`-ml-1 w-[calc(56px*var(--fs))] drop-shadow-[0_6px_10px_#4f6b5c1a] min-[681px]:w-[calc(84px*var(--fs))] min-[1280px]:w-[calc(96px*var(--fs))]`}
+          className={`-ml-1 w-[calc(37px*var(--fs))] drop-shadow-[0_6px_10px_#4f6b5c1a] min-[681px]:w-[calc(56px*var(--fs))] min-[1280px]:w-[calc(64px*var(--fs))]`}
         />
-        <h1 id="today-greeting" className={`font-wenkai text-[length:calc(30px*var(--fs))] leading-tight font-bold tracking-[0.12em] text-hero-ink min-[1280px]:text-[length:calc(36px*var(--fs))]`}>
+        <h1 id="today-greeting" className={`font-wenkai text-[length:calc(20px*var(--fs))] leading-tight font-bold tracking-[0.12em] text-hero-ink min-[1280px]:text-[length:calc(24px*var(--fs))]`}>
           {greeting}
         </h1>
       </div>
