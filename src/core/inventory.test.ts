@@ -78,7 +78,7 @@ describe('庫存與到期計算', () => {
   })
 
   it('排序：同時要汰換與補貨的排最前面，其餘依逾期天數與距離期限由近到遠', () => {
-    const both = item({ id: 'both', name: 'Both', stock: 0, expiry: '2026-11-25' })
+    const both = item({ id: 'both', name: 'Both', stock: 0, lastReplaced: '2026-11-24', cycleDays: 1 })
     const late = item({ id: 'late', name: 'Late', expiry: '2026-11-01' })
     const soon = item({ id: 'soon', name: 'Soon', expiry: '2026-11-24' })
     const low = item({ id: 'low', name: 'Low', stock: 0 })
