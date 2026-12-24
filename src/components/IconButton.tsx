@@ -10,6 +10,7 @@ import { PlusIcon } from './ToolbarIcons'
  * - variant="add"：圓形主色按鈕，裡面只有「＋」（各頁的新增按鈕）
  * - variant="iconAdd"：圓形淡綠按鈕，放該頁側邊欄的圖示＋右下角小「＋」（各頁的新增按鈕：行事曆、緩緩、記帳簿、庫存補給、最愛地點、防遺漏提醒、訂閱續費），稍大一點並加陰影，一看就知道可以按
  * - caption 是圖示下方一直看得到的短文字（例如「批次新增」）：手機沒有滑過說明，只看圖示猜不出用途時使用
+ * - 手機上（680px 以下）有 caption 的按鈕窄一點、字小一級，讓行事曆上方五顆按鈕和搜尋在 360px 寬時仍排成一行
  * - 尺寸跟著「設定 → 字體大小」的 --fs 縮放，最小 44px 好點按
  * - 不用原生 title，避免瀏覽器的說明框跟自訂說明重複出現
  */
@@ -62,12 +63,12 @@ export function IconButton({
       type="button"
       aria-label={label}
       data-icon-button={variant}
-      className={`group relative inline-grid ${variant === 'iconAdd' ? 'size-[calc(58px*var(--fs))] min-h-11 min-w-11' : small ? 'size-[calc(36px*var(--fs))] min-h-9 min-w-9' : caption ? 'min-h-[calc(56px*var(--fs))] min-w-[calc(56px*var(--fs))] content-center gap-0.5 px-1' : 'size-[calc(46px*var(--fs))] min-h-11 min-w-11'} shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${small ? 'rounded-full!' : ''} ${className}`}
+      className={`group relative inline-grid ${variant === 'iconAdd' ? 'size-[calc(58px*var(--fs))] min-h-11 min-w-11' : small ? 'size-[calc(36px*var(--fs))] min-h-9 min-w-9' : caption ? 'min-h-[calc(56px*var(--fs))] min-w-[calc(50px*var(--fs))] content-center gap-0.5 px-0.5 min-[681px]:min-w-[calc(56px*var(--fs))] min-[681px]:px-1' : 'size-[calc(46px*var(--fs))] min-h-11 min-w-11'} shrink-0 place-items-center transition-colors disabled:opacity-50 ${styles[variant]} ${small ? 'rounded-full!' : ''} ${className}`}
       {...props}
     >
       {children}
       {caption && (
-        <span aria-hidden="true" data-icon-caption className="text-[length:calc(12px*var(--fs))] leading-tight font-semibold whitespace-nowrap">
+        <span aria-hidden="true" data-icon-caption className="text-[length:calc(11px*var(--fs))] leading-tight font-semibold whitespace-nowrap min-[681px]:text-[length:calc(12px*var(--fs))]">
           {caption}
         </span>
       )}
