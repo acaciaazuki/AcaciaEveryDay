@@ -71,6 +71,19 @@ describe('記帳看到哪裡', () => {
     expect(useLastViewed.getState().entries['2025-09-10']).toBe('c')
   })
 
+  it('換筆後焦點留在編輯框的「下一筆」，可以用鍵盤連續換；關閉後回到最後那一筆', async () => {
+    const c = setup()
+    const button = row(c, 'a').querySelector<HTMLElement>('[data-open-expense]')!
+    button.focus()
+    fireEvent.click(button)
+    fireEvent.click(screen.getByRole('button', { name: '下一筆' }))
+    await new Promise((r) => setTimeout(r, 60))
+    expect(screen.getByRole('button', { name: '下一筆' })).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    await new Promise((r) => setTimeout(r, 90))
+    expect(row(c, 'b').querySelector('[data-open-expense]')).toHaveFocus()
+  })
+
   it('有修改時按鈕會寫明先儲存，換到下一筆後修改還在', () => {
     const c = setup()
     open(c, 'a')
