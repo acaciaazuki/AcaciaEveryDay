@@ -664,6 +664,15 @@
     "carried": {
       "title": "Noch offen von früher ({{count}})",
       "hint": "Noch nicht gekauft oder ausgelegtes Geld noch nicht zurück. Abhaken, begleichen oder löschen entfernt den Eintrag. Zählt nicht zum Budget dieses Zeitraums."
+    },
+    "seen": {
+      "here": "Zuletzt angesehen",
+      "at": "Zuletzt Nr. {{n}}",
+      "position": "{{n}} von {{total}}",
+      "prev": "Zurück",
+      "next": "Weiter",
+      "savePrev": "Speichern und zurück",
+      "saveNext": "Speichern und weiter"
     }
   },
   "settings": {

@@ -7,6 +7,8 @@ import { formatMoney } from '../core/format'
 import { DEFAULT_CURRENCY, type Archive, type Expense } from '../core/schema'
 import { mergeTotals } from '../core/totals'
 import { TotalsText } from './TotalsText'
+import { LastViewedChip } from './LastViewedChip'
+import { useLastViewed } from '../store/useLastViewed'
 import { Button } from './Button'
 import { useThemedColors } from '../theme/useThemedColors'
 import { scrollBehavior } from '../core/motion'
@@ -27,7 +29,8 @@ export function LedgerBook({
   currency?: string
   currentStart: string
   onRestore: (start: string) => void
-  onEditExpense?: (periodStart: string, expense: Expense) => void
+  /** ids：點的那一筆所在清單的順序（搜尋時只含符合的），讓編輯框可以換上一筆、下一筆 */
+  onEditExpense?: (periodStart: string, expense: Expense, ids: string[]) => void
   focusId?: string | null
   /** 標題旁的按鈕（購物頁放「歸檔本期」：放在年度記帳簿這裡，不會跟預算設定擠在一起誤按） */
   action?: ReactNode
@@ -55,6 +58,9 @@ export function LedgerBook({
   // 每一筆用自己的幣別；舊資料沒有幣別時用預設貨幣（跟以前顯示的一樣）
   const money = (n: number, cur: string) => formatMoney(n, lng, cur)
   const tc = useThemedColors()
+  const lastEntries = useLastViewed((s) => s.entries)
+  const lastPeriod = useLastViewed((s) => s.period)
+  const markPeriod = useLastViewed((s) => s.markPeriod)
 
   const searchTokens = query
     .trim()
@@ -138,14 +144,31 @@ export function LedgerBook({
             </span>
           </div>
           <ul className="grid gap-2.5">
-            {displayedPeriods.map((p) => {
+            {displayedPeriods.map((p, pi) => {
               const { totals, byCategory } = summarize(p.expenses, p, currency)
               const openByFocus = Boolean(focusId && p.expenses.some((e) => e.id === focusId))
+              const rows = [...p.expenses].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
+              const ids = rows.map((e) => e.id)
+              // 這一期剛剛看到第幾筆；搜尋時編號是搜尋結果的順序，所以不顯示「看到第幾筆」
+              const lastNo = ids.indexOf(lastEntries[p.start] ?? '') + 1
+              const isLastPeriod = !isSearching && p.start === lastPeriod
+              // 外框只留一個：點過別筆之後，搜尋跳來的那一筆就不再標
+              const marked = lastNo > 0 ? ids[lastNo - 1] : focusId
               return (
-                <li key={p.start} className="rounded-xl border border-line">
+                <li key={p.start} data-ledger-period={p.start} className={`rounded-xl border ${isLastPeriod ? 'border-sage ring-1 ring-sage' : 'border-line'}`}>
                   <details open={isSearching || openByFocus || undefined}>
-                    <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 p-3">
-                      <span className="text-[length:calc(13px*var(--fs))] font-bold">{t('shopping.ledger.range', { start: p.start, end: p.end })}</span>
+                    <summary onClick={() => markPeriod(p.start)} className="flex cursor-pointer flex-wrap items-center justify-between gap-2 p-3">
+                      <span className="flex flex-wrap items-center gap-2 text-[length:calc(13px*var(--fs))] font-bold">
+                        <span aria-hidden data-period-no className={`min-w-[1.5em] text-right font-semibold tabular-nums ${isLastPeriod ? 'text-sage-dark' : 'text-muted'}`}>
+                          {pi + 1}
+                        </span>
+                        <span>{t('shopping.ledger.range', { start: p.start, end: p.end })}</span>
+                        {!isSearching && lastNo > 0 ? (
+                          <LastViewedChip>{t('shopping.seen.at', { n: lastNo })}</LastViewedChip>
+                        ) : (
+                          isLastPeriod && <LastViewedChip>{t('shopping.seen.here')}</LastViewedChip>
+                        )}
+                      </span>
                       <span className="flex items-center gap-3 text-xs text-muted">
                         {t('shopping.count', { count: p.expenses.length })}
                         <b className="inline-flex flex-wrap gap-x-1 text-sm text-ink">
@@ -165,14 +188,17 @@ export function LedgerBook({
                         ))}
                       </div>
                       <ul className="grid gap-1.5">
-                        {[...p.expenses]
-                          .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
-                          .map((e) => {
+                        {rows.map((e, i) => {
+                            const last = lastNo === i + 1
                             const rowColors = tc.picked(e.bgColor, e.titleColor) ?? tc.card(EXPENSE_STYLE[e.cat].bg, EXPENSE_STYLE[e.cat].fg)
                             const content = (
                               <>
-                                <span className="min-w-0">
+                                <span aria-hidden data-row-no className={`min-w-[1.5em] shrink-0 text-right text-[length:calc(11px*var(--fs))] tabular-nums ${last ? 'font-bold' : 'opacity-80'}`}>
+                                  {i + 1}
+                                </span>
+                                <span className="min-w-0 flex-1">
                                   <strong>{e.title}</strong>
+                                  {last && <LastViewedChip className="ml-2">{t('shopping.seen.here')}</LastViewedChip>}
                                   <small className="block text-[length:calc(11px*var(--fs))] opacity-80">
                                     {e.date} · <Icon name={EXPENSE_STYLE[e.cat].icon} className="size-[1.5em]" /> {catLabel(e)}
                                     {e.unitPrice != null && (e.quantity ?? 1) !== 1 && ` · ${e.quantity} × ${money(e.unitPrice, expenseCurrency(e, currency))}`}
@@ -189,14 +215,15 @@ export function LedgerBook({
                               <li
                                 key={e.id}
                                 data-expense={e.id}
-                                className={`rounded-lg text-[length:calc(13px*var(--fs))] ${e.id === focusId ? 'ring-2 ring-sage' : ''}`}
+                                className={`rounded-lg text-[length:calc(13px*var(--fs))] ${e.id === marked ? 'ring-2 ring-sage' : ''}`}
                                 {...tc.pickedAttr(e.bgColor, e.titleColor)}
                                 style={{ background: rowColors.bg, color: rowColors.text }}
                               >
                                 {onEditExpense ? (
                                   <button
                                     type="button"
-                                    onClick={() => onEditExpense(p.start, e)}
+                                    data-open-expense
+                                    onClick={() => onEditExpense(p.start, e, ids)}
                                     className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left transition hover:opacity-90"
                                   >
                                     {content}
