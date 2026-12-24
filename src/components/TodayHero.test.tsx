@@ -31,7 +31,7 @@ describe('今天頁的問候與摘要橫幅', () => {
     const hero = screen.getByRole('region', { name: '晚安' })
     expect(hero).toHaveAttribute('data-page-head')
     expect(within(hero).getByRole('group', { name: '切換日期' })).toHaveTextContent('2026年11月24日 星期二')
-    expect(within(hero).getByRole('heading', { level: 1, name: '晚安' })).toHaveClass('text-[length:calc(30px*var(--fs))]')
+    expect(within(hero).getByRole('heading', { level: 1, name: '晚安' })).toHaveClass('text-[length:calc(20px*var(--fs))]')
     expect(hero.querySelector('svg[data-weather="day"]')).not.toBeNull()
     expect(within(hero).getByRole('heading', { level: 2, name: '慢慢來，一切都會剛剛好。' })).toBeInTheDocument()
     expect(within(hero).getByText('你有幾件重要的事，還有足夠的空檔好好呼吸。')).toBeInTheDocument()
@@ -57,14 +57,19 @@ describe('今天頁的問候與摘要橫幅', () => {
     expect(actions).toHaveClass('min-[681px]:hidden')
     expect(actions.className).not.toMatch(/min-\[1280px\]/)
     expect(stats).toHaveClass('min-[681px]:col-[1/-1]')
-    // 桌機：問候｜分隔線｜文字｜數字卡，按鈕收起
-    expect(hero).toHaveClass('min-[1280px]:grid-cols-[auto_1px_minmax(0,1fr)_auto]')
-    expect(divider).toHaveClass('hidden', 'min-[1280px]:block')
-    expect(message).toHaveClass('min-[1280px]:col-[3]')
-    expect(stats).toHaveClass('min-[1280px]:col-[4]')
+    // 窄桌機：左邊問候＋文字、右邊數字卡，文字不會被擠成一直行
+    expect(hero).toHaveClass('min-[1280px]:grid-cols-[minmax(0,1fr)_auto]')
+    expect(message).toHaveClass('min-[681px]:col-[1]', 'min-[681px]:row-[2]')
+    expect(stats).toHaveClass('min-[1280px]:col-[2]', 'min-[1280px]:row-[1/span_2]')
+    // 寬桌機：問候｜分隔線｜文字｜數字卡；寬度用 em 量，跟著字體大小
+    expect(hero.parentElement).toHaveClass('@container')
+    expect(hero).toHaveClass('min-[1400px]:@min-[72em]:grid-cols-[auto_1px_minmax(0,1fr)_auto]')
+    expect(divider).toHaveClass('hidden', 'min-[1400px]:@min-[72em]:block')
+    expect(message).toHaveClass('min-[1400px]:@min-[72em]:col-[3]')
+    expect(stats).toHaveClass('min-[1400px]:@min-[72em]:col-[4]')
     // 手機也是插畫在問候左邊的橫排（插畫縮小），省下高度讓時間軸在第一屏露出
     expect(greet).toHaveClass('grid-cols-[auto_minmax(0,1fr)]')
-    expect(greet.querySelector('svg')).toHaveClass('w-[calc(56px*var(--fs))]', 'min-[681px]:w-[calc(84px*var(--fs))]')
+    expect(greet.querySelector('svg')).toHaveClass('w-[calc(37px*var(--fs))]', 'min-[681px]:w-[calc(56px*var(--fs))]')
   })
 
   it('‹ 日期 › 是不換行的一組', () => {
