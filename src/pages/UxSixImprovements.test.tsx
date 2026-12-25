@@ -130,7 +130,8 @@ describe('六大日常使用體驗升級整合驗證', () => {
 
     // 重新點開下週的同一系列行程，測試「複製行程」＋帶入最愛地點
     useAppStore.getState().unskipEventOnDate('ev1', today)
-    fireEvent.click(screen.getAllByRole('button', { name: /每週讀書會/ })[0]!)
+    // 月底最後一週跑測試時，這個月只剩今天這一筆，要等畫面更新後才找得到
+    fireEvent.click((await screen.findAllByRole('button', { name: /每週讀書會/ }))[0]!)
     const dlg2 = await screen.findByRole('dialog')
     fireEvent.click(within(dlg2).getByRole('button', { name: '複製行程' }))
     expect(screen.getByRole('dialog', { name: '新增行程（複製）' })).toBeInTheDocument()

@@ -32,6 +32,8 @@ export interface SnapshotCounts {
   places?: number
   reminders?: number
   recurring?: number
+  /** 更後來才加的日記篇數；舊的快照沒有記 */
+  diary?: number
 }
 
 export interface BackupIndex {
@@ -56,6 +58,7 @@ export const countsOf = (d: AppData): SnapshotCounts => ({
   places: d.places.length,
   reminders: d.reminders.length,
   recurring: d.recurring.length,
+  diary: d.diary.length,
 })
 
 /** 自動備份是否該執行：有啟用、本機有資料、距上次超過間隔，而且資料跟最新一份快照不同 */

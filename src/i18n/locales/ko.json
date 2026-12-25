@@ -685,7 +685,7 @@
     "exportIcs": "캘린더 내보내기(.ics)",
     "import": "JSON 가져오기",
     "importOk": "데이터를 가져왔어요",
-    "importFail": "가져오기에 실패해 데이터가 변경되지 않았어요: {{msg}}",
+    "importFail": "가져오기에 실패했어요. 데이터는 그대로예요. 이 파일의 내용을 읽을 수 없으니 ACACIA에서 내보낸 JSON 파일을 선택해 주세요.",
     "importConfirm": "가져오면 현재 모든 데이터가 대체돼요. 계속할까요?",
     "fontSize": {
       "title": "글자 크기",
@@ -724,6 +724,7 @@
     "importIcs": "캘린더 가져오기 (.ics)",
     "importIcsOk": "일정 {{count}}건을 가져왔습니다",
     "importIcsEmpty": "이 .ics 파일에 가져올 수 있는 일정이 없습니다",
+    "importIcsFail": "가져오기에 실패했어요. 일정은 그대로예요. 캘린더 파일이 아니에요. 확장자가 .ics인 파일을 선택해 주세요.",
     "csv": {
       "period": "기간",
       "current": "현재 목록",
@@ -1595,7 +1596,8 @@
     "restoreConfirm": "데이터를 {{time}} 백업으로 복원할까요?\n현재 데이터는 먼저 '복원 전' 스냅샷으로 자동 저장되어, 나중에 다시 되돌릴 수 있어요.",
     "restored": "{{time}} 백업으로 복원했어요",
     "countsSep": " · ",
-    "countsMore": "장소 {{places}} · 알림 {{reminders}} · 고정 지출 {{recurring}}"
+    "countsMore": "장소 {{places}} · 알림 {{reminders}} · 고정 지출 {{recurring}}",
+    "countsDiary": "메모 {{diary}}"
   },
   "deleteData": {
     "title": "모든 데이터 삭제",
@@ -1609,6 +1611,40 @@
     "done": "이 기기의 모든 데이터를 삭제했어요",
     "doneCloud": "이 기기와 Google Drive의 모든 ACACIA 데이터를 삭제하고 로그아웃했어요",
     "fail": "삭제에 실패해 데이터가 변경되지 않았어요. 네트워크 연결을 확인한 뒤 다시 시도해 주세요."
+  },
+  "welcome": {
+    "title": "매일의 일을 한곳에",
+    "lead": "일정, 천천히 할 일, 쓴 돈, 곧 떨어질 생활용품까지 열면 바로 보여요.",
+    "tabs": "안의 화면 살펴보기",
+    "sample": "예시 화면",
+    "next": "다음",
+    "nextNote": "다음 화면에서 개인정보 처리방침을 읽고 동의하면 시작할 수 있어요.",
+    "points": {
+      "noSignup": "가입 불필요",
+      "local": "데이터는 내 기기에",
+      "noAds": "광고 없음"
+    },
+    "captions": {
+      "today": "오늘 할 일과 남은 시간을 한눈에 봐요.",
+      "calendar": "한 달 일정이 한 화면에. 날짜를 누르면 그날 일정이 보여요.",
+      "tasks": "급하지 않은 일은 적어 두고 시간 날 때 해요.",
+      "shopping": "산 것과 이번 달 지출을 바로 기록해요."
+    },
+    "demo": {
+      "meeting": "조별 회의",
+      "dinner": "엄마와 저녁",
+      "dentist": "치과",
+      "bill": "전화 요금 내기",
+      "photos": "사진 정리",
+      "sweater": "스웨터 세탁 맡기기",
+      "soup": "새로운 국 배우기",
+      "lunch": "점심",
+      "metro": "지하철",
+      "tissue": "휴지",
+      "coffee": "커피",
+      "spent": "이번 기간 지출",
+      "free": "여유 시간 9시간"
+    }
   },
   "consent": {
     "language": "언어",

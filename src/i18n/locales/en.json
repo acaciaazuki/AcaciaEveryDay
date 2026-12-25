@@ -685,7 +685,7 @@
     "exportIcs": "Export calendar (.ics)",
     "import": "Import JSON",
     "importOk": "Data imported",
-    "importFail": "Import failed, nothing was changed: {{msg}}",
+    "importFail": "Import failed, nothing was changed. This file can't be read. Choose a JSON file you exported from ACACIA.",
     "importConfirm": "Importing replaces all your current data. Continue?",
     "fontSize": {
       "title": "Text size",
@@ -724,6 +724,7 @@
     "importIcs": "Import calendar (.ics)",
     "importIcsOk": "Imported {{count}} events",
     "importIcsEmpty": "No importable events found in this .ics file",
+    "importIcsFail": "Import failed, no events were changed. This isn't a calendar file. Choose a file ending in .ics.",
     "csv": {
       "period": "Period",
       "current": "Current list",
@@ -1595,7 +1596,8 @@
     "restoreConfirm": "Restore your data to the backup from {{time}}?\nYour current data will first be saved as a “Before restore” snapshot, so you can go back.",
     "restored": "Restored the backup from {{time}}",
     "countsSep": " · ",
-    "countsMore": "Places {{places}} · Reminders {{reminders}} · Fixed expenses {{recurring}}"
+    "countsMore": "Places {{places}} · Reminders {{reminders}} · Fixed expenses {{recurring}}",
+    "countsDiary": "Day notes {{diary}}"
   },
   "deleteData": {
     "title": "Delete all data",
@@ -1609,6 +1611,40 @@
     "done": "All data on this device has been deleted",
     "doneCloud": "All ACACIA data on this device and in Google Drive has been deleted, and you have been signed out",
     "fail": "Delete failed and your data was not changed. Check your connection and try again."
+  },
+  "welcome": {
+    "title": "Everyday things, all in one place",
+    "lead": "Your plans, the things you'll get to later, what you spent and what's running low at home, all visible as soon as you open it.",
+    "tabs": "See what it looks like inside",
+    "sample": "Sample screen",
+    "next": "Next",
+    "nextNote": "Next, you'll read the privacy policy. Agree to it and you can start.",
+    "points": {
+      "noSignup": "No sign-up",
+      "local": "Data stays on your device",
+      "noAds": "No ads"
+    },
+    "captions": {
+      "today": "What's on today and how much free time is left, at a glance.",
+      "calendar": "The whole month. Tap a day to see its plans.",
+      "tasks": "Note things that can wait and do them when you have time.",
+      "shopping": "What you bought and what this month cost, noted in seconds."
+    },
+    "demo": {
+      "meeting": "Group meeting",
+      "dinner": "Dinner with Mom",
+      "dentist": "Dentist",
+      "bill": "Pay phone bill",
+      "photos": "Sort photos",
+      "sweater": "Take sweater to the cleaner",
+      "soup": "Learn a new soup",
+      "lunch": "Lunch",
+      "metro": "Metro",
+      "tissue": "Tissues",
+      "coffee": "Coffee",
+      "spent": "Spent this period",
+      "free": "9 hours free"
+    }
   },
   "consent": {
     "language": "Language",

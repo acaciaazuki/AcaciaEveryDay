@@ -98,7 +98,9 @@ export function SettingsPage() {
       setMsg(t('settings.importIcsOk', { count: parsed.length }))
     } catch (e) {
       if (e instanceof ImportGuardError) return setMsg(t(`settings.importGuard.${e.code}`, { max: MAX_IMPORT_MB, items: MAX_LIST_ITEMS.toLocaleString() }))
-      setMsg(t('settings.importFail', { msg: e instanceof Error ? e.message : String(e) }))
+      // 詳細原因是程式用的英文訊息，只留在 Console；畫面上講下一步怎麼做
+      console.error(e)
+      setMsg(t('settings.importIcsFail'))
     }
   }
 
@@ -111,7 +113,8 @@ export function SettingsPage() {
       setMsg(t('settings.importOk'))
     } catch (e) {
       if (e instanceof ImportGuardError) return setMsg(t(`settings.importGuard.${e.code}`, { max: MAX_IMPORT_MB, items: MAX_LIST_ITEMS.toLocaleString() }))
-      setMsg(t('settings.importFail', { msg: e instanceof Error ? e.message : String(e) }))
+      console.error(e)
+      setMsg(t('settings.importFail'))
     }
   }
 
