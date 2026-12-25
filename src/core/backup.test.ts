@@ -56,7 +56,8 @@ describe('快照摘要與還原', () => {
     d.shopping = [exp]
     d.archives = [{ start: '2026-10-10', end: '2026-11-09', archivedAt: 0, expenses: [exp, { ...exp, id: 'f' }] }]
     d.tasks = [{ id: 't', title: 't', loc: '', date: '', time: '', done: false }]
-    expect(countsOf(d)).toEqual({ events: 0, tasks: 1, shopping: 3, inventory: 0, subscriptions: 0, places: 0, reminders: 0, recurring: 0 })
+    d.diary = [{ date: '2026-12-24', text: '散步' }]
+    expect(countsOf(d)).toEqual({ events: 0, tasks: 1, shopping: 3, inventory: 0, subscriptions: 0, places: 0, reminders: 0, recurring: 0, diary: 1 })
   })
 
   it('還原時把 updatedAt 改成現在，同步時才會以還原結果為準', () => {

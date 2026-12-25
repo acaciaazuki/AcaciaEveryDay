@@ -50,3 +50,36 @@ describe('設定頁：匯出行事曆', () => {
     expect(ics).not.toContain('已刪除的')
   })
 })
+
+describe('設定頁：匯入失敗的提示', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-TW')
+    useConsentStore.setState({ status: 'accepted', record: null, pending: [] })
+    useAppStore.setState({ ...emptyAppData(), diary: [{ date: '2026-12-24', text: '散步' }] })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  const pick = (accept: string, file: File) => {
+    const { container } = render(
+      <MemoryRouter>
+        <SettingsPage />
+      </MemoryRouter>,
+    )
+    fireEvent.change(container.querySelector<HTMLInputElement>(`input[type=file][accept*="${accept}"]`)!, { target: { files: [file] } })
+  }
+
+  it('JSON 內容格式不對：用白話說明，不出現程式的英文訊息，原本的資料還在', async () => {
+    pick('json', new File([JSON.stringify({ ...emptyAppData(), shopping: [{ id: 'a', title: '禮物', amt: 1, cat: 'gift' }] })], 'a.json', { type: 'application/json' }))
+    const msg = await screen.findByText(/匯入失敗/)
+    expect(msg).toHaveTextContent('匯入失敗，資料沒有變動。這個檔案的內容讀不懂，請選之前從 ACACIA 匯出的 JSON 檔。')
+    expect(msg.textContent).not.toMatch(/invalid|expected|code/i)
+    expect(useAppStore.getState().diary).toHaveLength(1)
+  })
+
+  it('選到不是行事曆的檔案：說明要選 .ics', async () => {
+    pick('ics', new File(['hello'], 'a.ics', { type: 'text/calendar' }))
+    expect(await screen.findByText(/匯入失敗/)).toHaveTextContent('請選副檔名是 .ics 的檔案')
+  })
+})

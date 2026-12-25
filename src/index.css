@@ -73,6 +73,14 @@
   }
 }
 
+/* 歡迎畫面切換範例時輕輕浮上來 */
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 /* 切換頁面時最上方的載入進度條（app/Layout.tsx 的 PageLoadingBar）：0.15 秒後才出現，來回滑動 */
 @keyframes page-loading-in {
   to {

@@ -685,7 +685,7 @@
     "exportIcs": "Exporter le calendrier (.ics)",
     "import": "Importer un JSON",
     "importOk": "Données importées",
-    "importFail": "Échec de l’importation, rien n’a été modifié : {{msg}}",
+    "importFail": "Échec de l’importation, rien n’a été modifié. Ce fichier est illisible. Choisissez un fichier JSON exporté depuis ACACIA.",
     "importConfirm": "L’importation remplace toutes vos données actuelles. Continuer ?",
     "fontSize": {
       "title": "Taille du texte",
@@ -724,6 +724,7 @@
     "importIcs": "Importer un calendrier (.ics)",
     "importIcsOk": "{{count}} événements importés",
     "importIcsEmpty": "Aucun événement importable trouvé dans ce fichier .ics",
+    "importIcsFail": "Échec de l’importation, aucun événement n’a été modifié. Ce n’est pas un fichier de calendrier. Choisissez un fichier .ics.",
     "csv": {
       "period": "Période",
       "current": "Liste actuelle",
@@ -1595,7 +1596,8 @@
     "restoreConfirm": "Restaurer vos données à partir de la sauvegarde du {{time}} ?\nVos données actuelles seront d’abord enregistrées dans un instantané « Avant restauration », pour pouvoir revenir en arrière.",
     "restored": "Sauvegarde du {{time}} restaurée",
     "countsSep": " · ",
-    "countsMore": "Lieux {{places}} · Rappels {{reminders}} · Dépenses fixes {{recurring}}"
+    "countsMore": "Lieux {{places}} · Rappels {{reminders}} · Dépenses fixes {{recurring}}",
+    "countsDiary": "Notes {{diary}}"
   },
   "deleteData": {
     "title": "Supprimer toutes les données",
@@ -1609,6 +1611,40 @@
     "done": "Toutes les données de cet appareil ont été supprimées",
     "doneCloud": "Toutes les données ACACIA de cet appareil et de Google Drive ont été supprimées, et vous avez été déconnecté",
     "fail": "Échec de la suppression, vos données n’ont pas été modifiées. Vérifiez votre connexion et réessayez."
+  },
+  "welcome": {
+    "title": "Le quotidien, réuni au même endroit",
+    "lead": "Vos rendez-vous, ce que vous ferez plus tard, vos dépenses et ce qui va manquer à la maison : tout est visible dès l’ouverture.",
+    "tabs": "Découvrir l’intérieur",
+    "sample": "Exemple",
+    "next": "Suivant",
+    "nextNote": "Vous lirez ensuite la politique de confidentialité. Une fois acceptée, vous pouvez commencer.",
+    "points": {
+      "noSignup": "Sans inscription",
+      "local": "Données sur votre appareil",
+      "noAds": "Sans publicité"
+    },
+    "captions": {
+      "today": "Le programme du jour et le temps libre restant, en un coup d’œil.",
+      "calendar": "Tout le mois. Touchez un jour pour voir son programme.",
+      "tasks": "Notez ce qui peut attendre et faites-le quand vous avez le temps.",
+      "shopping": "Vos achats et le total du mois, notés en un instant."
+    },
+    "demo": {
+      "meeting": "Réunion de groupe",
+      "dinner": "Dîner avec maman",
+      "dentist": "Dentiste",
+      "bill": "Payer le téléphone",
+      "photos": "Trier les photos",
+      "sweater": "Déposer le pull au pressing",
+      "soup": "Apprendre une soupe",
+      "lunch": "Déjeuner",
+      "metro": "Métro",
+      "tissue": "Mouchoirs",
+      "coffee": "Café",
+      "spent": "Dépenses de la période",
+      "free": "9 heures libres"
+    }
   },
   "consent": {
     "language": "Langue",

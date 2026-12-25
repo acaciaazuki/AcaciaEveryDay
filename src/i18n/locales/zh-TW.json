@@ -685,7 +685,7 @@
     "exportIcs": "匯出行事曆（.ics）",
     "import": "匯入 JSON",
     "importOk": "已匯入資料",
-    "importFail": "匯入失敗，資料沒有變動：{{msg}}",
+    "importFail": "匯入失敗，資料沒有變動。這個檔案的內容讀不懂，請選之前從 ACACIA 匯出的 JSON 檔。",
     "importConfirm": "匯入會取代目前所有資料，確定嗎？",
     "fontSize": {
       "title": "字體大小",
@@ -724,6 +724,7 @@
     "importIcs": "匯入行事曆（.ics）",
     "importIcsOk": "已匯入 {{count}} 筆行程",
     "importIcsEmpty": "這個 .ics 檔案裡沒有可匯入的行程",
+    "importIcsFail": "匯入失敗，行程沒有變動。這個檔案不是行事曆檔，請選副檔名是 .ics 的檔案。",
     "csv": {
       "period": "週期",
       "current": "目前清單",
@@ -1595,7 +1596,8 @@
     "restoreConfirm": "要把資料還原到 {{time}} 的備份嗎？\n目前的資料會先自動存成一份「還原前」快照，之後仍可以還原回來。",
     "restored": "已還原到 {{time}} 的備份",
     "countsSep": "・",
-    "countsMore": "地點 {{places}}・提醒 {{reminders}}・固定支出 {{recurring}}"
+    "countsMore": "地點 {{places}}・提醒 {{reminders}}・固定支出 {{recurring}}",
+    "countsDiary": "日記 {{diary}}"
   },
   "deleteData": {
     "title": "刪除所有資料",
@@ -1609,6 +1611,40 @@
     "done": "已刪除這台裝置上的所有資料",
     "doneCloud": "已刪除這台裝置與 Google Drive 上的所有 ACACIA 資料，並已登出",
     "fail": "刪除失敗，資料沒有變動。請確認網路連線後再試一次。"
+  },
+  "welcome": {
+    "title": "把每天的事，放在一個地方",
+    "lead": "行程、想慢慢做的事、花掉的錢、家裡快用完的東西，打開就看得到。",
+    "tabs": "看看裡面長什麼樣子",
+    "sample": "範例畫面",
+    "next": "下一步",
+    "nextNote": "下一步會請你閱讀隱私權政策，同意後就能開始用。",
+    "points": {
+      "noSignup": "不用註冊",
+      "local": "資料存在你的裝置",
+      "noAds": "沒有廣告"
+    },
+    "captions": {
+      "today": "今天有什麼事、還有多少空檔，一眼看完。",
+      "calendar": "整個月的行程，點一天就看當天。",
+      "tasks": "不急的事先記著，有空再做。",
+      "shopping": "買了什麼、這個月花了多少，隨手記。"
+    },
+    "demo": {
+      "meeting": "小組討論",
+      "dinner": "跟媽媽吃飯",
+      "dentist": "看牙醫",
+      "bill": "繳電話費",
+      "photos": "整理照片",
+      "sweater": "把毛衣送洗",
+      "soup": "學一道新的湯",
+      "lunch": "午餐",
+      "metro": "捷運",
+      "tissue": "衛生紙",
+      "coffee": "咖啡",
+      "spent": "本期記帳",
+      "free": "還有 9 小時空檔"
+    }
   },
   "consent": {
     "language": "語言",

@@ -355,6 +355,7 @@ src/
 - 線上版：<https://acaciaeveryday.pages.dev/privacy>。全文在 `src/pages/privacy/`：`policy.zh-TW.ts`、`policy.ja.ts`、`policy.en.ts` 與 `policyExtra.ts`（韓、法、德），六種語言的結構由測試檢查是否一致。
 - 儲存、同步、定位或對外連線有變更時，要一起檢查政策。內容有改就把 `src/core/consent.ts` 的 `PRIVACY_VERSION` 改成當天日期：政策的「最後更新」會跟著變，使用者也會被要求重新同意。
 - 第一次使用或政策改版時，會先擋住整個 App（`src/components/ConsentGate.tsx`）。同意前不啟動 Google 登入、定位、備份、同步與離線快取。
+- 第一次使用時，會先顯示歡迎畫面（`src/components/WelcomePreview.tsx`）：可以切換今天、行事曆、緩緩、記帳四個範例畫面，按「下一步」才進到同意面板。範例是寫死的，不讀也不存任何資料；政策改版重新同意、或直接打開 `/privacy` 時不顯示。
 - 同意紀錄只存在這台裝置（`acacia-consent`），不同步，也不放進備份。
 
 ---

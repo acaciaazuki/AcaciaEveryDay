@@ -685,7 +685,7 @@
     "exportIcs": "Kalender exportieren (.ics)",
     "import": "JSON importieren",
     "importOk": "Daten importiert",
-    "importFail": "Import fehlgeschlagen, nichts wurde geändert: {{msg}}",
+    "importFail": "Import fehlgeschlagen, nichts wurde geändert. Diese Datei ist nicht lesbar. Wähle eine JSON-Datei, die du aus ACACIA exportiert hast.",
     "importConfirm": "Der Import ersetzt alle deine aktuellen Daten. Fortfahren?",
     "fontSize": {
       "title": "Textgröße",
@@ -724,6 +724,7 @@
     "importIcs": "Kalender importieren (.ics)",
     "importIcsOk": "{{count}} Termine importiert",
     "importIcsEmpty": "Keine importierbaren Termine in dieser .ics-Datei gefunden",
+    "importIcsFail": "Import fehlgeschlagen, keine Termine wurden geändert. Das ist keine Kalenderdatei. Wähle eine Datei mit der Endung .ics.",
     "csv": {
       "period": "Zeitraum",
       "current": "Aktuelle Liste",
@@ -1595,7 +1596,8 @@
     "restoreConfirm": "Deine Daten auf das Backup vom {{time}} zurücksetzen?\nDeine aktuellen Daten werden vorher als Snapshot „Vor Wiederherstellung“ gesichert, damit du zurückkehren kannst.",
     "restored": "Backup vom {{time}} wiederhergestellt",
     "countsSep": " · ",
-    "countsMore": "Orte {{places}} · Erinnerungen {{reminders}} · Fixkosten {{recurring}}"
+    "countsMore": "Orte {{places}} · Erinnerungen {{reminders}} · Fixkosten {{recurring}}",
+    "countsDiary": "Notizen {{diary}}"
   },
   "deleteData": {
     "title": "Alle Daten löschen",
@@ -1609,6 +1611,40 @@
     "done": "Alle Daten auf diesem Gerät wurden gelöscht",
     "doneCloud": "Alle ACACIA-Daten auf diesem Gerät und in Google Drive wurden gelöscht und du wurdest abgemeldet",
     "fail": "Löschen fehlgeschlagen, deine Daten wurden nicht geändert. Prüfe deine Verbindung und versuch es erneut."
+  },
+  "welcome": {
+    "title": "Dein Alltag an einem Ort",
+    "lead": "Termine, Dinge für später, Ausgaben und was zu Hause bald ausgeht: Du siehst alles, sobald du öffnest.",
+    "tabs": "So sieht es innen aus",
+    "sample": "Beispiel",
+    "next": "Weiter",
+    "nextNote": "Als Nächstes liest du die Datenschutzerklärung. Nach deiner Zustimmung kannst du loslegen.",
+    "points": {
+      "noSignup": "Ohne Registrierung",
+      "local": "Daten auf deinem Gerät",
+      "noAds": "Keine Werbung"
+    },
+    "captions": {
+      "today": "Was heute ansteht und wie viel Zeit frei ist, auf einen Blick.",
+      "calendar": "Der ganze Monat. Tippe auf einen Tag, um ihn zu sehen.",
+      "tasks": "Notiere, was warten kann, und erledige es, wenn du Zeit hast.",
+      "shopping": "Einkäufe und Monatsausgaben schnell notiert."
+    },
+    "demo": {
+      "meeting": "Gruppentreffen",
+      "dinner": "Essen mit Mama",
+      "dentist": "Zahnarzt",
+      "bill": "Telefonrechnung zahlen",
+      "photos": "Fotos sortieren",
+      "sweater": "Pullover in die Reinigung",
+      "soup": "Neue Suppe lernen",
+      "lunch": "Mittagessen",
+      "metro": "U-Bahn",
+      "tissue": "Taschentücher",
+      "coffee": "Kaffee",
+      "spent": "Ausgaben im Zeitraum",
+      "free": "9 Stunden frei"
+    }
   },
   "consent": {
     "language": "Sprache",

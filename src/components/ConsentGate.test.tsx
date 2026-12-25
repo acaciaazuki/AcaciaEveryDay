@@ -26,6 +26,9 @@ function renderApp(path = '/') {
   return router
 }
 
+/** 第一次來的人會先看到歡迎畫面，按「下一步」才是同意面板 */
+const next = async () => fireEvent.click((await screen.findAllByRole('button', { name: '下一步' }, { timeout: 3000 }))[0])
+
 const load = () => act(() => useConsentStore.getState().load())
 
 describe('使用條款同意面板', () => {
@@ -43,6 +46,7 @@ describe('使用條款同意面板', () => {
   it('第一次使用：擋住整個 App，可切換閱讀兩份文件，Esc 關不掉', async () => {
     await load()
     renderApp()
+    await next()
     // 這個測試平常約 0.7 秒，整套平行執行時偶爾超過預設的 1 秒等待上限，放寬到 3 秒
     const dialog = await screen.findByRole('dialog', { name: '使用前請先閱讀並同意' }, { timeout: 3000 })
     expect(screen.queryByText('今天頁內容')).not.toBeInTheDocument()
@@ -66,6 +70,7 @@ describe('使用條款同意面板', () => {
     localStorage.setItem('unrelated_key', 'keep')
     await load()
     renderApp()
+    await next()
     fireEvent.click(await screen.findByRole('button', { name: '不同意' }))
     expect(localStorage.getItem('acacia_lang')).toBeNull()
     expect(localStorage.getItem('acacia_theme')).toBeNull()
@@ -82,6 +87,7 @@ describe('使用條款同意面板', () => {
   it('同意後進入 App，並記錄目前版本', async () => {
     await load()
     renderApp()
+    await next()
     fireEvent.click(await screen.findByRole('button', { name: '同意並開始使用' }))
     expect(await screen.findByText('今天頁內容')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -122,8 +128,34 @@ describe('使用條款同意面板', () => {
   it('可以在面板裡切換語言', async () => {
     await load()
     renderApp()
+    await next()
     fireEvent.click(await screen.findByRole('radio', { name: 'English' }))
     expect(await screen.findByRole('button', { name: 'Agree and start' })).toBeInTheDocument()
     await i18n.changeLanguage('zh-TW')
+  })
+
+  it('第一次使用：先看範例畫面，可以切換四個頁面，同意之前不存任何東西', async () => {
+    await load()
+    renderApp()
+    expect(await screen.findByRole('heading', { name: '把每天的事，放在一個地方' }, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByText('今天頁內容')).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: '今天' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(screen.getByRole('tab', { name: '記帳' }))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('捷運')
+    fireEvent.click(screen.getByRole('tab', { name: '緩緩' }))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('把毛衣送洗')
+    fireEvent.click(screen.getByRole('tab', { name: '行事曆' }))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('小組討論')
+    expect(useConsentStore.getState().status).toBe('required')
+    expect(useConsentStore.getState().record).toBeNull()
+  })
+
+  it('改版後重新同意：不再顯示歡迎畫面', async () => {
+    await set(CONSENT_KEY, { ...CURRENT_VERSIONS, privacy: '2000-01-01', acceptedAt: 1 })
+    await load()
+    renderApp()
+    await screen.findByRole('dialog', { name: '文件已更新，請重新閱讀並同意' })
+    expect(screen.queryByText('把每天的事，放在一個地方')).not.toBeInTheDocument()
   })
 })

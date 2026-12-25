@@ -2,13 +2,14 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { CONSENT_DOCS, CURRENT_VERSIONS, type ConsentDoc } from '../core/consent'
-import { LANGUAGES } from '../i18n'
 import { clearLocalPrefs } from '../store/clearLocalData'
 import { useConsentStore } from '../store/useConsentStore'
 import { BrandMark } from './BrandMark'
 import { Button } from './Button'
 import { LicensesContent } from './LicensesDialog'
+import { LanguageChips } from './LanguageChips'
 import { PrivacyPolicy } from './PrivacyPolicy'
+import { WelcomePreview } from './WelcomePreview'
 
 /**
  * 使用條款同意面板：第一次使用、或隱私權政策／第三方授權清單改版時顯示。
@@ -16,7 +17,7 @@ import { PrivacyPolicy } from './PrivacyPolicy'
  * 由 Layout 延遲載入（政策全文與授權清單跟著這個 chunk 下載）。
  */
 export default function ConsentGate() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const pending = useConsentStore((s) => s.pending)
   // 有舊紀錄＝之前同意過舊版，這次是改版後重新同意
   const updated = useConsentStore((s) => s.record !== null)
@@ -25,6 +26,8 @@ export default function ConsentGate() {
   const { pathname } = useLocation()
   // 改版時先打開有更新的文件；/privacy 網址一定先看隱私權政策
   const [tab, setTab] = useState<ConsentDoc>(updated && !pending.includes('privacy') && pathname !== '/privacy' ? 'licenses' : 'privacy')
+  // 第一次來的人先看 App 裡面長什麼樣子，再閱讀文件；改版重新同意、或直接打開 /privacy 時不顯示
+  const [welcome, setWelcome] = useState(!updated && pathname !== '/privacy')
   const [declined, setDeclined] = useState(false)
   const [busy, setBusy] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -42,6 +45,8 @@ export default function ConsentGate() {
     if (pathname === '/privacy') navigate('/', { replace: true })
   }
 
+  if (welcome) return <WelcomePreview onNext={() => setWelcome(false)} />
+
   const docNames = pending.map((d) => t(`consent.tab.${d}`)).join(t('consent.docSep'))
 
   return (
@@ -53,23 +58,7 @@ export default function ConsentGate() {
               <BrandMark className="size-8" />
               {t('app.name')}
             </span>
-            <div role="radiogroup" aria-label={t('consent.language')} className="ml-auto flex flex-wrap justify-end gap-1">
-              {LANGUAGES.map((l) => {
-                const on = i18n.resolvedLanguage === l.code
-                return (
-                  <button
-                    key={l.code}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => void i18n.changeLanguage(l.code)}
-                    className={`min-h-8 rounded-full border px-2.5 text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap transition-colors ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-paper text-muted hover:bg-oat'}`}
-                  >
-                    {l.label}
-                  </button>
-                )
-              })}
-            </div>
+            <LanguageChips />
           </div>
           <h2 id="consent-title" className="text-lg font-bold">
             {t(updated ? 'consent.title.updated' : 'consent.title.first')}
