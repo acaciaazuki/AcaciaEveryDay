@@ -685,7 +685,7 @@
     "exportIcs": "Exporter le calendrier (.ics)",
     "import": "Importer un JSON",
     "importOk": "Données importées",
-    "importFail": "Échec de l’importation, rien n’a été modifié. Ce fichier est illisible. Choisissez un fichier JSON exporté depuis ACACIA.",
+    "importFail": "Échec de l'importation, rien n'a été modifié. Ce fichier est illisible. Choisissez un fichier JSON exporté depuis ACACIA.",
     "importConfirm": "L’importation remplace toutes vos données actuelles. Continuer ?",
     "fontSize": {
       "title": "Taille du texte",
@@ -724,7 +724,7 @@
     "importIcs": "Importer un calendrier (.ics)",
     "importIcsOk": "{{count}} événements importés",
     "importIcsEmpty": "Aucun événement importable trouvé dans ce fichier .ics",
-    "importIcsFail": "Échec de l’importation, aucun événement n’a été modifié. Ce n’est pas un fichier de calendrier. Choisissez un fichier .ics.",
+    "importIcsFail": "Échec de l'importation, aucun événement n'a été modifié. Ce n'est pas un fichier de calendrier. Choisissez un fichier .ics.",
     "csv": {
       "period": "Période",
       "current": "Liste actuelle",
@@ -1614,8 +1614,8 @@
   },
   "welcome": {
     "title": "Le quotidien, réuni au même endroit",
-    "lead": "Vos rendez-vous, ce que vous ferez plus tard, vos dépenses et ce qui va manquer à la maison : tout est visible dès l’ouverture.",
-    "tabs": "Découvrir l’intérieur",
+    "lead": "Vos rendez-vous, ce que vous ferez plus tard, vos dépenses et ce qui va manquer à la maison : tout est visible dès l'ouverture.",
+    "tabs": "Découvrir l'intérieur",
     "sample": "Exemple",
     "next": "Suivant",
     "nextNote": "Vous lirez ensuite la politique de confidentialité. Une fois acceptée, vous pouvez commencer.",
@@ -1625,7 +1625,7 @@
       "noAds": "Sans publicité"
     },
     "captions": {
-      "today": "Le programme du jour et le temps libre restant, en un coup d’œil.",
+      "today": "Le programme du jour et le temps libre restant, en un coup d'œil.",
       "calendar": "Tout le mois. Touchez un jour pour voir son programme.",
       "tasks": "Notez ce qui peut attendre et faites-le quand vous avez le temps.",
       "shopping": "Vos achats et le total du mois, notés en un instant."
