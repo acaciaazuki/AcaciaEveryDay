@@ -739,13 +739,6 @@
       "currency": "Currency",
       "done": "Purchased",
       "note": "Note"
-    },
-    "groups": {
-      "label": "Settings sections",
-      "appearance": "Appearance & language",
-      "money": "Spending & budget",
-      "features": "Features",
-      "data": "Sync & data"
     }
   },
   "expenseCat": {

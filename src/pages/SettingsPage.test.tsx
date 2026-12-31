@@ -112,30 +112,27 @@ describe('設定頁區塊順序', () => {
     useAppStore.setState(emptyAppData())
   })
 
-  it('沒有共享空間區塊；分成四組並有目錄；資料備份與搬家在雲端同步正下方，字體大小跟語言、外觀放在一起', () => {
+  it('雲端同步置頂，備份與搬家、預設貨幣、刪除所有資料放最後，不再有分類目錄', () => {
     render(<MemoryRouter><SettingsPage /></MemoryRouter>)
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())).toEqual(['外觀與語言', '記帳與預算', '功能', '同步與資料'])
-    const toc = screen.getByRole('navigation', { name: '設定分類' })
-    expect(within(toc).getAllByRole('button').map((b) => b.textContent)).toEqual(['外觀與語言', '記帳與預算', '功能', '同步與資料'])
-    const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim() ?? '')
-    const at = (name: string) => {
-      const i = titles.findIndex((x) => x.endsWith(name))
-      expect(i, name).toBeGreaterThanOrEqual(0)
-      return i
-    }
-    expect(titles.some((x) => x.endsWith('共享空間'))).toBe(false)
-    expect(at('資料備份與搬家')).toBe(at('雲端同步') + 1)
-    const group = (name: string) => screen.getByRole('region', { name })
-    expect(within(group('外觀與語言')).getByRole('heading', { name: '字體大小' })).toBeInTheDocument()
-    expect(within(group('記帳與預算')).getByRole('heading', { name: '預設貨幣' })).toBeInTheDocument()
-    expect(within(group('同步與資料')).getByRole('heading', { name: '刪除所有資料' })).toBeInTheDocument()
-  })
-
-  it('安裝到電腦桌面放在外觀與語言，緊接在字體大小後面，不再出現在同步與資料', () => {
-    render(<MemoryRouter><SettingsPage /></MemoryRouter>)
-    const group = (name: string) => screen.getByRole('region', { name })
-    const appearance = within(group('外觀與語言')).getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim())
-    expect(appearance.indexOf('安裝到電腦桌面')).toBe(appearance.indexOf('字體大小') + 1)
-    expect(within(group('同步與資料')).queryByRole('heading', { name: '安裝到電腦桌面' })).toBeNull()
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim())).toEqual([
+      '雲端同步',
+      '語言',
+      '字體大小',
+      '每月記帳結算日',
+      '每月記帳預算',
+      '薪水累積',
+      '國定假日連假橫條',
+      '最愛地點線上搜尋',
+      '寶寶月齡',
+      '外觀主題',
+      '側邊欄排序',
+      '安裝到電腦桌面',
+      '資料備份與搬家',
+      '自動備份', // 資料備份與搬家卡片裡面的小標題
+      '預設貨幣',
+      '刪除所有資料',
+    ])
+    expect(screen.queryByRole('navigation', { name: '設定分類' })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
   })
 })

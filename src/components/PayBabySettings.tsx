@@ -14,7 +14,7 @@ import { Field } from './Field'
 import { RhythmDialog } from './LazyDialogs'
 import { weekdayLabels } from './reminderText'
 
-const panel = 'scroll-mt-14 rounded-(--radius-card) border border-line bg-paper p-6 shadow-card min-[1180px]:col-span-2'
+const panel = 'scroll-mt-4 rounded-(--radius-card) border border-line bg-paper p-6 shadow-card'
 const help = 'text-xs leading-relaxed text-muted'
 const errorText = 'text-xs text-[color:var(--hc-text-c2583d)]'
 
