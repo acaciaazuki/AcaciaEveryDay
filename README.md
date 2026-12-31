@@ -473,6 +473,8 @@ npm run ios:open
 
 Copyright © 2026 acaciaazuki
 
+發布者：acacia
+
 ACACIA Everyday 以 [GNU Affero General Public License v3.0 或更新版本](LICENSE)（`AGPL-3.0-or-later`）釋出，完整聲明見 [`NOTICE`](NOTICE)。
 
 - 任何人都可以使用、研究、修改這份程式碼。

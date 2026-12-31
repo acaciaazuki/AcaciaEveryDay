@@ -1,5 +1,6 @@
 {
   "app": {
+    "publisher": "發布者：{{name}}",
     "name": "ACACIA",
     "loading": "載入中…"
   },

@@ -1,3 +1,4 @@
+import { PUBLISHER } from '../core/contact'
 import { externalLinkProps } from '../core/safeUrl'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,6 +37,7 @@ export function AppLicense() {
         {t('licenses.app.heading')}
         <span className="rounded-full bg-sage-light px-2 py-0.5 text-[length:calc(10px*var(--fs))] font-bold text-sage-dark">{APP_LICENSE}</span>
       </h3>
+      <p className="mb-1.5 font-semibold">{t('app.publisher', { name: PUBLISHER })}</p>
       <p>{t('licenses.app.notice')}</p>
       <p className="mt-1.5 text-muted">{t('licenses.app.plain')}</p>
       <p className="mt-1.5 text-muted">{t('licenses.app.warranty')}</p>

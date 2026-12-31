@@ -39,6 +39,7 @@ describe('隱私權政策', () => {
     expect(fireEvent.click(link)).toBe(false)
 
     const dialog = await screen.findByRole('dialog', { name: '隱私權政策' })
+    expect(within(dialog).getByText('發布者：acacia')).toBeInTheDocument()
     // 生效日期與最後更新日期
     expect(within(dialog).getByText('2026-11-22')).toBeInTheDocument()
     expect(within(dialog).getByText('2026-12-31')).toBeInTheDocument()
