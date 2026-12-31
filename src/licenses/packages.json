@@ -2659,7 +2659,7 @@
  },
  {
   "name": "tar",
-  "version": "8.0.5",
+  "version": "8.2.3",
   "license": "BlueOak-1.0.0",
   "category": "permissive",
   "scope": "dev",
