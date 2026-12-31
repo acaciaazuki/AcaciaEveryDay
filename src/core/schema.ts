@@ -54,6 +54,8 @@ export const eventSchema = z.object({
    * 「這次和之後都改」會讓原本的系列停在前一天，過去的紀錄才不會跟著變
    */
   untilISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
+  /** 上班班次：薪水設定的上班時間來源是「行事曆標記的班次」時，只算有這個標記的行程（見 core/pay.ts） */
+  shift: z.boolean().optional().catch(undefined),
   /** 在行事曆當天清單置頂（重複行程每天都置頂）；舊資料沒有時視為未置頂 */
   pinned: z.boolean().optional().catch(undefined),
   /**
@@ -294,6 +296,38 @@ export const busyPeriodSchema = z
   .refine((p) => (p.start === undefined && p.end === undefined) || (!!p.start && !!p.end && p.start !== p.end))
   .refine((p) => (p.wake === undefined && p.sleep === undefined) || (!!p.wake && !!p.sleep && p.wake !== p.sleep))
 
+/** 薪水金額（月薪或時薪）的上限 */
+export const PAY_AMOUNT_MAX = 1_000_000_000
+/** 每班不計薪的休息時間上限（分鐘） */
+export const PAY_BREAK_MAX = 600
+
+/**
+ * 薪水累積的設定（今天頁「本月已經賺到」，計算見 core/pay.ts）。沒有這個欄位代表沒開啟。
+ * - type：monthly 月薪｜hourly 時薪
+ * - accrual（只有月薪用）：month 整個月每分鐘累積｜work 只在上班時間累積
+ * - source（時薪，或月薪的 work）：上班時間看哪裡。periods 固定時段（periodIds 指定哪幾組）｜events 行事曆標記的班次
+ * - breakMinutes（只有時薪用）：每班扣掉不計薪的休息時間
+ */
+export const paySchema = z.object({
+  type: z.enum(['monthly', 'hourly']),
+  amount: z.number().min(0).max(PAY_AMOUNT_MAX),
+  accrual: z.enum(['month', 'work']).default('month'),
+  source: z.enum(['periods', 'events']).default('periods'),
+  periodIds: z.array(z.string()).default([]),
+  breakMinutes: z.number().int().min(0).max(PAY_BREAK_MAX).default(0),
+})
+
+/** 寶寶最多幾位、稱呼的長度上限 */
+export const MAX_BABIES = 5
+export const BABY_NAME_MAX = 20
+
+/** 今天頁「寶寶月齡」的一位：稱呼與生日（月齡計算見 core/babyAge.ts） */
+export const babySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().catch('').transform((v) => v.slice(0, BABY_NAME_MAX)),
+  birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+})
+
 export const settingsSchema = z.object({
   fontSize: z.enum(FONT_SIZES).default('md'),
   /** 預設貨幣：記帳金額的顯示幣別，也是新增訂閱時預先帶入的幣別。不做匯率換算 */
@@ -348,6 +382,20 @@ export const settingsSchema = z.object({
     .refine((w) => w.start < w.end)
     .optional()
     .catch(undefined),
+  /** 薪水累積；沒有表示沒開啟，格式不對時當作沒設定 */
+  pay: paySchema.optional().catch(undefined),
+  /** 寶寶月齡（最多 5 位）；格式不對的那一位會被略過，其他照常保留 */
+  babies: z
+    .array(z.unknown())
+    .transform((list) =>
+      list
+        .map((x) => babySchema.safeParse(x))
+        .filter((r) => r.success)
+        .map((r) => r.data!)
+        .slice(0, MAX_BABIES),
+    )
+    .optional()
+    .catch(undefined),
   /**
    * 自訂固定時段（最多 3 組，例如上班、暑假、出國旅遊）：每組有名稱、啟用開關、星期（0 是星期日、6 是星期六），以及選填的忙碌時段與自己的起床、就寢時間。
    * 有這個欄位時取代舊的 workHours；格式不對或開始不早於結束的那一組會被略過，其他組照常保留
@@ -366,6 +414,8 @@ export const settingsSchema = z.object({
 })
 
 export type BusyPeriod = z.infer<typeof busyPeriodSchema>
+export type PaySetting = z.infer<typeof paySchema>
+export type Baby = z.infer<typeof babySchema>
 
 export const REMINDER_RADII = [100, 300, 500] as const
 export const REMINDER_DAYS = ['every', 'weekdays', 'weekends', 'custom'] as const

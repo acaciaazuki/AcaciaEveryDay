@@ -19,6 +19,8 @@ import { Dialog } from './Dialog'
 import { EventIconPicker, EventPreviewIcon } from './EventIcon'
 import { Field } from './Field'
 import { SavedPlaceChips } from './SavedPlaceChips'
+import { ShiftToggle } from './ShiftToggle'
+import { usesShiftEvents } from '../core/pay'
 import { TimeField } from './TimeField'
 import { WeekDayPicker } from './WeekDayPicker'
 
@@ -46,6 +48,7 @@ export function EventDialog({
   const { t } = useTranslation()
   const tc = useThemedColors()
   const addEvent = useAppStore((s) => s.addEvent)
+  const shiftPay = useAppStore((s) => usesShiftEvents(s.settings.pay))
   const updateEvent = useAppStore((s) => s.updateEvent)
   const removeEvent = useAppStore((s) => s.removeEvent)
   const addTask = useAppStore((s) => s.addTask)
@@ -103,7 +106,9 @@ export function EventDialog({
     // 整天行程沒有開始時間，不存提醒
     const remindMinutes = start ? draft.remindMinutes : undefined
     const untilISO = recurrence && draft.untilISO && draft.untilISO >= draft.dateISO ? draft.untilISO : undefined
-    const data: Draft = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, weekDays, remindMinutes, icon, untilISO, note: draft.note.trim() }
+    // 整天行程沒有時數，不能當上班班次
+    const shift = start && draft.shift ? true : undefined
+    const data: Draft = { ...draft, title, start, end, endDateISO: ended.endDateISO, recurrence, weekDays, remindMinutes, icon, untilISO, shift, note: draft.note.trim() }
     if (activeEvent && occurrence) {
       // 重複行程：先問要改哪些，過去的紀錄才不會跟著變；只有一種可能時直接套用
       const scopes = seriesScopes(activeEvent, data, occurrence)
@@ -194,6 +199,7 @@ export function EventDialog({
         </div>
         <div className="grid gap-2">
           <AllDayToggle checked={allDay} onChange={setAllDay} />
+          {!allDay && (shiftPay || draft.shift) && <ShiftToggle checked={!!draft.shift} onChange={(shift) => set({ shift })} />}
           {!allDay && (
             <div className="grid gap-3 min-[30rem]:grid-cols-2">
               {/* 改開始時間時維持原本的時長，結束時間自動跟著平移；單獨改結束時間則建立新的時長 */}

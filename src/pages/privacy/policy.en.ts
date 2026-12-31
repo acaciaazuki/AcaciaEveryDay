@@ -51,7 +51,7 @@ const en: PolicyDoc = {
           ],
         },
         { sub: '2.3 Content you create' },
-        'Events, tasks, expenses and shopping lists (including archives and recurring templates), inventory items, subscriptions, favorite places, Don’t-forget reminders, public holidays you import into the calendar, day notes you write in the calendar, and settings such as language, text size, default currency, billing cycle start day, monthly budget preferences, sidebar order, and the holiday country. This content is used only to provide the Service’s features.',
+        'Events, tasks, expenses and shopping lists (including archives and recurring templates), inventory items, subscriptions, favorite places, Don’t-forget reminders, public holidays you import into the calendar, day notes you write in the calendar, the pay settings you enter (monthly salary or hourly wage, working hours, breaks and work-shift marks), babies’ nicknames and birthdays, and settings such as language, text size, default currency, billing cycle start day, monthly budget preferences, sidebar order, and the holiday country. This content is used only to provide the Service’s features.',
         { sub: '2.4 Small preferences on your device' },
         'So that your preferences apply as soon as the app opens, your language, text size, appearance theme, completed-tasks fold state, recently used event icons (up to 6 built-in icon codes), and recent searches (which can be cleared in one tap inside ⌘K search) are stored in the browser’s localStorage. If you click “Decline” on the initial consent screen, temporary localStorage entries are cleared immediately. They never leave your device.',
         { sub: '2.5 Notifications' },
@@ -173,7 +173,7 @@ const en: PolicyDoc = {
     {
       id: 'children',
       heading: '7. Children’s privacy',
-      blocks: ['The Service is not designed for children under 13, and we do not knowingly collect personal data from children. Minors should use the Service with the consent of a parent or legal guardian.'],
+      blocks: ['The Service is not designed for children under 13, and we do not knowingly collect personal data from children. Minors should use the Service with the consent of a parent or legal guardian.', 'Baby age is an optional feature for parents and caregivers: the nickname and birthday you enter are kept only with your other data on your device (and in your own Google Drive when sync is on). We do not receive them, and you can delete them at any time in Settings.'],
     },
     {
       id: 'changes',

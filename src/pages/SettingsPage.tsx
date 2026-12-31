@@ -18,6 +18,7 @@ import { Button } from '../components/Button'
 import { DeleteDataPanel } from '../components/DeleteDataPanel'
 import { NavOrderPanel } from '../components/NavOrderPanel'
 import { PageHead } from '../components/PageHead'
+import { BabySettingsPanel, PaySettingsPanel } from '../components/PayBabySettings'
 import { SyncPanel } from '../components/SyncPanel'
 import { LANGUAGES } from '../i18n'
 import { currencyName, currencySymbol } from '../core/format'
@@ -56,6 +57,8 @@ export function SettingsPage() {
   // 側邊欄「編輯排序」連到 /settings#nav-order，捲到排序區塊
   useEffect(() => {
     if (hash === '#nav-order') navOrderRef.current?.scrollIntoView?.({ block: 'start' })
+    // 今天頁薪水、寶寶卡片的「設定」連到 /settings#pay、#baby
+    else if (hash === '#pay' || hash === '#baby') document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' })
   }, [hash])
 
   const download = () => downloadJson(exportData(), backupFileName())
@@ -285,6 +288,8 @@ export function SettingsPage() {
               </button>
             </div>
           </section>
+          <PaySettingsPanel />
+          <BabySettingsPanel />
         </section>
         <section id="settings-data" aria-labelledby="settings-data-title" className="grid scroll-mt-14 gap-4 min-[1180px]:grid-cols-2">
           <h2 id="settings-data-title" className="col-span-full px-1 pt-3 text-[length:calc(11px*var(--fs))] font-bold tracking-[1.5px] text-muted uppercase">

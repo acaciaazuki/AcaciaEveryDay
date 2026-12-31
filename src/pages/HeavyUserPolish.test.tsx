@@ -32,6 +32,7 @@ describe('深度使用者回饋', () => {
     useAppStore.setState({ ...emptyAppData(), subscriptionsSeeded: true, inventorySeeded: true })
   })
   afterEach(() => {
+    vi.useRealTimers()
     // jsdom 本來沒有 matchMedia
     delete (window as { matchMedia?: unknown }).matchMedia
   })
@@ -67,6 +68,9 @@ describe('深度使用者回饋', () => {
 
   it('手機：格子直接顯示行程標題，放不下時顯示「+N」；點日期跳出底部面板，可以切換前後一天、左右滑動', () => {
     mockPhone(true)
+    // 固定在月中：月底執行時「明天」在下個月，月曆上找不到那一格
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-03-10T12:00:00'))
     const t0 = today()
     useAppStore.setState({
       tasks: [task({ id: 'a', title: '明天的事', date: addDays(t0, 1) })],
