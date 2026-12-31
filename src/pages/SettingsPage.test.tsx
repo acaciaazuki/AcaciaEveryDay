@@ -135,4 +135,34 @@ describe('設定頁區塊順序', () => {
     expect(screen.queryByRole('navigation', { name: '設定分類' })).toBeNull()
     expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
   })
+
+  it('預設全部收合，每一行右邊顯示目前的設定', () => {
+    render(<MemoryRouter><SettingsPage /></MemoryRouter>)
+    const cards = [...document.querySelectorAll<HTMLDetailsElement>('details[data-settings-card]')]
+    expect(cards.length).toBeGreaterThan(10)
+    expect(cards.filter((c) => c.open)).toEqual([])
+    const value = (name: string) => screen.getByRole('heading', { level: 3, name }).parentElement!.querySelector('[data-settings-value]')?.textContent
+    expect(value('雲端同步')).toBe('未登入')
+    expect(value('語言')).toBe('繁體中文')
+    expect(value('字體大小')).toBe('標準')
+    expect(value('每月記帳結算日')).toBe('每月 10 日')
+    expect(value('薪水累積')).toBe('未開啟')
+    expect(value('寶寶月齡')).toBe('未填寫')
+    expect(value('預設貨幣')).toBe('新台幣')
+  })
+
+  it('/settings#baby 會直接展開寶寶月齡，其他維持收合', () => {
+    render(<MemoryRouter initialEntries={['/settings#baby']}><SettingsPage /></MemoryRouter>)
+    const open = [...document.querySelectorAll<HTMLDetailsElement>('details[data-settings-card]')].filter((c) => c.open)
+    expect(open.map((c) => c.id)).toEqual(['baby'])
+  })
+
+  it('開關直接在那一行切換，不會展開說明', () => {
+    render(<MemoryRouter><SettingsPage /></MemoryRouter>)
+    const toggle = screen.getByTestId('settings-holiday-bars')
+    expect(toggle.closest('details')).toBeNull()
+    fireEvent.click(toggle)
+    expect(useAppStore.getState().settings.holidayBars).toBe(false)
+    expect([...document.querySelectorAll<HTMLDetailsElement>('details[data-settings-card]')].some((c) => c.open)).toBe(false)
+  })
 })

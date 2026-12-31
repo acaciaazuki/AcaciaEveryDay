@@ -18,13 +18,15 @@ import { Button } from '../components/Button'
 import { DeleteDataPanel } from '../components/DeleteDataPanel'
 import { NavOrderPanel } from '../components/NavOrderPanel'
 import { PageHead } from '../components/PageHead'
+import { SettingsCard, SettingsToggleRow } from '../components/SettingsCard'
 import { BabySettingsPanel, PaySettingsPanel } from '../components/PayBabySettings'
 import { SyncPanel } from '../components/SyncPanel'
 import { LANGUAGES } from '../i18n'
-import { currencyName, currencySymbol } from '../core/format'
+import { currencyName, currencySymbol, formatCurrency } from '../core/format'
 import { CURRENCIES, FONT_SCALE, FONT_SIZES } from '../core/schema'
 import { useCurrency } from '../hooks/useCurrency'
-import { useAppStore } from '../store/useAppStore'
+import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
+import { useSyncStore } from '../store/useSyncStore'
 
 /** 畫面顯示用的大小上限（MB） */
 const MAX_IMPORT_MB = MAX_IMPORT_BYTES / 1024 / 1024
@@ -49,15 +51,16 @@ export function SettingsPage() {
   const icsFileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const [invoiceOpen, setInvoiceOpen] = useState(false)
-  const { hash } = useLocation()
-  const navOrderRef = useRef<HTMLElement>(null)
+  const { hash, key } = useLocation()
+  const budget = useAppStore((s) => monthlyBudgetOf(s.settings))
 
-  // 側邊欄「編輯排序」連到 /settings#nav-order，捲到排序區塊
+  // 今天頁卡片的「設定」、側邊欄的「排序」連到 /settings#…：打開那一張並捲過去
   useEffect(() => {
-    if (hash === '#nav-order') navOrderRef.current?.scrollIntoView?.({ block: 'start' })
-    // 今天頁薪水、寶寶卡片的「設定」連到 /settings#pay、#baby
-    else if (hash === '#pay' || hash === '#baby') document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' })
-  }, [hash])
+    const el = hash ? document.getElementById(hash.slice(1)) : null
+    if (!(el instanceof HTMLDetailsElement)) return
+    el.open = true
+    el.scrollIntoView?.({ block: 'start' })
+  }, [hash, key])
 
   const download = () => downloadJson(exportData(), backupFileName())
   // 資料可攜：標準 .ics，其他行事曆 App 可以匯入（不含「最近刪除」）
@@ -122,123 +125,87 @@ export function SettingsPage() {
   return (
     <>
       <PageHead title={t('settings.title')} />
-      {/* 由上到下的順序是固定的：常用的在前，備份、貨幣與刪除資料放最後 */}
-      <div className="grid max-w-[960px] grid-cols-[minmax(0,1fr)] gap-4">
-        <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <h3 className="mb-3 font-bold">{t('sync.title')}</h3>
-          <SyncPanel showHelp />
-        </section>
-        {/* 只有語言和字體大小在寬螢幕左右並排，其他卡片各占一列 */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1180px]:grid-cols-2">
-          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-            <h3 className="mb-3 font-bold">{t('settings.language')}</h3>
-            <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-1.5">
-              {LANGUAGES.map((l) => (
+      {/* 每一項平常只佔一行，點開才看得到內容；順序固定：常用的在前，備份、貨幣與刪除資料放最後 */}
+      <div className="grid max-w-[960px] grid-cols-[minmax(0,1fr)] gap-2">
+        <SyncCard />
+        <SettingsCard title={t('settings.language')} value={LANGUAGES.find((l) => l.code === lng)?.label}>
+          <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-1.5">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                role="radio"
+                aria-checked={i18n.resolvedLanguage === l.code}
+                className={`rounded-(--radius-control) border px-3 py-2 text-[length:calc(13px*var(--fs))] font-medium transition-colors ${i18n.resolvedLanguage === l.code ? 'border-sage bg-sage-light text-selected' : 'border-line bg-surface hover:border-sage/45 hover:bg-sage-light/40'}`}
+                onClick={() => void i18n.changeLanguage(l.code)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </SettingsCard>
+        <SettingsCard title={t('settings.fontSize.title')} value={t(`settings.fontSize.${fontSize ?? 'md'}`)}>
+          <p className="mb-3 text-xs text-muted">{t('settings.fontSize.help')}</p>
+          <div role="radiogroup" aria-label={t('settings.fontSize.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
+            {FONT_SIZES.map((size) => {
+              const on = fontSize === size
+              return (
                 <button
-                  key={l.code}
+                  key={size}
                   type="button"
                   role="radio"
-                  aria-checked={i18n.resolvedLanguage === l.code}
-                  className={`rounded-(--radius-control) border px-3 py-2 text-[length:calc(13px*var(--fs))] font-medium transition-colors ${i18n.resolvedLanguage === l.code ? 'border-sage bg-sage-light text-selected' : 'border-line bg-surface hover:border-sage/45 hover:bg-sage-light/40'}`}
-                  onClick={() => void i18n.changeLanguage(l.code)}
+                  aria-checked={on}
+                  onClick={() => setFontSize(size)}
+                  className={`relative grid justify-items-center gap-1 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-surface hover:border-sage/45 hover:bg-sage-light/40'}`}
                 >
-                  {l.label}
-                </button>
-              ))}
-            </div>
-          </section>
-          <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-            <h3 className="mb-1 font-bold">{t('settings.fontSize.title')}</h3>
-            <p className="mb-3 text-xs text-muted">{t('settings.fontSize.help')}</p>
-            <div role="radiogroup" aria-label={t('settings.fontSize.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
-              {FONT_SIZES.map((size) => {
-                const on = fontSize === size
-                return (
-                  <button
-                    key={size}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => setFontSize(size)}
-                    className={`relative grid justify-items-center gap-1 rounded-(--radius-control) border px-2 py-3 transition ${on ? 'border-sage bg-sage-light text-selected' : 'border-line bg-surface hover:border-sage/45 hover:bg-sage-light/40'}`}
-                  >
-                    {on && (
-                      <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
-                        <Icon name="check" className="size-[85%]" />
-                      </span>
-                    )}
-                    <span aria-hidden className="font-bold" style={{ fontSize: `${16 * FONT_SCALE[size]}px` }}>
-                      Aa
+                  {on && (
+                    <span aria-hidden className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-sage text-[10px] leading-none text-on-sage">
+                      <Icon name="check" className="size-[85%]" />
                     </span>
-                    <span className="text-xs font-bold">{t(`settings.fontSize.${size}`)}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </section>
-        </div>
-        <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <h3 className="mb-1 font-bold">{t('shopping.cycle.title')}</h3>
+                  )}
+                  <span aria-hidden className="font-bold" style={{ fontSize: `${16 * FONT_SCALE[size]}px` }}>
+                    Aa
+                  </span>
+                  <span className="text-xs font-bold">{t(`settings.fontSize.${size}`)}</span>
+                </button>
+              )
+            })}
+          </div>
+        </SettingsCard>
+        <SettingsCard title={t('shopping.cycle.title')} value={t('shopping.cycle.option', { day: cycleDay })}>
           <p className="mb-3 text-xs leading-relaxed text-muted">{t('shopping.cycle.settingsHelp')}</p>
           <CycleDayPicker value={cycleDay} onChange={setCycleStartDay} />
-        </section>
-        <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <h3 className="mb-3 font-bold">{t('shopping.budgetConfig.title')}</h3>
+        </SettingsCard>
+        <SettingsCard title={t('shopping.budgetConfig.title')} value={budget > 0 ? formatCurrency(budget, currency, lng) : t('settings.summary.hidden')}>
           <BudgetSettingsPanel />
-        </section>
+        </SettingsCard>
         <PaySettingsPanel />
-        <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className="mb-1 flex items-center gap-1.5 font-bold">
-                <Icon name="vacation" /> {t('calendar.holidayBars.title')}
-              </h3>
-              <p className="text-xs leading-relaxed text-muted">{t('calendar.holidayBars.help')}</p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={holidayBars}
-              aria-label={t('calendar.holidayBars.toggleLabel')}
-              data-testid="settings-holiday-bars"
-              onClick={() => setHolidayBars(!holidayBars)}
-              className={`tap-target relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${holidayBars ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
-            >
-              <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${holidayBars ? 'translate-x-5' : ''}`} />
-            </button>
-          </div>
-        </section>
-        <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className="mb-1 flex items-center gap-1.5 font-bold">
-                <Icon name="pin" /> {t('places.settings.title')}
-              </h3>
-              <p className="text-xs leading-relaxed text-muted">{t('places.settings.help')}</p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={placeSearchOnline}
-              aria-label={t('places.settings.toggleLabel')}
-              data-testid="settings-place-online-search"
-              onClick={() => setPlaceSearchOnline(!placeSearchOnline)}
-              className={`tap-target relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${placeSearchOnline ? 'bg-sage' : 'bg-[color:var(--hc-bg-d5ddd9)]'}`}
-            >
-              <span aria-hidden className={`absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform ${placeSearchOnline ? 'translate-x-5' : ''}`} />
-            </button>
-          </div>
-        </section>
+        <SettingsToggleRow
+          icon={<Icon name="vacation" />}
+          title={t('calendar.holidayBars.title')}
+          help={t('calendar.holidayBars.help')}
+          toggleLabel={t('calendar.holidayBars.toggleLabel')}
+          testId="settings-holiday-bars"
+          checked={holidayBars}
+          onChange={setHolidayBars}
+        />
+        <SettingsToggleRow
+          icon={<Icon name="pin" />}
+          title={t('places.settings.title')}
+          help={t('places.settings.help')}
+          toggleLabel={t('places.settings.toggleLabel')}
+          testId="settings-place-online-search"
+          checked={placeSearchOnline}
+          onChange={setPlaceSearchOnline}
+        />
         <BabySettingsPanel />
         <ThemePicker />
-        <section id="nav-order" ref={navOrderRef} className="scroll-mt-4 rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <h3 className="mb-1 font-bold">{t('settings.navOrder.title')}</h3>
+        <SettingsCard id="nav-order" title={t('settings.navOrder.title')}>
           <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.navOrder.help')}</p>
           <NavOrderPanel section="collect" title={t('nav.sectionCollect')} />
-        </section>
+        </SettingsCard>
         <InstallAppCard />
-        <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <h3 className="mb-2 font-bold">{t('settings.data')}</h3>
+        <SettingsCard title={t('settings.data')}>
           <p className="mb-2 text-xs leading-relaxed text-muted">{t('settings.dataHelp')}</p>
           <p className="mb-4 text-xs leading-relaxed text-muted">{t('settings.exportHelp')}</p>
           <div className="flex flex-wrap gap-2">
@@ -285,9 +252,8 @@ export function SettingsPage() {
           {msg && <p role="status" className="mt-3 text-xs text-sage-dark">{msg}</p>}
           <InvoiceImportDialog open={invoiceOpen} onOpenChange={setInvoiceOpen} />
           <BackupPanel />
-        </section>
-        <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-          <h3 className="mb-1 font-bold">{t('settings.currency.title')}</h3>
+        </SettingsCard>
+        <SettingsCard title={t('settings.currency.title')} value={currencyName(currency, lng)}>
           <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.currency.help')}</p>
           <div role="radiogroup" aria-label={t('settings.currency.title')} className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">
             {CURRENCIES.map((code) => {
@@ -317,9 +283,30 @@ export function SettingsPage() {
               )
             })}
           </div>
-        </section>
+        </SettingsCard>
         <DeleteDataPanel />
       </div>
     </>
+  )
+}
+
+/** 雲端同步：需要使用者處理時（權限、錯誤、換帳號、繼續同步）自動展開 */
+function SyncCard() {
+  const { t } = useTranslation()
+  const status = useSyncStore((s) => s.status)
+  const ref = useRef<HTMLDetailsElement>(null)
+  const attention = status === 'needsPermission' || status === 'error' || status === 'accountChoice' || status === 'resume'
+  useEffect(() => {
+    if (attention && ref.current) ref.current.open = true
+  }, [attention])
+  const value = attention
+    ? t('settings.summary.attention')
+    : status === 'signedOut' || status === 'connecting'
+      ? t('settings.summary.notSignedIn')
+      : t('settings.summary.signedIn')
+  return (
+    <SettingsCard id="sync" ref={ref} title={t('sync.title')} value={value}>
+      <SyncPanel showHelp />
+    </SettingsCard>
   )
 }

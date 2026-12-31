@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "Nicht angemeldet",
+      "signedIn": "Angemeldet",
+      "attention": "Aktion nötig",
+      "off": "Aus",
+      "empty": "Nicht ausgefüllt",
+      "hidden": "Ausgeblendet"
+    },
     "title": "Einstellungen",
     "language": "Sprache",
     "data": "Backup und Datenumzug",

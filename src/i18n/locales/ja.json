@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "未ログイン",
+      "signedIn": "ログイン中",
+      "attention": "要対応",
+      "off": "オフ",
+      "empty": "未入力",
+      "hidden": "非表示"
+    },
     "title": "設定",
     "language": "言語",
     "data": "データのバックアップと移行",

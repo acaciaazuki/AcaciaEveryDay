@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "Non connecté",
+      "signedIn": "Connecté",
+      "attention": "Action requise",
+      "off": "Désactivé",
+      "empty": "Non renseigné",
+      "hidden": "Masqué"
+    },
     "title": "Réglages",
     "language": "Langue",
     "data": "Sauvegarde et transfert des données",

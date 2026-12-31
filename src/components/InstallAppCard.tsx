@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 import { BrandMark } from './BrandMark'
 import { Button } from './Button'
+import { SettingsCard } from './SettingsCard'
 
 /**
  * 設定頁「安裝到電腦桌面」：溫和、不打擾的安裝入口（不會自己跳出來）。
@@ -17,14 +18,9 @@ export function InstallAppCard() {
   if (state === 'native') return null
 
   return (
-    <section data-install-app={state} className="rounded-(--radius-card) bg-paper p-6 shadow-card">
-      <div className="flex items-start gap-3">
-        <BrandMark className="mt-0.5 size-9 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-bold">{t('install.title')}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted">{t(state === 'installed' ? 'install.installed' : 'install.intro')}</p>
-        </div>
-      </div>
+    <SettingsCard title={t('install.title')} icon={<BrandMark className="size-6 shrink-0" />}>
+      <div data-install-app={state}>
+        <p className="text-xs leading-relaxed text-muted">{t(state === 'installed' ? 'install.installed' : 'install.intro')}</p>
       {state === 'prompt' && (
         <Button className="mt-4" disabled={installing} onClick={() => void install()}>
           {t('install.button')}
@@ -35,6 +31,7 @@ export function InstallAppCard() {
           {t(`install.hint.${state}`)}
         </p>
       )}
-    </section>
+      </div>
+    </SettingsCard>
   )
 }

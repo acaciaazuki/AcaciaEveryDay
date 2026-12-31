@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "로그인 안 함",
+      "signedIn": "로그인됨",
+      "attention": "확인 필요",
+      "off": "꺼짐",
+      "empty": "미입력",
+      "hidden": "숨김"
+    },
     "title": "설정",
     "language": "언어",
     "data": "데이터 백업 및 이전",

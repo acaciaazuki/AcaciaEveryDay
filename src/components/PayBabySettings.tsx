@@ -13,8 +13,8 @@ import { Button } from './Button'
 import { Field } from './Field'
 import { RhythmDialog } from './LazyDialogs'
 import { weekdayLabels } from './reminderText'
+import { SettingsCard } from './SettingsCard'
 
-const panel = 'scroll-mt-4 rounded-(--radius-card) border border-line bg-paper p-6 shadow-card'
 const help = 'text-xs leading-relaxed text-muted'
 const errorText = 'text-xs text-[color:var(--hc-text-c2583d)]'
 
@@ -47,8 +47,7 @@ export function PaySettingsPanel() {
   const pay = useAppStore((s) => s.settings.pay)
   const [msg, setMsg] = useState('')
   return (
-    <section id="pay" className={panel}>
-      <h3 className="mb-1 font-bold">{t('pay.settings.title')}</h3>
+    <SettingsCard id="pay" title={t('pay.settings.title')} value={pay ? t(pay.type === 'hourly' ? 'pay.settings.hourly' : 'pay.settings.monthly') : t('settings.summary.off')}>
       <p className={`mb-4 ${help}`}>{t('pay.settings.help')}</p>
       {/* 同步或匯入改了設定時重新帶入表單 */}
       <PayForm key={JSON.stringify(pay ?? null)} pay={pay} onDone={setMsg} />
@@ -57,7 +56,7 @@ export function PaySettingsPanel() {
           {msg}
         </p>
       )}
-    </section>
+    </SettingsCard>
   )
 }
 
@@ -203,9 +202,9 @@ export function BabySettingsPanel() {
   const { t } = useTranslation()
   const babies = useAppStore((s) => s.settings.babies)
   const [msg, setMsg] = useState('')
+  const names = babies?.map((b) => b.name || t('baby.unnamed')).join(t('reminders.itemSep'))
   return (
-    <section id="baby" className={panel}>
-      <h3 className="mb-1 font-bold">{t('baby.settings.title')}</h3>
+    <SettingsCard id="baby" title={t('baby.settings.title')} value={names || t('settings.summary.empty')}>
       <p className={`mb-4 ${help}`}>{t('baby.settings.help', { max: MAX_BABIES })}</p>
       <BabyForm key={JSON.stringify(babies ?? [])} babies={babies ?? []} onDone={setMsg} />
       {msg && (
@@ -213,7 +212,7 @@ export function BabySettingsPanel() {
           {msg}
         </p>
       )}
-    </section>
+    </SettingsCard>
   )
 }
 

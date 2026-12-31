@@ -3,6 +3,7 @@ import type { IconName } from '../core/icons'
 import { THEME_PREFS, type ThemePref } from '../core/theme'
 import { setThemePref, useTheme, useThemePref } from '../theme/runtime'
 import { Icon } from './AcaciaIcons'
+import { SettingsCard } from './SettingsCard'
 
 const ICON: Record<ThemePref, IconName> = { system: 'cloudSun', light: 'sun', dark: 'moon' }
 
@@ -15,8 +16,7 @@ export function ThemePicker() {
   const pref = useThemePref()
   const theme = useTheme()
   return (
-    <section className="rounded-(--radius-card) border border-line bg-paper p-6 shadow-card">
-      <h3 className="mb-1 font-bold">{t('settings.theme.title')}</h3>
+    <SettingsCard title={t('settings.theme.title')} value={t(`settings.theme.${pref}`)}>
       <p className="mb-3 text-xs leading-relaxed text-muted">{t('settings.theme.help')}</p>
       <div role="radiogroup" aria-label={t('settings.theme.title')} className="grid grid-cols-3 gap-2">
         {THEME_PREFS.map((p) => {
@@ -43,6 +43,6 @@ export function ThemePicker() {
         })}
       </div>
       {pref === 'system' && <p className="mt-2 text-[length:calc(11px*var(--fs))] text-muted">{t('settings.theme.systemNow', { mode: t(`settings.theme.${theme}`) })}</p>}
-    </section>
+    </SettingsCard>
   )
 }
