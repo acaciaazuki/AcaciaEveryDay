@@ -21,7 +21,7 @@ import { moveOverdueToToday, purgeExpiredDeletedTasks, restoreTasks as restoreTa
 import { toLocalISO } from '../core/date'
 import type { PlaceSort } from '../core/placeSort'
 import { buildImports, importedKeys, rollbackInstallment, rollbackInstallments, type ImportPick } from '../core/recurring'
-import { DEFAULT_CURRENCY, MAX_BUSY_PERIODS, emptyAppData, newId, type AppData, type BusyPeriod, type FontSize, type CalendarEvent, type Expense, type InventoryItem, type Place, type Recurring, type Reminder, type Subscription, type Task } from '../core/schema'
+import { DEFAULT_CURRENCY, MAX_BABIES, MAX_BUSY_PERIODS, emptyAppData, newId, type AppData, type Baby, type BusyPeriod, type PaySetting, type FontSize, type CalendarEvent, type Expense, type InventoryItem, type Place, type Recurring, type Reminder, type Subscription, type Task } from '../core/schema'
 
 type TaskInput = Omit<Task, 'id' | 'done'>
 type ExpenseInput = Omit<Expense, 'id' | 'done'>
@@ -202,6 +202,10 @@ interface Actions {
   setPlaceSearchOnline: (online: boolean) => void
   /** 月曆的國定假日連假是否畫成連續橫條（預設開啟，關掉時才存 false） */
   setHolidayBars: (on: boolean) => void
+  /** 薪水累積設定；傳 null 移除 */
+  setPay: (pay: PaySetting | null) => void
+  /** 寶寶月齡的名單；傳空陣列移除 */
+  setBabies: (babies: Baby[]) => void
   /** 側邊欄某個區塊的自訂順序；傳 null 恢復預設順序 */
   setNavOrder: (section: string, keys: string[] | null) => void
   /** 歸檔記帳：'ended' 把已結束週期的記帳收進年度記帳簿，'current' 立即封存本期。回傳歸檔的筆數 */
@@ -754,6 +758,18 @@ export const useAppStore = create<AppState>()(
           void _prev
           void _old
           return { settings: periods.length ? { ...base, busyPeriods: periods.slice(0, MAX_BUSY_PERIODS) } : base, ...touch() }
+        }),
+      setPay: (pay) =>
+        setState((s) => {
+          const { pay: _prev, ...base } = s.settings
+          void _prev
+          return { settings: pay ? { ...base, pay } : base, ...touch() }
+        }),
+      setBabies: (babies) =>
+        setState((s) => {
+          const { babies: _prev, ...base } = s.settings
+          void _prev
+          return { settings: babies.length ? { ...base, babies: babies.slice(0, MAX_BABIES) } : base, ...touch() }
         }),
       setNavOrder: (section, keys) =>
         setState((s) => {

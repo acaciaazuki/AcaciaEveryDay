@@ -10,6 +10,7 @@ import { EventDialog, RhythmDialog, TaskDialog } from '../components/LazyDialogs
 import { HolidayCard } from '../components/HolidayAgenda'
 import { Toast } from '../components/Toast'
 import { TodayHero } from '../components/TodayHero'
+import { BabyCard, PayCard } from '../components/TodayPayBaby'
 import { ShoppingBadge, ShoppingCard, ShoppingDetailDialog } from '../components/ShoppingAgenda'
 import { addDays, dateRange, daysBetween, isValidISODate, toLocalISO } from '../core/date'
 import { formatCurrency } from '../core/format'
@@ -628,6 +629,8 @@ export function TodayPage() {
             inTimeline={offset === 0 && view === 'day' ? alsoTaskIds : undefined}
           />
           <UpcomingSubscriptionsCard todayISO={todayISO} lng={lng} />
+          <PayCard className={card} />
+          <BabyCard todayISO={todayISO} className={card} />
         </div>
 
       </div>

@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { monthCells, shiftMonth, weekdayNames } from '../core/calendar'
 import { DEFAULT_EVENT_TEXT } from '../core/categories'
+import { addDays } from '../core/date'
+import { usesShiftEvents } from '../core/pay'
 import { useAppStore } from '../store/useAppStore'
 import { AllDayToggle } from './AllDayToggle'
 import { Button } from './Button'
@@ -11,6 +13,7 @@ import { EventIconPicker, EventPreviewIcon } from './EventIcon'
 import { Field } from './Field'
 import { TimeField } from './TimeField'
 import { MonthNav } from './MonthNav'
+import { ShiftToggle } from './ShiftToggle'
 import { useThemedColors } from '../theme/useThemedColors'
 
 /**
@@ -33,6 +36,8 @@ export function BatchEventsDialog({
   const { t, i18n } = useTranslation()
   const tc = useThemedColors()
   const addEvents = useAppStore((s) => s.addEvents)
+  const shiftPay = useAppStore((s) => usesShiftEvents(s.settings.pay))
+  const [shift, setShift] = useState(false)
   const [ym, setYm] = useState({ year: initialYear, month: initialMonth })
   const [title, setTitle] = useState('')
   const [start, setStart] = useState('09:00')
@@ -58,11 +63,14 @@ export function BatchEventsDialog({
     e.preventDefault()
     if (!title.trim()) return setError(t('calendar.batchForm.nameRequired'))
     if (dates.size === 0) return setError(t('calendar.batchForm.datesRequired'))
-    if (!allDay && end <= start) return setError(t('event.endBeforeStart'))
+    const isShift = !allDay && shift
+    // 上班班次可以跨午夜（大夜班）：結束時間早於開始時間時，結束日是隔天
+    const overnight = isShift && end < start
+    if (!allDay && end <= start && !overnight) return setError(t('event.endBeforeStart'))
     const times = allDay ? { start: '', end: '' } : { start, end }
     const days = [...dates].sort()
     const cleanIcon = icon?.trim() || undefined
-    const ids = addEvents(days.map((dateISO) => ({ title: title.trim(), dateISO, ...times, note: t('calendar.batchForm.note'), titleColor, bgColor, ...(cleanIcon && { icon: cleanIcon }) })))
+    const ids = addEvents(days.map((dateISO) => ({ title: title.trim(), dateISO, ...times, note: t('calendar.batchForm.note'), titleColor, bgColor, ...(cleanIcon && { icon: cleanIcon }), ...(isShift && { shift: true }), ...(overnight && { endDateISO: addDays(dateISO, 1) }) })))
     onCreated?.({ ids, title: title.trim() })
     onClose()
   }
@@ -77,6 +85,7 @@ export function BatchEventsDialog({
         <Field label={t('calendar.batchForm.name')} placeholder={t('calendar.batchForm.namePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
         <div className="grid gap-2">
           <AllDayToggle checked={allDay} onChange={setAllDay} />
+          {!allDay && shiftPay && <ShiftToggle checked={shift} onChange={setShift} />}
           {!allDay && (
             <div className="grid gap-3 min-[30rem]:grid-cols-2">
               <TimeField label={t('calendar.batchForm.start')} value={start} onChange={setStart} />

@@ -46,7 +46,7 @@ export const ko: PolicyDoc = {
           ],
         },
         { sub: '2.3 사용자가 작성한 콘텐츠' },
-        '일정, 할 일, 가계부 및 장보기 목록(보관함 및 정기 지출 템플릿 포함), 재고 및 생활용품, 구독, 즐겨찾는 장소, 분실 방지 알림, 공휴일 데이터, 캘린더에 작성한 하루 메모 및 언어·글자 크기·통화·국가 설정 등은 서비스 기능 제공에만 사용됩니다.',
+        '일정, 할 일, 가계부 및 장보기 목록(보관함 및 정기 지출 템플릿 포함), 재고 및 생활용품, 구독, 즐겨찾는 장소, 분실 방지 알림, 공휴일 데이터, 캘린더에 작성한 하루 메모, 입력한 급여 설정(월급 또는 시급, 근무 시간, 휴게 시간, 근무 일정 표시), 아기의 애칭과 생일 및 언어·글자 크기·통화·국가 설정 등은 서비스 기능 제공에만 사용됩니다.',
         { sub: '2.4 기기 내 소규모 환경설정' },
         '앱을 열자마자 설정을 반영하기 위해 언어, 글자 크기, 테마, 완료된 할 일 접기 상태, 최근 사용한 일정 아이콘(기본 아이콘 코드 최대 6개) 및 최근 검색어(⌘K 검색창에서 즉시 삭제 가능)를 브라우저의 localStorage에 저장하며(최초 동의 화면에서 거부 시 즉시 삭제), 기기 외부로 전송되지 않습니다.',
         { sub: '2.5 알림' },
@@ -168,7 +168,7 @@ export const ko: PolicyDoc = {
     {
       id: 'children',
       heading: '7. 아동의 개인정보 보호',
-      blocks: ['본 서비스는 만 13세 미만 아동을 대상으로 하지 않으며 고의로 아동의 개인정보를 수집하지 않습니다. 미성년자는 법정대리인의 동의를 받아 이용해야 합니다.'],
+      blocks: ['본 서비스는 만 13세 미만 아동을 대상으로 하지 않으며 고의로 아동의 개인정보를 수집하지 않습니다. 미성년자는 법정대리인의 동의를 받아 이용해야 합니다.', '아기 개월 수는 보호자를 위한 선택 기능입니다. 입력한 애칭과 생일은 다른 데이터와 함께 기기에(동기화를 켠 경우 본인의 Google Drive에도) 저장될 뿐 저희에게 전송되지 않으며, 「설정」에서 언제든 삭제할 수 있습니다.'],
     },
     {
       id: 'changes',
@@ -229,7 +229,7 @@ export const fr: PolicyDoc = {
           ],
         },
         { sub: '2.3 Contenu que vous créez' },
-        'Événements, tâches, dépenses et listes d’achats (archives et dépenses récurrentes incluses), stocks, abonnements, lieux favoris, rappels, jours fériés importés, notes du jour écrites dans le calendrier et préférences (langue, taille du texte, devise, pays) servent exclusivement à fournir les fonctionnalités du Service.',
+        'Événements, tâches, dépenses et listes d’achats (archives et dépenses récurrentes incluses), stocks, abonnements, lieux favoris, rappels, jours fériés importés, notes du jour écrites dans le calendrier, réglages de paie saisis (salaire mensuel ou taux horaire, horaires, pauses et services marqués), surnoms et dates de naissance des bébés et préférences (langue, taille du texte, devise, pays) servent exclusivement à fournir les fonctionnalités du Service.',
         { sub: '2.4 Petites préférences locales' },
         'La langue, la taille du texte, le thème, l’état replié des tâches terminées, les icônes d’événement récemment utilisées (jusqu’à 6 codes d’icônes intégrées) et les recherches récentes (effaçables en un clic dans ⌘K) sont enregistrés dans localStorage (et effacés immédiatement en cas de refus initial) sans jamais quitter votre appareil.',
         { sub: '2.5 Notifications' },
@@ -351,7 +351,7 @@ export const fr: PolicyDoc = {
     {
       id: 'children',
       heading: '7. Protection des mineurs',
-      blocks: ['Le Service n’est pas destiné aux enfants de moins de 13 ans et ne collecte sciemment aucune donnée personnelle d’enfants. Les mineurs doivent obtenir l’accord de leur représentant légal.'],
+      blocks: ['Le Service n’est pas destiné aux enfants de moins de 13 ans et ne collecte sciemment aucune donnée personnelle d’enfants. Les mineurs doivent obtenir l’accord de leur représentant légal.', 'L’âge de bébé est une fonction facultative destinée aux parents et aux personnes qui s’occupent d’un enfant : le surnom et la date de naissance saisis restent avec vos autres données sur votre appareil (et dans votre propre Google Drive si la synchronisation est activée). Nous ne les recevons pas, et vous pouvez les supprimer à tout moment dans les réglages.'],
     },
     {
       id: 'changes',
@@ -412,7 +412,7 @@ export const de: PolicyDoc = {
           ],
         },
         { sub: '2.3 Von Ihnen erstellte Inhalte' },
-        'Termine, Aufgaben, Ausgaben und Einkaufslisten (einschließlich Archiven und Fixkosten-Vorlagen), Vorräte, Abonnements, Lieblingsorte, Erinnerungen, importierte Feiertage, im Kalender geschriebene Tagesnotizen sowie Einstellungen (Sprache, Schriftgröße, Währung, Land) dienen ausschließlich der Bereitstellung der App-Funktionen.',
+        'Termine, Aufgaben, Ausgaben und Einkaufslisten (einschließlich Archiven und Fixkosten-Vorlagen), Vorräte, Abonnements, Lieblingsorte, Erinnerungen, importierte Feiertage, im Kalender geschriebene Tagesnotizen, eingegebene Lohneinstellungen (Monats- oder Stundenlohn, Arbeitszeiten, Pausen und markierte Schichten), Spitznamen und Geburtstage von Babys sowie Einstellungen (Sprache, Schriftgröße, Währung, Land) dienen ausschließlich der Bereitstellung der App-Funktionen.',
         { sub: '2.4 Kleine Geräteeinstellungen' },
         'Sprache, Schriftgröße, Designmodus, Einklappstatus erledigter Aufgaben, zuletzt verwendete Terminsymbole (bis zu 6 Codes integrierter Symbole) und letzte Suchbegriffe (in ⌘K per Klick löschbar) werden im localStorage gespeichert (und bei Ablehnung sofort gelöscht) und verlassen Ihr Gerät nicht.',
         { sub: '2.5 Benachrichtigungen' },
@@ -534,7 +534,7 @@ export const de: PolicyDoc = {
     {
       id: 'children',
       heading: '7. Datenschutz für Kinder',
-      blocks: ['Der Dienst richtet sich nicht an Kinder unter 13 Jahren, und wir erfassen wissentlich keine Daten von Kindern. Minderjährige sollten den Dienst nur mit Zustimmung ihrer Erziehungsberechtigten nutzen.'],
+      blocks: ['Der Dienst richtet sich nicht an Kinder unter 13 Jahren, und wir erfassen wissentlich keine Daten von Kindern. Minderjährige sollten den Dienst nur mit Zustimmung ihrer Erziehungsberechtigten nutzen.', 'Das Alter des Babys ist eine freiwillige Funktion für Eltern und Betreuungspersonen: Der eingegebene Spitzname und Geburtstag bleiben mit Ihren übrigen Daten auf Ihrem Gerät (bei aktivierter Synchronisierung auch in Ihrem eigenen Google Drive). Wir erhalten sie nicht, und Sie können sie jederzeit in den Einstellungen löschen.'],
     },
     {
       id: 'changes',

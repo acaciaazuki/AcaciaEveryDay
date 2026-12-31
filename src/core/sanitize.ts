@@ -1,5 +1,5 @@
 import { isValidEventIcon } from './eventIcons'
-import type { CalendarEvent } from './schema'
+import { babySchema, MAX_BABIES, paySchema, type CalendarEvent } from './schema'
 import { normalizeWeekDays } from './weekDays'
 
 /**
@@ -117,7 +117,7 @@ export function sanitizeTasks<T>(tasks: T): T {
 
 /**
  * 設定的保守清理（本機讀回時使用，跟 sanitizeEvents 一樣不經過 Zod）：
- * 每月記帳結算起始日不是 1–31 的整數時拿掉（當作預設的 10 日），其他設定原樣保留。
+ * 每月記帳結算起始日不是 1–31 的整數時拿掉（當作預設的 10 日），薪水與寶寶設定格式不對的也拿掉，其他設定原樣保留。
  */
 export function sanitizeSettings<T>(settings: T): T {
   if (!isObj(settings)) return settings
@@ -126,13 +126,22 @@ export function sanitizeSettings<T>(settings: T): T {
   const badOnlyPaid = settings.budgetOnlyPaid !== undefined && typeof settings.budgetOnlyPaid !== 'boolean'
   const badPlaceOnline = settings.placeSearchOnline !== undefined && typeof settings.placeSearchOnline !== 'boolean'
   const badHolidayBars = settings.holidayBars !== undefined && typeof settings.holidayBars !== 'boolean'
-  if (!badCycle && !badBudget && !badOnlyPaid && !badPlaceOnline && !badHolidayBars) return settings
-  const copy = { ...settings }
+  const badPay = settings.pay !== undefined && !paySchema.safeParse(settings.pay).success
+  const babies = settings.babies
+  const badBabies = babies !== undefined && !(Array.isArray(babies) && babies.length <= MAX_BABIES && babies.every((b) => babySchema.safeParse(b).success))
+  if (!badCycle && !badBudget && !badOnlyPaid && !badPlaceOnline && !badHolidayBars && !badPay && !badBabies) return settings
+  const copy: Record<string, unknown> = { ...settings }
   if (badCycle) delete copy.cycleStartDay
   if (badBudget) delete copy.monthlyBudget
   if (badOnlyPaid) delete copy.budgetOnlyPaid
   if (badPlaceOnline) delete copy.placeSearchOnline
   if (badHolidayBars) delete copy.holidayBars
+  if (badPay) delete copy.pay
+  if (badBabies) {
+    const good = Array.isArray(babies) ? babies.filter((b) => babySchema.safeParse(b).success).slice(0, MAX_BABIES) : []
+    if (good.length) copy.babies = good
+    else delete copy.babies
+  }
   return copy as T
 }
 
