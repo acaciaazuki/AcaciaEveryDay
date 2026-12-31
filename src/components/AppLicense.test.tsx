@@ -22,6 +22,7 @@ describe('本 App 的授權', () => {
     render(<AppLicense />)
     const section = screen.getByRole('region', { name: 'ACACIA Everyday 本身的授權' })
     expect(section).toHaveTextContent('acaciaazuki')
+    expect(section).toHaveTextContent('發布者：acacia')
     expect(screen.getByRole('link', { name: '原始碼' })).toHaveAttribute('href', SOURCE_URL)
     fireEvent.click(screen.getByRole('button', { name: '檢視授權全文' }))
     expect(await screen.findByText(/GNU AFFERO GENERAL PUBLIC LICENSE/)).toBeInTheDocument()

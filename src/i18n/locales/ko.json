@@ -1,5 +1,6 @@
 {
   "app": {
+    "publisher": "게시자: {{name}}",
     "name": "ACACIA",
     "loading": "불러오는 중…"
   },

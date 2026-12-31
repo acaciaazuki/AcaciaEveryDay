@@ -2,7 +2,7 @@ import { externalLinkProps } from '../core/safeUrl'
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './AcaciaIcons'
-import { CONTACT_EMAIL } from '../core/contact'
+import { CONTACT_EMAIL, PUBLISHER } from '../core/contact'
 import { usePolicyDoc } from '../hooks/usePolicyDoc'
 import { EFFECTIVE_DATE, UPDATED_DATE, type PolicyBlock } from '../pages/privacy/policy'
 import { scrollBehavior } from '../core/motion'
@@ -56,6 +56,7 @@ export function PrivacyPolicy() {
     <div className="grid gap-4 text-sm">
       <p className="text-xs text-muted">{doc.eyebrow}</p>
       <p className="-mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+        <span>{t('app.publisher', { name: PUBLISHER })}</span>
         <span>
           {doc.dates.effective}<time dateTime={EFFECTIVE_DATE}>{EFFECTIVE_DATE}</time>
         </span>

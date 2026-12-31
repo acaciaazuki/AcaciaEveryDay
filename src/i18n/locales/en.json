@@ -1,5 +1,6 @@
 {
   "app": {
+    "publisher": "Publisher: {{name}}",
     "name": "ACACIA",
     "loading": "Loading…"
   },
