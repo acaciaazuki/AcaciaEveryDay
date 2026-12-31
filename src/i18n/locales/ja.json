@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "未ログイン",
+      "signedIn": "ログイン中",
+      "attention": "要対応",
+      "off": "オフ",
+      "empty": "未入力",
+      "hidden": "非表示"
+    },
     "title": "設定",
     "language": "言語",
     "data": "データのバックアップと移行",
@@ -739,13 +747,6 @@
       "currency": "通貨",
       "done": "購入済み",
       "note": "メモ"
-    },
-    "groups": {
-      "label": "設定の分類",
-      "appearance": "表示と言語",
-      "money": "家計簿と予算",
-      "features": "機能",
-      "data": "同期とデータ"
     }
   },
   "expenseCat": {

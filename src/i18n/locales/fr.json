@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "Non connecté",
+      "signedIn": "Connecté",
+      "attention": "Action requise",
+      "off": "Désactivé",
+      "empty": "Non renseigné",
+      "hidden": "Masqué"
+    },
     "title": "Réglages",
     "language": "Langue",
     "data": "Sauvegarde et transfert des données",
@@ -739,13 +747,6 @@
       "currency": "Devise",
       "done": "Acheté",
       "note": "Note"
-    },
-    "groups": {
-      "label": "Sections des réglages",
-      "appearance": "Apparence et langue",
-      "money": "Dépenses et budget",
-      "features": "Fonctions",
-      "data": "Synchronisation et données"
     }
   },
   "expenseCat": {

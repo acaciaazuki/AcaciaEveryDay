@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "Not signed in",
+      "signedIn": "Signed in",
+      "attention": "Needs attention",
+      "off": "Off",
+      "empty": "Not set",
+      "hidden": "Hidden"
+    },
     "title": "Settings",
     "language": "Language",
     "data": "Backup and moving data",
@@ -739,13 +747,6 @@
       "currency": "Currency",
       "done": "Purchased",
       "note": "Note"
-    },
-    "groups": {
-      "label": "Settings sections",
-      "appearance": "Appearance & language",
-      "money": "Spending & budget",
-      "features": "Features",
-      "data": "Sync & data"
     }
   },
   "expenseCat": {

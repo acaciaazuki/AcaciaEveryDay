@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "未登入",
+      "signedIn": "已登入",
+      "attention": "需要處理",
+      "off": "未開啟",
+      "empty": "未填寫",
+      "hidden": "已隱藏"
+    },
     "title": "設定",
     "language": "語言",
     "data": "資料備份與搬家",
@@ -739,13 +747,6 @@
       "currency": "幣別",
       "done": "已購買",
       "note": "備註"
-    },
-    "groups": {
-      "label": "設定分類",
-      "appearance": "外觀與語言",
-      "money": "記帳與預算",
-      "features": "功能",
-      "data": "同步與資料"
     }
   },
   "expenseCat": {

@@ -676,6 +676,14 @@
     }
   },
   "settings": {
+    "summary": {
+      "notSignedIn": "Nicht angemeldet",
+      "signedIn": "Angemeldet",
+      "attention": "Aktion nötig",
+      "off": "Aus",
+      "empty": "Nicht ausgefüllt",
+      "hidden": "Ausgeblendet"
+    },
     "title": "Einstellungen",
     "language": "Sprache",
     "data": "Backup und Datenumzug",
@@ -739,13 +747,6 @@
       "currency": "Währung",
       "done": "Gekauft",
       "note": "Notiz"
-    },
-    "groups": {
-      "label": "Einstellungsbereiche",
-      "appearance": "Darstellung & Sprache",
-      "money": "Ausgaben & Budget",
-      "features": "Funktionen",
-      "data": "Synchronisierung & Daten"
     }
   },
   "expenseCat": {
